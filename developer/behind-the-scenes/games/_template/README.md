@@ -1,0 +1,33 @@
+# Adding a game
+
+Copy this folder to `games/game-name/` and work through the list. Use one short name everywhere: the folder, the HTML file, the papers and the settings.
+
+1. Read `VISION.md` at the top of the repository and `behind-the-scenes/design-guide/SKILL.md`.
+2. Fill in `game.json`. Stage ids are lower case with hyphens, and must not change once the hub uses them.
+3. Build one offline HTML file to `developer/html/game-name.html`. No network, account or server.
+4. Inline `behind-the-scenes/shared/bridge/quest-bridge.js` after the game's own scripts, then connect it. This is the whole integration:
+
+   ```js
+   QuestBridge.connect({
+     game: 'game-name',
+     read: () => ({
+       stage: 'first-stage',   // a stage id from game.json, or 'complete'
+       step: 'first-step',     // the hint step the crew is on
+       started: true, done: false, paused: false,
+       remaining: 1500,        // seconds on the mission clock, negative in overtime
+       used: 300,              // seconds of mission time used, penalties included
+       penalty: 0, hints: 0
+     })
+   });
+   ```
+
+   `../marble-gate/src/bridge.js` is a working example.
+5. Keep hints as `hints.steps[step].tiers` in the file named by `hintSource`, so scheduled hints can use them.
+6. Add the game to `games` in `behind-the-scenes/event-hub/event.json`, in story order, with its hint times.
+7. Add its papers beside the ones for The Marble Gate, and copy those `.tex` files as a start:
+   - `players/stage-sheets/latex/game-name-stage-sheets.tex`
+   - `organiser/solution-book/latex/game-name-solution-book.tex`
+   - a section in `organiser/manual/latex/organiser-manual.tex`
+8. Run `tools/build_papers.sh`, then `tools/check_repo.mjs`.
+
+Give the game its own storage key, so games opened from one address do not overwrite each other.

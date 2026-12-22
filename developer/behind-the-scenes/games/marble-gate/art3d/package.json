@@ -1,0 +1,13 @@
+{
+  "name": "marble-gate-art3d",
+  "version": "3.1.0",
+  "private": true,
+  "description": "3D scenes for The Marble Gate (laboratory and ending), bundled into ../src/art3d.js",
+  "scripts": {
+    "build": "node build-art.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.24.0",
+    "three": "0.170.0"
+  }
+}

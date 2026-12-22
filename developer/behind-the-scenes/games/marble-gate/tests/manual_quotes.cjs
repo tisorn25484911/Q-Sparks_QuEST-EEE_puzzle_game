@@ -1,0 +1,46 @@
+'use strict';
+// Checks that every hint, warning, clue, verse, log line, plate and poem the coordinator manual quotes matches
+// src/content.js word for word, and that every whole message in its screen-messages table is the game's own text.
+//   node tests/manual_quotes.cjs [path/to/marble-gate-coordinator-manual.tex]   (default: docs/manual/ in the kit)
+const fs = require('fs'), path = require('path');
+const C = require(path.join(__dirname, '..', 'src', 'content.js'));
+const texPath = path.resolve(process.argv[2] || path.join(__dirname, '..', 'docs', 'manual', 'marble-gate-coordinator-manual.tex'));
+const raw = fs.readFileSync(texPath, 'utf8').replace(/\\input\{([^}]*)\}/g, (m, f) => fs.readFileSync(path.join(path.dirname(texPath), f), 'utf8'));
+let tex = raw.replace(/\\texttt\{\\textbackslash\s*([^}]*)\}/g, '\\$1').replace(/\\gk\{([^}]*)\}/g, '$1').replace(/\\newline\s*\d\.\s*/g, ' ').replace(/\\newline/g, ' ')
+  .replace(/\\\\\n?/g, ' ').replace(/\\emph\{|\\textbf\{|\\footnotesize/g, '').replace(/[{}]/g, '').replace(/\s+/g, ' ');
+const norm = s => String(s).replace(/<[^>]+>/g, '').replace(/’/g, "'").replace(/\s+/g, ' ').trim();
+const texN = norm(tex);
+const check = [];
+const H = C.hints, W = H.warn;
+for (const [k, d] of Object.entries(H.steps)) {
+  check.push([`step ${k} name`, typeof d.name === 'function' ? d.name('A') : d.name]);
+  d.tiers.forEach((t, i) => check.push([`hint ${k} ${i + 1}`, Array.isArray(t) ? t.join(' / ') : typeof t === 'function' ? t('A') : t]));
+}
+check.push(['no hints', H.ui.none]);
+[[W.fw('A'), W.fwClue('A')], [W.cpl('A'), W.cplClue], [W.lamps, W.lampsClue.reverse], [W.lampsClue.invert], [W.lampsClue.carry], [W.lampsClue.front], [W.lampsClue.other],
+ [W.trial('A'), W.trialClue(2), W.trialClue(6)], [W.cert('A'), W.certClue.coarse, W.certClue.moving, W.certClue.setup('A'), W.certClue.rare],
+ [W.dial('B'), W.dialClue.cut, W.dialClue.other], [W.wallLength('A', 5, 3), W.wallLengthClue, W.wallLatin('A'), W.wallLatinClue, W.wallWord('A'), W.wallWord('B'), W.wallWordClue.a, W.wallWordClue.b],
+ [W.copyPartial('C', 3, 2), W.copyPartialClue, W.copyShown('C'), W.copyShownClue, W.copyOrder('C'), W.copyOrderClue, W.copyFlip('C'), W.copyFlipClue, W.copyOther('D'), W.copyOtherClue],
+ [W.seal, W.sealClue], [W.reg(20), W.regClue, W.few(400000), W.fewClue, W.many(1647099), W.manyClue], [W.sign('eye'), W.signClue('eye', 'rubbing D', false), W.sign('torch'), W.signClue('torch', 'rubbing C', true)]
+].forEach((g, i) => g.forEach((t, j) => check.push([`warning ${i}.${j}`, t])));
+C.lab.verses.forEach((v, i) => check.push([`verse ${i}`, v]));
+C.lab.log.entries.forEach(([d, t]) => check.push([`log ${d}`, t]));
+check.push(['gate plate', C.lab.gate.plate], ['prep plate', C.lab.prep.plate], ['lock plate', C.lab.lock.plate], ['terminal asleep', C.chamber.archive.asleep], ['terminal prompt', C.chamber.archive.prompt], ['plaque', C.door.plaque]);
+check.push(['grover open', C.chamber.archive.grover.open], ['woke', C.chamber.archive.woke], ['awake', C.chamber.archive.awake], ['grover locked', C.chamber.archive.grover.locked]);
+C.chamber.archive.seal.note.forEach((l, i) => check.push([`keeper's note ${i + 1}`, l]));
+C.chamber.walls.slice(0, 2).forEach((w, i) => w.verse.forEach((l, j) => check.push([`wall ${i} ${j}`, l])));
+C.chamber.notebook.poem.forEach((l, i) => check.push([`notebook ${i}`, l]));
+C.chamber.manual.poem.forEach((l, i) => check.push([`manual ${i}`, l]));
+let bad = 0;
+for (const [name, text] of check) { if (!texN.includes(norm(text))) { bad++; console.log('MISSING', name, '|', text); } }
+// every whole message quoted in the screen-messages table must be the game's own words
+const sec = raw.slice(raw.indexOf('\\subsection{What the screen messages mean}'), raw.indexOf('\\subsection{When something goes wrong}'));
+// templated messages are read by calling every function in the content with a few sample arguments
+const samples = [];
+(function walk(o) { for (const v of Object.values(o || {})) { if (typeof v === 'function') { for (const a of [[2], ['A', 5], ['C', 3]]) { try { const r = v(...a); if (typeof r === 'string') samples.push(r); } catch (e) { /* not a message */ } } } else if (v && typeof v === 'object') walk(v); } })(C);
+const src = norm(JSON.stringify(C, (k, v) => (typeof v === 'function' ? v.toString() : v)).replace(/\\u2019/g, "'") + ' ' + samples.join(' '));
+const msgs = [...sec.matchAll(/\\emph\{((?:[^{}]|\{[^{}]*\})*)\}/g)].map(m => m[1]).filter(m => !/\\ldots/.test(m));
+let mbad = 0;
+for (const m of msgs) { const t = norm(m.replace(/\\textbackslash\s*/g, '\\')); if (!src.includes(t)) { mbad++; console.log('MESSAGE NOT IN GAME |', t); } }
+console.log(`${check.length - bad} of ${check.length} quotes found; ${msgs.length - mbad} of ${msgs.length} whole messages match the game`);
+if (bad || mbad) process.exitCode = 1;

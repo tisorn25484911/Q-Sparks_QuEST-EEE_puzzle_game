@@ -1,0 +1,30 @@
+{
+  "id": "game-name",
+  "title": "Game title",
+  "edition": "0.1",
+  "play": "game-name.html",
+  "bridge": 1,
+  "players": {
+    "min": 6,
+    "max": 8,
+    "screens": 1
+  },
+  "clockMinutes": 30,
+  "hintSource": "src/content.js",
+  "hintCostSeconds": 120,
+  "stages": [
+    {
+      "id": "first-stage",
+      "title": "First stage",
+      "plannedMinutes": 10,
+      "endsWhen": "What the crew sees when it is solved",
+      "hintSteps": [
+        "first-step"
+      ],
+      "handouts": [
+        "Stage sheets, pages 1 and 2"
+      ],
+      "idea": "The scientific idea"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+% Where each picture goes in marble-gate-solution-book-screenshots.tex. The names on the left are the ones in the book's source.
+% Pictures are printed at the size solution_screens.py gave them, so a width here must match its mm there.
+\definecolor{mark}{HTML}{FFD55E}\sethlcolor{mark}
+\newcommand{\pic}[1]{\includegraphics{screenshots/#1.jpg}}
+\newcommand{\hang}[1]{\raisebox{-\height}{\pic{#1}}}   % for pictures whose tops should line up
+\newcommand{\for}[1]{\expandafter\newcommand\csname for #1\endcsname}
+\renewcommand{\shot}[2]{\csname for #1\endcsname}
+\RenewDocumentEnvironment{clue}{O{}m+b}{\def\heading{#2}\def\words{#3}\csname for #1\endcsname}{\ignorespacesafterend}
+\RenewDocumentEnvironment{answer}{O{}+b}{\def\words{#2}\csname for #1\endcsname}{}
+
+% clue boxes: the frame and title of the other book, with less room round a picture. \whole fills the line, \lefthalf and \righthalf share it
+\tcbset{screen/.style={enhanced,colback=white,colframe=edge,boxrule=0.6pt,arc=2pt,boxsep=0pt,left=5pt,right=5pt,top=5pt,bottom=5pt,lefttitle=9pt+1mm,toptitle=1mm,bottomtitle=1mm,
+  title={\heading},coltitle=ink,colbacktitle=paper,fonttitle=\sffamily\bfseries\small,halign=center,valign=center},half/.style={screen,nobeforeafter,box align=bottom,equal height group=\thesection}}
+\newcommand{\whole}[1]{\begin{tcolorbox}[screen,before skip=12pt,after skip=12pt]#1\end{tcolorbox}}
+\newcommand{\lefthalf}[2]{\par\addvspace{6pt}\noindent\begin{tcolorbox}[half,width=#1+11.2pt]#2\end{tcolorbox}\hfill}
+\newcommand{\righthalf}[2]{\begin{tcolorbox}[half,width=#1+11.2pt]#2\end{tcolorbox}\par\addvspace{6pt}}
+% tables stay in one piece
+\let\xltabular\tabularx\let\endxltabular\endtabularx\renewcommand{\endhead}{}
+\AddToHook{env/xltabular/before}{\par\addvspace{9pt}}\AddToHook{env/tsf/after}{\par\addvspace{9pt}}
+% answer boxes: the same words, with the solved screen beside or below
+\tcbset{solved/.style={enhanced,halign=flush left,colback=confirm!8,colframe=confirm,boxrule=0.9pt,arc=2pt,left=9pt,right=9pt,top=6pt,bottom=6pt,fontupper=\sffamily,before skip=6pt,after skip=6pt}}
+\newcommand{\beside}[2]{\begin{tcolorbox}[solved,sidebyside,sidebyside align=center,righthand width=#1,sidebyside gap=6mm,lower separated=false]\words\tcblower#2\end{tcolorbox}}
+\newcommand{\below}[1]{\begin{tcolorbox}[solved]\words\par\vspace{1.5mm}#1\end{tcolorbox}}
+
+\for{surveys}{\whole{\hang{survey-a}\hfill\hang{survey-b}\par\vspace{3.4mm}\hang{survey-c}\hfill\hang{survey-d}}}
+\for{lamps}{\beside{80mm}{\pic{lamps}}}
+\for{nightlog}{\lefthalf{80mm}{\pic{night-log}}}
+\for{plate}{\righthalf{74.2mm}{\pic{plate}}}
+\for{dials}{\below{\hang{shelf}\hfill\hang{dials}}}
+\for{hall}{\par\noindent\pic{hall}\par}
+\for{walla}{\lefthalf{77.1mm}{\pic{wall-a}}}
+\for{wallb}{\righthalf{77.1mm}{\pic{wall-b}}}
+\for{terminal}{\whole{\pic{notebook-1}\hfill\pic{terminal}}}
+\for{words}{\below{\pic{words}}}
+\for{keeper}{\whole{\pic{keeper-page}}}
+\for{square}{\pic{square}}
+\for{roll}{\beside{80mm}{\pic{roll}}}
+\for{machine}{\lefthalf{80mm}{\pic{machine}}}
+\for{notebook}{\righthalf{74.2mm}{\pic{notebook-2}}}
+\for{copies}{\whole{\raggedright\words}}
+\for{mirrored}{\hang{copy-c}\hfill\hang{wall-b-signs}\par\vspace{1.5mm}}
+\for{manual}{\whole{\pic{manual}}}
+\for{search}{\clearpage\beside{70mm}{\pic{search}}}
+\for{record}{\preto\heading{\vphantom{\renewcommand{\signscale}{0.014}\sign{eye}}}\lefthalf{80mm}{\pic{record}}}
+\for{lintel}{\righthalf{74.2mm}{\pic{lintel}\\[2mm]\pic{plaque}}}
+\for{door}{\below{\pic{lintel-lit}\hspace{8mm}\pic{keypad}}}

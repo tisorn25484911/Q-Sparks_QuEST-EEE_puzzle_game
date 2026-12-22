@@ -1,0 +1,73 @@
+% Greek letters: a one-sheet reference for players, two sides. Used by any game in the event.
+% It must not contain a word that answers a puzzle. Build: sh developer/behind-the-scenes/tools/build_papers.sh
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=20mm,bottom=17mm,left=18mm,right=18mm,headheight=15pt,headsep=6mm]{geometry}
+\newcommand{\shared}{../../../developer/behind-the-scenes/shared/latex}
+\input{\shared/quest}
+\questheader{QuEST@EEE}{Field reference}
+\newcommand{\lt}[2]{{\rmfamily\fontsize{17}{17}\selectfont #1\,#2}}
+\newcommand{\cs}[1]{\texttt{\small\textbackslash #1}}
+\newcommand{\tit}[1]{{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{night} #1\par}\vspace{2mm}}
+\begin{document}
+\tit{Greek letters}
+{\sffamily Twenty-four letters, in their order. Scientists borrow them because the Latin alphabet runs out.}
+\vspace{2mm}
+\begin{tsf}\renewcommand{\arraystretch}{1.62}
+\begin{tabularx}{\textwidth}{r@{\hspace{4mm}}p{18mm}p{19mm}P{34mm}p{23mm}L}
+\toprule\hrow & \textbf{Letter} & \textbf{Name} & \textbf{Sound} & \textbf{LaTeX} & \textbf{Where scientists use it}\\\midrule
+1&\lt{Α}{α}&alpha&a, as in father&\cs{alpha}&Alpha particles, the fine-structure constant\\
+2&\lt{Β}{β}&beta&b, as in bed&\cs{beta}&Beta decay, amplitude of a qubit's 1 state\\
+3&\lt{Γ}{γ}&gamma&g, as in go&\cs{gamma}&Gamma rays, decay rates\\
+4&\lt{Δ}{δ}&delta&d, as in dot&\cs{delta}&A change or a difference\\
+5&\lt{Ε}{ε}&epsilon&e, short, as in pet&\cs{epsilon}&A small error, energy levels\\
+6&\lt{Ζ}{ζ}&zeta&z or zd&\cs{zeta}&The Riemann zeta function\\
+7&\lt{Η}{η}&eta&e, long, like French ê&\cs{eta}&Efficiency\\
+8&\lt{Θ}{θ}&theta&t with a breath, later th&\cs{theta}&Angles\\
+9&\lt{Ι}{ι}&iota&i, as in ski&\cs{iota}&Seldom used, it looks like i\\
+10&\lt{Κ}{κ}&kappa&k&\cs{kappa}&Curvature, thermal conductivity\\
+11&\lt{Λ}{λ}&lambda&l&\cs{lambda}&Wavelength, eigenvalues\\
+12&\lt{Μ}{μ}&mu&m&\cs{mu}&The prefix micro, muons\\
+13&\lt{Ν}{ν}&nu&n&\cs{nu}&Frequency, neutrinos\\
+14&\lt{Ξ}{ξ}&xi&x, as in box&\cs{xi}&Correlation length\\
+15&\lt{Ο}{ο}&omicron&o, short, as in pot&\cs{omicron}&Seldom used, it looks like o\\
+16&\lt{Π}{π}&pi&p&\cs{pi}&Circumference over diameter\\
+17&\lt{Ρ}{ρ}&rho&r, rolled&\cs{rho}&Density, the density matrix\\
+18&\lt{Σ}{σ\,ς}&sigma&s&\cs{sigma}&Sums, standard deviation, Pauli matrices\\
+19&\lt{Τ}{τ}&tau&t&\cs{tau}&Time constants, tau leptons\\
+20&\lt{Υ}{υ}&upsilon&u, like French tu&\cs{upsilon}&The upsilon meson\\
+21&\lt{Φ}{φ}&phi&p with a breath, later f&\cs{phi}&Phase, magnetic flux\\
+22&\lt{Χ}{χ}&chi&k with a breath, later as in loch&\cs{chi}&Susceptibility\\
+23&\lt{Ψ}{ψ}&psi&ps, as in lapse&\cs{psi}&The quantum state\\
+24&\lt{Ω}{ω}&omega&o, long, as in saw&\cs{omega}&Ohms, angular frequency\\\bottomrule
+\end{tabularx}\end{tsf}
+{\sffamily\small Sounds are approximate and follow the Greek of classical Athens.}
+\clearpage
+\tit{Reading and writing them}
+\begin{notebox}\textbf{Typing capitals}\quad Give the LaTeX name a capital letter: \cs{Delta} makes \gk{Δ}. In the game, type a space after the name. The archive terminal accepts every letter this way. In a real LaTeX document only capitals that differ from Latin letters have a command, so capital alpha is typed as A.\end{notebox}
+\subsection*{Letters that mislead}
+\begin{tsf}\begin{tabularx}{\textwidth}{p{26mm}p{34mm}L}\toprule\hrow\textbf{Greek} & \textbf{Looks like} & \textbf{But it is}\\\midrule
+\gk{\Large Η} & Latin H & eta, a long e, not the sound h.\\
+\gk{\Large Ρ} & Latin P & rho, the sound r. The Greek p is \gk{Π}.\\
+\gk{\Large Χ} & Latin X & chi. The Greek letter for the sound x is \gk{Ξ}.\\
+\gk{\Large Υ} & Latin Y & upsilon, a vowel.\\
+\gk{\Large ν} & Latin v & nu, the sound n.\\
+\gk{\Large ω} & Latin w & omega, a long o.\\
+\gk{\Large Ο\quad Ω} & two kinds of o & omicron means small o, and omega means great o.\\\bottomrule\end{tabularx}\end{tsf}
+\subsection*{Facts worth knowing}
+\begin{enumerate}
+\item The word \emph{alphabet} is the first two letters, alpha and beta.
+\item The Greeks adapted their letters from the Phoenician alphabet, by about the eighth century BC. Phoenician wrote only consonants. The Greeks reused some of its letters for vowels.
+\item Our own capitals descend from Greek ones, through the Etruscans and the Romans. That is why so many look the same.
+\item Ancient inscriptions were cut in capitals, usually with no spaces between the words. Small letters came many centuries later, in handwritten books.
+\item Early inscriptions could run from right to left, or change direction on every line.
+\item Sigma has two small forms: \gk{ς} at the end of a word and \gk{σ} everywhere else. The capital is always \gk{Σ}.
+\item Greek also used its letters as numbers: \gk{α} for 1, \gk{β} for 2, \gk{ι} for 10, \gk{ρ} for 100.
+\item William Jones used \gk{π} for the circle's ratio in 1706, and Euler made it popular.
+\end{enumerate}
+\subsection*{In quantum science}
+\begin{tsf}\begin{tabularx}{\textwidth}{p{52mm}L}\toprule
+{\rmfamily\large$|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$} & A qubit's state \gk{ψ}, a mix of 0 and 1. The sizes of \gk{α} and \gk{β} set the chance of reading each.\\
+{\rmfamily\large$e^{i\varphi}$} & A phase \gk{φ}. Phases decide whether paths reinforce or cancel.\\
+{\rmfamily\large$\sigma_x,\ \sigma_y,\ \sigma_z$} & The Pauli matrices, the basic operations on one qubit.\\
+{\rmfamily\large$\rho$} & The density matrix, which describes a state you are not sure of.\\\bottomrule\end{tabularx}\end{tsf}
+\end{document}

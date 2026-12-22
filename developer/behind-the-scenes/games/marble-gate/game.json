@@ -1,0 +1,107 @@
+{
+  "id": "marble-gate",
+  "title": "The Marble Gate",
+  "edition": "3.1",
+  "play": "marble-gate.html",
+  "inspector": "marble-gate-inspector.html",
+  "bridge": 1,
+  "players": {
+    "min": 6,
+    "max": 8,
+    "screens": 1
+  },
+  "clockMinutes": 45,
+  "hintSource": "src/content.js",
+  "hintCostSeconds": 120,
+  "note": "plannedMinutes sum to 42. The three room totals (18, 17, 7) come from HANDOFF.md; the split inside each room is an estimate until a timed playtest.",
+  "stages": [
+    {
+      "id": "laboratory",
+      "title": "The laboratory",
+      "plannedMinutes": 8,
+      "endsWhen": "The estimator opens",
+      "hintSteps": [
+        "scan",
+        "gate"
+      ],
+      "handouts": [
+        "Stage sheets, pages 1 to 6"
+      ],
+      "idea": "Binary numbers"
+    },
+    {
+      "id": "marble-doorway",
+      "title": "The marble doorway",
+      "plannedMinutes": 10,
+      "endsWhen": "The marble doors open",
+      "hintSteps": [
+        "scan",
+        "prep",
+        "cert",
+        "dials"
+      ],
+      "handouts": [
+        "Stage sheets, pages 7 and 8"
+      ],
+      "idea": "State preparation and phase estimation"
+    },
+    {
+      "id": "hall-of-signs",
+      "title": "The hall of signs",
+      "plannedMinutes": 4,
+      "endsWhen": "The archive terminal wakes",
+      "hintSteps": [
+        "walls"
+      ],
+      "handouts": [
+        "Stage sheets, pages 9 and 10"
+      ],
+      "idea": "None"
+    },
+    {
+      "id": "keepers-lock",
+      "title": "The keeper’s lock box",
+      "plannedMinutes": 7,
+      "endsWhen": "Grover’s machine unlocks",
+      "hintSteps": [
+        "lock",
+        "tiles",
+        "roll"
+      ],
+      "handouts": [
+        "Stage sheets, page 11",
+        "Stage sheets, pages 12 and 13, and the Greek letter sheet, once the lock box opens"
+      ],
+      "idea": "Halving an ordered list, for contrast with Grover"
+    },
+    {
+      "id": "lost-archive",
+      "title": "The lost archive",
+      "plannedMinutes": 6,
+      "endsWhen": "The maker’s record is found",
+      "hintSteps": [
+        "copies",
+        "pass",
+        "search"
+      ],
+      "handouts": [
+        "Stage sheets, pages 14 and 15"
+      ],
+      "idea": "Grover’s search"
+    },
+    {
+      "id": "inner-door",
+      "title": "The inner door",
+      "plannedMinutes": 7,
+      "endsWhen": "The inner door opens",
+      "hintSteps": [
+        "alphabet",
+        "keypad"
+      ],
+      "handouts": [
+        "Stage sheets, pages 16 and 17"
+      ],
+      "idea": "None"
+    }
+  ]
+}

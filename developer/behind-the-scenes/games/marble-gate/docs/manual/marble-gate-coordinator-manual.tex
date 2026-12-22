@@ -1,0 +1,1046 @@
+% The Marble Gate, edition 3.1: coordinator manual.
+% Compile with XeLaTeX, twice so the contents settle: xelatex marble-gate-coordinator-manual.tex
+% Fonts are loaded from fonts/: Cardo (body, Greek) and Commissioner (headings, tables), as in the game.
+% Figures in fig/ are colour captures of the 3.1 builds; retake them if the interface changes.
+% The screenshots and the logo are in colour; everything else is set in black and greys.
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=27mm,bottom=27mm,left=25mm,right=25mm,headheight=15pt,headsep=9mm]{geometry}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage[variant=british]{english}
+\setmainfont{Cardo}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,Scale=1.04]
+\setsansfont{Commissioner}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-SemiBold,ItalicFont=*-Italic,BoldItalicFont=*-SemiBoldItalic,Scale=0.9]
+\usepackage[table]{xcolor}
+\usepackage{graphicx,booktabs,tabularx,xltabular,array,enumitem,titlesec,fancyhdr,needspace,ragged2e,pdflscape,tikz,pgfplots}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{flafter}
+\usepackage[font={sf,small},labelfont=bf,skip=6pt]{caption}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks,pdftitle={The Marble Gate: coordinator manual},pdfauthor={QuEST@EEE},pdfsubject={Edition 3.1}]{hyperref}
+\pgfplotsset{compat=1.18}
+
+\linespread{1.12}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setlength{\emergencystretch}{1.5em}
+\setlist{itemsep=0.25em,topsep=0.3em,parsep=0pt}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+\newcolumntype{L}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\RaggedLeft\arraybackslash}p{#1}}
+\newcommand{\hrow}{\rowcolor{black!8}}
+\newcommand{\gk}[1]{{\rmfamily #1}}
+\newcommand{\cbox}{\tikz[baseline=-0.15em]\draw[line width=0.5pt] (0,-0.25em) rectangle (0.75em,0.5em);}
+
+\titleformat{\section}{\sffamily\bfseries\LARGE}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{0pt}{1.1em}
+\titleformat{\subsection}{\sffamily\bfseries\large}{\thesubsection}{0.7em}{}
+\titlespacing*{\subsection}{0pt}{1.3em}{0.35em}
+\titleformat{\subsubsection}{\sffamily\bfseries\normalsize}{}{0em}{}
+\titlespacing*{\subsubsection}{0pt}{1.0em}{0.2em}
+
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize The Marble Gate, coordinator manual}
+\fancyhead[R]{\sffamily\footnotesize Edition 3.1}
+\fancyfoot[C]{\sffamily\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtcolorbox{rulebox}[1][]{enhanced,colback=black!4,colframe=black!60,boxrule=0.6pt,arc=1.5pt,left=9pt,right=9pt,top=7pt,bottom=7pt,fontupper=\sffamily\small,#1}
+\newtcolorbox{cardbox}[1]{enhanced,colback=white,colframe=black,boxrule=0.9pt,arc=1.5pt,left=10pt,right=10pt,top=8pt,bottom=8pt,title={#1},coltitle=white,colbacktitle=black!80,fonttitle=\sffamily\bfseries\large,fontupper=\sffamily}
+\newlist{checklist}{itemize}{1}
+\setlist[checklist]{label=\cbox,leftmargin=2.1em,itemsep=0.35em}
+\newenvironment{tsf}{\sffamily\small\hyphenpenalty=10000}{}
+
+\begin{document}
+
+% ---------------------------------------------------------------- title page
+\begin{titlepage}
+\thispagestyle{empty}
+\includegraphics[height=19mm]{fig/logo-light.png}
+\vspace*{40mm}
+
+{\fontsize{42}{46}\selectfont\bfseries The Marble Gate\par}
+\vspace{5mm}
+{\sffamily\LARGE Coordinator manual\par}
+\vspace{3mm}
+{\itshape\large A signal from Earth, 2102\par}
+\vspace{16mm}
+\rule{\textwidth}{0.5pt}\par
+{\sffamily\small Edition 3.1\hfill 19 December 2026\par
+QuEST@EEE, Quantum City Recovery\hfill Six to eight players, a forty-five-minute mission\par}
+\vfill
+\begin{rulebox}
+\textbf{This manual contains every answer.} Keep it away from players. Appendix A is a one-page answer card for your own table.
+\end{rulebox}
+\end{titlepage}
+
+{\setlength{\parskip}{0pt}\tableofcontents}
+\clearpage
+
+% ---------------------------------------------------------------- 1
+\section{The game in brief}
+
+The Marble Gate is a code-hunting escape room for six to eight players, set in 2102. Since 2078 humanity has been at war with the Engineered, artificial beings, on a colony world far from the Sun. In 2100 listening posts picked up a coded signal from Earth, and it brings a scout crew home to a ruined city and a sealed laboratory, where four capsules each hold one molecule, and a code is hidden in those molecules. The crew certifies the four molecules to open a marble doorway, wakes a lost archive's terminal with the words carved in its hall, breaks the seal its last keeper left on Grover's machine, searches the archive for the maker's record, and gives its word to an inner door. Behind it a capsule of liquid metal rises from a pillar, and the hologram of the scientist who made the Engineered, recorded in 2077, explains why they were called. The capsule holds the part that would make the Engineered kind. They learn from our machines and records and pass over anything ancient, so he hid the codes where they could not leak to them: the first inside the molecules, the second in ancient Greek written in signs of his own.
+
+The game runs offline in a browser on one shared screen and comes with nine pages of printed props. The dispatch, the laboratory, the hall of signs and the ending are drawn live in 3D (section~\ref{sec:3d}).
+
+\subsection{Three rooms}
+
+\begin{tsf}
+\begin{tabularx}{\textwidth}{P{25mm}LP{27mm}L}
+\toprule\hrow
+\textbf{Room} & \textbf{What the crew does} & \textbf{What it opens} & \textbf{The quantum idea}\\
+\midrule
+Laboratory & Reads four surveys, runs a classical optimiser, opens the quantum estimator with two codes, and measures each molecule's energy finely enough to see a tiny drift. & The marble doorway, code 3725 & Phase estimation: precision costs qubits, and it needs a classical starting point.\\
+Hall of signs & Reads two carved walls and keys their Greek words into the archive's terminal to wake it, breaks the seal the archive's last keeper left on Grover's machine with a word search and a search of an ordered roll, sizes the archive with a record-by-record pass, and runs Grover's machine with two sample words read from the plaster copies. & The maker's record, which unlocks the inner door & Grover's search: a quadratic saving for a search with no index. The ordered roll shows what an index buys.\\
+Inner door & Builds an alphabet from the record, lights the lintel, then works out the word's meaning with no help and enters it on a keypad. & The ending, code 744353 & None; this room closes the story.\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+\begin{figure}[!htb]
+\centering\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{tikzpicture}[
+  box/.style={draw=black!65,line width=0.6pt,rounded corners=1.5pt,fill=white,text width=42mm,align=center,inner sep=2.2mm,minimum height=10.5mm,font=\sffamily\footnotesize},
+  key/.style={box,fill=black!7},
+  arr/.style={-{Stealth[length=2.2mm]},line width=0.6pt,black!70},
+  lane/.style={font=\sffamily\bfseries\small,anchor=south,yshift=1.5mm},
+  node distance=4mm]
+\node[box] (l1) {Read each scan: framework and six couplings};
+\node[box,below=of l1] (l2) {Add the four bond rows: lamps \textbf{001001}};
+\node[box,below=of l2] (l3) {Average four or more optimiser runs};
+\node[box,below=of l3] (l4) {Prepare each start state from its average};
+\node[box,below=of l4] (l5) {Add phase qubits until the difference settles};
+\node[key,below=of l5] (l6) {Dials \textbf{3725} open the marble doorway};
+\node[box,right=9mm of l1] (c1) {The walls' riddles in Greek wake the terminal: \gk{ΗΛΙΟΣ}, \gk{ΥΔΩΡ}};
+\node[box,below=of c1] (c2) {The keeper's note: Grover's machine is locked};
+\node[box,below=of c2] (c3) {His square leaves \gk{ΔΙΟΔΩΡΟΣ}; halving the roll finds his seal, \textbf{3436}};
+\node[box,below=of c3] (c3b) {Grover's machine asks for two sample words: the copies, C mirrored};
+\node[box,below=of c3b] (c4) {A pass sizes the archive; 40 qubits, about 823,549 turns};
+\node[key,below=of c4] (c5) {The maker's record unlocks the inner door};
+\node[box,right=9mm of c1] (d1) {Lay each word under its signs};
+\node[box,below=of d1] (d2) {The lintel reads \gk{ΑΣΠΙΣ}};
+\node[box,below=of d2] (d3) {Translate it unaided: SHIELD};
+\node[key,below=of d3] (d4) {Keypad \textbf{744353} opens it};
+\node[lane] at (l1.north) {Laboratory};
+\node[lane] at (c1.north) {Hall of signs};
+\node[lane] at (d1.north) {Inner door};
+\foreach \a/\b in {l1/l2,l2/l3,l3/l4,l4/l5,l5/l6,c1/c2,c2/c3,c3/c3b,c3b/c4,c4/c5,d1/d2,d2/d3,d3/d4} \draw[arr] (\a) -- (\b);
+\draw[arr] (l6.east) -- ++(4.5mm,0) |- (c1.west);
+\draw[arr] (c5.east) -- ++(4.5mm,0) |- (d1.west);
+\end{tikzpicture}
+\caption{How the puzzles connect, in the order most teams solve them. Shaded boxes open the next room.}
+\end{figure}
+
+\subsection{What players should leave with}
+
+\begin{itemize}
+\item \textbf{Precision costs qubits.} Each extra phase qubit halves the gap between readings and doubles the longest evolution. The lab code needs 25 to 29 qubits.
+\item \textbf{Quantum methods need a classical start.} The estimator builds its state around the optimiser's average. Single classical runs scatter too widely; their average is close enough.
+\item \textbf{An approximation is not a measurement.} The optimiser never falls below the true floor and lands tenths of a GU apart, far too coarse to show the code.
+\item \textbf{A quadratic saving matters when nothing else narrows the search.} The keeper's roll is in order, so halving it finds one name in a thousand in ten looks. The archive has no order: checking it record by record takes about fifteen hours, Grover's search needs about 823,549 turns, and turning past a quarter circle lowers the chance.
+\end{itemize}
+
+\subsection{Rules for coordinators}
+
+\begin{rulebox}
+\begin{itemize}[leftmargin=1.2em]
+\item Never tell a team which service to trust, what the trial energy is for, how many qubits to use or how many turns to run.
+\item Never tell a team that the signs stand for Greek letters or that a copy is mirrored; the hints on the wall words and on the copies lead there. Never say what the lintel's word means: the translation has no hints, by design.
+\item Answer questions with questions about what the team can already see (section~\ref{sec:stuck}).
+\item Hints come through the Hint button, so they cost time and are counted.
+\item Keep the envelope with pages 6 to 8 sealed until the marble doorway opens. Hand over page 9 only once the crew opens the keeper's lock box and his note appears: its square is Greek letters.
+\end{itemize}
+\end{rulebox}
+
+\subsection{A session at a glance}
+
+\begin{tsf}
+\begin{tabularx}{\textwidth}{P{34mm}R{16mm}L}
+\toprule\hrow
+\textbf{Part} & \textbf{Minutes} & \textbf{Your job}\\
+\midrule
+Briefing & 5 & Show the crew briefing deck, read the dispatch, hand one survey sheet to each pair.\\
+Laboratory & about 18 & Watch whether pairs pool their verse lines and which qubit counts they try. Never suggest one.\\
+Hall of signs & about 17 & Open the envelope as soon as the marble doorway opens, and hand over page 9 when the keeper's lock box opens. Watch how the crew searches the roll, and whether it sees that the sample words are the copies.\\
+Inner door & about 7 & Watch for the torch read as rho (\gk{Ρ}) instead of pi (\gk{Π}).\\
+Debrief & about 10 & Four questions, and keep the physics honest.\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+The mission clock starts at 45:00, and hints, wrong tries and long computer runs take time off it. Past zero it runs on as Overtime, and the final report notes the overtime. Plan about an hour per team in all.
+
+\clearpage
+% ---------------------------------------------------------------- 2
+\section{Before the event}
+
+\subsection{The kit}
+
+\begin{tsf}
+\begin{tabularx}{\textwidth}{P{58mm}P{22mm}L}
+\toprule\hrow
+\textbf{File} & \textbf{For} & \textbf{What it is}\\
+\midrule
+marble-gate.html & Players & The game. Rooms unlock as they are earned. Runs offline in a desktop browser.\\
+marble-gate-inspector.html & Coordinators & Every room open, answers on demand, any moment set up, the props printed.\\
+marble-gate-props.pdf & Players & Nine A4 pages per team.\\
+q-sparks-briefing.pptx & Players & The five-minute briefing: the story, the clock and hints, with no answers.\\
+marble-gate-crew-briefing.pptx & Coordinators & A longer tour of every screen, with no answers.\\
+marble-gate-coordinator-briefing.pptx & Coordinators & Slides with the essentials of this manual.\\
+marble-gate-coordinator-manual.pdf & Coordinators & This manual.\\
+behind-the-scenes & Developers & The source, tests and handoff notes.\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+\subsection{Printing the props}
+
+Print one set per team, single-sided. Black and white is enough.
+
+\begin{tsf}
+\begin{tabularx}{\textwidth}{P{14mm}LP{38mm}}
+\toprule\hrow
+\textbf{Page} & \textbf{Contents} & \textbf{When}\\
+\midrule
+1 to 4 & Surveys A to D: the scan (survey B adds an enlarged centre), a record table with rows for intact, weakened and lamp, a line for the framework and certificate, and one line of the lamp verse. & At the start, one sheet per pair.\\
+5 & Approved frameworks with their outlines, site counts and approved energies, and the night log of the laboratory's last crew. & At the start, shared.\\
+6 & The hall of signs: walls A and B with their verses, copies C and D. & Sealed until the marble doorway opens.\\
+7 & The conservator's notebook and the page from the engineering manual. & Sealed until the marble doorway opens.\\
+8 & The inner door: the lintel and the bronze panel with its keys. & Sealed until the marble doorway opens.\\
+9 & A page from the keeper's notebook, his seven words in the walls' signs, his square of 36 letters and the order of the Greek alphabet, for pencil work. & Kept apart. Hand it over once the keeper's lock box opens.\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+\subsection{Rehearsing}
+
+Rehearse with the inspector build before the first team. Section~\ref{sec:inspector} describes its desk.
+
+
+\begin{checklist}
+\item Play the player build once without the inspector.
+\item In the inspector, run sample B at 25 and at 29 qubits and compare the readings.
+\item Open the marble doorway from the desk and watch the way into the hall, then tap each scanner tab and step back with Esc.
+\item Key in both wall words to wake the terminal, try the locked Grover's machine so the lock box opens, then read the keeper's note. Cross his words out of his square, halve the roll to his entry and break the seal. Fill both sample words, run a pass and read its forecast.
+\item Run Grover's machine at its best, then with twice too many turns, and watch the lean pass upright.
+\item Press Hint on a fresh lab, then choose a wrong framework for sample A and press it again: the second hint names the wrong entry in red.
+\item Light the lintel, press Hint to see that the keypad stage offers nothing, and enter the keypad code.
+\item Print one props set, check that pages 6 to 8 fit your envelope, and set page 9 apart.
+\end{checklist}
+
+\subsection{Setting up the room}
+
+\begin{checklist}
+\item One screen the whole crew can see. The game keeps its state on the device it runs on, so a team plays on one device. No network is needed.
+\item Open marble-gate.html in a current desktop browser and leave it on the dispatch screen.
+\item Turn off sleep and screen savers for the session.
+\item Lay out pencils, scrap paper and one props set per team, with pages 6 to 8 sealed in an envelope and page 9 kept by you.
+\item Open the inspector build on your own device for reference, and freeze its clock.
+\item Load the crew briefing deck on the crew's screen.
+\end{checklist}
+
+\subsection{The 3D scenes}\label{sec:3d}
+
+The dispatch, the laboratory, the hall of signs and the ending are drawn live in 3D when the browser has WebGL~2, which every current desktop browser does. Beside the dispatch, the night side of Earth is seen from orbit, built from real imagery: almost every city is dark, the first dawn lights the far horizon, and a single signal pulses from the ruined city at the tip of the Malay Peninsula as the scout ship comes in. In the laboratory the four capsules stand on a bench beside the marble doorway, under a shaft of daylight, with the gold quantum processor behind them. Players can drag a capsule to turn its molecule, click a capsule to select its sample, click the selected one to look closer, and press Esc to step back. This is for looking only and changes nothing in the puzzles. When the dials catch, the camera moves into the opening doorway, and the hall's view carries the same move on through it: down six marble steps into the hall, a look at wall A and at wall B, then a rest where every piece can be seen (figure~\ref{fig:hall3d}). The way in plays once and lasts about eleven seconds; Skip or Esc ends it, and the desk's Replay the way in starts it again. Each piece carries a scanner tab with its name, its material and a count. Tapping a piece or its tab moves in for a close look, with the scanner's reading beside it; Full view scrolls to the same piece at full size below the view, and Back or Esc returns to the hall. The reading never says what a sign means. All the work happens below the view, where the pieces are laid out full size above the archive terminal. In the ending, the capsule of liquid metal rises out of a pool in the pillar and the scientist's hologram is projected beside it, drawn deliberately rough and glitchy. The tray buttons show each capsule as a still rendered from the same scene.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig/orbit3d.jpg}\par\vspace{2mm}
+\includegraphics[width=\textwidth]{fig/lab3d.jpg}\par\vspace{2mm}
+\includegraphics[width=\textwidth]{fig/ending3d.jpg}
+\caption{Three of the 3D scenes: Earth from orbit beside the dispatch, with the signal and the scout ship; the laboratory, with the four capsules, the gold quantum processor and the marble doorway; and the ending, with the capsule of liquid metal and the scientist's hologram.}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig/hall3d.jpg}\par\vspace{2mm}
+\includegraphics[width=0.62\textwidth]{fig/hall_close.jpg}
+\caption{The hall of signs in 3D. Above, the resting view after the way in, with a scanner tab on each piece. Below, a close look at wall A with the scanner's reading, Full view and Back to the hall.}\label{fig:hall3d}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering\includegraphics[width=0.74\textwidth]{fig/capsules.jpg}
+\caption{The tray buttons show each sample's capsule, amber until its certificate is filed and green afterwards.}
+\end{figure}
+
+\begin{checklist}
+\item Rehearse on the machine you will use. Integrated graphics are enough; the scenes lower their resolution by themselves if frames run slow, and they pause when scrolled out of view.
+\item On a display at least 1,280 pixels wide the laboratory's text sits beside the picture, and in a smaller window it sits above it. Both layouts are intended.
+\item Where WebGL~2 is not available, as in some app previews and on locked-down machines, or with the address ending \texttt{?no3d}, the game plays films of the same scenes instead: in the hall, a film of the way in, then a still of each close look under the same scanner tabs. Everything else works the same, apart from turning the molecules.
+\item The dispatch screen ends with a build line: \emph{Edition 3.1 with live 3D art, build of 19 December 2026}. If it is missing, an older copy of the file is open. In the inspector, the state list on the desk says whether the art is running live or as films.
+\item With reduced motion turned on in the operating system, the scenes show a still frame.
+\end{checklist}
+
+\subsection{Briefing the crew}\label{sec:briefing}
+
+The crew briefing deck takes about five minutes. It tells the story and explains each control without giving answers. Read the dispatch aloud and give each pair a survey sheet; pairs may share what is on them. Explain nothing about the services, lamps or archive beyond the deck.
+
+\begin{rulebox}
+\textbf{Decide before the event} whether teams may use phones or dictionaries, and tell every team the same rule at the briefing. The walls' words must be keyed in Greek, with only the hall hints to help, and the lintel's word translated with no help at all, so a team with no Greek and no dictionary can stall at the archive or at the keypad.
+\end{rulebox}
+
+\subsection{Between teams}
+
+Press \textbf{Pause}, then \textbf{Reset for a new team}, and press it again to confirm. Use this button rather than clearing the browser's storage: the open page writes its state back when it closes, so the last team's progress would return. Replace the props set and reseal the envelope.
+
+\subsection{Credits}
+
+The Earth and Moon imagery is from Solar System Scope (CC BY 4.0), based on NASA imagery. The hologram's head is adapted from \emph{Infinite, 3D Head Scan} by Lee Perry-Smith (CC BY 3.0). The scenes are drawn with three.js (MIT licence). The handwriting on the night log and the conservator's notebook is set in Caveat, and the red warnings in GFS Neohellenic from the Greek Font Society, both under the SIL Open Font Licence.
+
+\clearpage
+% ---------------------------------------------------------------- 3
+
+\section{Running the mission}
+
+\subsection{Room I: the laboratory}
+
+The laboratory holds four capsules, one molecule in each and one capsule for each pair: A, harbour filters; B, grid reserve; C, rooftop farms; D, barrier ring. The code that opens the marble doorway is hidden in them. One certification bench serves all four, and the doorway's shelf holds one certificate per sample.
+
+\begin{minipage}[t]{0.55\textwidth}
+\vspace{0pt}
+The work usually runs in this order, though pairs move at different speeds.
+\begin{enumerate}
+\item \textbf{Read the scan.} Choose the framework by outline and site count, and mark the six numbered couplings: an unbroken stroke is intact, a dashed stroke is weakened.
+\item \textbf{Run the classical optimiser} several times. Each run lands somewhere different.
+\item \textbf{Open the quantum estimator} with the six lamps. One code opens it for every sample.
+\item \textbf{Prepare each sample's start state} with a trial energy: the average of its optimiser runs.
+\item \textbf{Run the estimator} with more and more phase qubits until the difference from the approved energy stops changing, and file that reading.
+\item \textbf{Set the four dials} and pull the lever.
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.4\textwidth}
+\vspace{0pt}
+\centering\includegraphics[width=\linewidth]{fig/survey.jpg}
+\captionof{figure}{Survey A. Couplings 4 and 6 are dashed, so they are weakened.}
+\end{minipage}
+
+\subsubsection{The six lamps}
+
+Each survey carries one line of a verse, so each pair holds one line.
+
+\begin{tsf}
+\begin{tabularx}{\textwidth}{P{14mm}L}
+\toprule\hrow
+\textbf{Survey} & \textbf{Verse line}\\
+\midrule
+A & \rmfamily\itshape Where a bond holds, a lamp burns. Where it yields, the lamp sleeps.\\
+B & \rmfamily\itshape Read the lamps as the survey numbers them, the first on the left.\\
+C & \rmfamily\itshape Each row of lamps is a number counted in twos. Add the four as twos are added, carrying whenever two lamps meet.\\
+D & \rmfamily\itshape The estimator's door has room for six lamps, counted from the right. Whatever climbs past the sixth falls into the sea.\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+Read together, the verse says: write each sample's couplings as six binary digits, 1 for intact and 0 for weakened, coupling 1 on the left; add the four numbers in binary; keep the last six digits.
+
+\begin{minipage}[t]{0.62\textwidth}
+\vspace{0pt}
+\begin{tsf}
+\begin{tabularx}{\linewidth}{P{14mm}P{30mm}LR{12mm}}
+\toprule\hrow
+\textbf{Sample} & \textbf{Couplings 1 to 6} & \textbf{Bond row} & \textbf{Value}\\
+\midrule
+A & I I I W I W & 111010 & 58\\
+B & W I I W W W & 011000 & 24\\
+C & I W I I I I & 101111 & 47\\
+D & W W I W W W & 001000 & 8\\
+\midrule
+Sum & & 10001001 & 137\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+\vspace{0.8em}
+\begin{rulebox}
+\textbf{Lamp code: 001001}, lamps 3 and 6 lit. The likely wrong guesses are the first six digits (100010) and rows written right to left. Each wrong try adds 15 seconds. Once open, the estimator stays open for every sample.
+\end{rulebox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.33\textwidth}
+\vspace{0pt}
+\centering\includegraphics[width=0.8\linewidth]{fig/bench_gate.jpg}
+\captionof{figure}{The bench in the inspector, with the lamp code shown beside the six lamps.}
+\end{minipage}
+
+\subsubsection{State preparation}
+
+The estimator builds each sample's start state around a trial energy. The preparation accepts an energy within 0.3 GU of the average of that sample's optimiser runs. Each sample's runs come in a fixed order, so every team sees the same sequence.
+
+\begin{tsf}\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{P{11mm}LR{15mm}R{15mm}R{14mm}P{26mm}}
+\toprule\hrow
+\textbf{Sample} & \textbf{Runs 1 to 5, GU} & \textbf{Mean of 3} & \textbf{Mean of 4} & \textbf{Average} & \textbf{Accepted}\\
+\midrule
+A & −288.4, −290.2, −286.2, −286.3, −286.5 & −288.27 & −287.78 & −287.7 & −288.0 to −287.4\\
+B & −280.4, −279.3, −283.5, −283.6, −280.3 & −281.07 & −281.70 & −281.6 & −281.9 to −281.3\\
+C & −291.9, −288.3, −290.7, −287.1, −288.7 & −290.30 & −289.50 & −289.4 & −289.7 to −289.1\\
+D & −286.8, −285.5, −282.9, −282.4, −282.7 & −285.07 & −284.40 & −284.2 & −284.5 to −283.9\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+The mean of the first one to three runs is always refused; the mean of the first four or more runs is always accepted. A refused try adds 15 seconds. The night log's Friday entry is the only nudge before the hints: \emph{the preparation turned down −49.6, then −50.0. It took −49.8 after six runs.}
+
+\textbf{Why it is built this way.} Phase estimation needs a start state close to the state being measured, and a classical method usually supplies it. Here the optimiser's single runs scatter too widely, and their average is close enough.
+
+\subsubsection{The dials}
+
+Each dial is the distance between the filed certificate and the approved energy, ignoring which way it moved, rounded to one significant figure. The night log teaches the rule with three worked examples.
+
+\begin{tsf}\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{P{7mm}P{19mm}P{20mm}R{24mm}R{24mm}R{17mm}R{8mm}R{10mm}L}
+\toprule\hrow
+& \textbf{Framework} & \textbf{Couplings} & \textbf{Approved, GU} & \textbf{Floor, GU} & \textbf{Drift, GU} & \textbf{Dial} & \textbf{Qubits} & \\
+\midrule
+A & Aqua lattice & I I I W I W & −290.51916068 & −290.51913068 & 0.00003000 & \textbf{3} & 25 & \\
+B & Grid ribbon & W I I W W W & −283.91184314 & −283.91183614 & 0.00000700 & \textbf{7} & 29 & \\
+C & Harvest fan & I W I I I I & −292.26016723 & −292.26014723 & 0.00002000 & \textbf{2} & 26 & \\
+D & Barrier crown & W W I W W W & −287.14804948 & −287.14804448 & 0.00000500 & \textbf{5} & 28 & \\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+\textbf{Code 3725}, set in tray order. \emph{Floor} is the sample's true lowest energy; \emph{Qubits} is the smallest count from which the most frequent reading gives the right dial at every higher count. Players are never told either.
+
+\begin{minipage}[t]{0.62\textwidth}
+\vspace{0pt}
+\begin{rulebox}
+\textbf{The lock checks the evidence.} A dial catches only when its digit is right and the certificate on the shelf for that sample
+\begin{itemize}[leftmargin=1.2em]
+\item came from the estimator, not the optimiser;
+\item was made on the right framework;
+\item used at least the sample's qubits from the table above;
+\item gives that digit by itself.
+\end{itemize}
+So optimiser certificates never hold a dial, and nor does sample B's false 8. The lever moves only once all four samples have a certificate. The lock reports how many dials caught, never which. A wrong pull adds 15 seconds.
+\end{rulebox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.33\textwidth}
+\vspace{0pt}
+\centering\includegraphics[width=0.85\linewidth]{fig/lock.jpg}
+\captionof{figure}{The marble doorway's lock with two optimiser certificates on its shelf. Neither can hold a dial.}
+\end{minipage}
+
+\subsubsection{Estimator readings by qubit count}
+
+Readings are 1024 ÷ 2\textsuperscript{qubits} GU apart. The table gives the most frequent reading from the prepared state as the screen shows it, with the dial a team would work out from that reading in brackets.
+
+\begin{tsf}\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{R{9mm}R{17mm}LLLLR{9mm}}
+\toprule\hrow
+\textbf{Qubits} & \textbf{Spacing, GU} & \textbf{A} & \textbf{B} & \textbf{C} & \textbf{D} & \textbf{Cost}\\
+\midrule
+20 & 0.00098 & −290.51953 (4) & −283.91211 (3) & −292.25977 (4) & −287.14844 (4) & free\\
+24 & 0.000061 & −290.519104 (6) & −283.911865 (2) & −292.260132 (4) & −287.148071 (2) & free\\
+25 & 0.000031 & −290.519135 (\textbf{3}) & −283.911835 (8) & −292.260162 (5) & −287.148041 (8) & free\\
+26 & 0.000015 & −290.519135 (\textbf{3}) & −283.911835 (8) & −292.260147 (\textbf{2}) & −287.148041 (8) & 1 s\\
+27 & 0.0000076 & −290.5191269 (\textbf{3}) & −283.9118347 (8) & −292.2601471 (\textbf{2}) & −287.1480408 (9) & 2 s\\
+28 & 0.0000038 & −290.5191307 (\textbf{3}) & −283.9118347 (8) & −292.2601471 (\textbf{2}) & −287.1480446 (\textbf{5}) & 4 s\\
+29 & 0.0000019 & −290.5191307 (\textbf{3}) & −283.9118366 (\textbf{7}) & −292.2601471 (\textbf{2}) & −287.1480446 (\textbf{5}) & 8 s\\
+32 & 0.00000024 & −290.51913071 (\textbf{3}) & −283.91183615 (\textbf{7}) & −292.26014733 (\textbf{2}) & −287.14804459 (\textbf{5}) & 64 s\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+Below each sample's threshold, the spacing between readings is larger than the drift, so the apparent difference jumps about as qubits are added. Sample B reads a steady but wrong 8 from 25 to 28 qubits, which is why the rule is to keep adding qubits until the digit stops changing. The close-up on screen shades one reading's width: while the approved line sits inside that band, the reading cannot tell the two energies apart.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=0.92\textwidth,height=7.4cm,xmin=15.5,xmax=34.5,ymin=1e-6,ymax=1e-2,
+  xtick={16,18,...,34},xticklabel={\pgfmathprintnumber[assume math mode=true]{\tick}},
+  ytick={1e-6,1e-5,1e-4,1e-3,1e-2},yticklabels={0.000001,0.00001,0.0001,0.001,0.01},
+  xlabel={Phase qubits},ylabel={Gap from the approved energy, GU},
+  tick label style={font=\sffamily\small},label style={font=\sffamily\small},
+  grid=major,grid style={black!12},axis line style={black!70},tick style={black!70},
+  legend style={font=\sffamily\small,draw=black!35,at={(0.98,0.97)},anchor=north east},legend cell align=left]
+\addplot[black,thick,mark=*,mark size=1.5pt] coordinates {(16,0.003161)(17,0.003561)(18,0.0003393)(19,0.0003393)(20,0.0003693)(21,0.0001207)(22,0.0001207)(23,0.00000932)(24,0.00005668)(25,0.00002568)(26,0.00002568)(27,0.00003378)(28,0.00002998)(29,0.00002998)(30,0.00002997)(31,0.00002997)(32,0.00002997)(33,0.00002997)(34,0.00003003)};
+\addplot[black,thick,dashed,mark=square*,mark size=1.4pt,mark options={solid}] coordinates {(16,0.005843)(17,0.002257)(18,0.001643)(19,0.0002569)(20,0.0002669)(21,0.0002231)(22,0.00002686)(23,0.00002686)(24,0.00002186)(25,0.00000814)(26,0.00000814)(27,0.00000844)(28,0.00000844)(29,0.00000654)(30,0.00000747)(31,0.00000699)(32,0.00000699)(33,0.00000699)(34,0.000006993)};
+\addplot[black!65,thick,mark=triangle*,mark size=1.8pt] coordinates {(16,0.005833)(17,0.002367)(18,0.001533)(19,0.0003672)(20,0.0003972)(21,0.00008277)(22,0.00008277)(23,0.00003723)(24,0.00003523)(25,0.00000523)(26,0.00002023)(27,0.00002013)(28,0.00002013)(29,0.00002013)(30,0.00002014)(31,0.00002014)(32,0.0000199)(33,0.00002002)(34,0.00002002)};
+\addplot[black!65,thick,dotted,mark=diamond*,mark size=1.9pt,mark options={solid}] coordinates {(16,0.007049)(17,0.0003505)(18,0.0003505)(19,0.0003505)(20,0.0003905)(21,0.00009948)(22,0.00009948)(23,0.00002052)(24,0.00002152)(25,0.00000848)(26,0.00000848)(27,0.00000868)(28,0.00000488)(29,0.00000488)(30,0.00000489)(31,0.00000489)(32,0.00000489)(33,0.00000501)(34,0.000005013)};
+\legend{Sample A,Sample B,Sample C,Sample D}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{The gap between the most frequent reading and the approved energy, by phase qubit count. Each line flattens at its drift once the register is fine enough: A at 0.00003, C at 0.00002, B at 0.000007 and D at 0.000005 GU.}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering\includegraphics[width=0.86\textwidth]{fig/estimator25.jpg}
+\caption{Sample A at 25 qubits. The selected reading, −290.519135 GU, came up in 949 of 1,000 readings. The approved line sits just outside the shaded band, and the difference of 0.0000257 GU gives the dial 3.}
+\end{figure}
+
+\needspace{8\baselineskip}
+\subsection{Room II: the hall of signs}
+
+When the marble doorway opens, hand over the envelope with pages 6 to 8. The view walks the crew into the hall (section~\ref{sec:3d}), which holds two carved walls, two plaster copies, the conservator's notebook, a page from an engineering manual and the city archive's terminal. The hall's introduction gives its goal and the reason for it: the inner door is locked by a word carved in the same signs, and two of its signs, a torch and an eye, are on neither wall, only on the plaster copies, whose words no one can read. The maker's record sets the hall's carved words beside their letters, and it lies in the city archive. The archive lost its index when the city fell, and its last keeper locked Grover's machine. The terminal tells the rest as a story in four steps, each one opening the next.
+
+\begin{tsf}
+\begin{tabularx}{\textwidth}{P{30mm}LP{40mm}}
+\toprule\hrow
+\textbf{Step} & \textbf{What the screen shows, and what it asks} & \textbf{Answer}\\
+\midrule
+1. The walls' riddles & The terminal sleeps. One line asks the crew to name what the two walls name, one letter for each sign. & \gk{ΗΛΙΟΣ}, \gk{ΥΔΩΡ}\\
+2. The search machine & It wakes with two ways to search: a record-by-record pass, and Grover's machine, locked. A page from the keeper's notebook says how to open it. & A pass reports 2\textsuperscript{40} records\\
+3. The keeper's seal & His seven words crossed out of his square of letters leave his name; the keepers' roll gives his seal. & \gk{ΔΙΟΔΩΡΟΣ}, entry 289, seal 3436\\
+4. Grover's machine & It asks for two sample words, sign by sign, never named as the plaster copies, then a register and a number of turns. & torch, waves, hook; fork, eye, spindle, eye; 40 qubits, about 823,549 turns\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+The notebook lists no words for the copies, so only the maker's record gives \gk{ΠΥΡ} and \gk{ΓΑΙΑ}, and with them the letters for the torch and the eye.
+
+\subsubsection{Step 1: the walls' riddles wake the terminal}
+
+The terminal's screen asks: \emph{To open the archive, name what the two walls name.} Wall A's riddle gives the sun and wall B's gives water, and the crew needs each word in Greek, one letter under each sign. \textbf{Give the terminal both words} (or Enter) wakes it only when both words are right; otherwise the screen stays dark and says which word it does not know, at no cost. Nothing else in the archive can be used until then, and the keeper's Greek letters stay hidden.
+
+\textbf{Typing the words.} Letters can be typed directly, from a Greek keyboard, or as LaTeX names followed by a space: \texttt{\textbackslash Sigma} becomes \gk{Σ}, and \texttt{/Sigma} works too. Lowercase and accented letters count, and so do Latin capitals drawn like Greek ones, such as H for eta, so the LaTeX habit of typing \texttt{H\textbackslash Lambda IO\textbackslash Sigma} gives \gk{ΗΛΙΟΣ}. As the crew types, each letter appears under its sign. A Latin spelling such as HELIOS does not match. Once awake, the terminal keeps the two words in a strip above the search machine.
+
+\textbf{What the hall does not say.} Nothing in the hall says that a copy is mirrored or that the letters are Greek. The hints lead there: the second hint on the wall words tells of Apollo's temple at Delphi and two of its sayings in ancient Greek, and the later hints on the sample words bring in a mirror.
+
+\subsubsection{Step 2: the search machine wakes}
+
+The terminal says: \emph{The terminal takes the walls' words, and the city archive's search machine wakes. Its index, the catalogue that said which shelf holds each record, was lost when the city fell, and the records lie in no order, so the maker's record cannot be looked up. The machine has two ways to find it: read the archive record by record, or ask every shelf at once with Grover's machine.} Below that, a scroll of the archive rises from the trestle in 3D and unrolls; the terminal's scanner then reads it one record at a time, striking out each as \emph{Does not fit}, with a count of records read that never reaches the maker's record; \emph{Pause the scroll} holds it and \emph{Play the scroll} lets it go on. It shows what a record-by-record search means, costs nothing and never gives the archive's size. Without 3D the page draws the same scroll. Grover's machine shows a padlock, \emph{Locked by the archive's last keeper.}, and a button, \textbf{Try to open Grover's machine}. Nothing about the seal shows until the crew presses it; if a crew never tries the locked machine, the first hint for that step tells it to.
+
+\textbf{The record-by-record pass.} \textbf{Start a pass} adds 30 seconds and checks 300 million records one at a time. It then shows a forecast: 1,099,511,627,776 records on the shelves, ten million checked per second, 15 hours 16 minutes expected to find the record, the mission time left, and the chance of finding it before the window closes (0.65\% with 12 minutes left). A pass reaches the record by luck about 0.03\% of the time, and the game honours that. Grover's machine needs the size the pass reports before it can run, so a pass can come at any time after the terminal wakes.
+
+\subsubsection{Step 3: the keeper's seal}
+
+When the crew tries the locked machine, the padlock rattles and the keeper's lock box opens below it: a bronze box whose two doors slide apart, joined to Grover's machine by a bronze rail and headed \emph{Part of Grover's machine}, so the crew sees it as the machine's lock and not part of the search above. The panel now says: \emph{Locked by the archive's last keeper. Trying it opened his lock box below: his notebook page and the three steps to his seal are inside.} Hand over page 9 now. Inside the box, below the keeper's notebook page, each step has its own block: \emph{Step 1 of 3, Find his name} (the word search), \emph{Step 2 of 3, Find his name in the keepers' roll} (the roll) and \emph{Step 3 of 3, Enter his seal}, each ending with a line that passes its answer to the next step.
+
+The keeper's notebook page tells the crew what to do, in his handwriting:
+
+\begin{quote}\itshape
+I have locked Grover's machine. If the Engineered ever reach this hall, they must not find in a minute what they have hunted for years. It opens only to my seal, a number of four digits. Every keeper of this archive is written in the keepers' roll, a thousand names in the order of our alphabet, each beside his seal. The roll has no index. I have hidden my name in my square of letters, among seven words of mine, which I wrote in the signs carved on our walls. Turn them into letters and find each one in the square: it runs in a straight line, across, down or slantwise, forwards or backwards. Cross out every letter of my seven words; where two words cross, they share a letter. The letters that belong to no word are left over, and read row by row, as a page is read, they spell my name. Whoever can read our walls can read this.
+\end{quote}
+
+\textbf{His square of letters.} The keeper's seven words are written in the walls' signs, so the crew spells them with its own wall words. Each word lies once in the 6 by 6 square, in any of eight directions, and tapping a letter crosses it out. Two pairs of words cross and share a letter, the omicron in row 2, place 3 and the eta in row 6, place 3, which is crossed out once; the help under the square says so. ``Left over'' means the letters that belong to none of the seven words. Beneath the square the screen shows them, read row by row, and counts them: \emph{When all seven of his words are crossed out, eight letters are left over, and they spell his name.} If fewer than eight remain, it says that a letter belonging to none of his words has been crossed out.
+
+\begin{tsf}
+\begin{tabularx}{\textwidth}{LP{24mm}L}
+\toprule\hrow
+\textbf{Signs on the screen} & \textbf{Word} & \textbf{Meaning, for your reference}\\
+\midrule
+stair, trident, pediment, wheel, lyre & \gk{ΔΗΛΟΣ} & clear to see; also the island of Delos\\
+waves, spindle, wheel, lyre & \gk{ΥΙΟΣ} & son\\
+lyre, vessel, hook, wheel, lyre & \gk{ΣΩΡΟΣ} & heap\\
+trident, hook, vessel, lyre & \gk{ΗΡΩΣ} & hero\\
+wheel, stair, wheel, lyre & \gk{ΟΔΟΣ} & road\\
+vessel, spindle, stair, trident & \gk{ΩΙΔΗ} & song\\
+wheel, pediment, wheel, lyre & \gk{ΟΛΟΣ} & whole\\
+\midrule
+The letters left over & \gk{ΔΙΟΔΩΡΟΣ} & Diodoros, the keeper\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+\textbf{The keepers' roll.} The roll lists a thousand keepers in the order of the Greek alphabet, each beside his four-digit seal, with no index. The roll is drawn as a drawer of 1,000 hanging folders, each tabbed with its entry number. The crew scrolls the drawer and clicks a closed folder to open it, or types an entry number and opens it; either costs 5 seconds of mission time a look, and an opened folder stays open, showing the name and seal. Clicking an open folder again costs nothing. A bar under the drawer marks every entry opened and the part of the roll in view; clicking the bar moves the drawer there for free. Read from the top, the keeper at entry 289 would cost about 24 minutes; opening the middle of what is left each time finds any name in at most ten looks. A strip marks every entry opened, and the list keeps them in the order of the roll. The entry before the keeper, \gk{ΔΙΟΔΟΤΟΣ}, differs from his name only where omicron meets omega, and the alphabet's order is shown on screen and on page 9.
+
+\begin{tsf}
+\begin{tabularx}{\textwidth}{R{14mm}LR{14mm}R{14mm}LR{14mm}}
+\toprule\hrow
+\textbf{Entry} & \textbf{Name} & \textbf{Seal} & \textbf{Entry} & \textbf{Name} & \textbf{Seal}\\
+\midrule
+500 & \gk{ΙΠΠΟΚΛΗΣ} & 4770 & 296 & \gk{ΔΙΟΛΟΧΟΣ} & 9552\\
+250 & \gk{ΔΑΜΟΚΡΙΤΟΣ} & 4590 & 288 & \gk{ΔΙΟΔΟΤΟΣ} & 1530\\
+375 & \gk{ΖΗΝΟΔΗΜΟΣ} & 7888 & 292 & \gk{ΔΙΟΚΛΗΣ} & 9562\\
+312 & \gk{ΕΠΙΔΟΤΟΣ} & 9785 & 290 & \gk{ΔΙΟΘΕΟΣ} & 5734\\
+281 & \gk{ΔΗΜΟΦΙΛΟΣ} & 3115 & \textbf{289} & \textbf{\gk{ΔΙΟΔΩΡΟΣ}} & \textbf{3436}\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+\vspace{0.3em}{\sffamily\footnotesize Halving from the full roll, in the order of the looks: down the left column, then the right.}
+
+\textbf{The seal.} \textbf{3436} breaks the seal: \emph{The seal gives way, and Grover's machine wakes.} A wrong seal adds 10 seconds and says \emph{Wrong seal. Grover's machine stays locked.} The hints lead from spelling the words in letters, through boustrophedon, to crossing out every word; then from the order of the roll, through the game of Yes and No in \emph{A Christmas Carol}, to opening the middle of what is left.
+
+\begin{figure}[!tbp]
+\centering\includegraphics[height=0.8\textheight,width=\textwidth,keepaspectratio]{fig/seal.jpg}
+\caption{The keeper's lock box in the inspector, open below Grover's machine: his notebook page, then its three steps. Step 1, his seven words crossed out of his square of letters, the letters left over spelling \gk{ΔΙΟΔΩΡΟΣ}; step 2, the roll's drawer of folders, halved down to entry 289; step 3, the seal. The answer badge gives the keeper, his entry and his seal.}
+\end{figure}
+
+\subsubsection{Step 4: Grover's machine}
+
+Once open, Grover's machine explains what it needs: \emph{Grover's machine finds the one record whose words fit every condition you give it. The walls' two words are in. To single out the maker's record, give it two sample words more, of three signs and four, sign by sign: words that record must hold, the ones that carry the torch and the eye. Where you cannot read a sign, the machine reads its letter from the record it finds.} It never names the plaster copies: the crew must see that sample word 1, of three signs, and sample word 2, of four, are copies C and D, and that copy C is a mirror image. The run waits until both sample words are filled.
+
+\begin{tsf}
+\begin{tabularx}{\textwidth}{P{30mm}P{34mm}L}
+\toprule\hrow
+\textbf{Sample word} & \textbf{Answer} & \textbf{Where players find it}\\
+\midrule
+1, three signs & torch, waves, hook & Copy C is a mirror image of the stone: its hook and waves face the other way from wall B's. Read from the right with its signs turned back, it gets \gk{?ΥΡ}, ending as the second word ends.\\
+2, four signs & fork, eye, spindle, eye & Copy D itself. The terminal notes the repeated letter.\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+\textbf{Choosing the signs.} Tapping a place opens the fourteen signs seen in the hall: the twelve the walls and copies use, plus copy C's flipped hook and flipped waves. Under each chosen sign the terminal shows the letter the crew's own wall words give it, or a question mark. Copy C entered as it looks gets three question marks; read from the right with its signs turned back, it gets \gk{?ΥΡ}, which confirms the reading. When sample word 2 is full, the terminal notes its repeated eye: \emph{Good! A repeated letter. This makes the search size a bit smaller!}
+
+\begin{figure}[!htb]
+\centering\includegraphics[width=0.86\textwidth]{fig/archive.jpg}
+\caption{The terminal in the inspector, awake, with the keeper's seal broken, both sample words filled and the best search set. The run adds 97 seconds.}
+\end{figure}
+
+\textbf{Register and turns.} The team sets two numbers: register qubits and turns. Each turn leans the register towards the records that fit, always by the same small angle. After k turns the chance of reading a fitting record is sin\textsuperscript{2}((2k + 1)θ), where sin θ = 1/√N for one record among N.
+
+\begin{minipage}[t]{0.5\textwidth}
+\vspace{0pt}
+\begin{tsf}
+\begin{tabularx}{\linewidth}{>{\RaggedLeft\arraybackslash}XR{12mm}R{15mm}R{16mm}}
+\toprule\hrow
+\textbf{Turns} & \textbf{Lean} & \textbf{Chance} & \textbf{Mission time}\\
+\midrule
+100,000 & 10.9° & 3.59\% & 25 s\\
+200,000 & 21.9° & 13.86\% & 35 s\\
+500,000 & 54.6° & 66.51\% & 65 s\\
+\textbf{823,549} & \textbf{90.0°} & \textbf{about 100\%} & \textbf{97 s}\\
+1,000,000 & 109.3° & 89.09\% & 115 s\\
+1,647,099 & 180.0° & about 0\% & 3 min\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+\vspace{0.4em}{\sffamily\footnotesize All with 40 register qubits and both sample words right.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\textwidth}
+\vspace{0pt}
+\textbf{Register.} 2\textsuperscript{40} = 1,099,511,627,776, so the register needs 40 qubits. Fewer than 40 cannot reach the record's shelf, so the record is never marked and there is no phase to amplify: the lean stays at zero however many turns run, as the manual page warns. With 41 qubits, 823,549 turns give 80\%; with 42, 50\%.
+
+\textbf{Cost.} 15 seconds a run plus 0.1 ms a turn.
+
+\textbf{Finding the count.} Teams can work out (π/4)√N ≈ 823,549, using √(2\textsuperscript{40}) = 1,048,576, or run a short search, read the lean and scale it up to 90°.
+\end{minipage}
+
+\subsubsection{Wrong sample words}
+
+A wrong sample word, like a register under 40 qubits, leaves nothing to amplify. The lean stays at zero, and the terminal returns an ordinary record, such as a ferry timetable, whose \emph{words do not fit your conditions}. Copy C entered as it looks is the likeliest wrong sample word. A search with both sample words right can still miss if the turns are far from the best count; the chance column above says how often. (The engine can still leave a condition out, as the inspector's runs do; the record found then may be \emph{a later copy without the maker's mark}.)
+
+\subsubsection{The record}
+
+The terminal reports \emph{The maker's record: a bilingual inscription in his hand, with his mark. It sets the hall's four carved words beside their letters, the torch and the eye among them. With it, the word on the inner door can be read.} The record unlocks the inner door and gives the shelf address in binary and four words with no translation: A \gk{ΗΛΙΟΣ}, B \gk{ΥΔΩΡ}, C \gk{ΠΥΡ} (marked \emph{read from the right}) and D \gk{ΓΑΙΑ}. For your reference they mean sun, water, fire and earth; the crew never needs the meanings to build its alphabet.
+
+\begin{figure}[!htb]
+\begin{minipage}[t]{0.5\textwidth}\vspace{0pt}\centering
+\includegraphics[width=\linewidth]{fig/grover_best_crop.jpg}
+\captionof{figure}{The best run: 40 register qubits and 823,549 turns lean the register a quarter circle, for a chance of about 100\%.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.44\textwidth}\vspace{0pt}\centering
+\includegraphics[width=\linewidth]{fig/record.jpg}
+\captionof{figure}{The maker's record, as the crew takes it to the inner door.}
+\end{minipage}
+\end{figure}
+
+\subsection{Room III: the inner door}
+
+The door's introduction points back to the search: \emph{Five signs are cut into the lintel above the door, the torch and the eye among them. Beside it hangs a bronze panel with twelve keys. Give every sign the letter the walls and the maker's record taught you, and the lintel will show the word that opens the door.} It never says what the word means. The crew builds its own alphabet by laying each word of the record under its wall or copy, one letter under each sign, with copy C read from the right and its flipped signs turned back the right way round. Its own wall words already gave nine signs their letters; the record adds the torch, the fork and the eye. Only the four different signs on the lintel matter.
+
+\begin{tsf}
+\begin{tabularx}{\textwidth}{LLLL}
+\toprule\hrow
+\textbf{Alphabet} & \textbf{Lintel} & \textbf{Translation, unaided} & \textbf{Keypad}\\
+\midrule
+Eye \gk{Α}, lyre \gk{Σ}, torch \gk{Π}, spindle \gk{Ι} & \gk{ΑΣΠΙΣ} & SHIELD (aspis, the round shield) & 744353\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+The keypad uses the old telephone letters: S 7, H 4, I 4, E 3, L 5, D 3. The panel stays dead until the lintel glows, which is normal; in the inspector it is always live. A wrong code adds 15 seconds. Watch for copy C read forwards: the torch then gets rho (\gk{Ρ}) instead of pi (\gk{Π}), and the lintel stays dark.
+
+\textbf{The translation is the crew's own.} By now the crew has typed Greek at the archive, but no player text gives the lintel's meaning, and the Hint button here says there are no hints and adds no time. The crew must read \gk{ΑΣΠΙΣ} as a Greek word and work out that it is the round shield. Some teams will try ASPIS (27747) or the word's other sense, asp (277); each is refused at 15 seconds a try. Section~\ref{sec:briefing} covers phones and dictionaries.
+
+\clearpage
+% ---------------------------------------------------------------- 4
+\section{Facilitation}
+
+\subsection{Hints}\label{sec:hints}
+
+Suggest the Hint button when a team has made no progress for about four minutes, except at the keypad. Each hint costs two minutes. The window names the step the team is on and shows only the hints for that step, so a hint is never spent on something already done. The step comes from what the screen already shows, such as a framework chosen, a trial energy accepted or a certificate filed, so the step itself never says whether an entry is right. In the laboratory the selected tray comes first.
+
+\textbf{Wrong entries come first.} Every hint checks the team's entries in the order of play: the four surveys, the lamps, the trial energies, the certificates and the dials in the laboratory; the two wall words, a letter crossed out of the keeper's square that belongs to none of his words, the keeper's seal, the two sample words, then the register and turns in the hall; the four lintel signs at the door. If one is wrong, the hint names the earliest wrong entry in red Greek-style capitals and gives a clue for it, instead of the next hint (figure~\ref{fig:hintwarn}). An empty box is never wrong, so a team that has entered nothing gets a plain hint. The register and turns count only once the team has changed them or run Grover's machine, and a sample whose filed certificate already holds its dial is left alone.
+
+\textbf{Nudges, never answers.} Each step has three hints: a change of mindset, then a story or a verse that carries the idea, then a sharper nudge. None gives a code, a word, a sign, a qubit count or a number of turns. A hint read for one survey is not repeated for the next; the team moves on to the next hint of the same kind. After the last hint for a step the button reads \emph{Check our entries}: it still costs two minutes and either names a wrong entry or says that nothing entered so far is wrong. The keypad has no hints.
+
+\textbf{Where you stand.} Three steps are long enough that a team can be stuck halfway: the keeper's square, the keepers' roll and the lintel. Once their three hints are read, the button reads \emph{Where do we stand?} instead, and each hint after that reports the team's progress within the step as it is at that moment, for two minutes each time. In the square it counts his seven words crossed out in full and in part, and names by their signs the words not yet touched; a letter crossed out that belongs to no word is warned about first, by row and place. In the roll it says which two opened entries his name lies between, how many entries are still in play, how many looks fell outside that part and taught nothing, and, for a team reading from the top, how few entries each look has set aside. At the lintel it counts the signs with a letter and names each sign still without one, with the rubbings where it stands. None of them gives a name, a seal or a letter.
+
+\begin{figure}[!htb]
+\centering\includegraphics[width=0.56\textwidth]{fig/hint_warning.jpg}
+\caption{One hint about the six lamps, then a red warning after the team set 100010, the first six digits of the sum. Each entry is stamped with the time left when it was taken.}\label{fig:hintwarn}
+\end{figure}
+
+The steps and their hints follow, in the order a team meets them, shown for sample A; the letter follows the tray. Both tables are written from the game's text by \texttt{hint\_tables.cjs}, beside this manual's source.
+
+\input{hint_rows.tex}
+
+The red warnings and their clues:
+
+\input{warn_rows.tex}
+
+\subsection{Time costs}
+
+\begin{tsf}
+\begin{tabularx}{\textwidth}{LL}
+\toprule\hrow
+\textbf{Action} & \textbf{Mission time}\\
+\midrule
+A hint & 2 minutes\\
+An optimiser run & 5 seconds\\
+Wrong lamps, or a refused trial energy & 15 seconds each\\
+An estimator run & Free below 26 qubits, then 1 second at 26, doubling with each qubit: 8 seconds at 29, 64 at 32, about 17 minutes at 36\\
+A classical pass & 30 seconds\\
+An entry opened in the keepers' roll & 5 seconds\\
+A wrong keeper's seal & 10 seconds\\
+A run of Grover's machine & 15 seconds plus 0.1 ms a turn\\
+A wrong pull of the lever, or a wrong keypad code & 15 seconds each\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+Every run that costs time says so in red before it starts, with the time it would leave; an estimator run below 26 qubits says it takes only a moment. Runs of two minutes or more ask first. Nothing is refused for lack of time. A run or a hint that would carry the clock past zero shows a framed red warning, \emph{Past the landing window}, and a run asks first. If the team goes ahead, the clock runs on as Overtime and the game carries on. The final report then adds a red \emph{Past the landing window} figure and lists every run or hint that went past zero, with its cost and the time left when it began (figure~\ref{fig:overtime}). Decide before the event whether a team may finish in overtime.
+
+\begin{figure}[!htb]
+\centering\includegraphics[width=0.5\textwidth]{fig/confirm_past.jpg}\par\vspace{3mm}
+\includegraphics[width=\textwidth]{fig/report_over.jpg}
+\caption{Above, the question before a run that would pass zero. Below, the final report after that run.}\label{fig:overtime}
+\end{figure}
+
+\needspace{20\baselineskip}
+\subsection{Where teams get stuck, and what to ask}\label{sec:stuck}
+
+Ask about what the team can already see. Never name a service, a trial energy, a qubit count or a number of turns.
+
+\begin{tsf}
+\begin{xltabular}{\textwidth}{P{25mm}P{50mm}L}
+\toprule\hrow
+\textbf{Moment} & \textbf{What you see} & \textbf{Ask, without telling}\\
+\midrule
+\endhead
+Lab, scans & Couplings set from the wrong numbers & Which line on the scan is coupling 4?\\
+Lab, lamps & Lamps set from the first six digits & Which end of the sum does the sea take?\\
+Lab, lamps & Rows written right to left & Which coupling does the survey number first?\\
+Lab, preparation & A single run typed as the trial energy & How many runs did Friday's crew use?\\
+Lab, estimator & A certificate filed at 8 to 20 qubits & Would that number move if you looked more finely?\\
+Lab, optimiser & A dial read from one optimiser run & Would the same run give the same answer twice?\\
+Lab, lock & Right digits, dials not catching & Can every certificate on the shelf show its digit?\\
+Hall & Wall words in Latin letters & How many signs does the wall have, and how many letters are in your word? What do the letters under the signs look like?\\
+Hall, sample words & No idea what the machine wants & Which words in the hall have three signs, and four?\\
+Hall, sample words & Sample word 1 gets only question marks & Do that word's signs face the same way as the walls'?\\
+Hall & Terminal still asleep & Which word does the screen say it does not know?\\
+Hall, square & Hunting the square for the signs themselves & What letters do the walls give these signs?\\
+Hall, roll & Entries opened from the top, one by one & What does the roll's order let you skip?\\
+Hall, roll & Lost between two neighbours & Which letter is the first where the two names part, and which comes first in the alphabet?\\
+Archive & The lean stays flat during a run & What does the manual page say about a record out of reach? And does every sample word hold?\\
+Archive & The chance rose, then fell & Where did the lean pass upright?\\
+Door & Torch given rho (\gk{Ρ}), lintel dark & Did you read every copy the same way round?\\
+Keypad & Lintel lit, the word not yet read & Nothing. This step has no hints, so say nothing about its language.\\
+Any step & A red warning in the hint window & Which entry does it name, and where does its clue send you?\\
+\bottomrule
+\end{xltabular}
+\end{tsf}
+
+\subsection{What the screen messages mean}
+
+\begin{tsf}
+\begin{xltabular}{\textwidth}{P{74mm}L}
+\toprule\hrow
+\textbf{Message} & \textbf{Meaning}\\
+\midrule
+\endhead
+\emph{The service cannot fit the \ldots\ onto a \ldots-site scan.} & The chosen framework has a different site count from the scan.\\
+\emph{Set all six couplings first.} & A coupling on this sample is still unset.\\
+\emph{The estimator is locked behind its six lamps.} & The lamp code has not been entered.\\
+\emph{The lamps flicker and go dark.} & Wrong lamp code.\\
+\emph{The estimator has no start state for this sample yet.} & This sample's trial energy has not been accepted.\\
+\emph{The preparation will not settle on that energy.} & The trial energy is more than 0.3 GU from the average.\\
+\emph{The lever will not move until a certificate for every sample is on the shelf.} & A sample has no certificate yet.\\
+\emph{2 of 4 dials catch.} & Two dials have the right digit and a sound certificate.\\
+\emph{The screen stays dark: it knows the word for wall A, but not the one for wall B.} & The terminal is asleep and one wall word is wrong. Nothing is charged.\\
+\emph{The terminal takes the walls' words, and the city archive's search machine wakes.} & Both wall words are right.\\
+\emph{Locked by the archive's last keeper.} & Grover's machine is still locked, and the crew has not tried it.\\
+\emph{Locked by the archive's last keeper. Trying it opened his lock box below: his notebook page and the three steps to his seal are inside.} & The crew tried the machine; the lock box is open below it.\\
+\emph{Type an entry number from 1 to 1,000.} & The entry box is empty or out of range. Nothing is charged.\\
+\emph{Wrong seal. Grover's machine stays locked.} & Wrong seal. It adds 10 seconds.\\
+\emph{The seal gives way, and Grover's machine wakes.} & The seal is broken.\\
+\emph{Fill every place of both sample words to complete the search.} & A sample word has an empty place.\\
+\emph{Grover's machine needs the archive's size, which only a record-by-record pass reports.} & Run a pass first.\\
+\emph{Wall A has 5 signs: key in one letter for each.} & A word has the wrong number of letters.\\
+\emph{Good! A repeated letter. This makes the search size a bit smaller!} & A sample word is full and repeats a sign: copy D.\\
+\emph{\ldots\ Its words do not fit your conditions.} & The search missed: a wrong sample word, or turns far from the best count.\\
+\emph{Two signs share a letter.} & The alphabet gives one letter to two signs.\\
+\emph{The panel stays dead until the lintel glows.} & The lintel is not lit yet.\\
+\emph{The bolts shudder and hold.} & Wrong keypad code.\\
+\emph{Past the landing window} & A run or hint would carry the clock past zero. It still goes ahead if the team agrees, and the final report notes it.\\
+\emph{Nothing you have entered so far is wrong, and there are no more hints for this step.} & A hint after the last one for a step found nothing wrong.\\
+\emph{There are no hints for this step.} & The Hint button at the keypad. Nothing is charged.\\
+\bottomrule
+\end{xltabular}
+\end{tsf}
+
+\subsection{When something goes wrong}
+
+\begin{tsf}
+\begin{tabularx}{\textwidth}{P{52mm}L}
+\toprule\hrow
+\textbf{Problem} & \textbf{What to do}\\
+\midrule
+The page must close mid-mission & Press Pause first, or the clock counts the time the page was closed. The page reopens still paused: press Pause, then Resume the mission.\\
+A trial energy is refused although it matches the average & Check the minus sign. The game accepts a true minus sign or a hyphen, and a decimal point or comma.\\
+A team filed the wrong certificate & File again. The newest certificate for a sample replaces the old one.\\
+The keypad does nothing & It stays dead until the lintel glows. In the inspector it is always live.\\
+A team cannot read the lintel's word & There is no hint by design. Apply your rule on phones and dictionaries the same way for every team.\\
+The clock passed zero & It shows Overtime and the game carries on. Runs and hints still work after a red warning, and the final report notes the overtime and what caused it. Apply your rule on finishing in overtime.\\
+The team wants to start again & Pause, then Reset for a new team.\\
+A new props set is needed & Print marble-gate-props.pdf, or use Print the player props on the inspector's desk.\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+\clearpage
+% ---------------------------------------------------------------- 5
+\section{The inspector build}\label{sec:inspector}
+
+Open marble-gate-inspector.html on your own device. Every room is open, and the director's desk on the right sets up any moment of the game. The inspector keeps its own saved state, separate from the player build.
+
+\begin{tsf}
+\begin{tabularx}{\textwidth}{P{40mm}L}
+\toprule\hrow
+\textbf{Desk section} & \textbf{What it does}\\
+\midrule
+Go to & Jumps to the dispatch, any laboratory sample, the hall, the inner door or the ending. Replay the way in walks into the hall again.\\
+View & Show answers beside every control, show plain scan descriptions, or freeze the clock.\\
+Set up a moment & Open the estimator, prepare every sample, fill this sample, file four certificates, open the doorway, fill the walls and samples (the walls' words, which wake the terminal, and both sample words), open the lock box, break the seal, return the record, light the lintel, fill the whole alphabet, enter the keypad code, or finish the mission.\\
+Run a service & Runs the optimiser or the estimator on the selected sample.\\
+Estimator qubits & Sets the selected sample's qubits to 8, 16, 24, 26, 28, 29, 30 or 32.\\
+Run an archive search & A record-by-record pass (it wakes the terminal first), and runs of Grover's machine: the best run, 1,000,000 turns, twice too many turns, 39 qubits, and sample word 1 as the plaster shows it. A run from the desk wakes the terminal and breaks the seal first.\\
+Notes for this room & Facilitator notes for the room in view.\\
+State & The team's progress at a glance, with the terminal (asleep, awake, unlocked), the seal, the looks in the roll, whether the way into the hall has been seen, the hint step, the first wrong entry and any overtime.\\
+Print and reset & Prints the player props and clears the desk's state.\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+\begin{figure}[!htb]
+\centering\includegraphics[width=0.88\textwidth]{fig/desk.jpg}
+\caption{The inspector with answers shown. The director's desk sits on the right; answer badges sit beside the controls.}
+\end{figure}
+
+
+\clearpage
+% ---------------------------------------------------------------- 6
+\section{Debrief}
+
+The ending opens on the round chamber, where the capsule of liquid metal rises and the scientist's hologram, recorded in 2077, gives his message. The crew learns that the capsule holds the part that would make the Engineered kind, and that he hid the codes in molecules and in ancient Greek because the Engineered learn from our machines and records and pass over anything ancient. The word on the lintel was aspis, the shield. The screen then shows the mission time used, hints taken, time added, archive searches and lever pulls, with any time past the landing window in red and a list of what ran past zero, then three short cards: \emph{A message in the decimals}, \emph{A search with no shortcut} and \emph{Why build quantum computers at all}. Ask the four questions below before the crew reads the cards.
+
+\subsection{Four questions}
+
+\begin{tsf}
+\begin{tabularx}{\textwidth}{P{62mm}L}
+\toprule\hrow
+\textbf{Ask} & \textbf{Listen for}\\
+\midrule
+How did you know when a difference was real? & It stopped changing as qubits were added, and the approved line moved outside one reading's width.\\
+Why did the estimator need the optimiser's average first? & Phase estimation needs a start state close to the one you want; a classical method supplies it.\\
+Why did ten looks find the keeper, when no pass could find the record? & The roll is in order, so each look halves what is left. The archive has no order, so a pass takes about fifteen hours.\\
+What did Grover's machine assume? & That the archive can be queried in superposition, and that turns are fast. Both are hard on real hardware.\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+\subsection{Keep the physics honest}
+
+\begin{tsf}
+\begin{tabularx}{\textwidth}{P{38mm}L}
+\toprule\hrow
+\textbf{Point} & \textbf{What to say if asked}\\
+\midrule
+Solvable classically & The model treats each electron on its own, so an ordinary computer solves it exactly. The optimiser stands in for the approximate methods used on large interacting systems.\\
+Stylised costs & Mission costs and rates are game prices. Phase estimation at this precision is expected to need error-corrected hardware.\\
+A coherent archive & Grover's search assumes the records can be queried in superposition through an oracle. Building that kind of memory is a hard open problem.\\
+A quadratic gain & The number of turns grows with the square root of the number of records, while a classical search grows with the number itself. Each turn on real hardware is far slower than one classical check.\\
+Why simulation matters & Writing down the exact state of interacting electrons takes a list of numbers that doubles with every orbital added. That growth is the main reason quantum simulation is expected to matter.\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+If a player asks whether Grover's machine could work on a real archive today, say no: the archive would first need loading into quantum memory, and each turn is far slower than the game's.
+
+\clearpage
+% ---------------------------------------------------------------- appendices
+\appendix
+\section{Answer card}
+
+\begin{cardbox}{Laboratory}
+\begin{tabularx}{\linewidth}{@{}P{9mm}P{30mm}P{34mm}P{24mm}R{14mm}L@{}}
+& \textbf{Framework} & \textbf{Couplings 1 to 6} & \textbf{Average} & \textbf{Qubits} & \raggedleft\textbf{Dial}\tabularnewline
+A & Aqua lattice & I I I W I W & −287.7 & 25 & \raggedleft 3\tabularnewline
+B & Grid ribbon & W I I W W W & −281.6 & 29 & \raggedleft 7\tabularnewline
+C & Harvest fan & I W I I I I & −289.4 & 26 & \raggedleft 2\tabularnewline
+D & Barrier crown & W W I W W W & −284.2 & 28 & \raggedleft 5\tabularnewline
+\end{tabularx}
+\vspace{0.7em}
+{\large\textbf{Lamps 001001}\hfill\textbf{Doorway 3725}}\par\vspace{0.3em}
+{\small Trial energies within 0.3 GU of the average. Certificates must come from the estimator at the listed qubits or more.}
+\end{cardbox}
+
+\begin{cardbox}{Hall of signs}
+\begin{tabularx}{\linewidth}{@{}LL@{}}
+Wall A reads: \textbf{\gk{ΗΛΙΟΣ}} (sun) & Wall B reads: \textbf{\gk{ΥΔΩΡ}} (water)\\
+Square leaves: \textbf{\gk{ΔΙΟΔΩΡΟΣ}} & Roll: \textbf{entry 289, seal 3436}\\
+Sample word 1, copy C: \textbf{torch, waves, hook} & Sample word 2, copy D: \textbf{fork, eye, spindle, eye}\\
+Register: \textbf{40 qubits} & Turns: \textbf{about 823,549}\\
+\end{tabularx}
+\vspace{0.5em}
+{\large Record: \textbf{\gk{ΗΛΙΟΣ}} sun, \textbf{\gk{ΥΔΩΡ}} water, \textbf{\gk{ΠΥΡ}} fire, \textbf{\gk{ΓΑΙΑ}} earth}
+\end{cardbox}
+
+\begin{cardbox}{The door}
+{\large Eye \textbf{\gk{Α}}, lyre \textbf{\gk{Σ}}, torch \textbf{\gk{Π}}, spindle \textbf{\gk{Ι}}\par}
+\vspace{0.3em}
+{\large Lintel \textbf{\gk{ΑΣΠΙΣ}}\hfill Meaning \textbf{SHIELD}\hfill Keypad \textbf{744353}\par}
+\vspace{0.3em}
+{\small No hints at the door's keypad: the crew translates the word itself.\par}
+\end{cardbox}
+
+\begin{cardbox}{Costs and limits}
+\small
+\begin{tabularx}{\linewidth}{@{}LR{30mm}@{\hspace{8mm}}LR{30mm}@{}}
+Mission clock & 45:00 & A classical pass & 30 seconds\\
+A hint & 2 minutes & An entry in the roll & 5 seconds\\
+An optimiser run & 5 seconds & A wrong keeper's seal & 10 seconds\\
+Wrong lamps, energy, pull or code & 15 seconds each & A run of Grover's machine & 15 s plus 0.1 ms a turn\\
+An estimator run & free below 26 qubits; 1 s at 26, doubling & Runs of two minutes or more & ask first\\
+& & A run or hint past zero & red warning, then overtime\\
+\end{tabularx}
+\end{cardbox}
+
+\clearpage
+\section{The clues players see}
+\setlength{\parskip}{0.3em}
+
+\subsection{In the laboratory}
+
+\textbf{Service plates.} Classical optimiser: \emph{the harbour's old backup.} Quantum estimator: \emph{the city's civic service.}
+
+\textbf{Six lamps.} \emph{The estimator answers to six lamps. The surveys speak in four voices.}
+
+\textbf{State preparation.} \emph{The estimator builds its start state around an energy you give it.}
+
+\textbf{The marble doorway.} \emph{Four dials, one for each sample, in the order of the trays. A dial holds only what the shelf can prove.}
+
+\textbf{Night log, the laboratory's last crew, 2077.}\par
+\begin{tsf}\footnotesize\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\textwidth}{@{}P{12mm}L@{}}
+Mon & Practice sample K. Approved −120.41736218, ours −120.41739218. The lock took 3.\\
+Tue & Sample M. Approved −88.10294107, ours −88.10293447. The lock took 7.\\
+Wed & Sample P. Approved −51.20004981, ours −51.19891850. The lock took 1.\\
+Thu & Optimiser gave −49.6 for P. Ran it again an hour later and got −50.0.\\
+Fri & The preparation turned down −49.6, then −50.0. It took −49.8 after six runs.\\
+\end{tabularx}
+\end{tsf}
+
+\subsection{In the hall of signs}
+
+\textbf{Entering the hall.} \emph{The inner door beyond this hall is locked by a word carved in the same signs, and two of its signs, a torch and an eye, are on neither wall: they appear only on the plaster copies, whose words no one can read. The maker left a key, a record that sets the hall's carved words beside their letters. It lies in the city archive, whose terminal still glows in the corner.}
+
+\textbf{Wall A, east terrace.} \emph{At dawn I lift the harbour out of darkness. At noon the mast casts its shortest shadow beneath me.}
+
+\textbf{Wall B, the cistern.} \emph{I fall from clouds and fill the jars below. From the hills I find my way back to the sea.}
+
+\begin{minipage}[t]{0.37\textwidth}
+\textbf{From the conservator's notebook}\par
+\raggedright\small\itshape\leftskip=1em\parindent=-1em Each sign stands for one letter, and no two signs share one.\\
+Where a sign comes back, its letter comes back.\\
+The third word ends as the second ends.\\
+Their words lie in the city archive, on a shelf nobody indexed.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.6\textwidth}
+\textbf{Page from a quantum engineering manual}\par
+\raggedright\small\itshape\leftskip=1em\parindent=-1em An archive with no index can still be asked all at once.\\
+Give the register one qubit for every doubling of its shelves,\\
+or part of the archive lies out of reach.\\
+A record out of reach is never marked: with no phase to amplify,\\
+the archive does not lean at all, however long you turn.\\
+Each turn marks the records you named and leans the archive towards them,\\
+always by the same small angle.\\
+At a quarter of a circle they stand upright.\\
+Turn on past upright and they lean away again.
+\end{minipage}
+
+\vspace{0.4em}
+\textbf{Archive terminal.} \emph{The screen is lit, but the archive's search machine sleeps. Wake it, and it can look for the maker's record. One line waits above two empty boxes.} The line: \emph{To open the archive, name what the two walls name.}
+
+\textbf{Grover's machine, once open.} \emph{Grover's machine finds the one record whose words fit every condition you give it.} The keeper's notebook page is quoted in full under Step 3 of Room II.
+
+\textbf{Maker's record.} \emph{The maker's record: a bilingual inscription in his hand, with his mark. It sets the hall's four carved words beside their letters, the torch and the eye among them. With it, the word on the inner door can be read.} Then the shelf address and four words, with no translation: A \gk{ΗΛΙΟΣ}, B \gk{ΥΔΩΡ}, C \gk{ΠΥΡ} \emph{read from the right}, D \gk{ΓΑΙΑ}.
+
+\subsection{At the inner door}
+\textbf{The lintel.} \emph{Five signs are cut into the lintel above the door, the torch and the eye among them. Give every sign the letter the walls and the maker's record taught you, and the lintel will show the word that opens the door.}
+
+\textbf{Bronze panel.} \emph{Speak the word above the door, one press for each letter.}
+
+
+\bigskip
+\setlength{\parskip}{0.6em}
+\section{Model notes}
+
+\textbf{Energies.} Each material is a carbon framework with energy operator H = −100A in game units (GU), where A is the framework's adjacency matrix. A weakened coupling has weight 1 − s, where s is the sample's strain, under five parts per million. Each strain was solved so that the floor energy sits exactly its drift above the approved energy.
+
+\textbf{Estimator.} Textbook phase estimation with a finite register. The register reads the phase of exp(2πi(H + 512)/1024), so t qubits give readings 1024/2\textsuperscript{t} GU apart. Each energy level contributes its squared overlap with the prepared state, spread over nearby readings by the exact finite-register law. Counts are expected counts out of 1,000 with no shot noise, so a rerun at the same settings shows the same counts.
+
+\textbf{Optimiser.} Each run lands at the sample's average plus a fixed offset from a list of twelve, which repeats. The curve on screen is a seeded noisy gradient run eased onto that landing point; it never falls below the floor, and every run lands at least 0.3 GU above it.
+
+\textbf{Lab codes.} Bond rows use intact 1 and weakened 0, coupling 1 on the left. The lamp code is the sum of the four rows modulo 64, written as six binary digits. The preparation window is the average plus or minus 0.3 GU.
+
+\textbf{Lock.} A dial catches when its digit is right and its certificate is an estimator reading on the right framework with at least the needed qubits, whose own distance from the approved energy gives that digit. Of 252 single-sample wrong coupling sets, 24 still give the right dial.
+
+\textbf{Archive.} 2\textsuperscript{40} records, one of which, the maker's record at shelf address B7E151628A, meets all four conditions Grover's machine is given (the two walls' words and the two sample words). Grover's ideal law gives the chance sin\textsuperscript{2}((2k + 1)θ) with sin θ = √(M/N) for M fitting records among N. The classical rate, the turn time and the overheads are fictional game parameters, and the measurement uses the browser's random numbers.
+
+\textbf{Keeper's seal.} The seven words are placed on the 6 by 6 board so that each lies there exactly once in the eight directions and the eight letters left read \gk{ΔΙΟΔΩΡΟΣ}. The roll holds 1,000 different names built from Greek name parts and real ancient names, sorted in the order of the Greek alphabet, each with its own four-digit seal; no name has the lintel's shape, and no seal repeats another code in the game. Both come from tools/make\_seal.py with a fixed seed, which checks them as it writes them.
+
+\textbf{Full key, for checking an alphabet.}\par
+\begin{tsf}\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\textwidth}{*{12}{>{\centering\arraybackslash}X}}
+\toprule\hrow
+\scriptsize Trident & \scriptsize Pediment & \scriptsize Spindle & \scriptsize Wheel & \scriptsize Lyre & \scriptsize Waves & \scriptsize Stair & \scriptsize Vessel & \scriptsize Hook & \scriptsize Torch & \scriptsize Fork & \scriptsize Eye\\
+\midrule
+\gk{Η} & \gk{Λ} & \gk{Ι} & \gk{Ο} & \gk{Σ} & \gk{Υ} & \gk{Δ} & \gk{Ω} & \gk{Ρ} & \gk{Π} & \gk{Γ} & \gk{Α}\\
+\bottomrule
+\end{tabularx}
+\end{tsf}
+
+Wall A reads trident, pediment, spindle, wheel, lyre (\gk{ΗΛΙΟΣ}); wall B reads waves, stair, vessel, hook (\gk{ΥΔΩΡ}); copy C as cast shows the hook and the waves flipped, then the torch, so read from the right with each sign turned back it gives \gk{ΠΥΡ}; copy D reads fork, eye, spindle, eye (\gk{ΓΑΙΑ}). Grover's machine needs \gk{ΗΛΙΟΣ} and \gk{ΥΔΩΡ} from the walls, and the sample words torch waves hook, and fork eye spindle eye. The lintel reads eye, lyre, torch, spindle, lyre (\gk{ΑΣΠΙΣ}).
+
+% ---------------------------------------------------------------- record sheet
+\begin{landscape}
+\thispagestyle{empty}
+\section{Session record}
+
+Fill one row per team. Note the first moment a crew asked you what to do: that is where a clue is too weak or too strong.
+
+\vspace{0.6em}
+\begin{tsf}
+\renewcommand{\arraystretch}{2.6}
+\begin{tabularx}{\linewidth}{|P{26mm}|P{11mm}|P{16mm}|P{15mm}|P{16mm}|P{15mm}|P{17mm}|P{10mm}|P{19mm}|P{20mm}|L|}
+\hline\hrow
+\textbf{Date and device} & \textbf{Team size} & \textbf{Estimator opened} & \textbf{Doorway opened} & \textbf{Seal broken, looks} & \textbf{Record found} & \textbf{Door opened, overtime} & \textbf{Hints} & \textbf{Wrong lamps or energies} & \textbf{Grover runs and turns} & \textbf{First unclear moment}\\
+\hline
+ & & & & & & & & & & \\ \hline
+ & & & & & & & & & & \\ \hline
+ & & & & & & & & & & \\ \hline
+ & & & & & & & & & & \\ \hline
+ & & & & & & & & & & \\ \hline
+ & & & & & & & & & & \\ \hline
+ & & & & & & & & & & \\ \hline
+ & & & & & & & & & & \\ \hline
+\end{tabularx}
+\end{tsf}
+
+\vfill
+{\sffamily\footnotesize The Marble Gate, coordinator manual, edition 3.1\hfill Session record\par}
+\end{landscape}
+
+\end{document}

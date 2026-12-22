@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Commissioner;src:url(../../games/marble-gate/fonts/commissioner-latin-full-normal.woff2);font-weight:100 900}
+body{margin:0;background:#000}</style><canvas id="c" width="1280" height="720"></canvas><script>
+// The clip about the mission clock, one frame at a time. make_media.py calls frame(n) and encodes the results.
+'use strict';
+const W = 1280, H = 720, FPS = 24, g = c.getContext('2d');
+const clamp = x => Math.max(0, Math.min(1, x)), ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+function text(s, x, y, size, {a = 1, col = '#EEF0EC', w = 500, al = 'left'} = {}) {
+  g.globalAlpha = a; g.fillStyle = col; g.font = `${w} ${size}px Commissioner`; g.textAlign = al; g.fillText(s, x, y); g.globalAlpha = 1;
+}
+function frame(n) {
+  const t = n / FPS; g.globalAlpha = 1; g.fillStyle = '#22313F'; g.fillRect(0, 0, W, H);
+  const runs = [{at: 1.6, s: 10, n: 'A small run'}, {at: 4.4, s: 120, n: 'A larger run'}, {at: 7.2, s: 960, n: 'A very large run'}];
+  let used = t; for (const r of runs) used += r.s * ease((t - r.at - .5) / .9);
+  const left = Math.max(0, 2700 - used), m = Math.floor(left / 60), s = Math.floor(left % 60);
+  text('Mission clock', 90, 120, 30, {col: '#B7C3CC'});
+  g.font = '650 150px Commissioner'; try { g.fontVariantNumeric = 'tabular-nums'; } catch (e) { /* older browsers */ }
+  text(`${m}:${String(s).padStart(2, '0')}`, 84, 262, 150, {w: 650});
+  g.fillStyle = '#2B3C4C'; g.fillRect(90, 310, 1100, 40); g.fillStyle = '#9CCBBE'; g.fillRect(90, 310, 1100 * left / 2700, 40);
+  runs.forEach((r, i) => {
+    const x = 90 + i * 380, on = ease((t - r.at) / .3), press = t > r.at && t < r.at + .25;
+    g.fillStyle = press ? '#4D6477' : '#2B3C4C'; g.strokeStyle = on ? '#D2A04A' : '#4D6477'; g.lineWidth = 3; g.beginPath(); g.roundRect(x, 430, 340, 96, 8); g.fill(); g.stroke();
+    text(r.n, x + 170, 490, 32, {w: 600, al: 'center'});
+    const c = r.s < 60 ? `${r.s} seconds` : `${r.s / 60} minutes`; text(`Uses ${c}`, x + 170, 584, 30, {a: on, al: 'center', col: '#F28B82'});
+  });
+  text('Example prices. The screen shows the real price in red before every run.', 90, 668, 26, {col: '#B7C3CC'});
+  return c.toDataURL('image/jpeg', .92);
+}
+Promise.all(['400', '500', '600', '650'].map(w => document.fonts.load(`${w} 40px Commissioner`))).then(() => { window.done = true; });
+</script>

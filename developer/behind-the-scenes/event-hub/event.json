@@ -1,0 +1,44 @@
+{
+  "title": "Q-Sparks: Quantum City Recovery",
+  "unit": "team",
+  "note": "Settings for the future event hub. Nothing reads this file yet except tools/check_repo.mjs.",
+  "games": [
+    {
+      "id": "marble-gate",
+      "status": "ready"
+    }
+  ],
+  "scoreboard": {
+    "rankBy": [
+      "gamesCompleted",
+      "stagesCompleted",
+      "missionTimeUsed"
+    ],
+    "show": [
+      "stage",
+      "missionTimeUsed",
+      "hints",
+      "overtime"
+    ]
+  },
+  "scheduledHints": {
+    "costSeconds": 0,
+    "costNote": "Proposal: scheduled hints are free and hints a team asks for keep their cost.",
+    "rule": "When a team has been in a stage for this many minutes of unpaused time, show the next unread hint for the step that team is on.",
+    "minutesIntoStage": {
+      "marble-gate": {
+        "laboratory": [8, 11, 14],
+        "marble-doorway": [10, 13, 16],
+        "hall-of-signs": [4, 7, 10],
+        "keepers-lock": [7, 10, 13],
+        "lost-archive": [6, 9, 12],
+        "inner-door": [7, 10, 13]
+      }
+    },
+    "neverHint": {
+      "marble-gate": [
+        "keypad"
+      ]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+% The Marble Gate: organiser solution book, with pictures of the game's own screens in place of the clue text. Contains every answer.
+% The words are in marble-gate-solution-book.tex; edit them there. screenshots/layout.tex says where each picture goes, and
+% developer/behind-the-scenes/tools/solution_screens.py makes the pictures. Build: sh developer/behind-the-scenes/tools/build_papers.sh
+\newcommand{\edition}{, with screenshots}
+\newcommand{\onscreen}{ The pictures are the game's own screens. The yellow and the numbers in dark squares were added for this book; players do not see them.}
+\AtBeginDocument{\input{screenshots/layout}}
+\input{marble-gate-solution-book}

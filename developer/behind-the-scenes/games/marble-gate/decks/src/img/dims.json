@@ -1,0 +1,190 @@
+{
+ "c_desk_lab.jpg": [
+  3200,
+  1800
+ ],
+ "c_estimator_25.png": [
+  2360,
+  1448
+ ],
+ "p_alphabet.png": [
+  1518,
+  766
+ ],
+ "p_dispatch.jpg": [
+  2880,
+  1800
+ ],
+ "p_hint.png": [
+  1240,
+  592
+ ],
+ "p_job_optimiser.png": [
+  2360,
+  1408
+ ],
+ "p_job_readout.png": [
+  2360,
+  1476
+ ],
+ "p_job_sampling.png": [
+  2360,
+  1364
+ ],
+ "p_keypad.jpg": [
+  1168,
+  1068
+ ],
+ "p_lab_top.jpg": [
+  2880,
+  1800
+ ],
+ "p_lintel.jpg": [
+  2720,
+  528
+ ],
+ "p_picker.png": [
+  1040,
+  778
+ ],
+ "p_survey.png": [
+  1518,
+  1668
+ ],
+ "marble_panel.jpg": [
+  850,
+  595
+ ],
+ "c_keypad.jpg": [
+  976,
+  1156
+ ],
+ "c_bench_gate.png": [
+  976,
+  1916
+ ],
+ "c_record.png": [
+  1280,
+  780
+ ],
+ "p_bench_locked.png": [
+  1168,
+  1824
+ ],
+ "p_bench_open.png": [
+  1168,
+  1756
+ ],
+ "logo_dark.png": [
+  400,
+  230
+ ],
+ "finale_wide.jpg": [
+  1600,
+  900
+ ],
+ "finale_title.jpg": [
+  935,
+  1125
+ ],
+ "lab_title.jpg": [
+  935,
+  1125
+ ],
+ "lab_wide.jpg": [
+  1600,
+  900
+ ],
+ "p_lock.png": [
+  788,
+  1142
+ ],
+ "orbit_wide.jpg": [
+  1600,
+  900
+ ],
+ "c_grover_best.jpg": [
+  2360,
+  1876
+ ],
+ "c_pass.png": [
+  2360,
+  1004
+ ],
+ "p_job_grover.jpg": [
+  2360,
+  1868
+ ],
+ "p_job_pass.png": [
+  2360,
+  1548
+ ],
+ "p_nightlog.jpg": [
+  848,
+  954
+ ],
+ "p_papers.jpg": [
+  1414,
+  1108
+ ],
+ "p_results.png": [
+  1076,
+  130
+ ],
+ "c_archive.jpg": [
+  2280,
+  3190
+ ],
+ "p_archive.jpg": [
+  2720,
+  2026
+ ],
+ "c_hint_warn.png": [
+  1240,
+  844
+ ],
+ "p_overrun.png": [
+  1076,
+  436
+ ],
+ "c_confirm_past.png": [
+  1120,
+  608
+ ],
+ "c_report_over.png": [
+  2720,
+  476
+ ],
+ "p_hint_warn.png": [
+  1240,
+  764
+ ],
+ "c_seal.jpg": [
+  2180,
+  4466
+ ],
+ "p_hall3d.jpg": [
+  2720,
+  1242
+ ],
+ "p_hall3d_close.jpg": [
+  2720,
+  1242
+ ],
+ "p_seal.jpg": [
+  2620,
+  1464
+ ],
+ "p_archive.png": [
+  2720,
+  1058
+ ],
+ "p_awake.jpg": [
+  2720,
+  2080
+ ],
+ "c_seal_roll.png": [
+  2092,
+  1432
+ ]
+}
