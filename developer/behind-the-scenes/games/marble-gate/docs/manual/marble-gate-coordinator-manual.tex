@@ -86,7 +86,7 @@ QuEST@EEE, Quantum City Recovery\hfill Six to ten players, a sixty-minute missio
 
 The Marble Gate is a code-hunting escape room for six to ten players, set in 2102. Since 2078 humanity has been at war with the Engineered, artificial beings, on a colony world far from the Sun. In 2100 listening posts picked up a coded signal from Earth, and it brings a scout crew home to a ruined city and a sealed laboratory, where four capsules each hold one molecule, and a code is hidden in those molecules. The crew certifies the four molecules to open a marble doorway, and wakes a lost archive's terminal with the words carved in the hall beyond.
 
-Then a light comes on along a passage, and the crew sees what it came for: an inner door with five signs above it that nobody aboard can read. The maker of the signs once wrote a page that sets each sign beside its letter, and the city archive has it. To look for it, the crew breaks the seal that the archive's last keeper left on Grover's machine. The machine has to be told all four inscriptions of the hall, and the stones of two of them are gone. Its power wakes the recordings of three salvage workers who scanned those stones in 2097, and two of their scans disagree. The crew works out how the stones ran and whose scanner was reversed. Then it decides how much of its landing window a search is worth, finds the maker's page, and gives the word to the inner door.
+Then a light comes on along a passage, and the crew sees what it came for: an inner door with five signs above it that nobody aboard can read. The maker of the signs once wrote a page that sets each sign beside its letter, and the city archive has it. To look for it, the crew breaks the seal that the archive's last keeper left on Grover's machine. The machine has to be told all four inscriptions of the hall, and the stones of two of them are gone. Its power wakes the recordings of three salvage workers who scanned those stones in 2097, and two of their scans disagree. The crew works out how the stones ran and whose scanner was reversed, and stakes its whole explanation on one submission. Then it decides how much of its landing window a search is worth, and when a handful of samples can be trusted. It finds the maker's page and gives the word to the inner door.
 
 Behind that door a capsule of liquid metal rises from a pillar, and the hologram of the scientist who made the Engineered, recorded in 2077, explains why they were called. The capsule holds the part that would make the Engineered kind. They learn from our machines and records and pass over anything ancient, so he hid the codes where they could not leak to them: the first inside the molecules, the second in ancient Greek written in signs of his own.
 
@@ -101,7 +101,7 @@ The game runs offline in a browser on one shared screen and comes with eleven pa
 \midrule
 Laboratory & Reads four surveys, opens the quantum estimator, and measures each molecule's energy finely enough to see a tiny drift. & The marble doorway, code 3725 & Phase estimation: precision costs qubits, and it needs a classical starting point.\\
 Hall of signs & Wakes the archive's terminal with two Greek words, sees the inner door for the first time, then breaks the last keeper's seal with a word search and an ordered roll. & Grover's machine, seal 3436 & None yet. The roll shows what an index buys.\\
-The last shift & Finds two recorded scans that cannot both be true, sets the two stones right, then decides what a search with Grover's machine is worth in minutes. & The record, which unlocks the inner door & Grover's search: a quadratic saving with no index, a needle that can be turned too far, and samples that have to be paid for.\\
+The last shift & Explains how three honest scans can disagree, then decides what a search with Grover's machine is worth in minutes and when its samples are evidence enough. & The record, which unlocks the inner door & Grover's search: a quadratic saving with no index, a needle that can be turned too far, and samples that have to be paid for and read with care.\\
 Inner door & Builds an alphabet from the record, lights the lintel, and translates its word. & The ending, code 744353 & None; this room closes the story.\\
 \bottomrule
 \end{tabularx}
@@ -127,9 +127,9 @@ Inner door & Builds an alphabet from the record, lights the lintel, and translat
 \node[box,below=of c3] (c4) {His square leaves his name, \gk{ΔΙΟΔΩΡΟΣ}. Halving the roll finds him at entry 289};
 \node[key,below=of c4] (c5) {Seal \textbf{3436} unlocks Grover's machine};
 \node[box,right=6.4mm of c1] (s1) {Three recordings: Arun's scan and Mira's cannot both be true};
-\node[box,below=of s1] (s2) {Turn copy C over, leave copy D. Mira's scanner was reversed};
+\node[box,below=of s1] (s2) {One account, submitted whole: copy C turned over, copy D left, Mira's scanner reversed};
 \node[box,below=of s2] (s3) {A classical scan counts the archive};
-\node[box,below=of s3] (s4) {40 qubits, about 800,000 turns, a few samples. The record is in aisle 12};
+\node[box,below=of s3] (s4) {40 qubits, about 800,000 turns, a few samples. One shelf keeps coming back, in aisle 12};
 \node[key,below=of s4] (s5) {The maker's record unlocks the inner door};
 \node[box,right=6.4mm of s1] (d1) {Lay each word under its signs};
 \node[box,below=of d1] (d2) {The lintel reads \gk{ΑΣΠΙΣ}};
@@ -154,6 +154,7 @@ Inner door & Builds an alphabet from the record, lights the lintel, and translat
 \item \textbf{Honest records can disagree.} Three workers told the truth and one instrument was reversed. What settles it is evidence the fault cannot touch, not a choice of whom to believe.
 \item \textbf{A quadratic saving matters when nothing else narrows the search.} The keeper's roll is in order, so halving it finds one name in a thousand in ten looks. The archive has no order: checking it record by record takes about fifteen hours, Grover's search needs about 823,549 turns, and turning past a quarter circle lowers the chance.
 \item \textbf{Certainty has a price, and more of it cannot rescue a poor aim.} With the needle near upright, four samples are enough. With the needle far from upright, even 64 often miss. Working out what to buy is the point of the last search.
+\item \textbf{A tall pile is not yet proof.} Three samples from one aisle can be three different shelves. One shelf named twice is far better evidence, because luck hardly ever picks the same shelf out of a trillion twice.
 \end{itemize}
 
 \subsection{Rules for coordinators}
@@ -161,7 +162,7 @@ Inner door & Builds an alphabet from the record, lights the lintel, and translat
 \begin{rulebox}
 \begin{itemize}[leftmargin=1.2em]
 \item Never tell a team which service to trust, what the trial energy is for, how many qubits to use, how many turns to run or how many samples to buy.
-\item Never tell a team that the signs stand for Greek letters, which two scans clash, which copy to turn or whose scanner was reversed. The hints lead there. Never say what the lintel's word means either. The Hint button has three nudges for it, and none of them gives the word.
+\item Never tell a team that the signs stand for Greek letters, which two scans clash, which copy to turn, whose scanner was reversed, which part of a refused reconstruction is wrong or what the shelf labels are for. The hints lead there. Never say what the lintel's word means either. The Hint button has three nudges for it, and none of them gives the word.
 \item Answer questions with questions about what the team can already see (section~\ref{sec:stuck}).
 \item Hints come through the Hint button, so they cost time and are counted.
 \item Keep the envelope with pages 6 to 8 sealed until the marble doorway opens. Three more pages stay with you. Hand over page 9 once the crew opens the keeper's lock box and his note appears, because its square is in Greek letters. Hand over page 10 when the three figures stand up in the last shift, and page 11 when Grover's machine asks for its settings.
@@ -178,14 +179,14 @@ Inner door & Builds an alphabet from the record, lights the lintel, and translat
 Briefing & 7 & Show the briefing slides, which take five minutes, read the dispatch, split the crew into four small groups and hand one survey sheet to each.\\
 Laboratory & about 18 & Watch whether the groups pool their verse lines and which qubit counts they try. Never suggest one.\\
 Hall of signs & about 11 & Open the envelope as soon as the marble doorway opens, and hand over page 9 when the keeper's lock box opens. Watch what the crew says when it first sees the inner door, and how it searches the roll.\\
-The last shift & about 14 & Hand over page 10 when the three figures appear, and page 11 at the machine's settings. Watch whether the crew argues from the marks or from the people. Later, watch who decides how much time a run is worth.\\
+The last shift & about 16 & Hand over page 10 when the three figures appear, and page 11 at the machine's settings. Watch whether the crew argues from the marks or from the people, and whether it tests its whole account before it submits. Later, watch who decides how much time a run is worth.\\
 Inner door & about 7 & Watch for the torch read as rho (\gk{Ρ}) instead of pi (\gk{Π}).\\
 Debrief & about 10 & Five questions, and keep the physics honest.\\
 \bottomrule
 \end{tabularx}
 \end{tsf}
 
-The mission clock starts at 60:00, and hints, wrong tries, tests and long computer runs take time off it. Past zero it runs on as Overtime, and the final report notes the overtime. The rooms add up to about 50 minutes of play, and the other ten are there for what a crew spends, so an average crew should finish close to zero. These are estimates until you have timed a crew. Allow 80 minutes for each team: 7 for the briefing and handing out papers, 60 for the mission, 10 for the debrief and 3 to reset the room.
+The mission clock starts at 60:00, and hints, wrong tries, probability estimates and long computer runs take time off it. Past zero it runs on as Overtime, and the final report notes the overtime. The rooms add up to about 52 minutes of play, and the other eight are there for what a crew spends, so an average crew should finish close to zero. These figures are planned, until you have timed a crew. Allow 80 minutes for each team: 7 for the briefing and handing out papers, 60 for the mission, 10 for the debrief and 3 to reset the room.
 
 \clearpage
 % ---------------------------------------------------------------- 2
@@ -225,8 +226,8 @@ Print one set per team, single-sided. Black and white is enough. At the Q-sparks
 7 & The conservator's notebook. & Sealed until the marble doorway opens.\\
 8 & The inner door: the lintel and the bronze panel with its keys. & Sealed until the marble doorway opens.\\
 9 & A page from the keeper's notebook, his seven words in the walls' signs, his square of 36 letters and the order of the Greek alphabet, for pencil work. & Kept apart. Hand it over once the keeper's lock box opens.\\
-10 & The last shift: why the crew is there, the three recordings with their words and marks, and empty boxes for the third and the fourth stone. & Kept apart. Hand it over when the three figures appear.\\
-11 & The page from the quantum engineering manual, and a table for what the crew tries at Grover's machine. & Kept apart. Hand it over when the machine asks for its settings.\\
+10 & The last shift: why the crew is there, the three recordings with their words and marks, and a form for the crew's reconstruction, with boxes for the third and the fourth stone. & Kept apart. Hand it over when the three figures appear.\\
+11 & The page from the quantum engineering manual, with a note that somebody wrote on it by hand, and a table for what the crew tries at Grover's machine. & Kept apart. Hand it over when the machine asks for its settings.\\
 \bottomrule
 \end{tabularx}
 \end{tsf}
@@ -241,8 +242,9 @@ Rehearse with the inspector build before the first team. Section~\ref{sec:inspec
 \item In the inspector, run sample B at 25 and at 29 qubits and compare the readings.
 \item Open the marble doorway from the desk and watch the way into the hall. Click the walls, the copies and the notebook in the picture, and step back with Esc.
 \item Key in both wall words and watch the walk to the inner door. Go back to the terminal and try the locked Grover's machine so the lock box opens, then read the keeper's note. Cross his words out of his square, halve the roll to his entry and break the seal.
-\item Watch the last shift open, compare a wrong pair of scans and then the right one, and give the machine one wrong set of rows to see what it points at.
-\item Run the classical scan and read its forecast. At Grover's machine, hold the button from 5 qubits up to 40 and watch the places double. Buy one test at 100,000 turns, work the rest out on paper, then run 800,000 turns with four samples and choose a bar.
+\item Watch the last shift open and submit a wrong reconstruction. Watch the three scans shine on the stones, and read what the machine says and what it leaves out. Then press Reconstruction, filled in on the desk and submit the right one.
+\item Run the classical scan and read its forecast. At Grover's machine, hold the button from 5 qubits up to 40 and watch the places double. Pay for one probability estimate at 100,000 turns, work the rest out on paper, then run 800,000 turns with four samples, choose a bar and read the shelf labels behind it.
+\item Run 400,000 turns with four samples until they come back from three or four different aisles. Take four more samples, and watch the bars grow over their bronze lines before you check an aisle.
 \item Set 64 samples and read the price. Press Not now. Then run 1,600,000 turns with four samples and see what a needle turned too far does to the bars.
 \item Press Hint on a fresh lab, then choose a wrong framework for sample A and press it again: the second hint names the wrong entry in red.
 \item Light the lintel, read the three hints for the keypad, and enter the code.
@@ -262,7 +264,7 @@ Rehearse with the inspector build before the first team. Section~\ref{sec:inspec
 
 \subsection{The 3D scenes}\label{sec:3d}
 
-The dispatch, the laboratory, the hall of signs, the last shift and the ending are drawn live in 3D when the browser has WebGL~2, which every current desktop browser does. Beside the dispatch, the night side of Earth is seen from orbit, built from real imagery: almost every city is dark, the first dawn lights the far horizon, and a single signal pulses from the ruined city at the tip of the Malay Peninsula as the scout ship comes in. In the laboratory the four capsules stand on a bench beside the marble doorway, under a shaft of daylight, with the gold quantum processor behind them. Players can drag a capsule to turn its molecule, click a capsule to select its sample, click the selected one to look closer, and press Esc to step back. This is for looking only and changes nothing in the puzzles. When the dials catch, the camera moves into the opening doorway, and the hall's view carries the same move on through it: down six marble steps into the hall, a look at wall A and at wall B, then a rest where every piece can be seen (figure~\ref{fig:hall3d}). The way in plays once and lasts about eleven seconds; Skip or Esc ends it, and the desk's Replay the way in starts it again. Each piece carries a scanner tab with its name and its material. Clicking a piece or its tab moves in for a close look, with the scanner's reading beside it, and Back to the hall or Esc returns. The reading never says what a sign means. The walls, the copies and the notebook are read there and nowhere else, and the terminal's own work is done in the panel under the picture. When the terminal wakes, the camera leaves the hall by the arch and walks up the passage to the inner door (figure~\ref{fig:halldoor}). The last shift takes place in the same hall, seen from behind the trestle: three field projectors light up, and three workers recorded in 2097 stand in their beams (figure~\ref{fig:crew}). Clicking a figure selects its scan, and clicking a copy turns it over. In the ending, the capsule of liquid metal rises out of a pool in the pillar and the scientist's hologram is projected beside it, drawn deliberately rough and glitchy. The tray buttons show each capsule as a still rendered from the same scene.
+The dispatch, the laboratory, the hall of signs, the last shift and the ending are drawn live in 3D when the browser has WebGL~2, which every current desktop browser does. Beside the dispatch, the night side of Earth is seen from orbit, built from real imagery: almost every city is dark, the first dawn lights the far horizon, and a single signal pulses from the ruined city at the tip of the Malay Peninsula as the scout ship comes in. In the laboratory the four capsules stand on a bench beside the marble doorway, under a shaft of daylight, with the gold quantum processor behind them. Players can drag a capsule to turn its molecule, click a capsule to select its sample, click the selected one to look closer, and press Esc to step back. This is for looking only and changes nothing in the puzzles. When the dials catch, the camera moves into the opening doorway, and the hall's view carries the same move on through it: down six marble steps into the hall, a look at wall A and at wall B, then a rest where every piece can be seen (figure~\ref{fig:hall3d}). The way in plays once and lasts about eleven seconds; Skip or Esc ends it, and the desk's Replay the way in starts it again. Each piece carries a scanner tab with its name and its material. Clicking a piece or its tab moves in for a close look, with the scanner's reading beside it, and Back to the hall or Esc returns. The reading never says what a sign means. The walls, the copies and the notebook are read there and nowhere else, and the terminal's own work is done in the panel under the picture. When the terminal wakes, the camera leaves the hall by the arch and walks up the passage to the inner door (figure~\ref{fig:halldoor}). The last shift takes place in the same hall, seen from behind the trestle: three field projectors light up, and three workers recorded in 2097 stand in their beams (figure~\ref{fig:crew}). Clicking a figure selects its scan, and clicking a copy turns it over. When the crew submits its reconstruction, the three figures stand up again and throw their marks onto the two copies, which takes six seconds (figure~\ref{fig:proof}). In the ending, the capsule of liquid metal rises out of a pool in the pillar and the scientist's hologram is projected beside it, drawn deliberately rough and glitchy. The tray buttons show each capsule as a still rendered from the same scene.
 
 \textbf{Short passages join the rooms}, each with a line of the story under it: the lander goes down through the cloud after the dispatch (five seconds), the camera walks into the hall (eleven), it walks on to the inner door when the terminal wakes (nine), the last shift opens (thirteen), the view passes under the arch to the inner door (four), and that door opens (three). Skip or Esc ends any of them. The mission clock starts once the lander is down, so the rest take about forty seconds of it.
 
@@ -302,7 +304,7 @@ The dispatch, the laboratory, the hall of signs, the last shift and the ending a
 \begin{checklist}
 \item Rehearse on the machine you will use. Integrated graphics are enough; the scenes lower their resolution by themselves if frames run slow, and they pause when scrolled out of view.
 \item On a display at least 1,280 pixels wide the laboratory's text sits beside the picture, and in a smaller window it sits above it. Both layouts are intended.
-\item Where WebGL~2 is not available, as in some app previews and on locked-down machines, or with the address ending \texttt{?no3d}, the game plays films of the same scenes instead: in the hall, a film of the way in, then a still of each close look under the same scanner tabs, and in the last shift a still for each step, with a needle that moves. Everything else works the same, apart from turning the molecules.
+\item Where WebGL~2 is not available, as in some app previews and on locked-down machines, or with the address ending \texttt{?no3d}, the game plays films of the same scenes instead: in the hall, a film of the way in, then a still of each close look under the same scanner tabs, and in the last shift a still for each step, with a needle that moves. The three marks then shine on the rows of the reconstruction instead of on the stones. Everything else works the same, apart from turning the molecules.
 \item The dispatch screen ends with a build line: \emph{Edition 3.1 with live 3D art, build of 23 December 2026}. If it is missing, an older copy of the file is open. In the inspector, the state list on the desk says whether the art is running live or as films.
 \item With reduced motion turned on in the operating system, the scenes show a still frame and the passages are left out.
 \end{checklist}
@@ -619,15 +621,17 @@ This room opens by itself when the seal breaks. Thirteen seconds of story come f
 
 \textbf{The twist is that two of the scans disagree.} One scanner had left and right the wrong way round, so the crew must work out how the two stones ran before the machine can look for the record. All three workers told the truth, and nothing in a figure's colour or flicker gives the faulty scanner away.
 
+\textbf{One question runs through the room: how much evidence is enough to trust a conclusion?} The crew meets it twice. First three honest scans seem to contradict each other, and the machine wants one explanation that fits them all. Later a handful of samples seems to point at one aisle, and the crew has to decide whether it really does. The screen never puts the question into words. Keep it for the debrief.
+
 \begin{tsf}
-\begin{tabularx}{\textwidth}{P{27mm}LP{45mm}P{27mm}}
+\begin{tabularx}{\textwidth}{P{27mm}LP{45mm}P{31mm}}
 \toprule\hrow
 \textbf{Step} & \textbf{What the screen asks} & \textbf{Answer} & \textbf{Mission time}\\
 \midrule
-1. The recordings & \emph{Whose scans disagree?} & Arun's and Mira's & None\\
-2. The two stones & \emph{Set the two copies the right way round}, then \emph{Whose scanner was the wrong way round?} & Turn copy C over, leave copy D. Mira's scanner & None\\
+1. The recordings & \emph{Whose scans disagree?} & Arun's and Mira's. The screen does not say so yet & None\\
+2. The reconstruction & \emph{Put the whole story together} & Arun and Mira, copy C turned over, copy D as found, Mira's scanner & The first mistake is free, each later one costs 15 seconds\\
 3. The archive & \emph{How long would it take to look?} & 1.1 trillion records, 15 hours 16 minutes & 30 seconds, once\\
-4. Grover's machine & \emph{Find the maker's record} & 40 qubits, about 800,000 turns, a few samples, then aisle 12 & 30 seconds for each new test, and the price of each run\\
+4. Grover's machine & \emph{Find the maker's record} & 40 qubits, about 800,000 turns, a few samples, then the shelf that keeps coming back, in aisle 12 & 1 minute for each new estimate, and the price of each run and of extra samples\\
 5. The record & The maker's page, to take to the inner door. & Torch \gk{Π}, eye \gk{Α} & None\\
 \bottomrule
 \end{tabularx}
@@ -652,27 +656,40 @@ Sol, survey lead & \rmfamily\itshape Leave the stones, the roof is moving. I cau
 \end{tabularx}
 \end{tsf}
 
-Every word and every mark stays on the cards. The play button moves a figure and brings up its words one by one. It is there for the story, and a crew that never presses it can still finish. \textbf{Choose}, or a click on a figure, picks a scan, and \textbf{Compare the scans} sets the two side by side.
+Every word and every mark stays on the cards. The play button moves a figure and brings up its words one by one. It is there for the story, and a crew that never presses it can still finish. \textbf{Choose}, or a click on a figure, picks a scan. The crew chooses the two it believes disagree, and a third choice takes the place of the older one. Nothing on the screen says whether the pair is right, and the crew can change it here or on the next page.
 
-Arun and Mira both marked the left edge of the fourth stone. One saw a fork there and the other an eye, so their scans cannot both be the right way round. Sol says that the torch and the fork are at the same end but not which end, so that scan can be true beside either of the others. A wrong pair costs nothing and gets \emph{Both of these can be true. Look for two different signs in the same place.} The right pair gets \emph{Two signs cannot stand in one place}, and below it: \emph{Arun saw a fork at the left edge of the fourth stone. Mira saw an eye in the very same place. Neither of them was lying. One of their two scanners had left and right the wrong way round, and a plaster copy can go wrong in just the same way.} The crew turns to the two copies without knowing yet which of the two scans is the wrong one.
+Arun and Mira both marked the left edge of the fourth stone. One saw a fork there and the other an eye, so their scans cannot both be the right way round. Sol says that the torch and the fork are at the same end but not which end, so that scan can be true beside either of the others.
 
-\subsubsection{Step 2: the two stones}
+\subsubsection{Step 2: one reconstruction, submitted whole}
 
-The two copies stand on the trestle in the picture. Below it lie the conservator's whole notebook page and Sol's scan, and beside them the four rows the machine will be told (figure~\ref{fig:stones}). A click on a copy turns it over: its order runs the other way, and every sign on it faces the other way. When the crew is content, it presses \textbf{Give the machine all four}.
+The two copies stand on the trestle in the picture. Below it lies all the evidence: the conservator's whole notebook page, the signs on both walls and the three scans. Beside it the crew fills in \textbf{Your reconstruction} in four parts (figure~\ref{fig:stones}). A click on a copy turns it over: its order runs the other way, and every sign on it faces the other way.
 
 \begin{enumerate}
+\item \textbf{The scans that disagree.} Arun's and Mira's, from step 1.
 \item \textbf{The third stone, from the notebook.} \emph{The third word ends as the second ends.} Wall B, the second word, ends with the hook, so the third must too. Copy C begins with it, and its hook and waves face the other way from wall B's. Turn copy C over: torch, waves, hook.
 \item \textbf{The fourth stone, from Sol's scan.} Sol caught the torch and the fork at the same end in one sweep. A reversed scanner would move both to the other end together, so this holds whether or not Sol's was at fault. The torch now stands at the left, and so does the fork on copy D. Leave copy D as it was found: fork, eye, spindle, eye.
+\item \textbf{The reversed scanner.} The fourth stone begins with the fork, as Arun's scan shows. Mira's eye belongs at the far end, so \textbf{Mira's scanner} was the reversed one.
 \end{enumerate}
-
-Giving the machine the rows costs nothing and keeps every choice. When they are wrong, it says which clue does not fit, the notebook first and then Sol's scan. When they are right, it accepts all four and asks one last thing, \emph{Whose scanner was the wrong way round?}, with Arun's scan and Mira's side by side. The fourth stone begins with the fork, as Arun's scan shows. Mira's eye belongs at the far end, so \textbf{Mira's scanner} was the reversed one. A wrong answer costs nothing here either. The right one turns the scan about, and the screen says that all three of them told the truth.
-
-\textbf{If the crew argues about whom to trust,} ask what a reversed scanner cannot spoil: the words on the walls, the line in the notebook, and two marks caught in one sweep. That is the point of this step, and the debrief comes back to it.
 
 \begin{figure}[!htb]
 \centering\includegraphics[width=0.86\textwidth]{fig/stones.jpg}
-\caption{The second step in the inspector, before anything is turned: the copies on the trestle, the notebook and Sol's scan, and the four rows the machine will be told, with the answer badge.}\label{fig:stones}
+\caption{The second step in the inspector, with the two scans chosen and nothing else decided: the copies on the trestle, all the evidence on the left, and the crew's reconstruction on the right with the answer badges.}\label{fig:stones}
 \end{figure}
+
+\textbf{Submit reconstruction} stakes all four parts at once. The three figures stand up and throw their marks onto the stones as the crew has set them, and the mark of the accused scanner crosses to the far end (figure~\ref{fig:proof}). When everything fits, the marks turn to gold and the machine accepts all four together. When something does not, they go out, and the machine says only this: \emph{This reconstruction does not fit all of the evidence. Look again at what stays the same when a scan is reversed.} It never says which part is wrong, and every choice stays as the crew set it.
+
+\begin{figure}[!htb]
+\centering\includegraphics[width=0.86\textwidth]{fig/proof.jpg}
+\caption{The proof, with the right reconstruction. Arun and Sol both find the fork at the left end of the fourth stone, Sol finds the torch at the left end of the third, and Mira's mark has crossed to the eye at the right.}\label{fig:proof}
+\end{figure}
+
+\textbf{What a mistake costs} stands beside the button: \emph{The first mistake costs nothing. Every one after that costs 15 seconds.} The clock moves only after the marks have gone out, so it never gives the answer away. Pressing the button with a part still empty costs nothing, and neither does sending the same account again. There are 36 accounts a crew can submit, and only one fits. A crew that has the right pair of scans and guesses the rest can lose up to two and a half minutes.
+
+\textbf{The near miss to know about.} One other account fits all three scans: copy C as found, copy D turned over, and Arun's scanner reversed. It is the true story seen in a mirror, and only the notebook rules it out. If a crew insists that all three scans fit, agree, and ask what else in this hall it has not used yet.
+
+When the account is right, the screen turns Mira's scan about and says: \emph{Mira's scanner had left and right the wrong way round. Turn that scan about and the eye moves to the far edge, where the stone really has one. All three of them told the truth, and even so, no scan was enough to trust by itself. Remember that when the machine begins to answer you.}
+
+\textbf{If the crew argues about whom to trust,} ask what a reversed scanner cannot spoil: the words on the walls, the line in the notebook, and two marks caught in one sweep. That is the point of this step, and the debrief comes back to it.
 
 \subsubsection{Step 3: the size of the archive}
 
@@ -680,15 +697,17 @@ Giving the machine the rows costs nothing and keeps every choice. When they are 
 
 \subsubsection{Step 4: how much certainty can the crew afford?}\label{sec:machine}
 
-\textbf{This is the decision the room is built around.} The machine can find the record for under a minute of mission time, or eat most of the window, and nothing on the screen says which settings are good. The page asks \emph{How much time can we spend before we carry the record to the door?} Hand over page 11 now: the page from the engineering manual that also hangs beside the machine, with an empty table for what the crew tries.
+\textbf{This is the decision the room is built around.} The machine can find the record for under a minute of mission time, or eat most of the window, and nothing on the screen says which settings are good or whether the samples can be trusted. The page asks \emph{How much time can we spend before we carry the record to the door?} Hand over page 11 now: the page from the engineering manual that also hangs beside the machine, with a few lines somebody added by hand, and an empty table for what the crew tries.
 
 The machine starts at 5 register qubits, 10,000 turns and 4 samples, and changing them is free (figure~\ref{fig:dial}). The crew presses the buttons, which go on stepping while they are held down, types a number, or moves the slider.
 
 \begin{itemize}
-\item \textbf{The register.} The number of places in the register stands above the number of records on the shelves, and every qubit doubles it. 2\textsuperscript{40} = 1,099,511,627,776, so 40 qubits is the smallest register with a place for every record. With fewer, the screen says that the register cannot reach every shelf, the needle stays at rest, a test costs nothing and no run can be bought. Every qubit beyond 40 adds 15 seconds to a run and makes each turn count for less: 820,000 turns find the record 80\% of the time at 41 qubits and 50\% at 42.
-\item \textbf{The turns.} Every turn moves the needle through the same small angle, and the record stands upright at a quarter of a circle. \textbf{Test on the simulator} costs 30 seconds for each new pair of register and turns. It swings the bronze hand and gives the angle, and it never opens a shelf. One test is enough, because the rest is division: 10,000 turns move the needle by 1.09°, and 90° is about 82 times that. The exact best count is (π/4)√N ≈ 823,549. Watching a test again is free, also after the page was closed. Turning on past upright takes the needle away again, and pays for turns that do harm.
+\item \textbf{The register.} The number of places in the register stands above the number of records on the shelves, and every qubit doubles it. 2\textsuperscript{40} = 1,099,511,627,776, so 40 qubits is the smallest register with a place for every record. With fewer, the screen says that the register cannot reach every shelf, the needle stays at rest, an estimate costs nothing and no run can be bought. Every qubit beyond 40 adds 15 seconds to a run and makes each turn count for less: 820,000 turns find the record 80\% of the time at 41 qubits and 50\% at 42.
+\item \textbf{The turns.} Every turn moves the needle through the same small angle, and the record stands upright at a quarter of a circle. The \textbf{probability estimator} works out how likely one sample is to find the record, and the needle shows the answer. The closer it stands to upright, the better the chance. An estimate costs one minute for each new pair of register and turns, however large they are. It swings the bronze hand and gives the angle, and it never opens a shelf. One is enough, because the rest is division: 10,000 turns move the needle by 1.09°, and 90° is about 82 times that. The exact best count is (π/4)√N ≈ 823,549. Watching an estimate again is free, also after the page was closed. Turning on past upright takes the needle away again, and pays for turns that do harm.
 \item \textbf{The samples.} Each sample sends the machine through all its turns again and names one shelf. Samples double from 4 to 128, and the crew pays for every one.
 \end{itemize}
+
+The laboratory has a quantum estimator too, and it measures energies. Call this one by its full name when you talk to a crew.
 
 \textbf{The price of a run} is 30 seconds, plus 15 for every qubit beyond 40, plus one second for each sample, plus one second for every 200,000 turns of all its samples together, rounded up. The console shows each part, the total and what would be left on the clock before anything is bought, and all of it follows the clock.
 
@@ -712,46 +731,59 @@ The machine starts at 5 register qubits, 10,000 turns and 4 samples, and changin
 
 \begin{figure}[!htb]
 \centering\includegraphics[width=\textwidth]{fig/dial.jpg}
-\caption{The machine in the inspector after two tests, with 8:00 on the clock. Eight samples at 800,000 turns cost 1:10 and leave 6:50. The badges, which players never see, give the smallest register that fits and the best turns.}\label{fig:dial}
+\caption{The machine in the inspector after two estimates, with 8:00 on the clock. Eight samples at 800,000 turns cost 1:10 and leave 6:50. The badges, which players never see, give the smallest register that fits and the best turns.}\label{fig:dial}
 \end{figure}
 
 \textbf{The question to listen for.} With 8:00 on the clock, eight samples at 800,000 turns leave 6:50 and sixty-four leave 2:10. Is the extra evidence worth four minutes and forty seconds? Someone who can see the needle should be saying no to someone who wants to be sure. Do not settle it for them. If a crew reaches for a large number, ask what the needle showed before you say a word about the time.
 
-\textbf{When the machine asks first.} A test or a run opens one question when it takes two minutes or more, takes at least half of the time left, or would carry the clock past zero (figure~\ref{fig:worth}). It gives the price and the time that would be left, and offers \emph{Run it} and \emph{Not now}. Nothing is charged until the crew presses Run it.
+\textbf{When the machine asks first.} An estimate or a run opens one question when it takes two minutes or more, takes at least half of the time left, or would carry the clock past zero (figure~\ref{fig:worth}). It gives the price and the time that would be left, and offers \emph{Run it} and \emph{Not now}. Nothing is charged until the crew presses Run it.
 
 \begin{figure}[!htb]
 \centering\includegraphics[width=0.46\textwidth]{fig/worth.jpg}
 \caption{Sixty-four samples at 800,000 turns, with 8:00 on the clock.}\label{fig:worth}
 \end{figure}
 
-\textbf{Reading the samples.} After a run the samples stand as sixteen bars, one for each aisle of the archive, always in the same order and all drawn alike (figure~\ref{fig:bars}). The crew chooses a bar and checks that aisle, and the terminal opens the shelf it saw most often there. \textbf{The record is in aisle 12.} Each bar counts visits to an aisle and not to a shelf, so a bar can stand tall by luck, above all when the needle was far from upright.
-
-Each run comes with two checks, and they cost nothing. After a wrong one the aisle is crossed out. After a second the samples are used up, and the machine has to run again at its full price. A crew may leave the samples, change the settings and come back to them, and a reload keeps them too. A new run replaces them, and the machine asks before it does.
+\textbf{Reading the samples.} After a run the samples stand as sixteen bars, one for each aisle of the archive, always in the same order and all drawn alike. Choosing a bar costs nothing. It brings up the labels of the shelves behind that bar, one for each sample (figure~\ref{fig:bars}). \textbf{A tall bar can be several different shelves, and a shorter one can be the same shelf again and again.} Luck hardly ever names one shelf out of a trillion twice, so a label that comes back is strong evidence, and a tall bar of different labels is almost none. \textbf{The record is in aisle 12.}
 
 \begin{figure}[!htb]
 \centering\includegraphics[width=0.72\textwidth]{fig/bars.jpg}
-\caption{Eight samples at 400,000 turns, as a player sees them. The crew has chosen aisle 12 and not yet checked it.}\label{fig:bars}
+\caption{Eight samples, as a player sees them. The tallest bar is aisle 6, and its three samples are three different shelves. The crew has just looked behind aisle 12, where both samples name the same one.}\label{fig:bars}
 \end{figure}
 
-\textbf{What crews pay.} A careful crew pays 1:50 for steps 3 and 4: the classical scan, one test, and one run of 800,000 turns with four samples. Three tests and 64 samples bring that to 7:50.
+The screen never explains this. The only clue is the note on the manual page: \emph{We returned to the same aisle three times yesterday. Three different shelves. Sol told me to write down the shelf numbers next time.} The machine gives out new labels for every run, so a label says nothing about the shelf's address, and nothing about the next run.
 
-\textbf{What the samples are worth.} We ran each setting below 20,000 times on the game's own engine, with a make-believe crew that always checks its two tallest bars. These figures are simulated. No real crew has played this version yet, and real crews may choose differently.
+\textbf{Checking an aisle} opens the shelf that came up most often there, or the first of them if several came up equally often. Each run comes with two checks, and they cost nothing. After a wrong one the aisle is crossed out. After a second the samples are used up, and the machine has to run again at its full price. A crew may leave the samples, change the settings and come back to them, and a reload keeps them too. A new run replaces them, and the machine asks before it does.
+
+\textbf{Four more samples.} Until the first shelf is opened, the window also offers \textbf{Take four more samples}. They cost 10 seconds for starting the machine again, and what four samples cost on top: 22 seconds at 400,000 turns, 30 at 800,000. The old samples stay, the new ones pile up on them, and a fine bronze line marks how high each bar stood before (figure~\ref{fig:more}). A crew can do this again and again, up to 128 samples. Once a shelf has been opened it is too late, and the button is gone. Eight samples bought at once are 10 seconds cheaper than four and then four more, so it still pays to think before the first run.
+
+\begin{figure}[!htb]
+\centering\includegraphics[width=0.72\textwidth]{fig/more.jpg}
+\caption{Four samples from four different aisles said nothing. After four more for 22 seconds, aisle 12 stands above its bronze line, and the crew has to decide whether that is enough.}\label{fig:more}
+\end{figure}
+
+\textbf{What crews pay.} A careful crew pays 2:20 for steps 3 and 4: the classical scan, one estimate, and one run of 800,000 turns with four samples. Three estimates and 64 samples bring that to 9:20. An estimate costs more than that careful run, so a crew that has done its sums gains nothing by asking for another.
+
+\textbf{What the samples are worth.} We ran each line below 20,000 times on the game's own engine, with two make-believe crews. One always checks its two tallest bars. The other reads the labels first and goes where a shelf has come back. These figures are simulated. No real crew has played this version yet, and real crews may choose differently.
 
 \begin{tsf}
-\begin{tabularx}{0.86\textwidth}{R{22mm}R{22mm}R{22mm}>{\RaggedLeft\arraybackslash}X}
+\begin{tabularx}{\textwidth}{R{18mm}R{32mm}R{16mm}>{\RaggedLeft\arraybackslash}X>{\RaggedLeft\arraybackslash}X}
 \toprule\hrow
-\textbf{Turns} & \textbf{Samples} & \textbf{Price} & \textbf{Record found within two checks, simulated}\\
+\textbf{Turns} & \textbf{Samples} & \textbf{Price} & \textbf{Found within two checks, tallest bars} & \textbf{Found within two checks, labels first}\\
 \midrule
-100,000 & 64 & 2:06 & 38\%\\
-400,000 & 4 & 0:42 & 79\%\\
-400,000 & 8 & 0:54 & 96\%\\
-600,000 & 4 & 0:46 & 99\%\\
-1,600,000 & 4 & 1:06 & 2\%\\
+100,000 & 64 & 2:06 & 38\% & 68\%\\
+200,000 & 32 & 1:34 & 84\% & 95\%\\
+400,000 & 4 & 0:42 & 79\% & 79\%\\
+400,000 & 4, then 4 more & 1:04 & 96\% & 96\%\\
+400,000 & 8 & 0:54 & 96\% & 96\%\\
+600,000 & 4 & 0:46 & 99\% & 99\%\\
+1,600,000 & 4 & 1:06 & 2\% & 2\%\\
 \bottomrule
 \end{tabularx}
 \end{tsf}
 
-At 400,000 turns, twelve more seconds for eight samples are well spent. A crew that understands the needle does better still with 600,000 turns and four samples, for less. Turning too far costs more and finds almost nothing.
+A crew that understands the needle does best, with 600,000 turns or more and four samples. Turning too far costs more and finds almost nothing. The labels help most where the needle stood far from upright.
+
+\textbf{The moment to watch.} With 400,000 turns and four samples, about 23 runs in 100 come back from four different aisles. Two checks then find the record about 39 times in 100. With four more samples it is about 89 times in 100, for 22 seconds. The crew sees none of these numbers. Listen for someone who says that four different aisles are no evidence yet.
 
 \subsubsection{Step 5: the maker's record}
 
@@ -790,11 +822,11 @@ The keypad uses the old telephone letters: S 7, H 4, I 4, E 3, L 5, D 3. The pan
 
 Suggest the Hint button when a team has made no progress for about four minutes. Each hint costs two minutes. The window names the step the team is on and shows only the hints for that step, so a hint is never spent on something already done. The step comes from what the screen already shows, such as a framework chosen, a trial energy accepted or a certificate filed, so the step itself never says whether an entry is right. In the laboratory the selected tray comes first.
 
-\textbf{Wrong entries come first.} Every hint checks the team's entries in the order of play. In the laboratory it looks at the four surveys, the lamps, the trial energies, the certificates and the dials. In the hall it looks at the two wall words, then for a letter crossed out of the keeper's square that belongs to none of his words, then at the keeper's seal. In the last shift it looks at the pair of scans last compared, the two copies, the scanner, and the turns of a run that found nothing. At the door it looks at the four lintel signs. If one is wrong, the hint names the earliest wrong entry in red Greek-style capitals and gives a clue for it, instead of the next hint (figure~\ref{fig:hintwarn}). An empty box is never wrong, so a team that has entered nothing gets a plain hint. The scans, the copies and the scanner count only once the team has tried them. At Grover's machine a hint calls the turns too few or too many only after a run that was paid for and lost, so nobody can buy the answer with a hint before trying. A sample whose filed certificate already holds its dial is left alone.
+\textbf{Wrong entries come first.} Every hint checks the team's entries in the order of play. In the laboratory it looks at the four surveys, the lamps, the trial energies, the certificates and the dials. In the hall it looks at the two wall words, then for a letter crossed out of the keeper's square that belongs to none of his words, then at the keeper's seal. In the last shift it looks at the last reconstruction the machine turned down, part by part, and at the turns of a run that found nothing. At the door it looks at the four lintel signs. If one is wrong, the hint names the earliest wrong entry in red Greek-style capitals and gives a clue for it, instead of the next hint (figure~\ref{fig:hintwarn}). An empty box is never wrong, so a team that has entered nothing gets a plain hint. The four parts of a reconstruction count only once the machine has turned it down. A part the team has changed since then is left alone. The screen never says which part was wrong, so for a team that is stuck there this hint is worth its two minutes. At Grover's machine a hint calls the turns too few or too many only after a run that was paid for and lost, so nobody can buy the answer with a hint before trying. A sample whose filed certificate already holds its dial is left alone.
 
 \textbf{Nudges, never answers.} There are nineteen steps, eight of them in the last shift, and every step has three hints: first another way of looking at the problem, then a true story or a verse that carries the idea, then a sharper nudge. None gives a code, a word, a qubit count, a number of turns or samples, or an aisle. A hint read for one survey is not repeated for the next. The team moves on to the next hint of the same kind.
 
-\textbf{Where you stand.} Once a team has read the three hints of a step, the button reads \emph{Where do we stand?}, and each hint after that reports the team's progress within the step as it is at that moment, for two minutes each time. It does this at every step. At the keeper's roll, for example, it says which two opened entries his name lies between, how many entries are still in play and how many looks taught nothing. At Grover's machine it reads back the last test, or sets the tallest bar beside the next one and asks whether luck alone could have piled them up like that. None of these reports gives a name, a seal, a letter or an aisle, and none says whether a setting is good enough. The last line of each step in the table below says what its report covers.
+\textbf{Where you stand.} Once a team has read the three hints of a step, the button reads \emph{Where do we stand?}, and each hint after that reports the team's progress within the step as it is at that moment, for two minutes each time. It does this at every step. At the keeper's roll, for example, it says which two opened entries his name lies between, how many entries are still in play and how many looks taught nothing. At Grover's machine it reads back the last estimate, or sets the tallest bar beside the next one and says whether any shelf label has come up twice. None of these reports gives a name, a seal, a letter, a label or an aisle, and none says whether a setting is good enough. The last line of each step in the table below says what its report covers.
 
 \begin{figure}[!htb]
 \centering\includegraphics[width=0.56\textwidth]{fig/hint_warning.jpg}
@@ -823,10 +855,12 @@ An estimator run & Free below 26 qubits, then 1 second at 26, doubling with each
 A classical pass or scan of the archive & 30 seconds, once\\
 An entry opened in the keepers' roll & 5 seconds\\
 A wrong keeper's seal & 10 seconds\\
-Comparing two scans, turning a copy, giving the machine the rows, naming the scanner & Free\\
-A test on the simulator & 30 seconds for each new pair of register and turns. Watching it again is free\\
+Choosing scans, turning copies, naming a scanner & Free\\
+A reconstruction the machine turns down & The first is free, each later one 15 seconds. The same one again costs nothing\\
+A probability estimate & 1 minute for each new pair of register and turns, whatever their size. Watching it again is free\\
 A run of Grover's machine & 30 seconds, plus 15 for each qubit beyond 40, plus 1 for each sample, plus 1 for every 200,000 turns of all its samples together: 50 seconds with 40 qubits, 800,000 turns and 4 samples\\
-Checking an aisle & Free, two for each run\\
+Four more samples for that run & 10 seconds, plus 4 for the samples, plus 1 for every 200,000 of their turns: 22 seconds at 400,000 turns, 30 at 800,000. Only before the first check\\
+Looking behind a bar, checking an aisle & Free, with two checks for each run\\
 A wrong pull of the lever, or a wrong keypad code & 15 seconds each\\
 \bottomrule
 \end{tabularx}
@@ -866,15 +900,18 @@ Hall, roll & Entries opened from the top, one by one & What does the roll's orde
 Hall, roll & Lost between two neighbours & Which letter is the first where the two names part, and which comes first in the alphabet?\\
 Last shift & Nobody knows why the copies matter & What does the machine need to be told, and which two of the four can you read for certain?\\
 Last shift, scans & The crew argues about whom to believe & Which two marks could not both be true of the same stone?\\
-Last shift, scans & Sol's scan chosen again and again & Does Sol say which end?\\
-Last shift, stones & Copies turned at random & What does the notebook say about how the third word ends?\\
-Last shift, stones & Copy D turned over as well & Could one sweep still catch both of Sol's marks at one end?\\
-Last shift, stones & Arun's scanner chosen & Which mark fits the stone as you have set it?\\
+Last shift, scans & Sol's scan is one of the two they chose & Does Sol say which end?\\
+Reconstruction & One guess submitted after another & Can you say out loud why each part must be so? Which part are you least sure of?\\
+Reconstruction & Copies turned at random & What does the notebook say about how the third word ends?\\
+Reconstruction & Copy D turned over as well & Could one sweep still catch both of Sol's marks at one end?\\
+Reconstruction & Arun's scanner named & Which mark fits the stone as you have set it?\\
+Reconstruction & ``But all three scans fit!'' (the mirror image) & They do. What else in this hall have you not used yet?\\
 Last shift, machine & Clicking up from five qubits, one at a time & What happens to the number of places with each qubit? (The button can be held down.)\\
 Last shift, machine & The needle does not move & Which of the two numbers under the register is larger?\\
-Last shift, machine & One test after another & How far did your first test move the needle, and what does the page say about where it should stand?\\
+Last shift, machine & One estimate after another & How far did your first estimate move the needle, and what does the page say about where it should stand?\\
 Last shift, machine & A large number of samples, just to be safe & What did the needle show? What would the extra time buy you at the door?\\
-Last shift, bars & The bars are all much alike & Would you bet on any of them? What would make one stand out?\\
+Last shift, bars & The tallest bar checked at once & What is that bar made of? (Its labels appear when it is chosen.)\\
+Last shift, bars & The bars are all much alike & Would you bet on any of them? What else could you buy with a few seconds?\\
 Last shift, bars & Two wrong aisles & Would you buy the same run again, or change something first?\\
 Door & Torch given rho (\gk{Ρ}), lintel dark & Did you read every copy the same way round?\\
 Keypad & Lintel lit, the word not yet read & What have you called things in this alphabet so far? Do not name the language. The Hint button has three nudges for this step.\\
@@ -908,18 +945,20 @@ Any step & A red warning in the hint window & Which entry does it name, and wher
 \emph{Type an entry number from 1 to 1,000.} & The entry box is empty or out of range. Nothing is charged.\\
 \emph{Wrong seal. Grover's machine stays locked.} & Wrong seal. It adds 10 seconds.\\
 \emph{The seal gives way, and Grover's machine wakes.} & The seal is broken.\\
-\emph{Both of these can be true. Look for two different signs in the same place.} & One of the two scans compared is Sol's. Nothing is charged.\\
-\emph{The machine turns them down. Read the notebook again, and look at how the words end.} & Copy C is still as found.\\
-\emph{The machine turns them down. Sol caught the torch and the fork at the same end, and these two rows do not.} & Copy C is right, and copy D has been turned over.\\
-\emph{That scan shows the fourth stone just as you have set it.} & The crew named Arun's scanner.\\
-\emph{The machine knows what to look for} & The stones are settled, and Grover's machine has what it needs.\\
+\emph{First choose the two scans that disagree.}\newline \emph{First say whose scanner was reversed.} & A part of the reconstruction is still empty. Nothing is charged.\\
+\emph{The machine turns your account down.} & It stands under the picture for a moment while the marks go out.\\
+\emph{This reconstruction does not fit all of the evidence. Look again at what stays the same when a scan is reversed.} & At least one of the four parts is wrong. The first such mistake is free, each later one adds 15 seconds.\\
+\emph{The machine has already turned this one down. Change something before you submit again.} & The same account was sent before. Nothing is charged.\\
+\emph{The machine knows what to look for} & The reconstruction is accepted, and Grover's machine has what it needs.\\
 \emph{The register cannot reach every shelf. Watch what happens to the number of places when you add one qubit.} & Fewer than 40 qubits, so no run can be bought.\\
-\emph{Not tested} & Nobody has paid for a test of this register with these turns. Changing the samples does not change the needle.\\
-\emph{The needle did not move.} & A test with fewer than 40 qubits. It is free.\\
-\emph{You have paid for this test. You can watch it again for nothing.} & The crew has tested this register and these turns before.\\
+\emph{No estimate yet} & Nobody has paid for an estimate with this register and these turns. Changing the samples does not change the needle.\\
+\emph{The needle did not move.} & An estimate with fewer than 40 qubits. It is free.\\
+\emph{You have paid for this estimate. You can watch it again for nothing.} & The crew has asked about this register and these turns before.\\
 \emph{Uses at least half} & The run would take half of the time left or more, so the machine asks first.\\
 \emph{Your last run still has two checks left. A new run will replace its samples.} & The crew is about to buy a run while the last one can still be read.\\
 \emph{No sample reached a shelf. Compare the register size with the archive.} & Every sample landed on a place that holds no record. The register is far larger than the archive. The run was charged.\\
+\emph{The terminal opens only one shelf in an aisle.} & The aisle that was checked had other shelves in it as well. Only the most frequent one was opened.\\
+\emph{Only before you open a shelf} & The crew can still take four more samples. After its first check it cannot.\\
 \emph{Both checks are used, so the machine has to run again.} & Two wrong aisles. The samples are used up.\\
 \emph{No other aisle came up in these samples, so the machine has to run again.} & One wrong aisle, and it was the only bar.\\
 \emph{Two signs share a letter.} & The alphabet gives one letter to two signs.\\
@@ -933,18 +972,20 @@ Any step & A red warning in the hint window & Which entry does it name, and wher
 
 \subsection{Watching a playtest}\label{sec:playtest}
 
-The times and prices in this manual are planned, not measured. Before the event, let at least one crew that has never seen the game play it without help, and fill in the sheet in appendix~\ref{sec:sheet} for the last shift. Write down the first settings the crew chooses, how many different tests it pays for, the samples and the price of every run, and the clock when it enters and leaves the room. Above all, note whether anyone away from the keyboard talked the operator into changing a setting. That is the sign that the crew is deciding together.
+The times and prices in this manual are planned, not measured. Before the event, let at least one crew that has never seen the game play it without help, and fill in the sheet in appendix~\ref{sec:sheet} for the last shift. Write down how many reconstructions the machine turned down, the first settings the crew chooses, how many different estimates it pays for, the samples and the price of every run, whether anyone read the shelf labels before a check, and the clock when it enters and leaves the room. Above all, note whether anyone away from the keyboard talked the operator into changing a setting. That is the sign that the crew is deciding together.
 
-The aim is 12 to 17 minutes of play for the whole room, with about two minutes of deductions for a careful crew and five to eight for one that spends freely.
+The aim is 13 to 19 minutes of play for the whole room, with about two and a half minutes of deductions for a careful crew and five to eight for one that spends freely.
 
 \begin{tsf}
 \begin{tabularx}{\textwidth}{P{62mm}L}
 \toprule\hrow
 \textbf{What you see} & \textbf{What to change first}\\
 \midrule
+The crew submits one guess after another & The sentence that turns a reconstruction down, before its price.\\
+Nobody looks behind a bar before the first check & The line under the chart, then the note on the manual page. Leave the machine's odds alone.\\
 The crew loses minutes clicking up from five qubits & The buttons and the number box, not the puzzle.\\
 Every crew buys the largest number of samples & Whether they saw the price and the time left. Make those two plainer.\\
-Nobody pays for a test & The words and the price of the first test, before you make anything harder.\\
+Nobody pays for an estimate & The words and the price of the probability estimator, before you make anything harder.\\
 The record is found in under eight minutes & Nothing yet. Watch a second crew.\\
 \bottomrule
 \end{tabularx}
@@ -963,7 +1004,8 @@ The page must close mid-mission & Press Pause first, or the clock counts the tim
 A trial energy is refused although it matches the average & Check the minus sign. The game accepts a true minus sign or a hyphen, and a decimal point or comma.\\
 A team filed the wrong certificate & File again. The newest certificate for a sample replaces the old one.\\
 The keypad does nothing & It stays dead until the lintel glows. In the inspector it is always live.\\
-The page closed or was reloaded at Grover's machine & Nothing is lost. Tests, samples, checks and what was paid for them come back, and nothing is charged twice.\\
+The page closed or was reloaded at Grover's machine & Nothing is lost. Estimates, samples, labels, checks and what was paid for them come back, and nothing is charged twice.\\
+The page closed while a reconstruction was being judged & The answer is kept. If the mistake costs time, it is charged once, when the page opens again.\\
 A team cannot read the lintel's word & The Hint button has three nudges. Apply your rule on phones and dictionaries the same way for every team.\\
 The clock passed zero & It shows Overtime and the game carries on. Runs and hints still work after a red warning, and the final report notes the overtime and what caused it. Apply your rule on finishing in overtime.\\
 The team wants to start again & Pause, then Reset for a new team.\\
@@ -984,23 +1026,23 @@ Open marble-gate-inspector.html on your own device. Every room is open, and the 
 \textbf{Desk section} & \textbf{What it does}\\
 \midrule
 Go to & Jumps to the dispatch, any laboratory sample, the hall, the inner door or the ending. Replay the way in walks into the hall again, and Replay the walk to the door shows the passage.\\
-The last shift & Starts that room from its opening or at any step, with everything before the step done: Recordings, Stones, Reversed scanner, Classical scan, Grover's machine, or The maker's record.\\
+The last shift & Starts that room from its opening or at any step, with everything before the step done: Recordings, Reconstruction, Reconstruction filled in, Classical scan, Grover's machine, or The maker's record. Filled in means that the right account is there and only has to be submitted, which shows you the proof.\\
 View & Show answers beside every control, show plain scan descriptions, or freeze the clock.\\
 Set the clock & Puts 60:00, 8:00, 1:40 or 0:20 on the clock. The last three show how Grover's machine asks before a run that is dear for the time left.\\
 Set up a moment & Open the estimator, prepare every sample, fill this sample, file four certificates, open the doorway, wake the terminal, open the lock box, break the seal, return the record, light the lintel, fill the whole alphabet, enter the keypad code, or finish the mission.\\
 Run a service & Runs the optimiser or the estimator on the selected sample.\\
 Estimator qubits & Sets the selected sample's qubits to 8, 16, 24, 26, 28, 29, 30 or 32.\\
-Run an archive search & A classical pass in the hall, which wakes the terminal first. Tests at 10,000, 100,000 and 1,800,000 turns. Six runs with their prices, among them a good one, a middling one with four samples, a poor one with 64, one turned too far, and one with a register so large that no sample reaches a shelf. Each sets up everything before it.\\
+Run an archive search & A classical pass in the hall, which wakes the terminal first. Probability estimates at 10,000, 100,000 and 1,800,000 turns. Six runs with their prices, among them a good one, a middling one with four samples, a poor one with 64, one turned too far, and one with a register so large that no sample reaches a shelf. Each sets up everything before it.\\
 Notes for this room & Facilitator notes for the room in view.\\
-State & The team's progress at a glance, with the terminal (asleep, awake, unlocked), the seal, the looks in the roll, whether the crew has seen the way in and the inner door, the work and time in the last shift with the chance of the settings on the screen, the hint step, the first wrong entry and any overtime.\\
+State & The team's progress at a glance, with the terminal (asleep, awake, unlocked), the seal, the looks in the roll, whether the crew has seen the way in and the inner door, the work and time in the last shift with the chance of the settings on the screen and the record's own label in a run that waits to be read, the hint step, the first wrong entry and any overtime.\\
 Print and reset & Prints the player props and clears the desk's state.\\
 \bottomrule
 \end{tabularx}
 \end{tsf}
 
 \begin{figure}[!htb]
-\centering\includegraphics[width=0.42\textwidth]{fig/desk.jpg}
-\caption{The inspector with answers shown. The director's desk sits on the right; answer badges sit beside the controls.}
+\centering\includegraphics[width=0.36\textwidth]{fig/desk.jpg}
+\caption{The inspector with answers shown, and the director's desk on the right.}
 \end{figure}
 
 
@@ -1021,10 +1063,12 @@ How did you know when a difference was real? & It stopped changing as qubits wer
 Why did the estimator need the optimiser's average first? & Phase estimation needs a start state close to the one you want; a classical method supplies it.\\
 When two honest scans disagreed, what settled it? & Evidence the fault could not spoil: the walls, the notebook's line, and two marks caught in one sweep. Nobody had lied.\\
 Why did ten looks find the keeper, when no scan could find the record? & The roll is in order, so each look halves what is left. The archive has no order, so a scan takes about fifteen hours.\\
-What told you how many samples were enough? & The needle. Near upright a handful agree. Far from upright even many scatter, and turning on past it makes things worse. Every sample took time the crew wanted for the door.\\
+When did you know enough to open a shelf? & When the needle stood near upright, a handful had to agree. When it did not, the same shelf had to come back, because a tall bar can be several different ones. Turning on past upright makes things worse, and every sample took time the crew wanted for the door.\\
 \bottomrule
 \end{tabularx}
 \end{tsf}
+
+\textbf{Then ask the question behind the last shift:} how much evidence is enough to trust a conclusion? The crew has met it twice, once with three scans that seemed to contradict each other, and once with a handful of samples that seemed to agree. In both places the answer was to ask what the evidence rules out, and not how much of it there is.
 
 \subsection{Keep the physics honest}
 
@@ -1036,6 +1080,7 @@ What told you how many samples were enough? & The needle. Near upright a handful
 Solvable classically & The model treats each electron on its own, so an ordinary computer solves it exactly. The optimiser stands in for the approximate methods used on large interacting systems.\\
 Stylised costs & Mission costs and rates are game prices. Phase estimation at this precision is expected to need error-corrected hardware.\\
 What the game assumed & Grover's search assumes the records can be queried in superposition through an oracle. Building that kind of memory is a hard open problem, and each turn is far slower than the game's, so Grover's machine could not search a real archive today.\\
+Shelf labels & A real run would return the shelf's address itself, and two equal results are easy to spot. The game shows a label instead, new for every run, so that one run does not give away the next one's answer. A sample that misses names any one shelf with a chance of about one in a trillion, which is why a label that comes back means so much.\\
 A quadratic gain & The number of turns grows with the square root of the number of records, while a classical search grows with the number itself. Each turn on real hardware is far slower than one classical check.\\
 Why simulation matters & Writing down the exact state of interacting electrons takes a list of numbers that doubles with every orbital added. That growth is the main reason quantum simulation is expected to matter.\\
 \bottomrule
@@ -1072,7 +1117,7 @@ Square leaves: \textbf{\gk{ΔΙΟΔΩΡΟΣ}} & Roll: \textbf{entry 289, seal 34
 Scans that clash: \textbf{Arun and Mira} & Reversed scanner: \textbf{Mira's}\\
 Copy C: \textbf{turn it over}: torch, waves, hook & Copy D: \textbf{leave it}: fork, eye, spindle, eye\\
 Register: \textbf{40 qubits} & Turns: \textbf{800,000 to 820,000}\\
-Samples: \textbf{4 or 8} are plenty & The record: \textbf{aisle 12}\\
+Samples: \textbf{4 or 8} are plenty & The record: \textbf{aisle 12}, the label that repeats\\
 \end{tabularx}\par\vspace{0.5em}
 {\large Record: \textbf{\gk{ΗΛΙΟΣ}} sun, \textbf{\gk{ΥΔΩΡ}} water, \textbf{\gk{ΠΥΡ}} fire, \textbf{\gk{ΓΑΙΑ}} earth}
 \end{cardbox}
@@ -1084,14 +1129,15 @@ Samples: \textbf{4 or 8} are plenty & The record: \textbf{aisle 12}\\
 \end{cardbox}
 
 \begin{cardbox}{Costs and limits}
-\small
-\begin{tabularx}{\linewidth}{@{}LR{30mm}@{\hspace{8mm}}LR{30mm}@{}}
+\small\renewcommand{\arraystretch}{1}
+\begin{tabularx}{\linewidth}{@{}LR{33mm}@{\hspace{7mm}}LR{28mm}@{}}
 Mission clock & 60:00 & A classical scan, once & 30 seconds\\
 A hint & 2 minutes & An entry in the roll & 5 seconds\\
 An optimiser run & 5 seconds & A wrong keeper's seal & 10 seconds\\
-Wrong lamps, energy, pull or code & 15 seconds each & A new simulator test & 30 seconds\\
-An estimator run & free below 26 qubits; 1 s at 26, doubling & 800,000 turns, 4, 8 or 64 samples & 0:50, 1:10, 5:50\\
-Comparing, turning, choosing & free & A run or hint past zero & red warning, then overtime\\
+Wrong lamps, energy, code & 15 seconds each & A probability estimate & 1 minute\\
+An estimator run & free to 25 qubits, 0:01 at 26, doubling & 800,000 turns, 4, 8 or 64 samples & 0:50, 1:10, 5:50\\
+A refused reconstruction & 0:15, the first free & 4 more, 400,000 turns & 0:22\\
+Choosing and turning & free & A run or hint past zero & red warning, then overtime\\
 \multicolumn{4}{@{}l@{}}{A run of Grover's machine: 30 s, 15 s a qubit beyond 40, 1 s a sample, 1 s for every 200,000 turns in all}\\
 \end{tabularx}
 \end{cardbox}
@@ -1146,15 +1192,13 @@ Their words lie in the city archive, on a shelf nobody indexed.\par}
 
 \textbf{The reason for the room} and the three recordings are quoted at the start of Room III.
 
-\textbf{Recordings.} \emph{Arun, Mira and Sol scanned the same two stones, so their scans ought to agree. Two of them cannot both be true. Play the recordings and choose those two.}
+\textbf{Recordings.} \emph{Arun, Mira and Sol scanned the same two stones, so their scans ought to agree. Two of them cannot both be true. Play the recordings and choose the two you believe disagree. The machine will not say whether you are right until it has heard your whole account.}
 
-\textbf{Stones.} \emph{Grover's machine must be told every inscription as it ran on its stone. The walls can be trusted, but a copy may be back to front. Click a copy to turn it over. The conservator's notebook and Sol's scan will tell you which way each one belongs.}
-
-\textbf{The reversed scanner.} \emph{The machine accepts all four. Now that you know how the fourth stone ran, one of these two scans cannot be right.}
+\textbf{Reconstruction.} \emph{Grover's machine needs all four inscriptions as they ran on their stones. A plaster copy may be back to front, and so may a scan. Click a copy to turn it over, decide whose scanner was reversed, and then give the machine your whole account. It will check every part of it against the evidence.}
 
 \textbf{The archive.} \emph{Nobody can say how many records stand on these shelves, and they lie in no order at all. Let the terminal read them one after another for half a minute. It will count them, and it will tell you how long the whole search would last.}
 
-\textbf{Grover's machine.} \emph{The inner door is still locked. Each sample sends the machine through the search again. How much time can we spend before we carry the record to the door?} A note beside the dial reads \emph{One test cost us half a minute. I marked where the needle stopped. The rest I worked out on paper.}
+\textbf{Grover's machine.} \emph{The inner door is still locked. Each sample sends the machine through the search again. How much time can we spend before we carry the record to the door?} A note beside the dial reads \emph{One estimate cost us a whole minute. I marked where the needle stopped. The rest I worked out on paper.}
 
 \textbf{Page from a quantum engineering manual,} first seen here.\par
 {\small\itshape An archive with no index can still be asked all at once.\par
@@ -1162,7 +1206,9 @@ The register needs a place for every shelf. A shelf without a place can never an
 Each turn moves the needle through the same small angle. At a quarter of a circle the record stands upright. Turn further and it begins to lean away.\par
 When you stop, the machine names one shelf. That is one sample. Every sample repeats the turns. Take several and count, because the shelf you want comes up more often than chance allows.\par}
 
-\textbf{After a run.} \emph{Which aisle would you check? The bars count visits to each aisle. The terminal opens the shelf it saw most often there. You have two checks.}
+Under it, by hand: \emph{We returned to the same aisle three times yesterday. Three different shelves. Sol told me to write down the shelf numbers next time.}
+
+\textbf{After a run.} \emph{Which aisle would you check? The bars count visits to each aisle. The terminal opens the shelf it saw most often there. You have two checks.} Below the bars: \emph{Choose a bar to read the shelf labels behind it. Looking costs nothing.} Beside the labels: \emph{The machine gives out new labels for every run.} The button for more: \emph{Take four more samples}, and next to it \emph{Only before you open a shelf}.
 
 \subsection{At the inner door}
 \textbf{The lintel} is quoted at the start of Room IV.
@@ -1184,7 +1230,9 @@ When you stop, the machine names one shelf. That is one sample. Every sample rep
 
 \textbf{Lock.} A dial catches when its digit is right and its certificate is an estimator reading on the right framework with at least the needed qubits, whose own distance from the approved energy gives that digit. Of 252 single-sample wrong coupling sets, 24 still give the right dial.
 
-\textbf{Archive.} 2\textsuperscript{40} records, one of which, the maker's record at shelf address B7E151628A, holds all four inscriptions Grover's machine is given (the two walls' words and the two stones). The shelves stand in 16 aisles, one for each value of the address's first four bits. Grover's ideal law gives one sample the chance sin\textsuperscript{2}((2k + 1)θ) of naming the record, with sin θ = √(M/N) for M fitting records among the N places of the register. The needle's angle is (2k + 1)θ. A test on the simulator works out the same law and draws nothing. A run draws every sample it was paid for, with the browser's random numbers. A sample that misses names any other place with equal chance, and a place beyond the archive holds no shelf. The bars add the samples up by aisle, and a check opens the shelf named most often in that aisle. When several share that place, a number drawn with the run decides, so a reload or a second look changes nothing. The classical rate and every price are fictional game parameters.
+\textbf{Archive.} 2\textsuperscript{40} records, one of which, the maker's record at shelf address B7E151628A, holds all four inscriptions Grover's machine is given (the two walls' words and the two stones). The shelves stand in 16 aisles, one for each value of the address's first four bits. Grover's ideal law gives one sample the chance sin\textsuperscript{2}((2k + 1)θ) of naming the record, with sin θ = √(M/N) for M fitting records among the N places of the register. The needle's angle is (2k + 1)θ. The probability estimator works out the same law and draws nothing. A run draws every sample it was paid for, with the browser's random numbers. A sample that misses names any other place with equal chance, and a place beyond the archive holds no shelf. Every sample keeps the label of its shelf, a letter and two digits drawn afresh for each run: the same shelf has the same label all through a run, no two shelves share one, and nothing in a label depends on the address. The bars add the samples up by aisle, and a check opens the shelf named most often in that aisle. When several share that place, the one that came up first is opened, so a reload or a second look changes nothing. Four more samples are drawn from the same law and join the ones the run has. The classical rate and every price are fictional game parameters.
+
+\textbf{The reconstruction.} Three pairs of scans, two ways to lay each copy and three scanners make 36 accounts. The machine checks the pair, then the notebook's line, then Sol's sweep, then whether each scan fits the stones once the accused scanner is turned about. Twenty-four accounts fail on the pair, six on the notebook, three on the sweep and two on the scanner. One is left.
 
 \textbf{Keeper's seal.} The seven words are placed on the 6 by 6 board so that each lies there exactly once in the eight directions and the eight letters left read \gk{ΔΙΟΔΩΡΟΣ}. The roll holds 1,000 different names built from Greek name parts and real ancient names, sorted in the order of the Greek alphabet, each with its own four-digit seal; no name has the lintel's shape, and no seal repeats another code in the game. Both come from tools/make\_seal.py with a fixed seed, which checks them as it writes them.
 
@@ -1211,9 +1259,9 @@ Fill one row per team. Note the first moment a crew asked you what to do: that i
 \vspace{0.6em}
 \begin{tsf}
 \renewcommand{\arraystretch}{2.6}
-\begin{tabularx}{\linewidth}{|P{26mm}|P{11mm}|P{16mm}|P{15mm}|P{16mm}|P{17mm}|P{19mm}|P{17mm}|P{10mm}|P{19mm}|L|}
+\begin{tabularx}{\linewidth}{|P{26mm}|P{11mm}|P{17mm}|P{16mm}|P{16mm}|P{25mm}|P{17mm}|P{17mm}|P{10mm}|P{19mm}|L|}
 \hline\hrow
-\textbf{Date and device} & \textbf{Team size} & \textbf{Estimator opened} & \textbf{Doorway opened} & \textbf{Seal broken, looks} & \textbf{Stones settled, tries} & \textbf{Record found, runs} & \textbf{Door opened, overtime} & \textbf{Hints} & \textbf{Wrong lamps or energies} & \textbf{First unclear moment}\\
+\textbf{Date and device} & \textbf{Team size} & \textbf{Estimator opened} & \textbf{Doorway opened} & \textbf{Seal broken, looks} & \textbf{Reconstruction accepted, refusals} & \textbf{Record found, runs} & \textbf{Door opened, overtime} & \textbf{Hints} & \textbf{Wrong lamps or energies} & \textbf{First unclear moment}\\
 \hline
  & & & & & & & & & & \\ \hline
  & & & & & & & & & & \\ \hline
@@ -1232,21 +1280,22 @@ Fill one row per team. Note the first moment a crew asked you what to do: that i
 \thispagestyle{empty}
 \section{The last shift, playtest sheet}\label{sec:sheet}
 
-For a crew that has never seen the game (section~\ref{sec:playtest}). The clock times are what the mission clock shows. Tests and runs stand in the log under \emph{What you have tried}, with their prices, so copy them once the record is found.
+For a crew that has never seen the game (section~\ref{sec:playtest}). The clock times are what the mission clock shows. Estimates and runs stand in the log under \emph{What you have tried}, with their prices, so copy them once the record is found.
 
 \vspace{0.6em}
 \begin{tsf}
 \renewcommand{\arraystretch}{2.6}
-\begin{tabularx}{\linewidth}{|P{24mm}|P{17mm}|P{27mm}|P{16mm}|P{30mm}|P{20mm}|P{17mm}|P{30mm}|L|}
+\setlength{\tabcolsep}{1.3mm}
+\begin{tabularx}{\linewidth}{|P{17mm}|P{12mm}|P{24mm}|P{20mm}|P{16mm}|P{28mm}|P{17mm}|P{11mm}|P{14mm}|P{23mm}|L|}
 \hline\hrow
-\textbf{Date and crew} & \textbf{Clock on entry} & \textbf{First settings chosen} & \textbf{Different tests} & \textbf{Samples and price of each run} & \textbf{Wrong aisles} & \textbf{Clock on leaving} & \textbf{Did anyone away from the keyboard change a setting?} & \textbf{What they said about time}\\
+\textbf{Date and crew} & \textbf{Clock on entry} & \textbf{Reconstructions refused} & \textbf{First settings chosen} & \textbf{Different estimates} & \textbf{Samples and price of each run, extra samples} & \textbf{Labels read before a check?} & \textbf{Wrong aisles} & \textbf{Clock on leaving} & \textbf{Did anyone away from the keyboard change a decision?} & \textbf{What they said about time}\\
 \hline
- & & & & & & & & \\ \hline
- & & & & & & & & \\ \hline
- & & & & & & & & \\ \hline
- & & & & & & & & \\ \hline
- & & & & & & & & \\ \hline
- & & & & & & & & \\ \hline
+ & & & & & & & & & & \\ \hline
+ & & & & & & & & & & \\ \hline
+ & & & & & & & & & & \\ \hline
+ & & & & & & & & & & \\ \hline
+ & & & & & & & & & & \\ \hline
+ & & & & & & & & & & \\ \hline
 \end{tabularx}
 \end{tsf}
 

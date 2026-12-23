@@ -120,8 +120,10 @@ const CONTENT = (() => {
         pass: 'A classical pass',
         look: n => `A look at entry ${n} of the keepers’ roll`,
         seal: 'A wrong seal',
-        simulator: 'A test on the simulator',
+        estimate: 'A probability estimate',
         machine: n => `A run of Grover’s machine with ${num(n)} samples`,
+        more: 'Taking four more samples',
+        refused: 'A reconstruction the machine turned down',
         hint: 'A hint'
       },
       left
@@ -153,7 +155,9 @@ const CONTENT = (() => {
           'The register needs a place for every shelf. A shelf without a place can never answer.',
           'Each turn moves the needle through the same small angle. At a quarter of a circle the record stands upright. Turn further and it begins to lean away.',
           'When you stop, the machine names one shelf. That is one sample. Every sample repeats the turns. Take several and count, because the shelf you want comes up more often than chance allows.'
-        ]
+        ],
+        // written in the margin by one of the crew of 2097, who used the machine before its last keeper locked it
+        note: ['We returned to the same aisle three times yesterday.', 'Three different shelves.', 'Sol told me to write down the shelf numbers next time.']
       },
       // The hall in 3D: each piece carries a square tab from the crew's field scanner, saying what it is and what is on
       // it, never what it means. Pick a piece or its tab to look closer. The inner door joins them once the crew has seen it.
@@ -278,8 +282,9 @@ const CONTENT = (() => {
     },
     // The last shift. Grover's machine is unlocked, but it has to be told exactly what was carved in the hall, and it has
     // only half of it. Its power runs on to three field projectors, and three salvage workers, recorded in 2097, stand up
-    // behind the trestle. The crew finds the two scans that disagree, sets the two plaster copies the right way round,
-    // learns why nobody can read the shelves through, and then sets up Grover's machine, runs it and checks the aisles it names.
+    // behind the trestle. The crew decides which two scans disagree, how the two lost stones ran and whose scanner was reversed,
+    // and submits all of it as one account. It learns why nobody can read the shelves through, and then sets up Grover's machine,
+    // runs it, reads its samples and opens the shelf it trusts.
     shift: {
       title: 'The last shift',
       story: [
@@ -304,26 +309,28 @@ const CONTENT = (() => {
       play: name => `Play ${name}’s recording`, pick: 'Choose', picked: 'Chosen',
       compare: {
         head: 'Whose scans disagree?',
-        text: 'Arun, Mira and Sol scanned the same two stones, so their scans ought to agree. Two of them cannot both be true. Play the recordings and choose those two.',
-        count: n => `${n} of 2 chosen`, run: 'Compare the scans', two: 'Choose two scans first.',
-        fits: 'Both of these can be true. Look for two different signs in the same place.',
-        found: 'Two signs cannot stand in one place',
-        foundText: 'Arun saw a fork at the left edge of the fourth stone. Mira saw an eye in the very same place. Neither of them was lying. One of their two scanners had left and right the wrong way round, and a plaster copy can go wrong in just the same way.',
-        next: 'Turn to the two copies'
+        text: 'Arun, Mira and Sol scanned the same two stones, so their scans ought to agree. Two of them cannot both be true. Play the recordings and choose the two you believe disagree. The machine will not say whether you are right until it has heard your whole account.',
+        count: n => `${n} of 2 chosen`, next: 'Go on to the two copies'
       },
       restore: {
-        head: 'Set the two copies the right way round',
-        text: 'Grover’s machine must be told every inscription as it ran on its stone. The walls can be trusted, but a copy may be back to front. Click a copy to turn it over. The conservator’s notebook and Sol’s scan will tell you which way each one belongs.',
+        head: 'Put the whole story together',
+        text: 'Grover’s machine needs all four inscriptions as they ran on their stones. A plaster copy may be back to front, and so may a scan. Click a copy to turn it over, decide whose scanner was reversed, and then give the machine your whole account. It will check every part of it against the evidence.',
         turn: name => `Turn ${name} over`, asFound: 'As you found it', flipped: 'Turned over',
-        sweep: 'Sol’s scan',
-        tell: 'What the machine will be told', told: 'What the machine was told', order: ['First', 'Second', 'Third', 'Fourth'], names: ['Wall A', 'Wall B', 'Copy C', 'Copy D'], held: 'accepted',
-        run: 'Give the machine all four',
-        no: {ending: 'The machine turns them down. Read the notebook again, and look at how the words end.', sweep: 'The machine turns them down. Sol caught the torch and the fork at the same end, and these two rows do not.'},
-        faultHead: 'Whose scanner was the wrong way round?',
-        faultText: 'The machine accepts all four. Now that you know how the fourth stone ran, one of these two scans cannot be right.',
-        scanner: 'That scan shows the fourth stone just as you have set it.',
+        // the evidence
+        walls: 'On the walls', scans: 'The three scans', back: 'Back to the recordings',
+        order: ['First', 'Second', 'Third', 'Fourth'], names: ['Wall A', 'Wall B', 'Copy C', 'Copy D'],
+        // the crew's account, in four parts that the machine judges together
+        tell: 'Your reconstruction', told: 'What the machine was told', held: 'accepted',
+        pair: 'Scans that disagree', scanner: 'Reversed scanner', either: 'Choose two', one: 'Choose one',
+        run: 'Submit reconstruction',
+        price: (free, s) => (free ? `The first mistake costs nothing. Every one after that costs ${span(s)}.` : `Another mistake will cost ${span(s)}.`),
+        two: 'First choose the two scans that disagree.', who: 'First say whose scanner was reversed.',
+        same: 'The machine has already turned this one down. Change something before you submit again.',
+        no: 'This reconstruction does not fit all of the evidence. Look again at what stays the same when a scan is reversed.',
+        // one line under the picture while the three scans are thrown back onto the stones
+        show: {begin: 'The three recordings shine on the stones, just as you have set them.', yes: 'Every mark finds its sign.', nope: 'The machine turns your account down.'},
         found: 'The machine knows what to look for',
-        foundText: who => `${who}’s scanner had left and right the wrong way round. Turn that scan about and the eye moves to the far edge, where nobody else had marked a thing. All three of them told the truth, and all four inscriptions are in place.`,
+        foundText: who => `${who}’s scanner had left and right the wrong way round. Turn that scan about and the eye moves to the far edge, where the stone really has one. All three of them told the truth, and even so, no scan was enough to trust by itself. Remember that when the machine begins to answer you.`,
         next: 'Search the archive'
       },
       scan: {
@@ -341,13 +348,13 @@ const CONTENT = (() => {
         short: 'The register cannot reach every shelf. Watch what happens to the number of places when you add one qubit.',
         turns: 'Turns', turnsLess: 'Fewer turns', turnsMore: 'More turns',
         samples: 'Samples', half: 'Half as many samples', double: 'Twice as many samples',
-        needle: 'Needle', untested: 'Not tested', rest: 'At rest', past: 'past the end of the dial', stopped: d => `The needle stopped at ${d}.`,
-        note: 'One test cost us half a minute. I marked where the needle stopped. The rest I worked out on paper.',
-        sim: {
-          name: 'Simulator', about: 'The simulator is an ordinary computer. It works out where the needle would stop, and it never opens a shelf.',
-          cost: 'One test', after: 'Left after this test', run: 'Test on the simulator', review: 'Review test',
-          paid: 'You have paid for this test. You can watch it again for nothing.',
-          free: 'With part of the archive out of reach the needle will not move, so a test costs nothing.',
+        needle: 'Needle', untested: 'No estimate yet', rest: 'At rest', past: 'past the end of the dial', stopped: d => `The needle stopped at ${d}.`,
+        note: 'One estimate cost us a whole minute. I marked where the needle stopped. The rest I worked out on paper.',
+        estimate: {
+          name: 'Probability estimator', about: 'The probability estimator works out how likely one sample is to find the record, and the needle shows the answer. It never opens a shelf.',
+          cost: 'One estimate', after: 'Left after this estimate', run: 'Estimate the probability', review: 'Review estimate',
+          paid: 'You have paid for this estimate. You can watch it again for nothing.',
+          free: 'With part of the archive out of reach the needle will not move, so an estimate costs nothing.',
           flat: 'The needle did not move.'
         },
         machine: {
@@ -359,7 +366,7 @@ const CONTENT = (() => {
         },
         // how large a bite a price takes out of the time that is left
         share: {part: 'Uses part of the window', quarter: 'Uses at least a quarter', half: 'Uses at least half', all: 'Uses all remaining time'},
-        log: 'What you have tried', cols: ['Qubits', 'Turns', 'Samples', 'Time', 'What came of it'], tested: 'Test', ran: 'Run', none: 'none',
+        log: 'What you have tried', cols: ['Qubits', 'Turns', 'Samples', 'Time', 'What came of it'], tested: 'Estimate', ran: 'Run', none: 'none',
         test: deg => `The needle stopped at ${deg}`,
         ranFound: a => `The record, in aisle ${a}`, ranMiss: list => (list.length ? `Not in aisle ${list.join(' or ')}` : 'No aisle checked'), ranNowhere: 'No sample reached a shelf',
         // the window that opens for a run on the machine itself
@@ -369,15 +376,21 @@ const CONTENT = (() => {
           axis: 'Aisle of the archive', count: 'Samples', nowhere: (n, all) => `${num(n)} of ${num(all)} samples reached no shelf`,
           alt: 'A bar chart of the samples, with one bar for each aisle of the archive.',
           list: 'Aisles that came up, with their samples', bar: (a, n) => `Aisle ${a}, ${num(n)} ${n === 1 ? 'sample' : 'samples'}`,
+          // the labels under the bars, one for each sample
+          shelves: 'Choose a bar to read the shelf labels behind it. Looking costs nothing.', shelf: a => `Shelves seen in aisle ${a}`, fresh: 'The machine gives out new labels for every run.',
+          // four more samples, until the first shelf is opened
+          more: 'Take four more samples', until: 'Only before you open a shelf', adding: (k, n) => `Four more samples, ${num(k)} of ${num(n)}`,
+          added: n => `You have ${num(n)} samples now. The bronze lines show where the bars stood before.`,
           ask: 'Which aisle would you check?',
           how: left => `The bars count visits to each aisle. The terminal opens the shelf it saw most often there. You have ${left === 1 ? 'one check' : 'two checks'}.`,
           chosen: (a, k, n) => `Aisle ${a} came up in ${num(k)} of ${num(n)} samples.`,
-          check: a => `Check aisle ${a}`, checking: a => `The terminal is opening the shelf in aisle ${a}.`,
-          wrong: (a, title) => `The shelf in aisle ${a} holds “${title}”, not the maker’s record. You have one check left.`,
-          spent: (a, title) => `The shelf in aisle ${a} holds “${title}”, not the maker’s record. Both checks are used, so the machine has to run again.`,
-          only: (a, title) => `The shelf in aisle ${a} holds “${title}”, not the maker’s record. No other aisle came up in these samples, so the machine has to run again.`,
+          check: a => `Check aisle ${a}`, checking: (a, x) => `The terminal is opening shelf ${x} in aisle ${a}.`,
+          // x is the label of the shelf that was opened, and one says that the aisle had others
+          wrong: (a, title, x, one) => `Shelf ${x} in aisle ${a} holds “${title}”, not the maker’s record.${one ? ' The terminal opens only one shelf in an aisle.' : ''} You have one check left.`,
+          spent: (a, title, x) => `Shelf ${x} in aisle ${a} holds “${title}”, not the maker’s record. Both checks are used, so the machine has to run again.`,
+          only: (a, title, x) => `Shelf ${x} in aisle ${a} holds “${title}”, not the maker’s record. No other aisle came up in these samples, so the machine has to run again.`,
           none: 'No sample reached a shelf. Compare the register size with the archive.',
-          found: a => `Aisle ${a} holds the maker’s record.`, read: 'Read the record',
+          found: (a, x) => `Shelf ${x} in aisle ${a} holds the maker’s record.`, read: 'Read the record',
           later: 'Back to the settings', rerun: 'Set up another run'
         }
       },
@@ -431,7 +444,7 @@ const CONTENT = (() => {
       ],
       cards: [
         {title: 'A message in the decimals', body: 'Each molecule was built a hair away from its catalogue design. Its energy matched the approved value to four or five decimal places and then drifted by a few millionths of a GU. That drift was the code. The optimiser’s answers moved by tenths of a GU from run to run, far too coarse to show it, but their average was good enough to give the estimator a start state. Real phase estimation begins in the same way, with a state that a classical method has prepared. Every extra phase qubit then halved the gap between readings, and the drift came into view at 25 qubits for A, 26 for C, 28 for D and 29 for B. The mission’s time costs are invented, and an ordinary computer could solve this simple model exactly.'},
-        {title: 'A search with no shortcut', body: 'Reading 1.1 trillion records at ten million a second takes about fifteen hours on average. Grover’s search leans the whole register towards the record by the same small angle each turn, so about 823,549 turns bring it upright, and turning further lowers the chance again. That count is close to the square root of the number of records. Each time you measure the register it names a single shelf, which is why you took several samples and checked the bar that stood out. The keepers’ roll needed at most ten looks to find one name in a thousand, because its order let every look rule out half of what was left. The archive had no order, and that is the case Grover’s search is for. The game assumed that the archive could be searched in superposition, and it made up what each run costs. Building such a memory is a hard open problem, so quantum search will pay off only for very large problems, on fast machines that correct their own errors.'},
+        {title: 'A search with no shortcut', body: 'Reading 1.1 trillion records at ten million a second takes about fifteen hours on average. Grover’s search leans the whole register towards the record by the same small angle each turn, so about 823,549 turns bring it upright, and turning further lowers the chance again. That count is close to the square root of the number of records. Each time you measure the register it names a single shelf, which is why you took several samples and looked for a shelf that came up again. The keepers’ roll needed at most ten looks to find one name in a thousand, because its order let every look rule out half of what was left. The archive had no order, and that is the case Grover’s search is for. The game assumed that the archive could be searched in superposition, and it made up what each run costs. Building such a memory is a hard open problem, so quantum search will pay off only for very large problems, on fast machines that correct their own errors.'},
         {title: 'Why build quantum computers at all', body: 'The model in these capsules treats each electron on its own, so a laptop solves it exactly. In real materials the electrons push on one another. To write down their exact state, a classical computer needs a list of numbers that doubles with every orbital you add, while a quantum computer holds it with one qubit for each orbital. This is the main reason people expect quantum simulation to matter. Preparing good states and correcting errors are still open problems.'}
       ],
       again: 'Start a new mission'
@@ -558,12 +571,9 @@ const CONTENT = (() => {
           'In Akira Kurosawa’s film <i>Rashomon</i>, four people describe one death in a wood, and no two accounts agree. Asking whom to believe gets you nowhere. Start where two of them speak of the same thing at the same moment and tell you something different.',
           'Point to the place each mark names, first the stone and then the edge. One of the three never says which edge it was, so that scan cannot disagree with either of the others.'
         ],
-        progressAbout: 'Names the pairs of scans already compared and says how many pairs are left.',
-        progress: (P, id, crew) => {
-          const two = p => `${crew[p[0]].name}’s scan with ${crew[p[1]].name}’s`, open = P.pairs - P.fits.length;
-          return P.fits.length ? `You have compared ${P.fits.map(two).join(' and ')}, and ${P.fits.length === 1 ? 'both of those can be true together' : 'none of those pairs disagree'}. That leaves ${open === 1 ? 'one pair' : 'two pairs'} to compare.`
-            : 'You have not compared any scans yet. Comparing two of them costs no time, and with three people there are only three pairs.';
-        }},
+        progressAbout: 'Says which scan is chosen so far, and that the choice may be changed at any time.',
+        progress: (P, id, crew) => (P.pick.length ? `You have chosen ${crew[P.pick[0]].name}’s scan and nobody else’s. Set it beside each of the other two in turn, and ask whether both could be true of the same stone.`
+          : 'You have not chosen any scans yet. With three people there are only three pairs to weigh, and you may change your mind as often as you like before you submit.')},
         restore: {name: 'The two plaster copies', tiers: [
           'Three things in this hall cannot be fooled by a mirror. They are the note in the conservator’s notebook, the words on the walls, and the two signs that Sol caught in one sweep. Settle the third stone first, and the fourth will follow.',
           'Leonardo da Vinci filled his notebooks from right to left, with every letter reversed. Hold one of his pages up to a mirror and you see ordinary writing, in the right order and facing the right way. A plaster copy can play the same trick on you.',
@@ -572,14 +582,18 @@ const CONTENT = (() => {
         progressAbout: 'Says which of the two clues, the notebook’s line and Sol’s scan, the copies agree with as they stand.',
         progress: P => (!P.ending ? 'As it stands now, copy C does not end the way the notebook says. Leave copy D until it does.'
           : !P.sweep ? 'Copy C ends the way the notebook says, so leave it as it is. The torch and the fork still stand at opposite ends, and Sol caught them at the same one.'
-          : 'Both copies now agree with the notebook and with Sol’s scan. Give the machine all four.')},
+          : 'Both copies now agree with the notebook and with Sol’s scan, so leave them as they are. What is left is to say whose scanner was reversed.')},
         fault: {name: 'The reversed scanner', tiers: [
-          'The machine has accepted the fourth stone, so you know how it ran. Arun and Mira each marked one sign at its left edge, and only one of those marks can be right.',
+          'Do not begin with the scanner. Settle first how the two stones ran, using only the evidence that a mirror cannot change. Then ask which scan does not fit the stones you have built.',
           'In the photograph that everyone knew, Billy the Kid wears his pistol on the left, and for years people were sure that he drew with his left hand. But a tintype comes out back to front, and the rifle beside him gave it away, because it loads from the wrong side. The picture was honest. It was only the wrong way round.',
-          'Look at copy D as it stands now and read the sign at its left end. One of the two marked exactly that sign there. The other marked a sign that turns out to stand at the far end, which is just what a scanner does when it has left and right the wrong way round.'
+          'Once both copies agree with the notebook and with Sol’s scan, read the sign at the left end of copy D. One scan marked exactly that sign there. Another marked a sign that turns out to stand at the far end, which is just what a scanner does when it has left and right the wrong way round.'
         ],
-        progressAbout: 'Says that only this one question is left before the search.',
-        progress: () => 'The stones are settled, and this is the last question before the search. Hold both scans against copy D as it stands and see which of them does not fit.'},
+        progressAbout: 'Says which part of the reconstruction, as it stands now, is the first that the evidence speaks against, or that nothing does.',
+        progress: P => (!P.pair ? 'You have filled in all four parts, but the two scans you chose can both be true. Begin there.'
+          : !P.ending ? 'You have filled in all four parts. As it stands now, copy C does not end the way the notebook says. Leave the rest until it does.'
+          : !P.sweep ? 'Copy C ends the way the notebook says, so leave it as it is. The torch and the fork still stand at opposite ends, and Sol caught them at the same one.'
+          : !P.scanner ? 'Both copies agree with the notebook and with Sol’s scan. If the scanner you named was the reversed one, though, a mark is left with no sign under it.'
+          : 'All four parts agree with the evidence. Submit your reconstruction.')},
         pass: {name: 'The size of the archive', tiers: [
           'Grover’s machine will want to know how large the archive is, and so far nobody can tell you. The terminal has to count before it can say. It costs half a minute, so read everything it reports.',
           'In Alexandria the poet Callimachus spent years on the Pinakes, a catalogue of the great library in a hundred and twenty books, so that a reader could find one scroll without unrolling all the rest. An archive that nobody indexed gives you no such help. The first thing to learn is how many shelves it has.',
@@ -595,31 +609,31 @@ const CONTENT = (() => {
         progressAbout: 'Sets the places in the register against the records on the shelves.',
         progress: P => `The register stands at ${P.reg} qubits. That gives it ${num(P.places)} places, and there are ${num(P.records)} records on the shelves. Every qubit you add doubles the places.`},
         turns: {name: 'How far to turn', tiers: [
-          'Every turn moves the needle through the same small angle, and the manual says where the needle should stand. It never says how large that angle is. A single test can tell you. After that you can work out the rest on paper, and paper costs no time.',
+          'Every turn moves the needle through the same small angle, and the manual says where the needle should stand. It never says how large that angle is. A single estimate can tell you. After that you can work out the rest on paper, and paper costs no time.',
           'Around 240 BC Eratosthenes heard that at noon on midsummer’s day the sun shone straight down a well in Syene. In Alexandria, on the same day, it cast a small shadow. He measured that one small angle and asked how many times it goes into a full circle. The answer gave him the size of the Earth, and he never had to walk round it.',
-          'Take the angle from your test and ask how many times it goes into a quarter of a circle. Then take that many times the turns you tested. You need not land on it exactly, but do not go far past it. The record leans away again there, and every turn costs time.'
+          'Take the angle from your estimate and ask how many times it goes into a quarter of a circle. Then multiply the turns you used by that number. You need not land on it exactly, but do not go far past it. The record leans away again there, and every turn costs time.'
         ],
-        progressAbout: 'Reads back the last test with this register, its turns and its angle, and sets it against upright.',
-        progress: P => (P.last ? `Your last test with this register took ${num(P.last.turns)} turns and brought the needle to ${P.last.angle.toFixed(2)} degrees. Upright is 90 degrees. ${P.last.angle < 90 ? 'Work out how many times the one goes into the other.' : 'You have turned past it.'}`
-          : P.moved ? 'You have changed the register since your last test, and a turn now moves the needle by a different angle. One new test will show you how far.'
-          : 'You have not tested any turns yet. One test is enough to learn how far a turn moves the needle.')},
+        progressAbout: 'Reads back the last estimate with this register, its turns and its angle, and sets it against upright.',
+        progress: P => (P.last ? `Your last estimate with this register was for ${num(P.last.turns)} turns and brought the needle to ${P.last.angle.toFixed(2)} degrees. Upright is 90 degrees. ${P.last.angle < 90 ? 'Work out how many times the one goes into the other.' : 'You have turned past it.'}`
+          : P.moved ? 'You have changed the register since your last estimate, and a turn now moves the needle by a different angle. One new estimate will show you how far.'
+          : 'You have not made an estimate yet. One is enough to learn how far a turn moves the needle.')},
         samples: {name: 'How many samples', tiers: [
           'The machine names one shelf for every sample, and one name alone proves nothing. But each sample sends the machine through all its turns again, and you pay for every one. A second handful may settle a close result. First check whether the needle was pointing anywhere near upright.',
           'Since the Middle Ages the Royal Mint has set aside a few coins from every batch for the Trial of the Pyx. A jury weighs those few and never the whole batch. The skill lies in taking enough to be sure, and no more than you need.',
           'When the needle stands close to upright, almost every sample names the same shelf and a handful will do. When it stands far from upright, the right shelf comes up so rarely that even a great many samples may not show it. Better turns will then help you more than extra samples.'
         ],
-        progressAbout: 'Reads back the turns and the samples now set, and what the last test with this register showed. It does not say whether they are enough.',
-        progress: P => `The machine is set to ${num(P.turns)} turns and ${num(P.n)} samples. ${P.here ? `You have tested these turns, and the needle stopped at ${P.last.angle.toFixed(2)} degrees. Upright is 90 degrees. Ask yourselves how often the right shelf would come up from there.`
-          : P.last ? `You have not tested these turns. Your last test with this register took ${num(P.last.turns)} turns and brought the needle to ${P.last.angle.toFixed(2)} degrees, so you can work out on paper where it would stand now.`
-          : P.moved ? 'You have changed the register since your last test, so that test no longer tells you where the needle will stand.' : 'You have not made a single test, so nobody knows where the needle will stand.'}`},
+        progressAbout: 'Reads back the turns and the samples now set, and what the last estimate with this register showed. It does not say whether they are enough.',
+        progress: P => `The machine is set to ${num(P.turns)} turns and ${num(P.n)} samples. ${P.here ? `You have an estimate for these turns, and the needle stopped at ${P.last.angle.toFixed(2)} degrees. Upright is 90 degrees. Ask yourselves how often the right shelf would come up from there.`
+          : P.last ? `You have no estimate for these turns. Your last one with this register was for ${num(P.last.turns)} turns and brought the needle to ${P.last.angle.toFixed(2)} degrees, so you can work out on paper where it would stand now.`
+          : P.moved ? 'You have changed the register since your last estimate, so it no longer tells you where the needle will stand.' : 'You have not made a single estimate, so nobody knows where the needle will stand.'}`},
         bars: {name: 'Reading the samples', tiers: [
           'If the needle stood close to upright, the machine names the same shelf again and again, and one aisle grows tall. If it did not, the names scatter over all sixteen aisles. Decide which of the two you are looking at before you open anything.',
-          'In 1854 the physician John Snow drew a map of the cholera in Soho. For every death he added a short black bar at the house where it happened, and the bars piled up around one water pump in Broad Street. No single bar proved anything, but the pile did.',
-          'If one bar stands well above all the others, check that aisle first. If they are all much the same height, the record has hardly come up, and a check is no better than a guess. Checking costs nothing, so use both. Then think about the turns before you pay for another run.'
+          'In the 1890s the Danish biologist Johannes Petersen marked living plaice and set them free again in the Limfjord. Any net will bring up fish. He was waiting for the ones he had met before, because only those could tell him something new about the water they came from.',
+          'A tall bar can be many different shelves, or one shelf seen many times. Choose each bar and read its labels before you check anything. In an archive this large, luck hardly ever names the same shelf twice. If no label comes back, a few more samples may tell you more than a guess.'
         ],
-        progressAbout: 'Reads back the tallest bars nobody has checked and counts the checks left. It never says which aisle is the right one.',
+        progressAbout: 'Reads back the tallest bars nobody has checked, says whether any label has come up more than once, and counts the checks left. It never says which aisle is the right one.',
         progress: P => { const some = k => ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][k] || String(k);
-          return `${P.same > 1 ? `${some(P.same)} of the aisles you have not checked share the tallest bar, with ${num(P.top)} ${P.top === 1 ? 'sample' : 'samples'} each.` : `Of the aisles you have not checked, the tallest bar holds ${num(P.top)} of the ${num(P.n)} samples, and ${P.next ? `the next one holds ${num(P.next)}` : 'no other aisle came up'}.`} You have ${P.left === 1 ? 'one check' : 'two checks'} left. Could luck alone have piled them up like this?`; }},
+          return `${P.same > 1 ? `${some(P.same)} of the aisles you have not checked share the tallest bar, with ${num(P.top)} ${P.top === 1 ? 'sample' : 'samples'} each.` : `Of the aisles you have not checked, the tallest bar holds ${num(P.top)} of the ${num(P.n)} samples, and ${P.next ? `the next one holds ${num(P.next)}` : 'no other aisle came up'}.`} ${P.twice ? 'Somewhere among them a label has come up more than once.' : 'No label among them has come up more than once.'} You have ${P.left === 1 ? 'one check' : 'two checks'} left${P.more ? ', and you can still add samples until you use the first' : ''}.`; }},
         alphabet: {name: 'The lintel', tiers: [
           'The record you carried out of the archive is a key. Each of its words belongs to one of the rubbings, and every sign that a word covers gains a letter.',
           'In 1822 Jean-François Champollion began to read Egyptian hieroglyphs by setting them beside a second text on the same stone from Rosetta, one he could already read. Royal names written in both gave him the sounds of the first signs.',
@@ -677,20 +691,20 @@ const CONTENT = (() => {
           a: 'Read the verse again. What lifts the harbour out of darkness and stands overhead at noon?',
           b: 'Read the verse again. What falls from the clouds and runs from the hills back to the sea?'
         },
-        pair: 'The two scans compared do not disagree.',
+        pair: 'The two scans you chose do not disagree.',
         pairClue: 'Two scans clash only where they speak of the same stone and the same edge. Compare the places first, then the signs.',
         ending: 'The third stone does not yet end as the notebook says.',
         endingClue: 'Find the second word on wall B, read its last sign, and turn copy C until its own last sign is the same.',
         sweep: 'The torch and the fork stand at opposite ends.',
         sweepClue: 'Sol caught both in one sweep. The notebook settles copy C, so turn the other copy.',
-        scanner: 'The scan you named shows the fourth stone just as you have set it.',
+        scanner: 'The scanner you named was not the reversed one.',
         scannerClue: 'Hold each scan against copy D as it stands now. The reversed scanner is the one whose mark does not fit.',
         stray: (r, c) => `In the keeper’s square, the letter in row ${r}, place ${c} is crossed out, but it belongs to none of his seven words.`,
         strayClue: 'Tap it to bring it back. Cross out only letters that spell one of his words in a straight line, every letter of it.',
         seal: 'The seal keyed in is not the keeper’s.',
         sealClue: 'His seal stands beside his name in the roll, and his name is what his square of letters leaves over once his seven words are crossed out.',
         few: k => `${num(k)} turns leave the needle well short of upright.`,
-        fewClue: 'One test shows how far the needle moves. Work out from it how many turns make a quarter of a circle.',
+        fewClue: 'One estimate shows how far the needle moves. Work out from it how many turns make a quarter of a circle.',
         many: k => `${num(k)} turns carry the needle well past upright.`,
         manyClue: 'Past a quarter of a circle the record leans away again, so more turns only make it harder to find.',
         sign: n => `The ${n} on the lintel carries the wrong letter.`,

@@ -13,7 +13,7 @@
   "clockMinutes": 60,
   "hintSource": "src/content.js",
   "hintCostSeconds": 120,
-  "note": "plannedMinutes sum to 50. The other ten minutes of the clock are for what runs, tests, hints and mistakes cost. The last shift is planned at 12 to 17 minutes. Every figure is an estimate until a timed playtest.",
+  "note": "plannedMinutes sum to 52. The other eight minutes of the clock are for what runs, probability estimates, hints and mistakes cost. The last shift is planned at 13 to 19 minutes. Every figure is an estimate until a timed playtest.",
   "stages": [
     {
       "id": "laboratory",
@@ -77,7 +77,7 @@
     {
       "id": "last-shift",
       "title": "The last shift",
-      "plannedMinutes": 14,
+      "plannedMinutes": 16,
       "endsWhen": "The maker’s record is found",
       "hintSteps": [
         "compare",
@@ -93,7 +93,7 @@
         "Stage sheets, pages 14 and 15",
         "Stage sheets, page 16, once Grover’s machine asks for its settings"
       ],
-      "idea": "Weighing evidence that disagrees, mirror images, Grover’s search, and what certainty costs"
+      "idea": "Weighing evidence that disagrees, mirror images, Grover’s search, and how much evidence is enough"
     },
     {
       "id": "inner-door",

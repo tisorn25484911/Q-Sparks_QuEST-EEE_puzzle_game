@@ -37,10 +37,10 @@ In 2078 a war begins with the Engineered, artificial beings, on a colony world. 
 | 2 The marble doorway | Measures four energies finely enough to see a hidden drift | The hall |
 | 3 The hall of signs | Reads two riddles carved in unknown signs | The archive terminal, and a first look at the last door |
 | 4 The keeper's lock box | Finds a hidden name, then finds it again in an ordered list | Grover's machine |
-| 5 The last shift | Meets the last three people who stood in the hall, works out why their scans disagree, then decides how much time to spend on a search it can trust | The maker's record |
+| 5 The last shift | Meets the last three people who stood in the hall, finds the one explanation that fits all of their scans, then decides how many samples from a search are enough to trust | The maker's record |
 | 6 The inner door | Reads the last word and understands it | The ending |
 
-Time is the currency. The clock always runs, and machine runs, hints and mistakes also cost time. A finer answer costs more, so the crew must decide how much precision it needs. At the last machine it must also decide how sure it needs to be, and what that is worth in minutes it could use at the door.
+Time is the currency. The clock always runs, and machine runs, hints and mistakes also cost time. A finer answer costs more, so the crew must decide how much precision it needs. In the last shift it must also decide how much evidence is enough, and what that is worth in minutes it could use at the door.
 
 The next games start where the ending leaves off. Read the last part of `organiser/manual/` before you write one.
 
@@ -82,6 +82,7 @@ The full guide is `developer/behind-the-scenes/design-guide/SKILL.md`. Read it b
 - **Show the locked door before the key.** A search means something only after the crew has seen what it is for.
 - **One thing at a time.** Bring out a page or a rule when the crew needs it, and not before.
 - **Exploring is cheap and committing is dear.** Changing a setting costs nothing, and the price of a run stands on the screen before anyone presses the button. The crew should have something to argue about.
+- **Let the crew commit.** Do not confirm each small step on the way. Let the crew build a whole explanation, stand behind it, and see whether it holds. If it does not, say so in one sentence, keep every choice, and never say which part was wrong.
 - **Join the rooms.** A few seconds of movement and one line of story carry the crew from each room to the next. A Skip button, or Esc, always goes straight on.
 - **Clues are found, not explained.** Put evidence in an object. State the goal and never the method. For an unfamiliar rule, give a small worked example with other values.
 - **Three hints for a step, then a report.** Offer another way to look at it, then a true story or a verse, then a sharper nudge. After that, say how far the crew has come. Never give the answer.
@@ -91,11 +92,11 @@ The full guide is `developer/behind-the-scenes/design-guide/SKILL.md`. Read it b
 - **No decorative dots.** No round bullets, dot separators or dot leaders. Use space, numbers and thin rules.
 - **Everyone can play.** Keyboard and touch both work, every sound has a visible form, state is never shown by colour alone, and reduced motion is respected.
 
-Rules that belong to The Marble Gate: never tell players which machine to trust or how many qubits, turns or samples they need, and never name the language of the signs until the crew has.
+Rules that belong to The Marble Gate: never tell players which machine to trust, how many qubits, turns or samples they need, or what the shelf labels are for, and never name the language of the signs until the crew has.
 
 ## What to do next
 
-1. **Time the game with new players.** The coordinator manual says what to watch for and has a sheet to fill in. Then correct `plannedMinutes` in `game.json` and the hint times in `event-hub/event.json`. The planned minutes add to 50 of the clock's 60, which leaves ten for hints, tests, runs and mistakes. Every one of them is an estimate.
+1. **Time the game with new players.** The coordinator manual says what to watch for and has a sheet to fill in. Then correct `plannedMinutes` in `game.json` and the hint times in `event-hub/event.json`. The planned minutes add to 52 of the clock's 60, which leaves eight for hints, probability estimates, runs and mistakes. Every one of these figures is planned, not measured.
 2. **Answer the open questions** in `event-hub/CONTRACT.md`, above all how the screens will reach the organiser.
 3. **Build the hub**, starting with the organiser screen. It is useful even before the games are linked.
 4. **Add scheduled hints** to the team screen. Until then, facilitators can follow the table in the manual by hand.

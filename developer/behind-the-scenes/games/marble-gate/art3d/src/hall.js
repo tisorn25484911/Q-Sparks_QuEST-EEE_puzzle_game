@@ -537,7 +537,7 @@ export class HallScene {
     this.shift.stepDt = dt; this.shift.update(t, dt, !!this.snap);
     if (this.state.shift) this.phase = this.shift.phase;
     // pieces that would stand between the camera and a close look step aside
-    const v = this.shift.view, hideTerm = (this.state.focus === 'wallB' && this.introT == null) || (v && (v === 'compare' ? !(this.shift.openT < 6.7 && this.shift.phase === 'opening') : v !== 'scan' && v !== 'restore')) ? 0 : 1;
+    const v = this.shift.view, hideTerm = (this.state.focus === 'wallB' && this.introT == null) || (v && (v === 'compare' ? !(this.shift.openT < 6.7 && this.shift.phase === 'opening') : v === 'restore' ? this.shift.phase === 'proof' : v !== 'scan')) ? 0 : 1;
     this.termFade += (hideTerm - this.termFade) * (this.snap ? 1 : clamp01(dt * 4));
     for (const m of this.termMats) m.opacity = this.termFade;
     this.termGroup.visible = this.termFade > 0.02;

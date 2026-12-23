@@ -182,15 +182,18 @@ const g39 = E.groverModel(Q, 39), g41 = E.groverModel(Q, 41);
 ok(g39.M === 0 && E.chance(g39, 582338) === 0, '39 qubits cannot reach the founders’ record');
 ok(Math.abs(E.chance(g41, 823549) - 0.8028) < 0.001 && Math.abs(E.chance(E.groverModel(Q, 42), 823549) - 0.5) < 0.001, 'one spare qubit at the 40-qubit count gives about 80%, two give 50%');
 ok(E.bestTurns(E.groverModel({...Q, mirror: 'out'}, 40)) === 582337 && E.groverModel({...Q, repeat: '13'}, 40).M === 0, 'leaving a condition out would let the machine stop sooner; a wrong condition leaves nothing to find');
-ok(E.queryKey(E.archiveTruth()) === '1.2.C.24', 'a test belongs to the four rows the machine was told');
+ok(E.queryKey(E.archiveTruth()) === '1.2.C.24', 'an estimate belongs to the four rows the machine was told');
 // What a run costs. One function works out every price, in whole seconds, and nothing else does.
 const price = (q, k, n) => { const c = E.runCost(q, k, n); return c && c.total; };
 [[5, 10000, 4, null], [39, 100000, 4, null], [40, 10000, 4, 35], [40, 100000, 4, 36], [40, 100000, 128, 222], [40, 400000, 8, 54], [40, 800000, 4, 50], [40, 800000, 8, 70], [40, 800000, 64, 350], [41, 800000, 4, 65], [44, 1800000, 128, 1370]]
   .forEach(([q, k, n, s]) => ok(price(q, k, n) === s, `${q} qubits, ${k} turns and ${n} samples ${s === null ? 'cannot be bought' : `cost ${C.mmss(s)}`}`));
 { const A = E.ARC, c = E.runCost(40, 800000, 64);
   ok(c.prepare === 30 && c.register === 0 && c.samples === 320 && E.runCost(43, 800000, 64).register === 45, 'the price comes apart into preparation, extra register time and samples, as the console shows it');
-  ok(E.simCost() === 30 && A.pass === 30 && A.register.min === 5 && A.register.max === 44 && A.turns.min === 10000 && A.turns.max === 1800000 && A.turns.step === 10000 && E.SAMPLES.join() === '4,8,16,32,64,128' && A.aisles === 16 && A.checks === 2, 'a scan and a test cost 30 s each; the register runs from 5 to 44, the turns from 10,000 to 1,800,000 and the samples double from 4 to 128');
-  ok(A.pass + E.simCost() + price(40, 800000, 4) === 110 && A.pass + 3 * E.simCost() + price(40, 800000, 64) === 470, 'a careful crew pays 1:50 in all, and one that overspends pays 7:50');
+  ok(E.estimateCost() === 60 && A.pass === 30 && A.register.min === 5 && A.register.max === 44 && A.turns.min === 10000 && A.turns.max === 1800000 && A.turns.step === 10000 && E.SAMPLES.join() === '4,8,16,32,64,128' && A.aisles === 16 && A.checks === 2, 'a scan costs 30 s and a probability estimate 60 s, whatever the settings; the register runs from 5 to 44, the turns from 10,000 to 1,800,000 and the samples double from 4 to 128');
+  ok(E.MORE === 4 && [[100000, 16], [400000, 22], [800000, 30], [820000, 31], [1800000, 50]].every(([k, s]) => E.moreCost(k) === s) && E.moreCost(400000) === 10 + price(40, 400000, 8) - price(40, 400000, 4), 'four more samples cost what the samples cost and 10 seconds for starting again, 22 seconds at 400,000 turns');
+  ok([0, 1, 2, 7].map(E.refusalCost).join() === '0,15,15,15', 'the machine turns down a first reconstruction for nothing, and every later one costs 15 seconds');
+  ok(A.pass + E.estimateCost() + price(40, 800000, 4) === 140 && A.pass + 3 * E.estimateCost() + price(40, 800000, 64) === 560, 'a careful crew pays 2:20 in all, and one that overspends pays 9:20');
+  ok(price(40, 800000, 4) < E.estimateCost(), 'with the right turns and four samples, running the machine costs less than one more estimate');
   ok(price(40, 800000, 64) - price(40, 800000, 8) === 280, 'with the turns set, eight samples instead of 64 save 4:40');
   let whole = true, sums = true, rises = true, once = true;
   for (let q = 5; q <= 44; q++) for (let k = A.turns.min; k <= A.turns.max; k += A.turns.step) for (const n of E.SAMPLES) {
@@ -211,15 +214,47 @@ const rng = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(se
   ok(sum, 'every run’s sixteen bars and its samples that reached no shelf add up to the samples it paid for');
   ok(inside && spill > 0, 'with 40 qubits every sample names a shelf; with 44 many of them reach none');
   ok(E.sampleRun({...Q, a: 0}, 40, 820000, 128, rng(5)).hits === 0, 'told the wrong inscriptions, the machine never reads the record');
-  const run = (hits, at, wrong = []) => ({hits, counts: Array.from({length: 16}, (_, i) => (i + 1 === E.AISLE ? at : i < 3 ? 1 : 0)), wrong});
-  ok(E.AISLE === 12 && E.aisleHolds(run(2, 3), 12, 0.99) && E.aisleHolds(run(1, 4), 12, 0.2) && !E.aisleHolds(run(1, 4), 12, 0.3) && !E.aisleHolds(run(0, 4), 12, 0) && !E.aisleHolds(run(4, 4), 3, 0), 'checking an aisle opens the shelf that came up most often there; read once among others, the record has its fair share of the tie');
+  // Every sample brings the label of its shelf. A shelf seen again brings its label again, and no two shelves share one.
+  let form = true, tallied = true, alone = true, kept = true; const lab = rng(97), count = s => { const c = Array(16).fill(0); let none = 0; for (const [a] of s.seen) if (a) c[a - 1]++; else none++; return [c, none]; };
+  for (const q of [40, 44]) for (const k of [10000, 400000, 800000]) for (const n of [4, 64, 128]) for (let r = 0; r < 20; r++) {
+    const s = E.sampleRun(Q, q, k, n, lab), [c, none] = count(s), others = s.seen.filter(x => x[0] && x[1] !== s.own).map(x => x[1]), was = JSON.stringify(s.seen);
+    if (!s.seen.every(([a, x]) => (a ? /^[A-HJ-NP-Z]\d\d$/.test(x) : x === ''))) form = false;
+    if (s.seen.length !== n || String(c) !== String(s.counts) || none !== s.none || s.hits !== s.seen.filter(x => x[1] === s.own).length || s.seen.some(x => x[1] === s.own && x[0] !== E.AISLE)) tallied = false;
+    if (new Set(others).size !== others.length) alone = false;
+    const m = E.sampleRun(Q, q, k, E.MORE, lab, s), rest = m.seen.filter(x => x[0] && x[1] !== m.own).map(x => x[1]);
+    if (m.seen.length !== n + 4 || JSON.stringify(m.seen.slice(0, n)) !== was || JSON.stringify(s.seen) !== was || m.own !== s.own || new Set(rest).size !== rest.length || String(count(m)[0]) !== String(m.counts) || m.counts.some((x, i) => x < s.counts[i])) kept = false;
+  }
+  ok(form && tallied, 'every sample carries the label of its shelf, a letter and two digits, and the bars count the labels');
+  ok(alone, 'only the maker’s record ever comes up twice in a run, so no two shelves share a label and a label that repeats is a shelf that was read again');
+  ok(kept, 'four more samples join the ones a run has. The old ones stay as they were, no bar gets shorter, and the record keeps its label');
+  { const x = E.sampleRun(Q, 40, 800000, 64, rng(3)), y = E.sampleRun(Q, 40, 800000, 64, rng(4)); ok(x.own !== y.own, 'and the next run gives out other labels, so they say nothing about the maker’s address'); }
+  { let same = true; for (const constant of [0, 0.5, 0.999999]) { const s = E.sampleRun(Q, 40, 800000, 128, () => constant); if (s.seen.length !== 128) same = false; } ok(same, 'labels are found even when chance stands still, as it does in the browser tests'); }
+  const at = (list, wrong = []) => ({own: 'H37', seen: list, counts: count({seen: list})[0], n: list.length, none: 0, hits: list.filter(x => x[1] === 'H37').length, wrong}), H = [12, 'H37'];
+  ok(E.AISLE === 12 && E.aisleHolds(at([[12, 'B41'], H, H]), 12) && E.aisleHolds(at([H, [12, 'B41']]), 12) && !E.aisleHolds(at([[12, 'B41'], H]), 12) && !E.aisleHolds(at([[12, 'B41']]), 12) && !E.aisleHolds(at([H, H, [3, 'C20']]), 3) && E.shelfIn(at([[6, 'B41'], [6, 'F29'], [6, 'D82']]), 6) === 'B41', 'checking an aisle opens the shelf that came up most often there, and the first of them when several share that place');
+  // a run that an earlier build had saved gets labels that lead to the very same end
+  { let true_ = true; for (let r = 0; r < 4000; r++) { const n = 1 + r % 5, h = r % (n + 1), u = lab(), old = {n: n + 2, counts: Array.from({length: 16}, (_, i) => (i === 11 ? n : i === 2 ? 2 : 0)), none: 0, hits: h, u, wrong: []}, now = E.labelled(old, lab), won = h >= 2 || (h === 1 && u < 1 / n);
+      if (String(now.counts) !== String(old.counts) || now.hits !== h || E.aisleHolds(now, 12) !== won) true_ = false; } ok(true_, 'a run saved by an earlier build keeps its bars and its outcome when it is given labels'); }
+  const run = (hits, k, wrong = []) => ({hits, n: 4, counts: Array.from({length: 16}, (_, i) => (i + 1 === E.AISLE ? k : i < 3 ? 1 : 0)), wrong});
+  ok(E.canAdd(run(0, 1)) && !E.canAdd(run(0, 1, [1])) && !E.canAdd({...run(0, 1), n: 128}) && E.canAdd({...run(0, 1), n: 124}) && !E.canAdd(null), 'samples can be added until the first shelf is opened, up to the 128 the machine can be set to');
   ok(E.runOpen(run(0, 1)) && E.runOpen(run(0, 1, [1])) && !E.runOpen(run(0, 1, [1, 2])) && !E.runOpen({hits: 0, counts: Array(16).fill(0), wrong: []}) && !E.runOpen({hits: 0, counts: [4, ...Array(15).fill(0)], wrong: [1]}) && !E.runOpen(null), 'a run can be read until two checks are used up or no other aisle came up'); }
 // Balance. A simulated crew checks the two tallest bars, the tallest first, and breaks equal heights by chance. These are the
 // numbers the organisers' papers quote. They describe that strategy and nobody's real play.
-{ const RUNS = 20000, found = (k, n, seed) => { const rand = rng(seed); let won = 0;
-    for (let r = 0; r < RUNS; r++) { const s = E.sampleRun(Q, 40, k, n, rand), u = rand(), order = s.counts.map((c, i) => [c, rand(), i + 1]).filter(x => x[0]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 2); if (order.some(x => E.aisleHolds(s, x[2], u))) won++; }
-    return 100 * won / RUNS; };
-  for (const [k, n, want] of [[100000, 64, 38.2], [400000, 4, 78.8], [400000, 8, 96], [600000, 4, 99], [800000, 4, 100], [1600000, 4, 1.6]]) { const got = found(k, n, k + n); console.log(`${k} turns, ${n} samples, ${C.mmss(price(40, k, n))}: found within two checks in ${got.toFixed(1)}% of ${RUNS} simulated runs`); ok(Math.abs(got - want) < 1.3, `${k} turns with ${n} samples: about ${want}% within two checks (got ${got.toFixed(1)}%)`); } }
+const tallest = (s, rand) => s.counts.map((c, i) => [c, rand(), i + 1]).filter(x => x[0]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 2).map(x => x[2]);
+// Another crew reads the labels first: an aisle in which a shelf has come back goes before a tall one.
+const labelled = (s, rand) => s.counts.map((c, i) => { const n = {}; for (const x of E.labelsIn(s, i + 1)) n[x] = (n[x] || 0) + 1; const m = Math.max(0, ...Object.values(n)); return [m > 1 ? m : 0, c, rand(), i + 1]; }).filter(x => x[1]).sort((a, b) => b[0] - a[0] || b[1] - a[1] || a[2] - b[2]).slice(0, 2).map(x => x[3]);
+{ const RUNS = 20000, found = (k, n, seed, more) => { const rand = rng(seed); let won = 0, read = 0;
+    for (let r = 0; r < RUNS; r++) { let s = E.sampleRun(Q, 40, k, n, rand); if (more) s = E.sampleRun(Q, 40, k, E.MORE, rand, s); if (tallest(s, rand).some(a => E.aisleHolds(s, a))) won++; if (labelled(s, rand).some(a => E.aisleHolds(s, a))) read++; }
+    return [100 * won / RUNS, 100 * read / RUNS]; };
+  for (const [k, n, more, want, wantRead] of [[100000, 64, 0, 38, 68], [200000, 32, 0, 84.5, 95], [400000, 4, 0, 79, 79], [400000, 4, 1, 96, 96.5], [400000, 8, 0, 96, 96.3], [600000, 4, 0, 99, 99], [800000, 4, 0, 100, 100], [1600000, 4, 0, 1.6, 1.6]]) {
+    const [got, read] = found(k, n, k + n + more, more), cost = price(40, k, n) + (more ? E.moreCost(k) : 0), what = `${k} turns, ${n}${more ? ' + 4' : ''} samples, ${C.mmss(cost)}`; console.log(`${what}: found within two checks in ${got.toFixed(1)}% of ${RUNS} simulated runs by the tallest bars, in ${read.toFixed(1)}% by the labels`);
+    ok(Math.abs(got - want) < 1.4 && Math.abs(read - wantRead) < 1.4, `${what}: about ${want}% by the tallest bars and ${wantRead}% by the labels (got ${got.toFixed(1)}% and ${read.toFixed(1)}%)`); } }
+// What the four more samples are worth. A run that comes back from four different aisles says next to nothing, and this is how often
+// the same crew finds the record in it as it stands, and with four samples more.
+{ const RUNS = 60000, rand = rng(1223); let four = 0, plain = 0, more = 0, read = 0;
+  for (let r = 0; r < RUNS; r++) { const s = E.sampleRun(Q, 40, 400000, 4, rand); if (s.counts.filter(Boolean).length !== 4) continue; four++; if (tallest(s, rand).some(a => E.aisleHolds(s, a))) plain++;
+    const m = E.sampleRun(Q, 40, 400000, E.MORE, rand, s); if (tallest(m, rand).some(a => E.aisleHolds(m, a))) more++; if (labelled(m, rand).some(a => E.aisleHolds(m, a))) read++; }
+  const pc = (a, b) => 100 * a / b; console.log(`400000 turns, 4 samples: ${pc(four, RUNS).toFixed(1)}% of ${RUNS} runs name four different aisles; two checks then find the record in ${pc(plain, four).toFixed(1)}%, in ${pc(more, four).toFixed(1)}% after four more samples, and in ${pc(read, four).toFixed(1)}% when the labels are read as well`);
+  ok(Math.abs(pc(four, RUNS) - 23.2) < 1 && Math.abs(pc(plain, four) - 39) < 2 && Math.abs(pc(more, four) - 89) < 1.5 && Math.abs(pc(read, four) - 90) < 1.5, 'a run that names four different aisles is worth four more samples, as the organisers’ papers say'); }
 const fc = E.forecast(720);
 ok(Math.round(fc.expected) === 54976 && Math.abs(100 * fc.chance - 0.65) < 0.01, 'classical forecast: 15 h 16 min expected, 0.65% in 12 minutes');
 ok(Math.abs(E.passChance() - 2.7285e-4) < 1e-7, 'a 30-second pass reaches the record about 0.03% of the time');
@@ -245,7 +280,7 @@ ok(/Apollo/.test(src(HS.walls.tiers[1])) && /ΓΝΩΘΙ ΣΕΑΥΤΟΝ<\/span>, 
 ok(!/shield|aspis|ΑΣΠΙΣ|buckler|armou?r|744|\blambda\b/i.test(src(H)) && HS.keypad.tiers.length === 3, 'no hint translates the lintel or says its word, though the keypad has three hints of its own');
 ok(!/greek|language|translat/i.test(src([HS.alphabet, HS.keypad, HW.sign, HW.signClue])), 'nothing at the door names the lintel’s language');
 ok(!/mirror|\bcast\b|copied/i.test(JSON.stringify([C.chamber.intro, C.chamber.notebook, C.chamber.walls, (({mirrored, ...rest}) => rest)(C.chamber.archive)])), 'nothing in the hall says a copy is mirrored or how the copies were made (only screen readers hear “mirrored”)');
-ok(!/greek|3725|\b40\b|823,?549/i.test(src([HS.compare, HS.restore])) && !/Mira|Arun/.test(src([HS.compare, HS.restore, HW.pair, HW.pairClue, HW.sweep, HW.sweepClue, HW.scanner, HW.scannerClue])), 'no hint or warning in the last shift says whose scan is wrong');
+ok(!/greek|3725|\b40\b|823,?549/i.test(src([HS.compare, HS.restore, HS.fault])) && !/Mira|Arun/.test(src([HS.compare, HS.restore, HS.fault, HW.pair, HW.pairClue, HW.sweep, HW.sweepClue, HW.scanner, HW.scannerClue])), 'no hint or warning in the last shift says whose scan is wrong');
 // The hall in 3D: the field scanner's tabs say what each piece is and what is on it, never what it means.
 const SC = C.chamber.scan, SP = SC.pieces, AR = DATA.archive;
 ok(Object.keys(SP).join() === 'wallA,wallB,copyC,copyD,notebook,terminal,door' && Object.values(SP).every(p => p.code && p.name && p.kind && p.read.length === 2 && p.say), 'every piece in the hall has a scanner tab: a code, a name, what it is, two readings and a line for the close look');
@@ -348,7 +383,7 @@ ok(STEPS.every(k => typeof HS[k].progress === 'function' && /\w/.test(HS[k].prog
   ok(E.progress(T, 'alphabet').missing.length === 0 && /All 4 of the lintel’s different signs carry a letter/.test(HS.alphabet.progress(E.progress(T, 'alphabet'))), 'with every lintel sign lettered, the hint says so'); }
 { // the report for every other step says what is done and what is open, and no more
   const T = {tray: 0, fw: ['A', '', '', ''], cpl: M.map(() => Array(6).fill(null)), lamps: [0, 0, 0, 0, 0, 0], optLog: [[], [-288.4, -290.2], [], []], svc: ['', 'classical', 'quantum', ''], qubits: [8, 8, 20, 8], dials: ['3', '', '', ''], certs: {}, prep: [null, null, null, null], trial: ['', '', '', ''],
-    arch: {in: {a: '', b: 'ΥΔΩΡ', c: ['', '', ''], d: ['', '', '', '']}, reg: 5, turns: 10000, samples: 4}, shift: {fits: ['arun+sol'], flip: {c: true, d: true}, trials: []}, seal: {strike: [], looks: []}, notebook: {}};
+    arch: {in: {a: '', b: 'ΥΔΩΡ', c: ['', '', ''], d: ['', '', '', '']}, reg: 5, turns: 10000, samples: 4}, shift: {pick: ['arun'], flip: {c: true, d: true}, fault: '', refused: [], trials: []}, seal: {strike: [], looks: []}, notebook: {}};
   T.cpl[0] = [0, 0, 0, null, 1, null]; const say = (k, i) => HS[k].progress(E.progress(T, k, i), i === undefined ? undefined : M[i].id, C.shift.crew);
   ok(/You have named the framework of sample A/.test(say('scan', 0)) && /Numbers 4 and 6 are still open/.test(say('scan', 0)) && /not named the framework of sample B/.test(say('scan', 1)), 'a survey’s report names the couplings still open');
   ok(/have not read any of the four/.test(say('gate')), 'the lamps’ report counts the surveys read');
@@ -356,13 +391,18 @@ ok(STEPS.every(k => typeof HS[k].progress === 'function' && /\w/.test(HS[k].prog
   ok(/not chosen a service for sample A/.test(say('cert', 0)) && /optimiser chosen for sample B/.test(say('cert', 1)) && /With 20 phase qubits/.test(say('cert', 2)) && /0\.00098 GU apart/.test(say('cert', 2)), 'a certificate’s report reads back the service and how far apart its readings stand');
   ok(/Dial A is set/.test(say('dials')) && /Dials B, C and D are still empty/.test(say('dials')), 'the dials’ report says which are set');
   ok(/word for wall B is right/.test(say('walls')) && /five letters/.test(say('walls')) && !/[\u0370-\u03FF]/.test(say('walls')), 'the walls’ report says which word is right and how long the other is');
-  ok(/nobody has tried the lock/.test(say('lock')) && /Arun’s scan with Sol’s/.test(say('compare')) && /two pairs to compare/.test(say('compare')), 'the lock’s and the recordings’ reports say what is left to try');
+  ok(/nobody has tried the lock/.test(say('lock')) && /You have chosen Arun’s scan and nobody else’s/.test(say('compare')), 'the lock’s and the recordings’ reports say what is left to try');
   ok(/torch and the fork still stand at opposite ends/.test(say('restore')), 'the copies’ report says which of the two clues they agree with');
-  T.shift.flip.d = false; ok(/Give the machine all four/.test(say('restore')) && /last question before the search/.test(say('fault')) && /have not run the scan yet/.test(say('pass')) && /complete/.test(say('keypad')) && !/shield/i.test(say('keypad')), 'and so do those for the scanner, the scan and the keypad'); }
+  T.shift.flip.d = false; ok(/say whose scanner was reversed/.test(say('restore')) && /have not run the scan yet/.test(say('pass')) && /complete/.test(say('keypad')) && !/shield/i.test(say('keypad')), 'and so do those for the scan and the keypad');
+  T.shift.fault = 'mira'; T.shift.pick = ['arun', 'sol']; ok(/two scans you chose can both be true/.test(say('fault')), 'with all four parts filled in, the report names the first one the evidence speaks against, beginning with the pair');
+  T.shift.pick = ['mira', 'arun']; T.shift.flip = {c: false, d: false}; ok(/does not end the way the notebook says/.test(say('fault')), 'then copy C');
+  T.shift.flip = {c: true, d: true}; ok(/opposite ends/.test(say('fault')), 'then copy D');
+  T.shift.flip.d = false; T.shift.fault = 'sol'; ok(/a mark is left with no sign under it/.test(say('fault')), 'then the scanner, whoever was named');
+  T.shift.fault = 'mira'; ok(/All four parts agree with the evidence/.test(say('fault')), 'and nothing when all four hold'); }
 // No hint gives an answer: no code, digit set, word, sign reading, energy, qubit count or turn count.
 const hintText = src(H) + Object.values(HS).map(d => d.tiers.map(t => (typeof t === 'function' ? t('A') : String(t))).join(' ')).join(' ');
 ok(!/001001|10001001|3725|744353|ΗΛΙΟΣ|ΥΔΩΡ|ΠΥΡ|ΓΑΙΑ|823,?549|582,?337|\b40 (register )?qubits|−?28[1-9]\.\d|\b(25|26|28|29) (phase )?qubits/.test(hintText), 'no hint or warning gives an answer');
-ok(!/torch|waves|hook|fork|spindle|lyre|\beye\b/.test(src([Object.assign({}, HS, {restore: null}), HW.pairClue, HW.endingClue, HW.scannerClue])) && !/waves|hook|spindle|lyre|\beye\b/.test(src([HS.restore, HW.sweepClue])), 'no hint names the signs on a copy, except the torch and the fork that Sol names aloud');
+ok(!/torch|waves|hook|fork|spindle|lyre|\beye\b/.test(src([Object.assign({}, HS, {restore: null, fault: null}), HW.pairClue, HW.endingClue, HW.scannerClue])) && !/waves|hook|spindle|lyre|\beye\b/.test(src([HS.restore, HS.fault, HW.sweepClue])), 'no hint names the signs on a copy, except the torch and the fork that Sol names aloud');
 ok(/2 minutes/.test(C.time.hint(120, 600)) && /Checked with 9:59 left/.test(H.ui.when(599)) && /into overtime/.test(H.ui.when(-30)), 'a hint costs 2 minutes; warnings are stamped with the time');
 ok(/final report/.test(C.time.over(60, 30)) && /final report/.test(C.time.over(60, -30)) && /overtime/.test(C.time.over(60, -30)), 'the warning for a run past zero says the final report will note it');
 ok(!/leaves/.test(C.time.run(97, 40)) && /leaves 1:03 on the clock/.test(C.time.run(97, 160)), 'a run that passes zero says nothing about what it leaves');
@@ -372,7 +412,7 @@ const S0 = () => ({done: false, gate: false, qpe: false, tray: 0, fw: ['', '', '
   trial: ['', '', '', ''], certs: {}, lamps: [0, 0, 0, 0, 0, 0], dials: ['', '', '', ''], optLog: [[], [], [], []], notebook: {}, lit: false, slip: null,
   arch: {in: {a: '', b: '', c: ['', '', ''], d: ['', '', '', '']}, woke: false, sized: false, reg: E.ARC.register.min, turns: E.ARC.turns.min, samples: E.ARC.samples.min},
   svc: ['', '', '', ''], qubits: [8, 8, 8, 8],
-  shift: {pick: [], tried: '', fits: [], conflict: false, flip: {c: false, d: false}, rows: false, fault: '', tries: 0, restored: false, trials: [], run: null},
+  shift: {pick: [], flip: {c: false, d: false}, fault: '', refused: [], owed: 0, restored: false, trials: [], run: null},
   seal: {looks: [], tried: '', broken: false, strike: []}});
 const scanAll = S => { M.forEach((f, i) => { S.fw[i] = f.id; S.cpl[i] = f.mask.slice(); }); return S; };
 const sound = i => ({E: E.floorEnergy(i), dp: 9, svc: 'quantum', qubits: 32, fw: M[i].id, mask: M[i].mask.slice()});
@@ -406,33 +446,36 @@ S.arch.woke = true; ok(E.hintStep(S).key === 'lock' && E.firstWrong(S) === null,
 S.seal.box = true; ok(E.hintStep(S).key === 'tiles' && E.firstWrong(S) === null, 'once the lock box is open, the step is the keeper’s square of letters');
 S.seal.looks = [500]; ok(E.hintStep(S).key === 'roll', 'once the crew opens the keepers’ roll, the step is the roll');
 S.seal.tried = '1234'; ok(JSON.stringify(E.firstWrong(S)) === '{"type":"roll","w":"seal"}', 'a wrong seal is caught');
-S.seal.tried = ''; S.shift.pick = ['arun', 'sol']; S.shift.tried = 'arun+sol'; ok(E.firstWrong(S) === null, 'the recordings count only once the seal is broken');
-S.seal.broken = true; ok(E.hintStep(S).key === 'compare' && JSON.stringify(E.firstWrong(S)) === '{"type":"compare","w":"pair"}', 'with the seal broken, the step is the three recordings, and a pair compared that does not clash is caught');
-S.shift.pick = ['arun', 'mira']; ok(E.firstWrong(S) === null, 'a pair selected and not yet compared is not wrong');
-S.shift.tried = 'arun+mira'; S.shift.conflict = true; ok(E.hintStep(S).key === 'restore' && E.firstWrong(S) === null, 'with the clash found, the step is the two copies, and nothing is wrong before the machine has been given them');
-S.shift.tries = 1; ok(E.firstWrong(S).w === 'ending', 'copy C as found is caught by the notebook');
-S.shift.flip.c = true; S.shift.flip.d = true; ok(E.firstWrong(S).w === 'sweep', 'copy D turned over is caught by Sol’s sweep');
-S.shift.flip.d = false; ok(E.firstWrong(S) === null, 'the right rows are not wrong');
-S.shift.rows = true; ok(E.hintStep(S).key === 'fault' && E.firstWrong(S) === null, 'once the machine has accepted all four, the step is the reversed scanner, and a scanner not yet named is not wrong');
-S.shift.fault = 'arun'; ok(JSON.stringify(E.firstWrong(S)) === '{"type":"fault","w":"scanner"}', 'the wrong scanner is caught');
-S.shift.fault = 'mira'; S.shift.restored = true; S.arch.in.c = ['j', 'f', 'i']; S.arch.in.d = ['k', 'l', 'c', 'l']; ok(E.hintStep(S).key === 'pass' && E.firstWrong(S) === null, 'with the scanner named, the step is the scan that sizes the archive');
+S.seal.tried = ''; S.shift.pick = ['arun', 'sol']; S.shift.refused = ['arun+sol|as|as|sol']; ok(E.firstWrong(S) === null, 'the reconstruction counts only once the seal is broken'); S.shift.refused = []; S.shift.pick = ['arun'];
+S.seal.broken = true; ok(E.hintStep(S).key === 'compare' && E.firstWrong(S) === null, 'with the seal broken, the step is the three recordings until two scans are chosen');
+S.shift.pick = ['arun', 'sol']; ok(E.hintStep(S).key === 'restore' && E.firstWrong(S) === null, 'with two scans chosen the step is the copies, and a wrong choice is not called wrong before the machine has judged it');
+S.shift.fault = 'arun'; ok(E.hintStep(S).key === 'fault' && E.firstWrong(S) === null, 'with a scanner named the step is the last part, still without a warning');
+// The machine turns a reconstruction down in one sentence. The hint, which costs time, names the first part that was wrong in it, and
+// only as long as the crew has not touched that part again.
+S.shift.refused = [E.accountKey(S.shift)]; ok(JSON.stringify(E.firstWrong(S)) === '{"type":"compare","w":"pair"}', 'after a refusal the first wrong part is the pair that does not clash');
+S.shift.pick = ['arun', 'mira']; ok(E.firstWrong(S).w === 'ending', 'once the pair is changed, the next is copy C as found, which the notebook catches');
+S.shift.flip.c = true; ok(E.firstWrong(S) === null, 'a part the crew has changed since the refusal is not called wrong until it is submitted again');
+S.shift.flip.d = true; S.shift.refused.push(E.accountKey(S.shift)); ok(E.firstWrong(S).w === 'sweep', 'copy D turned over is caught by Sol’s sweep');
+S.shift.flip.d = false; S.shift.refused.push(E.accountKey(S.shift)); ok(JSON.stringify(E.firstWrong(S)) === '{"type":"fault","w":"scanner"}', 'the wrong scanner is caught');
+S.shift.fault = 'mira'; S.shift.restored = true; S.arch.in.c = ['j', 'f', 'i']; S.arch.in.d = ['k', 'l', 'c', 'l']; ok(E.hintStep(S).key === 'pass' && E.firstWrong(S) === null, 'with the reconstruction accepted, the step is the scan that sizes the archive');
 // Grover's machine, setting by setting. Experiments are never wrong entries: only a run that was paid for and lost can bring a warning.
 { const A = S.arch, sh = S.shift, q = E.queryKey(A.in), say = k => HS[k].progress(E.progress(S, k)), deg = k => E.lean(E.groverModel(E.archiveQuery(A.in), A.reg), k) * 180 / Math.PI;
-  const test = (reg, turns) => { const was = A.reg; A.reg = reg; const angle = deg(turns); A.reg = was; sh.trials.push({id: sh.trials.length + 1, kind: 'test', q, reg, turns, angle, fee: 30}); };
+  const test = (reg, turns) => { const was = A.reg; A.reg = reg; const angle = deg(turns); A.reg = was; sh.trials.push({id: sh.trials.length + 1, kind: 'test', q, reg, turns, angle, fee: E.estimateCost()}); };
   A.sized = true; ok(A.reg === 5 && A.turns === 10000 && A.samples === 4 && E.hintStep(S).key === 'register' && E.firstWrong(S) === null, 'with the archive counted, the step is the register, and its starting size of 5 is not a wrong entry');
   ok(/stands at 5 qubits/.test(say('register')) && /32 places/.test(say('register')) && /1,099,511,627,776 records/.test(say('register')) && !/\b(enough|short|too)\b/.test(say('register')), 'the register’s progress hint sets the two numbers side by side and draws no conclusion');
   A.reg = 39; ok(E.hintStep(S).key === 'register' && E.firstWrong(S) === null, 'with 39 qubits the step is still the register, without a warning');
-  A.reg = 40; ok(E.hintStep(S).key === 'turns' && E.firstWrong(S) === null && /not tested any turns yet/.test(say('turns')), 'with a place for every shelf, the step is the turns');
-  test(40, 10000); ok(E.hintStep(S).key === 'turns' && /took 10,000 turns/.test(say('turns')) && /1\.09 degrees/.test(say('turns')) && /Upright is 90 degrees/.test(say('turns')), 'after one test near the start, the turns stay the step, and the hint reads back what the crew paid for');
-  A.turns = 800000; ok(E.hintStep(S).key === 'samples' && E.firstWrong(S) === null, 'turns set from that one test, and not tested again, move the hints on to the samples');
-  ok(/You have not tested these turns/.test(say('samples')) && !/87|\b(near|enough|right|good)\b/.test(say('samples')), 'and the samples’ hint does not say where an untested needle would stand or whether the turns are right');
-  A.turns = 1600000; ok(E.hintStep(S).key === 'samples' && E.firstWrong(S) === null && !/\b(past|far|too)\b/.test(say('samples')), 'untested turns that run far past upright bring no warning and no telling hint');
+  A.reg = 40; ok(E.hintStep(S).key === 'turns' && E.firstWrong(S) === null && /not made an estimate yet/.test(say('turns')), 'with a place for every shelf, the step is the turns');
+  test(40, 10000); ok(E.hintStep(S).key === 'turns' && /was for 10,000 turns/.test(say('turns')) && /1\.09 degrees/.test(say('turns')) && /Upright is 90 degrees/.test(say('turns')), 'after one estimate near the start, the turns stay the step, and the hint reads back what the crew paid for');
+  A.turns = 800000; ok(E.hintStep(S).key === 'samples' && E.firstWrong(S) === null, 'turns set from that one estimate, without another, move the hints on to the samples');
+  ok(/You have no estimate for these turns/.test(say('samples')) && !/87|\b(near|enough|right|good)\b/.test(say('samples')), 'and the samples’ hint does not say where a needle nobody paid for would stand or whether the turns are right');
+  A.turns = 1600000; ok(E.hintStep(S).key === 'samples' && E.firstWrong(S) === null && !/\b(past|far|too)\b/.test(say('samples')), 'turns without an estimate that run far past upright bring no warning and no telling hint');
   test(40, 1600000); ok(E.hintStep(S).key === 'turns' && E.firstWrong(S) === null && /You have turned past it/.test(say('turns')), 'once the crew has paid to see that needle, the step is the turns again');
-  A.reg = 41; ok(E.hintStep(S).key === 'turns' && /changed the register since your last test/.test(say('turns')), 'another register asks for a new test, because a turn moves the needle by another angle there');
+  A.reg = 41; ok(E.hintStep(S).key === 'turns' && /changed the register since your last estimate/.test(say('turns')), 'another register asks for a new estimate, because a turn moves the needle by another angle there');
   A.reg = 40; A.turns = 400000; const counts = Array(16).fill(0); counts[11] = 2; counts[2] = 1; counts[6] = 1;
-  sh.run = {id: 9, reg: 40, turns: 400000, n: 4, fee: 42, u: 0.4, wrong: [], counts, none: 0, hits: 2}; sh.trials.push({id: 9, kind: 'run', q, reg: 40, turns: 400000, n: 4, fee: 42, none: 0, miss: [], found: 0});
-  ok(E.hintStep(S).key === 'bars' && E.firstWrong(S) === null && /tallest bar holds 2 of the 4 samples/.test(say('bars')) && /two checks left/.test(say('bars')) && !/aisle 1?\d|1[0-6]/.test(say('bars')), 'while a run waits to be read, the step is its bars, and the hint counts them without naming an aisle');
-  sh.run.wrong = [3]; ok(E.hintStep(S).key === 'bars' && /one check left/.test(say('bars')), 'after one wrong check the bars are still the step');
+  sh.run = {id: 9, reg: 40, turns: 400000, n: 4, fee: 42, wrong: [], own: 'H37', seen: [[3, 'K17'], [12, 'H37'], [7, 'B41'], [12, 'H37']], counts, none: 0, hits: 2}; sh.trials.push({id: 9, kind: 'run', q, reg: 40, turns: 400000, n: 4, fee: 42, none: 0, miss: [], found: 0});
+  ok(E.hintStep(S).key === 'bars' && E.firstWrong(S) === null && /tallest bar holds 2 of the 4 samples/.test(say('bars')) && /two checks left/.test(say('bars')) && !/aisle 1?\d|1[0-6]/.test(say('bars')) && !/H37|K17/.test(say('bars')), 'while a run waits to be read, the step is its bars, and the hint counts them without naming an aisle or a label');
+  ok(/a label has come up more than once/.test(say('bars')) && /you can still add samples until you use the first/.test(say('bars')), 'it says whether a label has come back, and that samples can still be added');
+  sh.run.wrong = [3]; ok(E.hintStep(S).key === 'bars' && /one check left/.test(say('bars')) && !/add samples/.test(say('bars')), 'after one wrong check the bars are still the step');
   sh.run.wrong = [3, 7]; ok(E.hintStep(S).key === 'samples' && JSON.stringify(E.firstWrong(S)) === '{"type":"turns","w":"few","k":400000}' && /400,000 turns/.test(HW.few(400000)), 'only then, with the run paid for and lost, does a warning speak of too few turns');
   sh.trials.push({id: 10, kind: 'run', q, reg: 40, turns: 1600000, n: 4, fee: 66, none: 0, miss: [], found: 0}); A.turns = 1600000; ok(E.firstWrong(S).w === 'many', 'and a lost run far past upright is said to be past it');
   A.turns = 800000; sh.trials.push({id: 11, kind: 'run', q, reg: 40, turns: 800000, n: 4, fee: 50, none: 0, miss: [], found: 0}); ok(E.firstWrong(S) === null, 'a run with good turns that lost by bad luck is never called wrong'); }
@@ -445,20 +488,32 @@ S.done = true; ok(E.hintStep(S).key === 'done', 'after the door, no step');
 // 12. The last shift: which scans clash, which reconstruction holds, and what the machine then predicts.
 { const T = C.shift, crew = E.SURVEY.crew, pairs = [['arun', 'mira'], ['arun', 'sol'], ['mira', 'sol']];
   ok(pairs.map(p => E.scansClash(...p)).join() === 'true,false,false' && pairs.every(([x, y]) => E.scansClash(x, y) === E.scansClash(y, x)) && E.suspects().join() === 'arun,mira', 'only Arun’s and Mira’s scans disagree, whichever is picked first');
-  const all = []; for (const c of [false, true]) for (const d of [false, true]) for (const fault of ['arun', 'mira']) all.push([c, d, fault, E.surveyProblem({flip: {c, d}, fault})]);
-  ok(all.length === 8 && all.filter(x => x[3] === null).length === 1 && JSON.stringify(all.find(x => x[3] === null).slice(0, 3)) === '[true,false,"mira"]', 'one of the eight reconstructions holds: copy C turned over, copy D as found, Mira’s scanner reversed');
-  ok(all.filter(x => !x[0]).every(x => x[3] === 'ending') && all.filter(x => x[0] && x[1]).every(x => x[3] === 'sweep') && E.surveyProblem({flip: {c: true, d: false}, fault: 'arun'}) === 'scanner' && E.surveyProblem({flip: {c: true, d: false}}) === 'nobody', 'a wrong one is answered by the first evidence it breaks: the notebook, the sweep, then the scanner');
+  const all = []; for (const pick of pairs) for (const c of [false, true]) for (const d of [false, true]) for (const fault of crew) all.push({pick, flip: {c, d}, fault});
+  const right = all.filter(x => E.surveyProblem(x) === null), by = k => all.filter(x => E.surveyProblem(x) === k).length;
+  ok(all.length === 36 && right.length === 1 && E.accountKey(right[0]) === 'arun+mira|over|as|mira' && new Set(all.map(E.accountKey)).size === 36, 'one of the 36 reconstructions holds: Arun and Mira disagree, copy C is turned over, copy D stays as found, and Mira’s scanner was reversed');
+  ok(by('pair') === 24 && by('ending') === 6 && by('sweep') === 3 && by('scanner') === 2, 'the evidence settles a wrong one in order: the pair, the notebook, Sol’s sweep, then the scanner');
+  ok(E.surveyProblem({pick: [], flip: {}, fault: ''}) === 'unpicked' && E.surveyProblem({pick: ['arun', 'mira'], flip: {c: true, d: false}}) === 'nobody' && E.surveyProblem({pick: ['mira', 'arun'], flip: {c: true, d: false}, fault: 'mira'}) === null && E.accountKey({pick: ['mira', 'arun'], flip: {c: true}, fault: 'mira'}) === E.accountKey(right[0]), 'an unfinished one is only unfinished, and the order in which the two scans were chosen makes no difference');
+  // what the holograms throw onto the stones, and whether each mark comes to lie on its own sign
+  const pic = x => E.projected(x).map(m => `${m.who} ${m.stone}${m.at}${m.moved ? ` from ${m.from}` : ''} ${m.sits ? 'sits' : 'misses'}`).join(', ');
+  ok(pic(right[0]) === 'arun D0 sits, mira D3 from 0 sits, sol C0 sits, sol D0 sits', 'thrown onto the right reconstruction, every mark finds its sign, and Mira’s crosses to the far end');
+  const all_ = all.filter(x => E.projected(x).every(m => m.sits)); ok(all_.length === 6 && new Set(all_.map(x => E.accountKey(x).split('|').slice(1).join('|'))).size === 2 && E.surveyProblem({flip: {c: false, d: true}, fault: 'arun'}) === 'ending', 'one other way to set the stones satisfies all three scans, the mirror image with Arun accused, and only the notebook rules it out');
+  ok(E.projected({flip: {c: true, d: false}, fault: 'sol'}).filter(m => m.who === 'sol').every(m => m.sits && !m.moved), 'accusing Sol changes nothing about Sol’s own two marks, because the scan never named an end');
   ok(E.castRow('C', false).join() === 'i~,f~,j' && E.castRow('C', true).join('') === E.archiveTruth().c.join('') && E.castRow('D', false).join('') === E.archiveTruth().d.join(''), 'turned over, copy C shows the true third row; copy D shows the true fourth as found');
-  ok(Object.keys(T.restore.no).sort().join() === 'ending,sweep' && /just as you have set it/.test(T.restore.scanner) && ['ending', 'sweep', 'scanner', 'pair', 'few', 'many'].every(k => HW[k] && HW[`${k}Clue`]), 'every wrong answer in the last shift has a reply on the page and a warning in the hints');
+  ok(typeof T.restore.no === 'string' && /what stays the same when a scan is reversed/.test(T.restore.no) && !/Arun|Mira|Sol|copy|pair|notebook|scanner|third|fourth/i.test(T.restore.no) && !/Arun|Mira|Sol|copy|notebook|scanner/i.test(T.restore.show.nope + T.restore.same), 'every wrong reconstruction gets the same sentence, which does not say what is wrong with it');
+  ok(['ending', 'sweep', 'scanner', 'pair', 'few', 'many'].every(k => HW[k] && HW[`${k}Clue`]), 'and every mistake has a warning in the hints');
+  ok(T.restore.run === 'Submit reconstruction' && T.restore.price(true, 15) === 'The first mistake costs nothing. Every one after that costs 15 seconds.' && T.restore.price(false, 15) === 'Another mistake will cost 15 seconds.', 'the price stands beside the one button');
+  ok(C.chamber.manual.note.join(' ') === 'We returned to the same aisle three times yesterday. Three different shelves. Sol told me to write down the shelf numbers next time.', 'somebody has written about shelf numbers on the manual page, and nothing else at the machine explains the labels');
   ok(crew.every(k => T.crew[k].name && T.crew[k].role && T.crew[k].words) && /fork/.test(T.crew.arun.words) && /eyes/.test(T.crew.mira.words) && /same end/.test(T.crew.sol.words), 'each worker has a name, a trade and words that hold the clue without sound');
   ok(!/revers|backward|mirror|wrong/i.test(src(T.crew)) && /told the truth/.test(T.restore.foundText('Mira')), 'no worker says which scan is reversed, and the answer clears all three of lying');
   const deg = k => E.lean(g40, k) * 180 / Math.PI, pc = k => 100 * E.chance(g40, k);
   [[10000, 1.09, 0.036], [100000, 10.93, 3.594], [400000, 43.71, 47.755], [600000, 65.57, 82.895], [800000, 87.43, 99.798], [820000, 89.61, 99.995], [1600000, 174.85, 0.805]].forEach(([k, a, c]) => ok(Math.abs(deg(k) - a) < 0.005 && Math.abs(pc(k) - c) < 0.001, `${k} turns take the needle to ${a} degrees and ${c}%`));
-  const U = T.tune; ok(/never opens a shelf/.test(U.sim.about) && /watch it again for nothing/.test(U.sim.paid) && /cannot reach every shelf/.test(U.short) && /test costs nothing/.test(U.sim.free), 'the console says what a test is, that it can be watched again for nothing, and why a small register cannot run');
+  const U = T.tune; ok(/^The probability estimator works out how likely/.test(U.estimate.about) && /never opens a shelf/.test(U.estimate.about) && /watch it again for nothing/.test(U.estimate.paid) && /cannot reach every shelf/.test(U.short) && /estimate costs nothing/.test(U.estimate.free), 'the console says what the probability estimator does, that it can be watched again for nothing, and why a small register cannot run');
   ok(/bars count visits to each aisle/.test(U.job.how(2)) && /opens the shelf it saw most often there/.test(U.job.how(2)) && /two checks/.test(U.job.how(2)) && /one check/.test(U.job.how(1)) && /will replace its samples/.test(U.machine.replace(1)) && U.job.check(7) === 'Check aisle 7', 'the window of samples says what a bar is, what a check opens and how many are left');
   ok([U.share.part, U.share.quarter, U.share.half, U.share.all].join() === 'Uses part of the window,Uses at least a quarter,Uses at least half,Uses all remaining time', 'the bar beside a price says in words how much of the time it takes');
-  // the odds belong to the director’s desk: no text a player can meet at the machine speaks of them, or points to an aisle
-  ok(!/%|per cent|percent|probab|likely|odds|expected|ready to run|best/i.test(src(U)) && !/%|per cent|percent|probab|odds/i.test(src([HS.register, HS.turns, HS.samples, HS.bars, HW.few, HW.fewClue, HW.many, HW.manyClue])) && !/aisle 12|\btwelve\b/i.test(src(T) + src(H)), 'nothing at the machine and no hint gives a chance, praises a setting or names the aisle');
+  // the odds belong to the director’s desk: a crew reads the needle, and apart from the probability estimator's name, its button
+  // and the one line that says what it does, no text a player can meet at the machine speaks of a chance, or points to an aisle
+  const {name, about, run, ...est} = U.estimate; ok(!/%|\d|per cent|percent|odds|expected|ready|best|enough/i.test(name + about + run) && !/simulator/i.test(src(C)), 'the probability estimator promises no number, and nothing in the game is called a simulator any more');
+  ok(!/%|per cent|percent|probab|likely|odds|expected|ready to run|best/i.test(src({...U, estimate: est})) && !/%|per cent|percent|probab|odds/i.test(src([HS.register, HS.turns, HS.samples, HS.bars, HW.few, HW.fewClue, HW.many, HW.manyClue])) && !/aisle 12|\btwelve\b/i.test(src(T) + src(H)), 'nothing at the machine and no hint gives a chance, praises a setting or names the aisle');
   ok(!/greek|language|translat|aspis|shield|[\u0370-\u03FF]/i.test(src(T)), 'nothing in the last shift names the lintel’s language, its word or a letter');
   ok(!/3436|3725|744353|823,?549|820,?000|800,?000|\b40\b/.test(src(T)), 'nothing in the last shift gives a code, the qubits or the turns'); }
 

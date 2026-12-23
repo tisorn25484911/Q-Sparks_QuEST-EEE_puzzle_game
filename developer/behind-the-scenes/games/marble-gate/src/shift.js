@@ -1,10 +1,12 @@
 // The last shift: what the crew finds once the keeper's seal gives way.
 // Grover's machine wakes, but it has to be told exactly what was carved in the hall, and two of the four inscriptions stood on
 // stones that are gone. Its power runs on to three field projectors, and the salvage workers of 2097 appear. The crew (1) finds
-// the two scans that cannot both be true, (2) turns the plaster copies the right way round and says whose scanner was reversed,
-// (3) learns how long a classical scan would take, (4) sets up Grover's machine, runs it and checks the aisles it names, and
-// (5) reads the maker's record. The hall's 3D scene shows each step (art3d/src/shift.js); this file draws the page around it,
-// keeps the crew's work in S.shift and S.arch, and plays the short passages between rooms.
+// the two scans that cannot both be true, (2) turns the plaster copies the way it believes the stones stood, says whose scanner
+// was reversed, and submits all of that as one reconstruction, (3) learns how long a classical scan would take, (4) sets up
+// Grover's machine, runs it and reads its samples, and (5) reads the maker's record. One question runs through the room: how much
+// evidence is enough to trust a conclusion? Three honest scans can seem to contradict each other, and a tall bar of samples can
+// be thin evidence. The hall's 3D scene shows each step (art3d/src/shift.js); this file draws the page around it, keeps the crew's
+// work in S.shift and S.arch, and plays the short passages between rooms.
 'use strict';
 const LAST_SHIFT = g => {
   const {$, $$, esc, reduced, save, render, go, change, glide, status, icon, ans, costLine, noteOverrun, penalise, mmss, groupBits, TORN, MIRRORED, rand, params, MEDIA} = g;
@@ -13,12 +15,13 @@ const LAST_SHIFT = g => {
   // the survey itself (E.SURVEY), so nothing here can disagree with it
   const CREW = E.SURVEY.crew, TWO = E.suspects();
   const RIGHT = [0, 1, 2, 3].map(n => ({c: !!(n & 1), d: !!(n & 2)})).find(flip => E.surveyProblem({flip}) === 'nobody');
-  const BACK = TWO.find(w => !E.surveyProblem({flip: RIGHT, fault: w}));
+  const BACK = CREW.find(w => !E.surveyProblem({flip: RIGHT, fault: w}));
   const st = () => g.S.shift, got = () => !!(g.S.slip && g.S.slip.ok), num = n => n.toLocaleString('en-GB'), low = s => E.glyphName(s).toLowerCase();
   const listed = xs => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]);
   // animations that play once, on the render after the action that earned them
-  const once = {clash: false, rows: false, restored: false, record: false, step: false};
-  let playing = '', bye = '', leaving = false, busy = false, team = null;
+  const once = {restored: false, record: false, step: false};
+  // proof: the show in which the three scans are thrown back onto the stones, while it is on ({id, right})
+  let playing = '', bye = '', leaving = false, proof = null, shows = 0, team = null;
 
   // ---------- timers: all of them stop when the crew leaves the room ----------
   const jobs = new Map();
@@ -30,14 +33,14 @@ const LAST_SHIFT = g => {
   // ---------- where the crew is ----------
   function reach(v) {
     const s = st();
-    return v === 'compare' || (v === 'restore' && s.conflict) || (v === 'scan' && s.restored) || (v === 'tune' && s.restored && !!g.S.arch.sized) || (v === 'record' && got());
+    return v === 'restore' || (v === 'compare' && !s.restored) || (v === 'scan' && s.restored) || (v === 'tune' && s.restored && !!g.S.arch.sized) || (v === 'record' && got());
   }
-  const now = () => { const s = st(); return got() ? 'record' : !s.conflict ? 'compare' : !s.restored ? 'restore' : !g.S.arch.sized ? 'scan' : 'tune'; };
+  const now = () => { const s = st(); return got() ? 'record' : s.restored ? (g.S.arch.sized ? 'tune' : 'scan') : s.pick.length < 2 ? 'compare' : 'restore'; };
   const view = () => { const s = st(); return s.view && reach(s.view) ? s.view : now(); };
   const opening = () => !st().seen && !reduced();
   const state = () => {
     const s = st(), v = view();
-    return {view: opening() ? 'opening' : leaving ? 'leave' : v, flip: {c: !!s.flip.c, d: !!s.flip.d}, fixed: !!s.rows, playing, conflict: !!s.conflict, farewell: v === 'record' && bye === 'now', gone: v === 'record' && !!s.farewell && bye !== 'now'};
+    return {view: opening() ? 'opening' : leaving ? 'leave' : v, flip: {c: !!s.flip.c, d: !!s.flip.d}, playing, proof, fixed: !!s.restored && !proof, marks: s.restored || proof ? E.projected(s) : null, farewell: v === 'record' && bye === 'now', gone: v === 'record' && !!s.farewell && bye !== 'now'};
   };
 
   // ---------- pieces of the page ----------
@@ -60,26 +63,19 @@ const LAST_SHIFT = g => {
   }
 
   // ---------- 1. the recordings ----------
-  const pickLabel = on => (on ? `${icon.check}${T.picked}` : T.pick);
+  // The crew listens, sets the scans side by side and chooses the two it believes disagree. Nothing is judged here. The choice is
+  // the first part of the reconstruction, and it can be changed on this page and on the next.
+  const pickLabel = on => (on ? `${icon.check}${T.picked}` : T.pick), nm = w => T.crew[w].name;
   function compare() {
-    const s = st(), K = T.compare, found = s.conflict;
+    const s = st(), K = T.compare;
     const card = w => {
-      const c = T.crew[w], on = !found && s.pick.includes(w), hit = found && TWO.includes(w);
-      return `<article class="wcard${on ? ' on' : ''}${hit ? ' clash' : ''}${hit && once.clash ? ' fresh' : ''}" data-who="${w}">
+      const c = T.crew[w], on = s.pick.includes(w);
+      return `<article class="wcard${on ? ' on' : ''}" data-who="${w}">
         <header><button class="play" data-act="scanPlay" data-w="${w}" data-key="play-${w}" aria-label="${T.play(c.name)}">${icon.play}</button><div class="wc-id"><h3>${c.name}</h3><p>${c.role}</p></div></header>
         <blockquote class="wc-words">${words(c.words)}</blockquote>${mark(w)}
-        ${found ? '' : `<button class="btn small wc-pick" data-act="scanPick" data-w="${w}" data-key="pick-${w}" aria-pressed="${on}" aria-label="${T.pick} ${c.name}">${pickLabel(on)}</button>`}</article>`;
+        <button class="btn small wc-pick" data-act="scanPick" data-w="${w}" data-key="pick-${w}" aria-pressed="${on}" aria-label="${T.pick} ${c.name}">${pickLabel(on)}</button></article>`;
     };
-    const act = found ? goKey('restore', K.next, 'toStones')
-      : `<button class="btn primary" data-act="scanCompare" data-key="scanCompare">${K.run}</button><p class="sa-count" id="pick-count">${K.count(s.pick.length)}</p>${ans(TWO.map(w => T.crew[w].name).join(' and '))}<p class="status" id="shift-status" role="status"></p>`;
-    return `${stage('compare')}${found ? ask(K.found, K.foundText) : ask(K.head, K.text)}<div class="wcards">${CREW.map(card).join('')}</div><div class="shift-act">${act}</div>`;
-  }
-  // keeps the cards in step with the crew's choice without rebuilding the page, so a playing scan is not cut short
-  function syncCompare() {
-    const s = st();
-    $$('.wcard').forEach(c => { const on = s.pick.includes(c.dataset.who); c.classList.toggle('on', on); const b = c.querySelector('.wc-pick'); if (b) { b.setAttribute('aria-pressed', String(on)); b.innerHTML = pickLabel(on); } });
-    const n = $('#pick-count'); if (n) n.textContent = T.compare.count(s.pick.length);
-    status('shift-status', ''); desk();
+    return `${stage('compare')}${ask(K.head, K.text)}<div class="wcards">${CREW.map(card).join('')}</div><div class="shift-act">${goKey('restore', K.next, 'toStones')}<p class="sa-count" id="pick-count" role="status">${K.count(s.pick.length)}</p>${ans(TWO.map(nm).join(' and '))}</div>`;
   }
   function play(w) {
     stopPlay(); playing = w;
@@ -91,46 +87,94 @@ const LAST_SHIFT = g => {
     $$('.wcard.playing').forEach(c => c.classList.remove('playing')); if (g.S.scene === 'shift') g.art();
   }
 
-  // ---------- 2. the stones ----------
-  // The picture is where the copies are turned. Beside the two clues stands what the machine will be told, one row for each
-  // inscription, with every sign the way it stands now. Once the four rows are right, the clues give way to the question of
-  // whose scanner was the wrong way round.
+  // ---------- 2. the reconstruction ----------
+  // The picture is where the copies are turned. Under it lies all the evidence on the left, and on the right what the crew believes,
+  // in four parts: the two scans that disagree, how the third and the fourth stone ran, and whose scanner was reversed. The machine
+  // takes the four together or not at all, and it never says which of them is wrong.
   const rowSigns = (K, f) => E.castRow(K, f).map(x => D.sign(x[0], '', x[1] === '~')).join('');
   const rowNames = (K, f) => { const t = listed(E.castRow(K, f).map(x => low(x[0]))); return t.charAt(0).toUpperCase() + t.slice(1); };
-  const told = done => {
-    const s = st(), R = T.restore;
-    const row = (K, i) => {
-      const k = K.toLowerCase(), cast = i > 1, f = cast && !!s.flip[k], held = !cast || done;
-      const names = cast ? rowNames(K, f) : listed([...AR.rows[i]].map(low));
-      return `<li class="told${held ? ' held' : ''}${done && cast && once.rows ? ' fresh' : ''}" data-k="${k}"><span class="td-order">${R.order[i]}</span><span class="td-name">${R.names[i]}</span><span class="td-signs" role="img" aria-label="${names}">${cast ? rowSigns(K, f) : [...AR.rows[i]].map(x => D.sign(x)).join('')}</span>${held ? `<span class="td-state">${icon.check}${R.held}</span>` : `<button class="btn small td-turn" data-act="flipCast" data-k="${k}" data-key="flip-${k}" aria-label="${R.turn(R.names[i])}">${icon.turn}<span data-state="${k}">${f ? R.flipped : R.asFound}</span></button>`}</li>`;
-    };
-    return `<section class="told-panel enamel"><h3>${done ? R.told : R.tell}</h3><ol class="told-rows">${['A', 'B', 'C', 'D'].map(row).join('')}</ol>${done ? '' : `<div class="shift-act"><button class="btn primary" data-act="tellMachine" data-key="tellMachine">${R.run}</button>${ans(R.turn(R.names[2]))}</div><p class="status" id="shift-status" role="status"></p>`}</section>`;
-  };
+  const wallRow = i => `<span class="td-signs" role="img" aria-label="${listed([...AR.rows[i]].map(low))}">${[...AR.rows[i]].map(x => D.sign(x)).join('')}</span>`;
+  // three names to choose from: two of them for the scans that disagree, one for the scanner
+  const chips = (act, on, label) => `<div class="chips" role="group" aria-label="${label}" data-for="${act}">${CREW.map(w => `<button class="chip" data-who="${w}" data-act="${act}" data-w="${w}" data-key="${act}-${w}" aria-pressed="${on(w)}"><span class="chip-tick">${icon.check}</span>${nm(w)}</button>`).join('')}</div>`;
+  function account(done) {
+    const s = st(), R = T.restore, tick = `<span class="td-state">${icon.check}${R.held}</span>`;
+    const row = (part, name, sub, body, side) => `<li class="told${done ? ' held' : ''}${done && once.restored ? ' fresh' : ''}" data-part="${part}"><span class="td-order">${name}${sub ? `<span class="td-name">${sub}</span>` : ''}</span>${body}${done ? tick : side || ''}</li>`;
+    const stone = (K, i) => { const k = K.toLowerCase(), f = !!s.flip[k];
+      return row(k, T.stones[K], R.names[i], `<span class="td-signs" role="img" aria-label="${rowNames(K, f)}">${rowSigns(K, f)}</span>`, `<button class="btn small td-turn" data-act="flipCast" data-k="${k}" data-key="flip-${k}" aria-label="${R.turn(R.names[i])}">${icon.turn}<span data-state="${k}">${f ? R.flipped : R.asFound}</span></button>${ans(RIGHT[k] ? R.flipped : R.asFound)}`); };
+    const pair = done ? `<span class="td-said">${listed(TWO.map(nm))}</span>` : chips('scanPick', w => s.pick.includes(w), `${R.pair}. ${R.either}.`), who = done ? `<span class="td-said">${nm(s.fault)}</span>` : chips('scanFault', w => s.fault === w, `${R.scanner}. ${R.one}.`);
+    return `<section class="told-panel enamel"><h3>${done ? R.told : R.tell}</h3><ol class="told-rows">${row('pair', R.pair, done ? '' : R.either, pair, ans(listed(TWO.map(nm))))}${stone('C', 2)}${stone('D', 3)}${row('who', R.scanner, done ? '' : R.one, who, ans(nm(BACK)))}</ol>${done ? '' : `<div class="shift-act"><button class="btn primary" data-act="submit" data-key="submit">${R.run}</button><p class="fine sub-price">${priceOf(s)}</p></div><p class="status" id="shift-status" role="status"></p>`}</section>`;
+  }
+  const priceOf = s => T.restore.price(!E.refusalCost(s.refused.length), E.ARC.refusal.cost);
   function restore() {
-    const s = st(), R = T.restore, N = C.chamber.notebook, nm = w => T.crew[w].name;
-    if (!s.rows) {
-      const tab = (k, i) => `<button class="scan-tab cast-tab" data-anchor="copy${k.toUpperCase()}" data-side="n" data-act="flipCast" data-k="${k}" tabindex="-1" aria-hidden="true"><span class="scan-card"><span class="scan-name">${icon.turn}${R.names[i]}</span><span class="scan-kind" data-state="${k}">${s.flip[k] ? R.flipped : R.asFound}</span></span></button>`;
-      const clues = `<div class="clues"><div class="sheet-wrap conservator-wrap"><aside class="conservator sheet" id="clue-note" style="clip-path:${TORN.left}"><h3>${N.title}</h3><p class="poem">${N.poem.map(l => `<span>${l}</span>`).join('')}</p></aside></div>
-        <section class="clue-sweep" id="clue-sweep" data-who="sol"><h3>${R.sweep}</h3>${mark('sol')}</section></div>`;
-      return `${ask(R.head, R.text)}${stage('restore', `<div class="scan-layer">${tab('c', 2)}${tab('d', 3)}</div>`)}<div class="stones">${clues}${told(false)}</div>`;
+    const s = st(), R = T.restore, N = C.chamber.notebook;
+    if (s.restored && !proof) {
+      const righted = `<div class="righted${once.restored ? ' fresh' : ''}">${CREW.map(w => `<div class="cl-row" data-who="${w}"><span class="cl-who">${nm(w)}</span>${mark(w, w === BACK)}</div>`).join('')}</div>`;
+      return `${ask(R.found, R.foundText(nm(BACK)))}${stage('restore')}<div class="stones">${righted}${account(true)}</div><div class="shift-act">${goKey('scan', R.next, 'toSearch')}</div>`;
     }
-    if (!s.restored) {
-      const picks = `<div class="fault-picks" id="clue-fault">${TWO.map(w => `<button class="fault-pick" data-who="${w}" data-act="scanFault" data-w="${w}" data-key="fault-${w}"><span class="cl-who">${nm(w)}</span>${mark(w)}</button>`).join('')}${ans(nm(BACK))}<p class="status" id="shift-status" role="status"></p></div>`;
-      return `${ask(R.faultHead, R.faultText)}${stage('restore')}<div class="stones">${picks}${told(true)}</div>`;
-    }
-    const righted = `<div class="righted${once.restored ? ' fresh' : ''}">${TWO.map(w => `<div class="cl-row" data-who="${w}"><span class="cl-who">${nm(w)}</span>${mark(w, w === BACK)}</div>`).join('')}</div>`;
-    return `${ask(R.found, R.foundText(nm(BACK)))}${stage('restore')}<div class="stones">${righted}${told(true)}</div><div class="shift-act">${goKey('scan', R.next, 'toSearch')}</div>`;
+    const tab = (k, i) => `<button class="scan-tab cast-tab" data-anchor="copy${k.toUpperCase()}" data-side="n" data-act="flipCast" data-k="${k}" tabindex="-1" aria-hidden="true"><span class="scan-card"><span class="scan-name">${icon.turn}${R.names[i]}</span><span class="scan-kind" data-state="${k}">${s.flip[k] ? R.flipped : R.asFound}</span></span></button>`;
+    const clues = `<div class="clues"><div class="sheet-wrap conservator-wrap"><aside class="conservator sheet" style="clip-path:${TORN.left}"><h3>${N.title}</h3><p class="poem">${N.poem.map(l => `<span>${l}</span>`).join('')}</p></aside></div>
+        <section class="clue-card"><h3>${R.walls}</h3><ol class="wall-rows">${[0, 1].map(i => `<li><span class="td-order">${R.order[i]}</span><span class="td-name">${R.names[i]}</span>${wallRow(i)}</li>`).join('')}</ol></section>
+        <section class="clue-card"><header><h3>${R.scans}</h3><button class="link" data-act="shiftGo" data-v="compare" data-key="toScans">${R.back}</button></header><div class="three-scans">${CREW.map(w => `<div class="cl-scan" data-who="${w}"><span class="cl-who">${nm(w)}</span>${mark(w)}</div>`).join('')}</div></section></div>`;
+    return `${ask(R.head, R.text)}${stage('restore', `<div class="scan-layer">${tab('c', 2)}${tab('d', 3)}</div>`)}<div class="stones">${clues}${account(false)}</div>`;
+  }
+  // keeps cards and names in step with the crew's choice without rebuilding the page, so that a playing scan is not cut short
+  function syncChoice() {
+    const s = st();
+    $$('.wcard').forEach(c => { const on = s.pick.includes(c.dataset.who), b = c.querySelector('.wc-pick'); c.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.innerHTML = pickLabel(on); });
+    $$('.chip').forEach(b => { const on = b.dataset.act === 'scanPick' ? s.pick.includes(b.dataset.w) : s.fault === b.dataset.w; b.setAttribute('aria-pressed', String(on)); });
+    const n = $('#pick-count'); if (n) n.textContent = T.compare.count(s.pick.length);
+    status('shift-status', ''); desk();
   }
   function syncRestore(k) {
-    const s = st(), R = T.restore, K = k.toUpperCase(), f = !!s.flip[k], row = $(`.told[data-k="${k}"]`);
+    const s = st(), R = T.restore, K = k.toUpperCase(), f = !!s.flip[k], row = $(`.told[data-part="${k}"]`);
     $$(`[data-state="${k}"]`).forEach(x => { x.textContent = f ? R.flipped : R.asFound; });
     if (row) {
       const b = row.querySelector('.td-signs'); b.setAttribute('aria-label', rowNames(K, f));
       b.classList.remove('turning'); void b.offsetWidth; b.classList.add('turning');
       later(() => { b.innerHTML = rowSigns(K, !!st().flip[k]); }, reduced() ? 0 : 240, 'row' + k);
     }
-    $$('.asked').forEach(x => x.classList.remove('asked')); status('shift-status', ''); desk();
+    status('shift-status', ''); desk();
   }
+
+  // The machine's judgement. The whole account is judged and kept the moment it is submitted, so a page closed during the show
+  // loses nothing. The first refusal is free. What a later one costs is owed until the show is over, because a clock that jumped
+  // at once would give the answer away, and a crew that leaves or closes the page meanwhile pays it then. The same account is
+  // never charged for twice.
+  function submit() {
+    const s = st(), R = T.restore, no = E.surveyProblem(s), key = E.accountKey(s); if (s.restored || proof) return;
+    const stop = (t, part) => { status('shift-status', t); point($(`.told[data-part="${part}"] .chips`)); };
+    if (no === 'unpicked') return stop(R.two, 'pair');
+    if (!s.fault) return stop(R.who, 'who');
+    if (s.refused.includes(key)) return status('shift-status', R.same);
+    if (!no) { const t = E.archiveTruth(); s.restored = true; g.S.arch.in.c = [...t.c]; g.S.arch.in.d = [...t.d]; }
+    else { s.owed = E.refusalCost(s.refused.length); s.refused = [...s.refused, key]; }
+    proof = {id: ++shows, right: !no}; save(true); desk(); stopPlay();
+    if (reduced()) verdict(); else prove();
+  }
+  // Without live 3D the marks land on the two rows of the panel instead of on the stones, one scan after the other.
+  function prove() {
+    const R = T.restore, scene = $('.scene.shift'), host = $('.shift-stage'), {right} = proof; status('shift-status', ''); scene.classList.add('proving');
+    if (live()) {
+      const r = host.getBoundingClientRect(); if (r.top < 60 || r.bottom > window.innerHeight) host.scrollIntoView({block: 'center', behavior: 'smooth'});
+      line(R.show.begin); g.art(); later(verdict, 13000, 'proof'); return;   // the scene says when it has ended, and this is in case it never does
+    }
+    status('shift-status', R.show.begin, true);
+    const order = ['sol', 'arun', 'mira'];
+    for (const m of E.projected(st())) {
+      const row = $(`.told[data-part="${m.stone.toLowerCase()}"] .td-signs`), cell = i => Math.round(row.children[i].getBoundingClientRect().left - row.getBoundingClientRect().left), gh = document.createElement('span');
+      gh.className = 'ghost'; gh.dataset.who = m.who; gh.innerHTML = D.sign(m.sign); gh.style.cssText = `--from:${cell(m.from)}px;--to:${cell(m.at)}px;--in:${0.25 + 0.6 * order.indexOf(m.who)}s`; row.append(gh);
+    }
+    later(() => { scene.classList.add(right ? 'settled' : 'fallen'); status('shift-status', right ? R.show.yes : R.show.nope, right); }, 3000, 'proof'); later(verdict, 4300, 'proof');
+  }
+  function verdict() {
+    if (!proof) return; const {right} = proof, scene = $('.scene.shift'); cancel('proof'); proof = null; line(''); settle();
+    if (g.S.scene !== 'shift') return;
+    if (right) { once.restored = once.step = true; return change(() => { render(); window.scrollTo({top: 0, behavior: 'auto'}); }); }
+    scene.classList.remove('proving', 'settled', 'fallen'); $$('.ghost').forEach(x => x.remove()); g.art();
+    const p = $('.sub-price'), t = $('#shift-status'); if (p) p.textContent = priceOf(st()); status('shift-status', T.restore.no);
+    if (t) { t.classList.remove('told-off'); void t.offsetWidth; t.classList.add('told-off'); const r = t.getBoundingClientRect(); if (r.bottom > window.innerHeight - 20 || r.top < 80) t.scrollIntoView({block: 'center', behavior: reduced() ? 'auto' : 'smooth'}); }
+  }
+  function settle() { const s = st(), fee = s.owed || 0; if (!fee) return; s.owed = 0; noteOverrun(C.time.what.refused, fee); penalise(fee); save(true); }
 
   // ---------- 3. the shelves ----------
   // The forecast stands beside the mission clock, so the time left and the chance follow the clock as it runs.
@@ -147,7 +191,7 @@ const LAST_SHIFT = g => {
 
   // ---------- 4. Grover's machine ----------
   // Three settings, two ways to spend time on them, and the clock beside both. The register's reach is checked for nothing.
-  // The simulator takes half a minute for every new pair of register and turns and shows where the needle would stop. The
+  // The probability estimator takes a minute for every new pair of register and turns and shows where the needle would stop. The
   // machine costs what E.runCost says and names one shelf for each sample, which the crew reads from the bars (JOB.grover in
   // game.js). Every price stands on the page before it is paid, and nothing here says whether a setting is a good one.
   const between = (x, lo, hi) => Math.max(lo, Math.min(hi, Math.round(x))), {register: RG, turns: TN} = E.ARC;
@@ -184,16 +228,16 @@ const LAST_SHIFT = g => {
           ${field('samples', L.samples, L.half, L.double, ['½', '×2'], `A few, then aisle ${E.AISLE}`, '')}
         </div>
         <div class="t-acts">
-          <section class="run-block" id="sim-block"><h3 class="visually-hidden">${L.sim.name}</h3><p>${L.sim.about}</p><p class="run-note" id="sim-note"></p>${priceTable([['cost', L.sim.cost, 1], ['after', L.sim.after]])}<button class="btn" id="sim-go" data-act="tuneTest" data-key="tuneTest"></button></section>
+          <section class="run-block" id="est-block"><h3 class="visually-hidden">${L.estimate.name}</h3><p>${L.estimate.about}</p><p class="run-note" id="est-note"></p>${priceTable([['cost', L.estimate.cost, 1], ['after', L.estimate.after]])}<button class="btn" id="est-go" data-act="tuneTest" data-key="tuneTest"></button></section>
           <section class="run-block" id="run-block"><h3 class="visually-hidden">${W.name}</h3><p class="run-note" id="run-short">${L.short}</p>${priceTable([['left', W.left], ['prepare', W.prepare], ['register', W.register], ['samples', ''], ['total', W.total, 1], ['after', W.after, 1]])}${note ? `<p class="run-note">${note}</p>` : ''}<div class="shift-act">${run ? `<button class="btn primary" data-act="tuneBack" data-key="tuneBack">${W.back}</button>` : ''}<button class="btn${run ? '' : ' primary'}" id="run-go" data-act="tuneRun" data-key="tuneRun">${W.run}</button></div></section>
         </div>
       </section>
       <section class="t-log" id="t-log">${trials()}</section></div>
       <div class="tune-side"><div class="tune-view">${stage('tune')}<div class="dial-side"><dl class="dial-read"><dt>${L.needle}</dt><dd id="t-angle"></dd></dl><p class="dial-note">${L.note}</p></div><p class="visually-hidden" id="tune-status" role="status"></p></div>
-        <div class="sheet-wrap"><aside class="manual sheet" style="clip-path:${TORN.binding}"><h3>${MN.title}</h3><div class="poem">${MN.poem.map(l => `<p>${l}</p>`).join('')}</div><span class="folio" aria-hidden="true">${MN.folio}</span></aside></div></div></div>`;
+        <div class="sheet-wrap"><aside class="manual sheet" style="clip-path:${TORN.binding}"><h3>${MN.title}</h3><div class="poem">${MN.poem.map(l => `<p>${l}</p>`).join('')}</div><p class="manual-note">${MN.note.join(' ')}</p><span class="folio" aria-hidden="true">${MN.folio}</span></aside></div></div></div>`;
   }
   // Numbers, buttons and the dial follow the settings without rebuilding the page, so a slider keeps its grip. The dial and the
-  // glow on the shelf belong to a test that was paid for: with settings nobody has tested, the needle lies at rest.
+  // glow on the shelf belong to an estimate that was paid for: with settings nobody has one for, the needle lies at rest.
   function syncTune() {
     if (!$('.tune-desk')) return;
     const a = g.S.arch;
@@ -215,14 +259,14 @@ const LAST_SHIFT = g => {
     put($('.price-share', box), w.key !== 'over' ? T.tune.share[w.key] || '' : full ? `<span class="overrun"><strong class="overrun-title">${C.time.overTitle}</strong><span class="overrun-text">${C.time.over(sec, w.left)}</span></span>` : C.time.overTitle, true);
   }
   function syncPrices() {
-    const sim = $('#sim-block'), run = $('#run-block'); if (!sim) return;
-    const L = T.tune, a = g.S.arch, cost = E.runCost(a.reg, a.turns, a.samples), paid = tested();
-    sim.classList.toggle('no-price', !cost || !!paid); put($('#sim-note'), !cost ? L.sim.free : paid ? L.sim.paid : ''); put($('#sim-go'), paid ? L.sim.review : L.sim.run);
-    if (cost && !paid) bill(sim, E.simCost(), {cost: E.simCost()});
+    const est = $('#est-block'), run = $('#run-block'); if (!est) return;
+    const L = T.tune, M = L.estimate, a = g.S.arch, cost = E.runCost(a.reg, a.turns, a.samples), paid = tested();
+    est.classList.toggle('no-price', !cost || !!paid); put($('#est-note'), !cost ? M.free : paid ? M.paid : ''); put($('#est-go'), paid ? M.review : M.run);
+    if (cost && !paid) bill(est, E.estimateCost(), {cost: E.estimateCost()});
     run.classList.toggle('no-price', !cost); $('#run-short').hidden = !!cost; $('#run-go').disabled = !cost;
     if (cost) { put($('#t-many'), L.machine.samples(a.samples)); bill(run, cost.total, cost, true); }
   }
-  // t: a test that was paid for, or null. The dial's marble ends a little past half a circle, and the number goes on.
+  // t: an estimate that was paid for, or null. The dial's marble ends a little past half a circle, and the number goes on.
   function show(t, now) {
     const x = $('#t-angle'); if (!x) return;
     const L = T.tune, a = t ? (now == null ? t.angle : now) : 0, angle = Math.min(a, 183), nd = $('#needle');
@@ -249,12 +293,12 @@ const LAST_SHIFT = g => {
   // A register that cannot reach every shelf leaves the needle flat. Seeing that costs nothing and is not kept.
   function flat() {
     const nd = a => { const el = $('#needle'); if (el) el.setAttribute('transform', `rotate(${(-a).toFixed(2)})`); if (typeof MG3D !== 'undefined' && MG3D.active === 'hall') MG3D.feed({needle: a, chance: 0}); };
-    swing(900, p => nd(p < 1 ? 1.5 * Math.abs(Math.sin(p * 15)) * (1 - p) ** 2 : 0), () => { show(null); status('tune-status', T.tune.sim.flat); });
+    swing(900, p => nd(p < 1 ? 1.5 * Math.abs(Math.sin(p * 15)) * (1 - p) ** 2 : 0), () => { show(null); status('tune-status', T.tune.estimate.flat); });
   }
-  // A test: worked out, kept and paid for before the needle moves, so nothing is lost if the page is closed meanwhile. The same
+  // An estimate: worked out, kept and paid for before the needle moves, so nothing is lost if the page is closed meanwhile. The same
   // register and turns are never charged for twice, whatever the samples.
   function test() {
-    const a = g.S.arch, s = st(), set = {reg: a.reg, turns: a.turns}, was = tested(), sec = E.simCost(), what = C.time.what.simulator; if (got()) return;
+    const a = g.S.arch, s = st(), set = {reg: a.reg, turns: a.turns}, was = tested(), sec = E.estimateCost(), what = C.time.what.estimate; if (got()) return;
     if (!reaches()) return flat();
     if (was) return replay(was);
     g.confirmStake(what, sec, () => {
@@ -271,10 +315,23 @@ const LAST_SHIFT = g => {
     const fee = cost.total, what = C.time.what.machine(set.n);
     g.confirmStake(what, fee, () => {
       if (st() !== s || got() || waiting() !== old) return;
-      const out = E.sampleRun(q, set.reg, set.turns, set.n, rand), u = rand();
-      noteOverrun(what, fee); g.S.searches++; s.run = {id: note({kind: 'run', q: key, ...set, fee, none: out.none, miss: []}), ...set, fee, u, wrong: [], ...out};
+      const out = E.sampleRun(q, set.reg, set.turns, set.n, rand);
+      noteOverrun(what, fee); g.S.searches++; s.run = {id: note({kind: 'run', q: key, ...set, fee, none: out.none, miss: []}), ...set, fee, wrong: [], ...out};
       penalise(fee); save(true); desk(); g.JOB.grover();
     }, old ? T.tune.machine.replace(E.ARC.checks - old.wrong.length) : '');
+  }
+  // Four more samples for a run nobody has opened a shelf of. They are drawn, kept and paid for at once, like the run itself, and
+  // join the samples it has. The run remembers how high its bars stood, for the bronze lines.
+  function addSamples(then) {
+    const s = st(), run = waiting(), what = C.time.what.more; if (!run || !E.canAdd(run)) return;
+    const fee = E.moreCost(run.turns), n = run.n;
+    g.confirmStake(what, fee, () => {
+      if (st() !== s || waiting() !== run || run.n !== n || !E.canAdd(run)) return;
+      const row = s.trials.find(t => t.id === run.id), before = run.counts;
+      Object.assign(run, E.sampleRun(E.archiveQuery(g.S.arch.in), run.reg, run.turns, E.MORE, rand, run), {before, n: n + E.MORE, fee: run.fee + fee});
+      if (row) Object.assign(row, {n: run.n, fee: run.fee, none: run.none});
+      noteOverrun(what, fee); penalise(fee); save(true); desk(); then();
+    });
   }
   // the run window has found the record (game.js): the next page is the maker's
   function found() { st().view = 'record'; once.record = once.step = true; }
@@ -302,13 +359,13 @@ const LAST_SHIFT = g => {
   function scene() {
     const v = view(), t = E.archiveTruth(), s = st(); s.view = v;
     // the machine has accepted both walls by now, also when the inspector comes straight here
-    Object.assign(g.S.arch.in, {a: t.a, b: t.b}); if (s.restored) s.rows = true;
-    return `<section class="scene shift" data-view="${v}"${opening() ? ' data-beat="0"' : ''}>${head(v === 'compare')}${VIEWS[v]()}</section>`;
+    Object.assign(g.S.arch.in, {a: t.a, b: t.b});
+    return `<section class="scene shift${proof ? ' proving' : ''}" data-view="${v}"${opening() ? ' data-beat="0"' : ''}>${head(v === 'compare')}${VIEWS[v]()}</section>`;
   }
   // after the page is in place: start what plays by itself, and let the numbers catch up with the state
   function mount() {
-    const v = view(); if (team !== st()) { team = st(); stopPlay(); }   // a new mission
-    playing = ''; leaving = false; busy = false; lift(); rest();
+    const v = view(); if (team !== st()) { team = st(); stopPlay(); proof = null; cancel('proof'); }   // a new mission
+    playing = ''; leaving = false; lift(); rest(); if (!proof) settle();
     if (!st().seen && reduced()) { st().seen = true; save(true); }
     if (opening()) startOpening();
     if (v === 'tune') syncTune();
@@ -317,7 +374,7 @@ const LAST_SHIFT = g => {
     if (Object.values(once).some(Boolean)) setTimeout(() => { for (const k in once) once[k] = false; }, 0);
   }
   // the crew has gone to another room: nothing here may go on playing
-  function leave() { cancel(); running = false; playing = ''; bye = ''; leaving = false; busy = false; lift(); rest(); }
+  function leave() { cancel(); running = false; playing = ''; bye = ''; leaving = false; proof = null; settle(); lift(); rest(); }
   function tick() { syncPrices(); const c = $$('[data-live]'); if (c.length) { const v = forecastRows(); c.forEach(x => { x.textContent = v[+x.dataset.live]; }); } }
 
   // ---------- the opening ----------
@@ -337,7 +394,9 @@ const LAST_SHIFT = g => {
     change(() => { const s = $('.scene.shift'), h = $('.shift-stage'); if (s) { delete s.dataset.beat; s.classList.add('revealed'); } if (h) { h.dataset.phase = 'rest'; if (h.classList.contains('has-still')) still(h, view()); } desk(); });
   }
   window.addEventListener('mg3d-beat', e => { if (g.S.scene === 'shift') beat(e.detail); });
-  window.addEventListener('mg3d-phase', e => { const d = e.detail || {}; if (d.kind === 'hall' && d.was === 'opening') endOpening(); });
+  window.addEventListener('mg3d-phase', e => { const d = e.detail || {}; if (d.kind === 'hall' && d.was === 'opening') endOpening(); if (d.kind === 'hall' && d.was === 'proof') verdict(); });
+  // the picture says when the marks settle or go out, and the line under it says the same
+  window.addEventListener('mg3d-proof', () => { if (proof) line(T.restore.show[proof.right ? 'yes' : 'nope']); });
 
   // ---------- without live 3D ----------
   // Stills of the same views, taken from this page by art3d/test/shiftfilm.py. The opening fades from one to the next. The
@@ -386,45 +445,20 @@ const LAST_SHIFT = g => {
 
   // ---------- actions ----------
   const point = el => { if (el) { el.classList.remove('asked'); void el.offsetWidth; el.classList.add('asked'); } };
-  const onward = key => { const b = $(`[data-key="${key}"]`); if (b) { b.focus({preventScroll: true}); b.scrollIntoView({block: 'nearest', behavior: reduced() ? 'auto' : 'smooth'}); } };
   const ACT = {
-    shiftGo(d) { if (!reach(d.v)) return; stopPlay(); st().view = d.v; once.step = true; save(true); glide('shift'); },
-    shiftSkip() { if (typeof MG3D !== 'undefined' && MG3D.active === 'hall') MG3D.cue('skip'); endOpening(); },
+    shiftGo(d) { if (!reach(d.v) || proof) return; stopPlay(); st().view = d.v; once.step = true; save(true); glide('shift'); },
+    shiftSkip() { if (typeof MG3D !== 'undefined' && MG3D.active === 'hall') MG3D.cue('skip'); if (proof) verdict(); else endOpening(); },
     passageSkip() { skipPassage(); },
     scanPlay(d) { if (T.crew[d.w]) { if (playing === d.w) stopPlay(); else play(d.w); } },
     scanPick(d) {
-      const s = st(), i = s.pick.indexOf(d.w); if (s.conflict || !T.crew[d.w]) return;
+      const s = st(), i = s.pick.indexOf(d.w); if (s.restored || proof || !T.crew[d.w]) return;
       // a third choice takes the place of the older of the two
       if (i >= 0) s.pick.splice(i, 1); else { if (s.pick.length > 1) s.pick.shift(); s.pick.push(d.w); }
-      save(true); syncCompare();
+      save(true); syncChoice();
     },
-    scanCompare() {
-      const s = st(); if (s.conflict || busy) return;
-      if (s.pick.length < 2) return status('shift-status', T.compare.two);
-      const pair = CREW.filter(w => s.pick.includes(w)), cards = $$('.wcard.on'), show = () => {
-        busy = false; cards.forEach(c => c.classList.remove('checking')); s.tried = pair.slice().sort().join('+'); s.pairs++;
-        if (E.scansClash(...pair)) { s.conflict = true; s.view = 'compare'; once.clash = true; save(true); render(); onward('toStones'); return; }
-        const k = pair.join('+'); if (!s.fits.includes(k)) s.fits.push(k);
-        save(true); status('shift-status', T.compare.fits); desk();
-      };
-      if (reduced()) return show();
-      stopPlay(); busy = true; cards.forEach(c => c.classList.add('checking')); later(show, 900, 'check');
-    },
-    flipCast(d) { const s = st(); if (s.rows || !['c', 'd'].includes(d.k)) return; s.flip[d.k] = !s.flip[d.k]; save(true); syncRestore(d.k); g.art(); },
-    // the machine takes the four rows, or turns them down and points at the clue they break
-    tellMachine() {
-      const s = st(); if (s.rows) return;
-      const no = E.surveyProblem({flip: s.flip});
-      if (no !== 'nobody') { s.tries++; save(true); status('shift-status', T.restore.no[no]); point($({ending: '#clue-note', sweep: '#clue-sweep'}[no])); desk(); return; }
-      const t = E.archiveTruth(); s.rows = true; g.S.arch.in.c = [...t.c]; g.S.arch.in.d = [...t.d]; once.rows = true; save(true); render();
-      const h = $('#shift-ask'); if (h) { h.focus({preventScroll: true}); h.scrollIntoView({block: 'center', behavior: reduced() ? 'auto' : 'smooth'}); }
-    },
-    scanFault(d) {
-      const s = st(); if (!s.rows || s.restored || !TWO.includes(d.w)) return;
-      s.fault = d.w;
-      if (E.surveyProblem(s)) { s.tries++; save(true); status('shift-status', T.restore.scanner); point($(`.fault-pick[data-w="${d.w}"]`)); desk(); return; }
-      s.restored = true; once.restored = true; save(true); render(); onward('toSearch');
-    },
+    scanFault(d) { const s = st(); if (s.restored || proof || !T.crew[d.w]) return; s.fault = s.fault === d.w ? '' : d.w; save(true); syncChoice(); },
+    flipCast(d) { const s = st(); if (s.restored || proof || !['c', 'd'].includes(d.k)) return; s.flip[d.k] = !s.flip[d.k]; save(true); syncRestore(d.k); g.art(); },
+    submit() { submit(); },
     passAgain() { g.JOB.pass(true); },
     tuneStep(d) { const f = FIELDS[d.f]; if (f && !held) setField(d.f, f.step(g.S.arch[d.f], +d.step)); held = false; },
     tuneTest() { test(); }, tuneRun() { runMachine(); }, tuneBack() { if (waiting()) g.JOB.grover(true); },
@@ -468,5 +502,5 @@ const LAST_SHIFT = g => {
   document.addEventListener('contextmenu', e => { if (hold && e.target.closest('.t-set')) e.preventDefault(); });
   // a page closed while the run window stood on the record opens on that record
   if (got() && st().view === 'tune') st().view = 'record';
-  return {ACT, mark, scene, mount, leave, tick, state, view, still, piece, found, passage, skipPassage, dropPassage, opening: () => running, FIELDS, RIGHT, BACK};
+  return {ACT, mark, scene, mount, leave, tick, state, view, still, piece, found, addSamples, passage, skipPassage, dropPassage, opening: () => running || !!proof, FIELDS, TWO, RIGHT, BACK};
 };

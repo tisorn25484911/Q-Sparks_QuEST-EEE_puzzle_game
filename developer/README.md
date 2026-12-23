@@ -48,7 +48,7 @@ node developer/behind-the-scenes/tools/check_repo.mjs    # stages, settings, fil
 
 The game has eight test suites of its own, listed in its `HANDOFF.md`. The long ones run in parts, side by side. Leave the computer idle meanwhile: `tests/e2e.py` times an animation, and a busy machine makes that one check fail.
 
-To change what a test or a run of Grover's machine costs, read *How much certainty can we afford?* in the same file.
+To change what a probability estimate or a run of Grover's machine costs, read *How much certainty can we afford?* in the same file.
 
 ## `original-kit-local-only/`
 

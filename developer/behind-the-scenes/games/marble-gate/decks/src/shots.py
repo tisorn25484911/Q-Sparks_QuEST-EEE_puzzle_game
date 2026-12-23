@@ -37,7 +37,7 @@ SHOTS = {
     'p_hall3d_close': dict(FIG['hall_close'], parts=dict(name='.scan-panel .scan-top', read='.scan-panel .scan-read', back='[data-act="hallBack"]')),
     'p_archive': dict(size=(1440, 1000), state=HALL, go='chamber', area='.archive', left=2340, parts=dict(prompt='.screen-line', help='.arch-help', wallA=['.word-field', 0], wallB=['.word-field', 1], wake='[data-act="wake"]')),
     'p_awake': dict(size=(1440, 1000), state=HALL + 'S.arch.woke=S.hall.survey=true;', go='chamber', area='.archive', left=2220, parts=dict(shelves='.shelf-stage', kept='.words-kept', scan=['.mode', 0], cost='.cost-line', grover='.grover-mode')),
-    'p_machine': dict(size=(1440, 900), state=BUILT + 'S.shift.view="tune";', go='shift', area='.tune-grid', left=1080, css='.places>div+div,.dial-note{visibility:hidden}.manual{display:none}', parts=dict(dial='.tune-view .shift-stage', reg='[data-f="reg"] .t-set', turns='[data-f="turns"] .t-set', samples='[data-f="samples"] .t-set', test='#sim-block', run='#run-block')),
+    'p_machine': dict(size=(1440, 900), state=BUILT + 'S.shift.view="tune";', go='shift', area='.tune-grid', left=1080, css='.places>div+div,.dial-note{visibility:hidden}.manual{display:none}', parts=dict(dial='.tune-view .shift-stage', reg='[data-f="reg"] .t-set', turns='[data-f="turns"] .t-set', samples='[data-f="samples"] .t-set', estimate='#est-block', run='#run-block')),
     'p_hint_warn': dict(size=(1100, 900), state='S.fw[0]="B";', go='lab', area='#modal', left=3000, do=[press('[data-act="hint"]'), press('#modal [data-h="take"]')]),
     'p_overrun': dict(LAB, state=READ + OPENED + 'S.lamps=[0,0,1,0,0,1];S.qubits[0]=31;', area='.instrument fieldset:has(#bench-qcost)', left=20),
     'p_lintel': dict(DOOR, area='.lintel'),

@@ -31,15 +31,18 @@ HALL = 'S.gate=S.hall.seen=true;'
 AWAKE = HALL + 'S.arch.woke=S.hall.survey=true;S.arch.in=GAME.E.archiveTruth();'
 OPEN = AWAKE + 'S.seal.box=S.seal.broken=S.shift.seen=true;'
 SHIFT = 'GAME.go("shift");'
-RESTORE = OPEN + 'Object.assign(S.shift,{conflict:true,pick:GAME.E.suspects(),view:"restore"});'
-RESTORED = OPEN + 'Object.assign(S.shift,{conflict:true,pick:GAME.E.suspects(),rows:true,restored:true,flip:{c:true,d:false},fault:"mira",view:"restore"});'
-# one short test and one that brings the needle upright, at the prices the game itself asks
-TUNED = RESTORED + '''{const m=GAME.E.groverModel(GAME.E.archiveQuery(S.arch.in),40),t=(id,k)=>({id,kind:'test',reg:40,turns:k,angle:GAME.E.lean(m,k)*180/Math.PI,fee:30});
+RESTORE = OPEN + 'Object.assign(S.shift,{pick:GAME.E.suspects(),view:"restore"});'
+ACCOUNT = RESTORE + 'Object.assign(S.shift,{flip:{c:true,d:false},fault:"mira"});'      # the right reconstruction, not submitted yet
+RESTORED = ACCOUNT + 'S.shift.restored=true;'
+# one early estimate and one that brings the needle upright, at the prices the game itself asks
+TUNED = RESTORED + '''{const m=GAME.E.groverModel(GAME.E.archiveQuery(S.arch.in),40),t=(id,k)=>({id,kind:'test',reg:40,turns:k,angle:GAME.E.lean(m,k)*180/Math.PI,fee:GAME.E.estimateCost()});
   S.arch.sized=true;S.shift.trials=[t(1,1e5),t(2,8.2e5)];Object.assign(S.arch,{reg:40,turns:8.2e5,samples:8});S.shift.view='tune';}''' + SHIFT
 # a run as the game's own engine draws it, from a fixed list of random numbers, then an aisle chosen
-run = lambda turns, n, seed: RESTORED + '''{const k=%d,n=%d;let z=%d;const r=GAME.E.sampleRun(GAME.E.archiveQuery(S.arch.in),40,k,n,()=>(z=z*16807%%2147483647)/2147483647),fee=GAME.E.runCost(40,k,n);
-  S.arch.sized=true;S.shift.view='tune';Object.assign(S.arch,{reg:40,turns:k,samples:n});S.shift.run={id:1,reg:40,turns:k,n,fee,u:.4,wrong:[],...r};S.shift.trials=[{id:1,kind:'run',reg:40,turns:k,n,fee,none:r.none,miss:[]}];}''' % (turns, n, seed) + SHIFT
+run = lambda turns, n, seed: RESTORED + '''{const k=%d,n=%d;let z=%d;const r=GAME.E.sampleRun(GAME.E.archiveQuery(S.arch.in),40,k,n,()=>(z=z*16807%%2147483647)/2147483647),fee=GAME.E.runCost(40,k,n).total;
+  S.arch.sized=true;S.shift.view='tune';Object.assign(S.arch,{reg:40,turns:k,samples:n});S.shift.run={id:1,reg:40,turns:k,n,fee,wrong:[],...r};S.shift.trials=[{id:1,kind:'run',reg:40,turns:k,n,fee,none:r.none,miss:[]}];}''' % (turns, n, seed) + SHIFT
 BACK = 'document.querySelector(\'[data-act="tuneBack"]\').click()'
+CHOOSE = 'document.querySelector(\'#job-list [data-bin="12"]\').click()'      # the record's aisle, with the labels behind its bar
+WHOLE = '#job-list{max-height:none!important}'      # the list of aisles without its scroll bar
 FOUND = RESTORED + 'S.arch.sized=S.shift.farewell=true;S.shift.view="record";S.slip={ok:true,kind:"found",via:"grover",address:GAME.E.ADDRESS,words:GAME.E.trueWords(),reg:40,turns:820000,samples:8};'
 # certificates as the estimator itself reads them, at the fewest qubits that prove each dial
 SHELF = '''GAME.M.forEach((f,i)=>{const t=DATA.encoding.samples[f.id].qubits,e=GAME.E.floorEnergy(i),r=GAME.E.readings(i,f.mask,"warm",t).reduce((a,b)=>Math.abs(b.E-e)<Math.abs(a.E-e)?b:a);
@@ -63,15 +66,16 @@ SCREENS = {
     'square': dict(mm=54, window=1440, state=AWAKE + CROSSED + 'GAME.go("chamber");', area=['.seal-tile', '.seal-tile:last-child'], pad=3, look='.seal-tile:not(.struck){background:%s!important}' % YELLOW),
     'roll': dict(mm=80, window=1440, state=AWAKE + CROSSED + 'GAME.go("chamber");', area=['.roll-list li', '.roll-list li:nth-child(6)'], pad=5, look='.roll-list li:nth-child(n+7){visibility:hidden}', wash='.roll-list .last'),
     'recordings': dict(clue='recordings', live=True, mm=161, window=1180, state=OPEN + SHIFT, area=['.shift-stage', '.wcards'], look='.hall-stage.shift-stage{height:300px}', marks={1: '.wcard[data-who="arun"] .mk-edge', 2: '.wcard[data-who="mira"] .mk-edge'}),
-    'note': dict(clue='notebook', mm=80, window=800, state=RESTORE + SHIFT, area=['.conservator-wrap'], marks={3: '#clue-note'}),
-    'sweep': dict(clue='sweep', mm=74.2, window=800, state=RESTORE + SHIFT, area=['#clue-sweep'], wide=390, marks={4: '#clue-sweep .mk-join'}),
-    'copies': dict(clue='copies', mm=120, window=800, state=RESTORE + SHIFT, area=['.told-panel .told-rows'], pad=12, signs={5: [('b', 1, 1, 'left'), ('b', 4, 4, 'right'), ('c', 1, 2, 'left')]}),
-    'restored': dict(mm=158, window=1180, state=RESTORED + SHIFT, area=['.stones']),
-    'manual': dict(clue='manual', mm=118, window=800, state=TUNED, area=['.manual'], marks={n: '.manual' for n in (6, 7, 8, 9)}),
+    'note': dict(clue='notebook', mm=104, window=800, state=RESTORE + SHIFT, area=['.conservator-wrap'], marks={3: '.conservator'}),
+    'sweep': dict(clue='sweep', mm=50, window=800, state=RESTORE + SHIFT, area=['.cl-scan[data-who="sol"]'], pad=14, marks={4: '.cl-scan[data-who="sol"] .mk-join'}),
+    'walls': dict(clue='copies', mm=70, window=800, state=RESTORE + SHIFT, area=['.wall-rows li:nth-child(2)'], pad=14, wide=330, look='.wall-rows li:first-child{visibility:hidden}', signs={5: [('.wall-rows li:nth-child(2)', 1, 1, 'left'), ('.wall-rows li:nth-child(2)', 4, 4, 'right')]}),
+    'copies': dict(clue='copies', mm=80, window=800, state=RESTORE + SHIFT, area=['.told[data-part="c"]', '.told[data-part="d"]'], pad=10, signs={5: [('.told[data-part="c"]', 1, 2, 'left')]}),
+    'restored': dict(mm=158, window=800, state=ACCOUNT + SHIFT, area=['.told-panel']),
+    'manual': dict(clue='manual', mm=118, window=800, state=TUNED, area=['.manual'], marks={n: '.manual' for n in (6, 7, 8, 9, 10)}),
     'desk': dict(mm=90, window=980, state=TUNED, area=['.tune-desk']),
     'needle': dict(live=True, mm=64, window=980, state=TUNED, area=['.tune-view .shift-stage', '.dial-side'], pad=(0, 6)),
-    'bars-near': dict(mm=74, window=760, state=run(820000, 8, 7), do=[BACK, 'document.querySelector(\'#job-list [data-bin="12"]\').click()'], area=['.job-head', '#job-plot'], pad=14),
-    'bars-far': dict(mm=74, window=760, state=run(100000, 64, 7), do=[BACK], area=['.job-head', '#job-plot'], pad=14),
+    'bars-near': dict(mm=74, window=760, state=run(820000, 8, 11448713), do=[BACK, CHOOSE], area=['.job-head', '#job-shelves'], pad=14, look=WHOLE),
+    'bars-far': dict(mm=74, window=760, state=run(100000, 64, 11448713), do=[BACK, CHOOSE], area=['.job-head', '#job-shelves'], pad=14, look=WHOLE),
     'record': dict(clue='record', mm=80, window=560, state=FOUND + SHIFT, area=['.maker-page'], marks={1: '.rc-rows'}),
     'lintel': dict(clue='lintel', mm=74.2, window=430, state=FOUND + 'GAME.go("door");', area=['.lintel']),
     'plaque': dict(clue='lintel', mm=74.2, window=430, state=FOUND + 'GAME.go("door");', area=['.keypad', '.keys .key'], pad=(0, 5), marks={2: '.plaque', 3: '.plaque'}),
@@ -88,7 +92,7 @@ PIECES = {
 # ---------------------------------------------------------------- the marks
 STYLE = '''*{transition:none!important;animation:none!important} html{scroll-behavior:auto!important} .scan svg{min-width:0!important} :focus-visible{outline:none!important}
 ::highlight(book){background-color:%s;color:#1B232B}
-book-keep{white-space:nowrap} book-word{background:%s;color:#1B232B;padding-right:.08em;text-shadow:none} book-chip{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--s);height:var(--s);margin:calc(var(--s) * -1) 0 calc(var(--s) * -1) .05em;vertical-align:middle;border-radius:calc(var(--s) * .14);
+book-keep{white-space:nowrap} book-word{background:%s;color:#1B232B;padding-right:.08em;text-shadow:none} book-chip{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:var(--s);padding:0 calc(var(--s) * .12);height:var(--s);margin:calc(var(--s) * -1) 0 calc(var(--s) * -1) .05em;vertical-align:middle;border-radius:calc(var(--s) * .14);
   background:#22313F;color:#fff;box-shadow:0 0 0 calc(var(--s) * .06) %s;font:700 calc(var(--s) * .74)/1 Commissioner,sans-serif;letter-spacing:0;text-shadow:none}
 svg.wash{position:absolute;inset:0;width:100%%;height:100%%;z-index:8;mix-blend-mode:multiply} svg.lift{mix-blend-mode:color-dodge}
 book-chip.at{position:absolute;margin:0;z-index:9;transform:translate(-50%%,-50%%)}''' % (YELLOW, YELLOW, YELLOW)
@@ -103,7 +107,7 @@ HELP = r'''window.BOOK={seen:[],
     w.replaceWith(k);k.append(w,this.chip(n,size));r.setEndBefore(k);this.paint(r)},
   wash(where){const el=document.querySelector(where);this.need(el,where+' is not on the screen');for(const e of el.children){const r=new Range();r.selectNodeContents(e);this.paint(r)}},
   // signs drawn on the page: dark on yellow, with one number for neighbours, on the side where no other sign stands
-  sign(row,from,to,side,n,size){const all=[...document.querySelectorAll(`.told[data-k="${row}"] .sign`)].slice(from-1,to);this.need(all.length===to-from+1,`row ${row} has no sign ${to}`);
+  sign(row,from,to,side,n,size){const all=[...document.querySelectorAll(row+' .sign')].slice(from-1,to);this.need(all.length===to-from+1,`row ${row} has no sign ${to}`);
     for(const e of all)e.style.cssText+=';color:#1B232B;background:YELLOW;box-shadow:0 0 0 4px YELLOW';
     const a=all[0].getBoundingClientRect(),z=all.at(-1).getBoundingClientRect(),c=this.chip(n,size);c.className='at';c.style.left=(side==='left'?a.left-6:z.right+6)+scrollX+'px';c.style.top=a.top+scrollY-2+'px';document.body.append(c)},
   area(list,pad,wide,below=pad){const b=list.map(s=>{const e=document.querySelector(s);this.need(e,s+' is not on the screen');return e.getBoundingClientRect()}),x=b[0].left-pad,y=b[0].top-pad;return{x,y,width:wide?wide+2*pad:Math.max(...b.map(r=>r.right))-x+pad,height:b.at(-1).bottom-y+below}},
@@ -132,8 +136,8 @@ def book():
     """{clue: {number: words}} from the book. A mark with no words of its own, \\mk{4}, has None."""
     out = {}
     for name, body in re.findall(r'\\begin\{clue\}\[(\w+)\](.*?)\\end\{clue\}', BOOK.read_text(), re.S):
-        out[name] = {int(n): None for n in re.findall(r'\\mk\{(\d)\}', body)}
-        out[name].update({int(n): t.replace(r'\textbackslash ', '\\') for n, t in re.findall(r'\\key\{(\d)\}\{([^{}]*)\}', body)})
+        out[name] = {int(n): None for n in re.findall(r'\\mk\{(\d+)\}', body)}
+        out[name].update({int(n): t.replace(r'\textbackslash ', '\\') for n, t in re.findall(r'\\key\{(\d+)\}\{([^{}]*)\}', body)})
     return out
 
 

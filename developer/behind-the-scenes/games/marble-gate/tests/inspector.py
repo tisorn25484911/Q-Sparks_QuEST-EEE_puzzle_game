@@ -68,21 +68,24 @@ async def main():
         check(await pg.evaluate('GAME.S.seal.broken && GAME.S.scene === "shift"') and await pg.locator('.shift[data-beat]').count() == 1, 'Break the seal goes to the last shift and plays its opening')
         # the last shift from the desk: every step, set up so that everything before it is done
         desk = lambda: pg.evaluate("document.querySelector('#director .dstate').innerText.replace(/\\s+/g, ' ')")
-        want = {'opening': ('compare', 'compare', 'opening not yet seen'), 'compare': ('compare', 'compare', '0 pairs compared, clash not found'), 'restore': ('restore', 'restore', '1 pair compared (Arun and Mira), clash found'),
-                'fault': ('restore', 'fault', 'copy C flipped, copy D as found, all four accepted, scanner not named'), 'scan': ('scan', 'pass', 'all four accepted, scanner Mira'), 'tune': ('tune', 'register', '5 qubits, 10,000 turns, 4 samples, 0 tests and 0 runs in the log'), 'record': ('record', 'alphabet', 'record found')}
+        want = {'opening': ('compare', 'compare', 'opening not yet seen'), 'compare': ('compare', 'compare', 'opening seen, no scan chosen'), 'restore': ('restore', 'restore', 'Arun and Mira chosen copy C as found, copy D as found, scanner not named, 0 refusals'),
+                'account': ('restore', 'fault', 'copy C flipped, copy D as found, scanner Mira, 0 refusals'), 'scan': ('scan', 'pass', 'scanner Mira, reconstruction accepted'), 'tune': ('tune', 'register', '5 qubits, 10,000 turns, 4 samples, 0 estimates and 0 runs in the log'), 'record': ('record', 'alphabet', 'record found')}
         for v, (view, hint, line) in want.items():
             await dc(f'[data-d="shift"][data-v="{v}"]', 250); ds = await desk()
             got = await pg.evaluate('[GAME.S.scene, GAME.LS.view(), GAME.E.hintStep(GAME.S).type, !!GAME.LS.opening()]')
             check(got == ['shift', view, hint, v == 'opening'] and line in ds, f'the desk sets up the last shift at “{v}”, with its hint step and state (got {got})')
         check(await pg.evaluate('GAME.S.shift.time') < 5 and 'in this room' in await desk(), 'the desk times this room on its own stopwatch')
         answers = lambda: pg.evaluate("[...document.querySelectorAll('.shift .answer')].map(a => a.textContent).join()")
-        for v, says in ('compare', 'Arun and Mira'), ('restore', 'Turn Copy C over'), ('fault', 'Mira'):
+        for v, says in ('compare', 'Arun and Mira'), ('restore', 'Arun and Mira,Turned over,As you found it,Mira'):
             await dc(f'[data-d="shift"][data-v="{v}"]', 250); check(await answers() == says, f'at “{v}” the inspector’s answer reads {says} (got {await answers()})')
-        # Grover's machine from the desk: tests, runs, the odds only the desk may show, and the prices beside every shortcut
+        # the reconstruction filled in for the organiser is the right one, and one press shows the proof
+        await dc('[data-d="shift"][data-v="account"]', 250); check(await pg.evaluate('GAME.E.surveyProblem(GAME.S.shift)') is None and await pg.locator('.chip[aria-pressed="true"]').count() == 3, 'the desk fills in the right reconstruction and leaves it to be submitted')
+        await dc('[data-act="submit"]', 200); await pg.evaluate('GAME.LS.ACT.shiftSkip()'); await pg.wait_for_timeout(500); check(await pg.locator('.told.held').count() == 4 and 'reconstruction accepted' in await desk(), 'which the machine then accepts')
+        # Grover's machine from the desk: estimates, runs, the odds only the desk may show, and the prices beside every shortcut
         await dc('[data-d="shift"][data-v="tune"]', 250); check(await answers() == '40,820,000,A few, then aisle 12' and 'register out of reach, no run can be bought' in await desk(), f'at the machine the answers give a register, turns and samples that work (got {await answers()})')
         pen = lambda: pg.evaluate('GAME.S.penalty'); angle = lambda: pg.locator('#t-angle').inner_text()
         for turns, deg in (10000, '1.09°'), (100000, '10.93°'), (1800000, '196.71°\npast the end of the dial'):
-            p0 = await pen(); await dc(f'[data-d="grover"][data-turns="{turns}"]', 1900); check(await angle() == deg and await pen() - p0 == 30, f'a test of {turns:,} turns costs 30 s and reads {deg.split()[0]}, also where the dial ends (got {await angle()!r})')
+            p0 = await pen(); await dc(f'[data-d="grover"][data-turns="{turns}"]', 1900); check(await angle() == deg and await pen() - p0 == 60, f'an estimate at {turns:,} turns costs 60 s and reads {deg.split()[0]}, also where the dial ends (got {await angle()!r})')
         await pg.screenshot(path=OUT + 'run_grover_overshoot.png'); labels = await pg.evaluate("[...document.querySelectorAll('[data-d=\"search\"]')].map(b => b.textContent)")
         check([x.split(', ')[-1] for x in labels] == ['0:50', '0:42', '2:06', '5:50', '1:06', '1:35'], f'every run on the desk is priced as the console prices it (got {labels})')
         # the mission clock, frozen at the balances the rules turn on
@@ -97,7 +100,7 @@ async def main():
         await dc('#run-go', 400); q = await ask(); check('Is it worth the time?' in q and '50 seconds' in q and 'at least half of what you have left' in q, 'so it asks first: ' + q.replace('\n', ' ')); await dc('#modal [data-c="no"]', 200)
         check(await left() == 100 and await pg.evaluate('GAME.S.shift.trials.length') == 0, 'Not now leaves 1:40 and buys nothing')
         await dc('#run-go', 450); await dc('#modal [data-c="yes"]', 300); check(await left() == 50 and await pg.evaluate('GAME.S.shift.run.fee') == 50, 'Run it leaves 0:50'); await finish(300); await dc('#job [data-j="cancel"]', 200)
-        ds = await desk(); check('waiting run' in ds and 'aisle 12 holds' in ds and 'chance 99.80% a sample' in ds, 'only the desk shows the odds and what the waiting run holds')
+        ds = await desk(); own = await pg.evaluate('GAME.S.shift.run.own'); check('waiting run' in ds and f'on label {own}, aisle 12 holds' in ds and f'would open {own}' in ds and 'chance 99.80% a sample' in ds, 'only the desk shows the odds, the label of the record and what the waiting run holds')
         check(await share() == 'Uses all remaining time' and await pg.locator('#run-block [data-price="after"]').inner_text() == '00:00', 'a price that takes the last second says so')
         await dc('[data-d="clock"][data-s="20"]', 200); check(await pg.locator('#run-block [data-price="after"]').inner_text() == '−00:30' and 'past the landing window' in (await share()).lower(), 'with 0:20 left the console projects 0:30 of overtime')
         await dc('#run-go', 450); q = await ask(); check(q.lower().count('past the landing window') == 1 and '0:30 into overtime' in q and 'will replace its samples' in q, 'one window warns of the overtime and of the samples that would be replaced: ' + q.replace('\n', ' ')); await dc('#modal [data-c="no"]', 200)
@@ -115,8 +118,8 @@ async def main():
         await pg.evaluate('DIRECTOR.buildPrint()')
         await pg.emulate_media(media='print')
         props = await pg.evaluate("[...document.querySelectorAll('.pp')].map(p => p.innerText)")
-        check(len(props) == 11 and all(w in props[9] for w in ('Arun', 'Mira', 'Sol', 'Same end')) and 'quarter of a circle' in props[10] and 'What you have tried' in props[10] and not any('quarter of a circle' in p for p in props[:10]), 'the props have eleven pages, the recordings on the tenth and the manual page, with room for the crew’s trials, last')
-        check(not any(a in ' '.join(props) for a in ('3725', '3436', '744353', 'ΔΙΟΔΩΡΟΣ', 'ΑΣΠΙΣ', 'SHIELD', '800,000', '820,000', '823,549', '40 qubits', 'aisle 12')), 'no page of the props gives an answer')
+        check(len(props) == 11 and all(w in props[9] for w in ('Arun', 'Mira', 'Sol', 'Same end', 'Your reconstruction', 'Reversed scanner')) and 'quarter of a circle' in props[10] and 'write down the shelf numbers' in props[10] and 'What you have tried' in props[10] and not any('quarter of a circle' in p for p in props[:10]), 'the props have eleven pages, the recordings and the reconstruction to fill in on the tenth, and the manual page with its handwritten note, with room for the crew’s trials, last')
+        check(not any(a in ' '.join(props) for a in ('3725', '3436', '744353', 'ΔΙΟΔΩΡΟΣ', 'ΑΣΠΙΣ', 'SHIELD', '800,000', '820,000', '823,549', '40 qubits', 'aisle 12', 'H37')), 'no page of the props gives an answer')
         # at the width of an A4 page: nothing on a printed page may run into its neighbour, over the edge of its box or fade into the paper
         await pg.set_viewport_size({'width': 703, 'height': 1000}); await pg.wait_for_timeout(150)
         clash = await pg.evaluate('''() => { const bad = [], R = e => e.getBoundingClientRect(), name = e => (e.textContent || e.className.baseVal || e.className || e.tagName).trim().slice(0, 30);

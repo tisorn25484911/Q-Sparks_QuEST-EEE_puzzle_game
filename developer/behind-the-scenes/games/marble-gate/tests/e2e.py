@@ -1,8 +1,9 @@
 # End-to-end playthrough of the player build (edition 3.1) with screenshots, without live 3D.
 # Run: python3 tests/e2e.py             one crew from the dispatch to the ending, then the hints and the overtime
-#      python3 tests/e2e.py lab         or a part by itself: lab, hall (from the open doorway to the broken seal), shift (from there
-#                                       to the ending) or hints. The four do not depend on each other and can run side by side
-import asyncio, os, pathlib, re, sys
+#      python3 tests/e2e.py lab         or a part by itself: lab, hall (from the open doorway to the broken seal), shift (from there to
+#                                       the accepted reconstruction), search (from the scan to the ending) or hints. The five do not
+#                                       depend on each other and can run side by side
+import asyncio, json, os, pathlib, re, sys
 from playwright.async_api import async_playwright
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = str(HERE.parents[3] / 'html') + '/'; (HERE / 'shots').mkdir(exist_ok=True); OUT = str(HERE / 'shots') + '/v31_'
 FAIL = []
@@ -19,7 +20,10 @@ class Crew:
         pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
     async def jc(self, sel, wait=120): await self.pg.locator(sel).first.evaluate('e=>e.click()'); await self.pg.wait_for_timeout(wait)
     async def finish(self, wait=250): await self.pg.evaluate('GAME.JOB.end()'); await self.pg.wait_for_timeout(wait)   # the run window has no skip button; end the run directly
-    async def shot(self, name, full=True): await self.pg.screenshot(path=OUT + name + '.png', full_page=full)
+    # a full-page picture taken while one page changes into the next comes out stretched, so it waits until the change is over
+    async def shot(self, name, full=True):
+        await self.pg.wait_for_function("!document.getAnimations().some(a => ((a.effect || {}).pseudoElement || '').startsWith('::view-transition'))")
+        await self.pg.screenshot(path=OUT + name + '.png', full_page=full)
     async def text(self, sel): return await self.pg.locator(sel).first.inner_text()
     async def pen(self): return await self.pg.evaluate('GAME.S.penalty')
     def moves(self): return self.pg, self.jc, self.finish, self.shot, self.text, self.pen
@@ -255,41 +259,72 @@ async def shift(crew):
     st = lambda: pg.evaluate('GAME.S.shift'); view = lambda: pg.evaluate('GAME.LS.view()')
     head = await text('.shift-head')
     check((await st())['seen'] and await pg.locator('.shift[data-beat]').count() == 0 and 'exactly what was carved in this hall' in head and 'plaster copies C and D' in head and 'back to front' in head and 'scanned the real stones in 2097' in head, 'skipped, the opening gives way to the reason for this room: what the machine must be told, and why the copies cannot be trusted')
-    # step 1: every word and mark is on the cards, any wrong pair is free, and only Arun and Mira clash
+    # step 1: every word and mark is on the cards, and choosing two of them is a choice that nobody judges yet
     p0 = await pen()
     cards = await pg.evaluate("[...document.querySelectorAll('.wcard')].map(c => c.innerText.replace(/\\s+/g, ' '))")
     check(len(cards) == 3 and 'I marked the fork beside the crack.' in cards[0] and 'Left edge' in cards[0] and 'two eyes on the fourth stone.' in cards[1] and 'Left edge' in cards[1] and 'both at the same end.' in cards[2] and 'Same end' in cards[2], 'the three cards hold every word and mark before anything is played')
     await jc('[data-act="scanPlay"][data-w="sol"]', 500); check(await pg.locator('.wcard.playing').count() == 1, 'Play lights a recording up word by word')
-    await jc('[data-act="scanCompare"]', 150); check('two scans first' in await text('#shift-status'), 'comparing with nothing chosen asks for two scans')
-    for a, c in [('arun', 'sol'), ('sol', 'mira')]:
-        for w in 'arun', 'mira', 'sol':
-            if ((await st())['pick'].count(w) == 1) != (w in (a, c)): await jc(f'[data-act="scanPick"][data-w="{w}"]', 60)
-        await jc('[data-act="scanCompare"]', 1200)
-        check(not (await st())['conflict'] and 'can be true' in await text('#shift-status'), f'{a} and {c} do not clash, and the page says what to compare')
-    await jc('[data-act="scanPick"][data-w="sol"]', 60); await jc('[data-act="scanPick"][data-w="arun"]', 60)
-    await shot('shift_pair', False); await jc('[data-act="scanCompare"]', 1300)
-    check((await st())['conflict'] and 'cannot stand in one place' in await text('.shift-ask') and 'Neither of them was lying' in await text('.shift-ask') and await pen() == p0, 'Arun and Mira clash, and comparing never costs time')
-    # step 2: the copies. The machine turns wrong rows down and points at the clue they break, then asks for the scanner
-    await jc('[data-key="toStones"]', 400); check(await view() == 'restore', 'the clash leads to the two copies')
-    signs = lambda k: pg.evaluate(f"[...document.querySelectorAll('.told[data-k=\"{k}\"] svg.sign')].map(s => s.classList.contains('mirrored'))")
-    check(await signs('c') == [True, True, False] and not any(await signs('a') + await signs('b') + await signs('d')), f'copy C lies as a mirror image, its hook and waves flipped, and the walls and copy D do not (got {await signs("c")})')
-    hook = await pg.evaluate("""() => { const d = q => q.querySelector('path').getAttribute('d'), of = k => document.querySelectorAll(`.told[data-k="${k}"] svg.sign`); return [d(of('b')[3]), d(of('c')[0])]; }""")
+    choose = lambda w, act='scanPick': jc(f'[data-act="{act}"][data-w="{w}"]', 60)
+    check(await text('#pick-count') == '0 of 2 chosen', 'the page counts the scans that are chosen'); await choose('arun'); check(await text('#pick-count') == '1 of 2 chosen' and 'Chosen' in await text('.wcard[data-who="arun"] .wc-pick'), 'one is chosen, and its card says so')
+    await choose('sol'); check((await st())['pick'] == ['arun', 'sol'], 'then a second'); await choose('mira')
+    check((await st())['pick'] == ['sol', 'mira'] and await pg.locator('.wcard.on').count() == 2, 'a third choice takes the place of the older one')
+    said = await text('.scene.shift'); check(not re.search(r'disagree with each other|cannot stand|well done|correct|wrong pair|can both be true', said, re.I) and await pen() == p0, 'and nothing on the page says whether the choice is right')
+    await shot('shift_pair', False)
+    # step 2: one reconstruction in four parts, with all the evidence beside it. The machine takes the whole of it or none of it
+    await jc('[data-key="toStones"]', 400); check(await view() == 'restore', 'the recordings lead to the reconstruction')
+    status = lambda: text('#shift-status'); price_ = lambda: text('.sub-price')
+    parts = await pg.evaluate("[...document.querySelectorAll('.told')].map(r => r.dataset.part)"); chosen = lambda: pg.evaluate("[...document.querySelectorAll('.chip[aria-pressed=true]')].map(c => c.dataset.key)")
+    check(parts == ['pair', 'c', 'd', 'who'] and await pg.locator('[data-act="submit"]').count() == 1 and await chosen() == ['scanPick-mira', 'scanPick-sol'], f'the four conclusions stand together over one button, and the two scans chosen before are already there (got {parts}, {await chosen()})')
+    ev = await text('.clues'); check('The third word ends as the second ends.' in ev and await pg.locator('.wall-rows .sign').count() == 9 and await pg.locator('.three-scans .mark').count() == 3 and 'Back to the recordings' in ev, 'and the notebook, both walls and all three scans lie beside them')
+    signs = lambda sel: pg.evaluate("s => [...document.querySelectorAll(s + ' svg.sign')].map(x => x.classList.contains('mirrored'))", sel)
+    check(await signs('.told[data-part="c"]') == [True, True, False] and not any(await signs('.wall-rows') + await signs('.told[data-part="d"]')), f'copy C lies as a mirror image, its hook and waves flipped, and the walls and copy D do not (got {await signs(".told[data-part=c]")})')
+    hook = await pg.evaluate("""() => { const d = q => q.querySelector('path').getAttribute('d'); return [d(document.querySelectorAll('.wall-rows li:last-child svg.sign')[3]), d(document.querySelector('.told[data-part="c"] svg.sign'))]; }""")
     flip = lambda d: ' '.join(('M' if t.startswith('M') else '') + f"{20 - float(t.lstrip('M').split(',')[0]):g},{t.split(',')[1]}" for t in d.split())
     check(flip(hook[0]) == hook[1], f"copy C's first sign is wall B's hook flipped left to right ({hook[1]} against {hook[0]})")
-    names = lambda: pg.get_attribute('.told[data-k="c"] .td-signs', 'aria-label')
-    first = await names(); await jc('[data-act="flipCast"][data-k="c"]', 500)
-    check(first == 'Hook, waves and torch' and await names() == 'Torch, waves and hook' and await signs('c') == [False] * 3, 'turning copy C over turns its order round and every sign with it'); await jc('[data-act="flipCast"][data-k="c"]', 400)
-    async def tell(c, d):
+    names = lambda: pg.get_attribute('.told[data-part="c"] .td-signs', 'aria-label')
+    first = await names(); await jc('[data-key="flip-c"]', 500)
+    check(first == 'Hook, waves and torch' and await names() == 'Torch, waves and hook' and await signs('.told[data-part="c"]') == [False] * 3 and 'Turned over' in await text('[data-key="flip-c"]'), 'turning copy C over turns its order round and every sign with it'); await jc('[data-key="flip-c"]', 400)
+    # what is missing is asked for, at no cost
+    await choose('mira'); await jc('[data-act="submit"]', 150); check('First choose the two scans' in await status(), 'a reconstruction without two scans is not taken'); await choose('mira')
+    await jc('[data-act="submit"]', 150); check('First say whose scanner' in await status() and await pen() == p0 and not (await st())['refused'], 'nor one without a scanner, and neither counts as a mistake')
+    async def account(pair, c, d, who):
+        s = await st()
+        for w in 'arun', 'mira', 'sol':
+            if (w in (await st())['pick']) and w not in pair: await choose(w)
+        for w in pair:
+            if w not in (await st())['pick']: await choose(w)
         for k, v in ('c', c), ('d', d):
-            if (await st())['flip'][k] != v: await jc(f'[data-act="flipCast"][data-k="{k}"]', 60)
-        await jc('[data-act="tellMachine"]', 250); return (await st())['rows'] or await text('#shift-status')
-    no = {(c, d): await tell(c, d) for c, d in ((False, False), (False, True), (True, True))}
-    check('how the words end' in no[False, False] and 'how the words end' in no[False, True] and 'Sol caught the torch and the fork at the same end' in no[True, True] and (await st())['tries'] == 3 and await pen() == p0, f'three of the four ways to lay the copies are turned down, each with the clue it breaks, at no cost (got {no})')
-    await shot('shift_stones'); ok = await tell(True, False); await pg.wait_for_timeout(400)
-    check(ok is True and await pg.locator('.told.held').count() == 4 and 'Whose scanner' in await text('.shift-ask') and await pg.evaluate("GAME.S.arch.in.c.join('') + ' ' + GAME.S.arch.in.d.join('')") == 'jfi klcl', 'the fourth is accepted: the machine holds all four inscriptions, and one question is left')
-    await jc('[data-act="scanFault"][data-w="arun"]', 250); check(not (await st())['restored'] and 'just as you have set it' in await text('#shift-status') and await pen() == p0, 'naming the wrong scanner costs nothing and says what to compare')
-    await jc('[data-act="scanFault"][data-w="mira"]', 500); check((await st())['restored'] and 'told the truth' in await text('.shift-ask') and await pen() == p0, 'naming Mira’s settles it, and the page clears all three of lying')
+            if s['flip'][k] != v: await jc(f'[data-key="flip-{k}"]', 60)
+        if s['fault'] != who: await choose(who, 'scanFault')
+    async def submit(skip=True):
+        await jc('[data-act="submit"]', 350)
+        if skip: await pg.evaluate('GAME.LS.ACT.shiftSkip()'); await pg.wait_for_timeout(250)
+    # the first refusal, watched to its end: three scans land on the stones, and then one sentence that names no part
+    check('The first mistake costs nothing' in await price_() and '15 seconds' in await price_(), 'the page says what a mistake costs before anything is submitted')
+    await account(('sol', 'mira'), False, False, 'sol'); before = await st(); await submit(False)
+    g = await pg.evaluate("[...document.querySelectorAll('.ghost')].map(x => x.dataset.who + ' ' + x.closest('.told').dataset.part)"); check(sorted(g) == ['arun d', 'mira d', 'sol c', 'sol d'] and await pg.evaluate('GAME.LS.opening()') and 'shine on the stones' in await status(), f'each scan is thrown onto the stone it was taken from (got {g})')
+    await choose('arun'); await jc('[data-key="flip-c"]', 60); check((await st())['pick'] == before['pick'] and (await st())['flip'] == before['flip'], 'and nothing can be changed meanwhile'); await shot('shift_proof', False)
+    await pg.wait_for_function('!GAME.LS.opening()', timeout=9000); await pg.wait_for_timeout(200); after, no = await st(), await status()
+    check(not after['restored'] and [after[k] for k in ('pick', 'flip', 'fault')] == [before[k] for k in ('pick', 'flip', 'fault')] and await pg.locator('.ghost').count() == 0, 'a wrong reconstruction is turned down, and every choice stays as the crew set it')
+    check(no == 'This reconstruction does not fit all of the evidence. Look again at what stays the same when a scan is reversed.' and await pen() == p0 and 'Another mistake will cost 15 seconds' in await price_(), 'the machine does not say what is wrong, and the first mistake is free: ' + no)
+    await shot('shift_refused')
+    # every other kind of mistake gets the same sentence, for 15 seconds each, and the same account is never paid for twice
+    said = {}
+    for n, a in enumerate(((('arun', 'mira'), False, False, 'mira'), (('arun', 'mira'), True, True, 'mira'), (('mira', 'arun'), True, False, 'arun'), (('arun', 'sol'), True, False, 'mira')), 1):
+        await account(*a); await submit(); said[a] = await status(); check(not (await st())['restored'] and abs(await pen() - p0 - 15 * n) < 0.01, f'{a} is turned down for 15 seconds')
+    check(set(said.values()) == {no}, f'always in the same words (got {set(said.values())})')
+    await submit(); check('already turned this one down' in await status() and abs(await pen() - p0 - 60) < 0.01 and len((await st())['refused']) == 5, 'the same reconstruction submitted again is only pointed out, at no cost')
+    await jc('[data-key="toScans"]', 400); check(await view() == 'compare' and (await st())['pick'] == ['arun', 'sol'], 'the crew can go back to the recordings with its choices kept'); await jc('[data-key="toStones"]', 400)
+    # the one account that fits all of the evidence
+    await account(('mira', 'arun'), True, False, 'mira'); await jc('[data-act="submit"]', 200); s = await st()
+    check(s['restored'] and await pg.locator('.told.held').count() == 0, 'the right one is kept at once, while the page still shows the proof'); await pg.wait_for_function('!GAME.LS.opening()', timeout=9000); await pg.wait_for_timeout(700)
+    ask_ = await text('.shift-ask'); check(await pg.locator('.told.held').count() == 4 and 'told the truth' in ask_ and 'no scan was enough to trust by itself' in ask_ and abs(await pen() - p0 - 60) < 0.01 and await pg.evaluate("GAME.S.arch.in.c.join('') + ' ' + GAME.S.arch.in.d.join('')") == 'jfi klcl', 'all four parts are accepted together, the page clears all three workers of lying, and the machine holds the four inscriptions')
+    check(await pg.locator('.righted .mark.turned[data-who="mira"]').count() == 1 and 'Right edge' in await text('.righted [data-who="mira"]') and await pg.locator('[data-act="submit"]').count() == 0, 'Mira’s scan stands the right way round now, and nothing is left to submit')
     await shot('shift_restored')
+
+async def search(crew):
+    pg, jc, finish, shot, text, pen = crew.moves()
+    st = lambda: pg.evaluate('GAME.S.shift'); view = lambda: pg.evaluate('GAME.LS.view()'); p0 = await pen()
     # step 3: the pass from the hall counts, and its forecast can be looked at again for nothing
     await jc('[data-key="toSearch"]', 400); rows = (await text('.forecast')).replace('\n', ' | ')
     check(await view() == 'scan' and '1,099,511,627,776' in rows and '15 hours 16 minutes' in rows and await pg.locator('[data-act="pass"]').count() == 0, 'a crew that ran the pass in the hall is not asked to pay again: ' + rows)
@@ -300,32 +335,45 @@ async def shift(crew):
     async def put(f, v): await pg.locator('#t-' + f).fill(str(v)); await pg.wait_for_timeout(60)
     check(await view() == 'tune' and await arch() == [5, 10000, 4] and await text('#t-places') == '32' and await pg.locator('#run-go').is_disabled() and 'cannot reach every shelf' in await text('#run-short'), f'the machine starts at 5 qubits, 10,000 turns and 4 samples, with 32 places, and cannot be run (got {await arch()})')
     page = await text('.shift')
-    check('A shelf without a place can never answer.' in page and 'quarter of a circle' in page and 'Do' not in await text('#t-places') and not re.search(r'too (small|big|few|many)|%', page), 'the whole manual page stands beside the settings, and nothing says that a setting is too small or too big')
-    await shot('shift_fresh', False); await jc('#sim-go', 1200); check(await pen() == p0 and await text('#t-angle') == 'At rest' and not (await st())['trials'], 'below 40 qubits the needle does not move, and seeing that costs nothing')
-    await put('reg', 40); check(await text('#t-places') == '1,099,511,627,776' and await pg.locator('#run-go').is_enabled() and await text('#t-angle') == 'Not tested', 'with 40 qubits the register has a place for every record, and a run can be bought')
-    check(await price('sim', 'cost') == '00:30' and await price('run', 'total') == '00:35', 'both prices stand beside their buttons before anything is paid')
-    await jc('#sim-go', 2000); check(await text('#t-angle') == '1.09°' and abs(await pen() - p0 - 30) < 0.01, f'one test at 10,000 turns costs 30 s and stops the needle at 1.09° (got {await text("#t-angle")})')
-    await jc('#sim-go', 1900); check(abs(await pen() - p0 - 30) < 0.01 and await text('#sim-go') == 'Review test', 'watching the same test again costs nothing')
-    await put('turns', 800000); check(await text('#t-angle') == 'Not tested', 'other turns have to be tested before the page shows an angle')
+    check('A shelf without a place can never answer.' in page and 'quarter of a circle' in page and 'We returned to the same aisle three times yesterday. Three different shelves. Sol told me to write down the shelf numbers next time.' in page and 'Do' not in await text('#t-places') and not re.search(r'too (small|big|few|many)|%', page), 'the whole manual page stands beside the settings, with the handwritten note about shelf numbers, and nothing says that a setting is too small or too big')
+    await shot('shift_fresh', False); await jc('#est-go', 1200); check(await pen() == p0 and await text('#t-angle') == 'At rest' and not (await st())['trials'], 'below 40 qubits the needle does not move, and seeing that costs nothing')
+    await put('reg', 40); check(await text('#t-places') == '1,099,511,627,776' and await pg.locator('#run-go').is_enabled() and await text('#t-angle') == 'No estimate yet', 'with 40 qubits the register has a place for every record, and a run can be bought')
+    check(await price('est', 'cost') == '01:00' and await price('run', 'total') == '00:35', 'both prices stand beside their buttons before anything is paid')
+    await jc('#est-go', 2000); check(await text('#t-angle') == '1.09°' and abs(await pen() - p0 - 60) < 0.01, f'one estimate at 10,000 turns costs 60 s and stops the needle at 1.09° (got {await text("#t-angle")})')
+    await jc('#est-go', 1900); check(abs(await pen() - p0 - 60) < 0.01 and await text('#est-go') == 'Review estimate', 'watching the same estimate again costs nothing')
+    await put('turns', 800000); check(await text('#t-angle') == 'No estimate yet' and await price('est', 'cost') == '01:00', 'other turns need an estimate of their own before the page shows an angle, and it costs the same')
     await put('samples', 64); many = await price('run', 'samples'), await price('run', 'total'); await put('samples', 8); few = await price('run', 'total')
-    check(many == ('05:20', '05:50') and few == '01:10' and await pen() - p0 == 30, f'the price follows the samples: 64 cost 05:50 and 8 cost 01:10 (got {many}, {few})')
+    check(many == ('05:20', '05:50') and few == '01:10' and await pen() - p0 == 60, f'the price follows the samples: 64 cost 05:50 and 8 cost 01:10 (got {many}, {few})')
     await shot('shift_settings', False); await put('samples', 4)
-    # a run that misses: every sample falls in one wrong aisle, and it has to be paid for again
+    # a run that misses: every sample falls in one wrong aisle, each on another shelf, and it has to be paid for again
+    plates = lambda: pg.evaluate("[...document.querySelectorAll('#job-shelves .plate-tag')].map(x => x.textContent)")
     await pg.evaluate('window.__rng = () => 0.9999'); await jc('#run-go', 900); await shot('shift_circuit', False); await finish(400)
     bars = await pg.evaluate("[...document.querySelectorAll('#job-list button')].map(b => b.textContent)")
-    check(bars == ['Aisle 16, 4 samples'] and 'Which aisle would you check?' in await text('#job-cap') and 'two checks' in await text('#job-cap') and await pg.locator('[data-j="do"]').count() == 0 and abs(await pen() - p0 - 80) < 0.01, f'the run costs 50 s, and its bars wait for the crew to choose (got {bars})')
-    await jc('#job-list [data-bin="16"]', 150); await jc('[data-j="do"]', 1300)
-    check('No other aisle came up' in await text('#job-cap') and not await pg.evaluate('GAME.S.slip') and (await st())['run'] is None, 'a run can miss: ' + await text('#job-cap')); await jc('[data-j="close"]', 300)
+    check(bars == ['Aisle 16, 4 samples'] and 'Which aisle would you check?' in await text('#job-cap') and 'two checks' in await text('#job-cap') and await pg.locator('[data-j="do"]').count() == 0 and abs(await pen() - p0 - 110) < 0.01, f'the run costs 50 s, and its bars wait for the crew to choose (got {bars})')
+    check('Choose a bar to read the shelf labels' in await text('#job-shelves') and await plates() == [], 'the labels wait until a bar is chosen')
+    await jc('#job-list [data-bin="16"]', 150); tags = await plates()
+    check(len(tags) == 4 and len(set(tags)) == 4 and all(re.fullmatch(r'[A-HJ-NP-Z]\d\d', x) for x in tags) and 'Shelves seen in aisle 16' in await text('#job-shelves') and abs(await pen() - p0 - 110) < 0.01, f'a tall bar can be four different shelves, and looking at their labels is free (got {tags})')
+    await jc('[data-j="do"]', 1300)
+    check('No other aisle came up' in await text('#job-cap') and tags[0] in await text('#job-cap') and not await pg.evaluate('GAME.S.slip') and (await st())['run'] is None, 'a run can miss: ' + await text('#job-cap')); await jc('[data-j="close"]', 300)
     # a run that finds it: the samples pile up in aisle 12, which nothing on the page points at
     await pg.evaluate('(() => { let n = 0; window.__rng = () => (n++ % 7 === 5 ? 0.9985 : 0.5); })()'); await put('samples', 16); await jc('#run-go', 400); await finish(400); await shot('shift_bars', False)
-    look = await pg.evaluate("[...document.querySelectorAll('#job-list button')].map(b => [b.textContent, b.className])")
-    check(len(look) >= 2 and all(c == '' for t, c in look) and sum(int(t.split(', ')[1].split()[0]) for t, c in look) == 16, f'every bar looks alike, and they add up to the sixteen samples paid for (got {look})')
-    other = [t.split(',')[0].split()[1] for t, c in look if not t.startswith('Aisle 12,')][0]
-    await jc(f'#job-list [data-bin="{other}"]', 150); check(await text('[data-j="do"]') == f'Check aisle {other}', 'choosing a bar names its aisle on the button'); await jc('[data-j="do"]', 1300)
-    check('one check left' in await text('#job-cap') and await pg.locator(f'#job-list [data-bin="{other}"]').is_disabled(), 'a wrong aisle is crossed out, and one check is left'); await shot('shift_wrong', False)
+    look = lambda: pg.evaluate("[...document.querySelectorAll('#job-list button')].map(b => [b.textContent, b.className])"); each = await look(); total = lambda rows: sum(int(t.split(', ')[1].split()[0]) for t, c in rows)
+    check(len(each) >= 2 and all(c == '' for t, c in each) and total(each) == 16, f'every bar looks alike, and they add up to the sixteen samples paid for (got {each})')
+    other = [t.split(',')[0].split()[1] for t, c in each if not t.startswith('Aisle 12,')][0]
+    # what a chosen bar is made of: one label for each sample, and a shelf that was read again brings its label again
+    await jc('#job-list [data-bin="12"]', 150); mine = await plates(); await jc(f'#job-list [data-bin="{other}"]', 150); rest = await plates()
+    check(len(mine) == sum(int(t.split(', ')[1].split()[0]) for t, c in each if t.startswith('Aisle 12,')) and len(set(mine)) == 1 and len(set(rest)) == len(rest) and mine[0] not in rest, f'in aisle 12 one label comes back in every sample, and elsewhere no label does (got {mine[:3]}…, {rest})')
+    check(await text('[data-j="do"]') == f'Check aisle {other}' and '12' not in await text('#job-shelves header'), 'choosing a bar names its aisle on the button')
+    # four more samples before the first check: the old ones stay, the new ones join them, and the page says what they cost
+    more = await text('[data-j="more"]'); p1 = await pen(); kept = await pg.evaluate('JSON.stringify(GAME.S.shift.run.seen)'); check('Take four more samples' in more and '+0:30' in more and 'Only before you open a shelf' in await text('#job-actions'), 'the window offers four more samples and says what they cost: ' + more.replace('\n', ' '))
+    await jc('[data-j="more"]', 700); check(await pen() - p1 == 30 and await pg.evaluate('GAME.S.shift.run.n') == 20 and total(await look()) == 16, 'they are drawn and paid for at once, and the list keeps the old numbers until they have come in'); await shot('shift_more', False)
+    await finish(400); s = (await st())['run']
+    check(s['seen'][:16] == json.loads(kept) and total(await look()) == 20 and await pg.locator('#job-plot path.was').count() >= 1 and 'You have 20 samples now' in await text('#job-cap') and '20 samples' in await text('#job-sub'), 'the sixteen samples are still there, four have joined them, and bronze lines mark the old heights')
+    await jc(f'#job-list [data-bin="{other}"]', 150); await jc('[data-j="do"]', 1300)
+    check('one check left' in await text('#job-cap') and await pg.locator(f'#job-list [data-bin="{other}"]').is_disabled() and await pg.locator('[data-j="more"]').count() == 0, 'a wrong aisle is crossed out, one check is left, and no more samples can be added'); await shot('shift_wrong', False)
     p1 = await pen(); await jc('[data-j="cancel"]', 300); check('one check left' in await text('#run-block') and await text('[data-act="tuneBack"]') == 'See the samples', 'the samples can wait while the crew goes back to the settings'); await jc('[data-act="tuneBack"]', 300)
-    await jc('#job-list [data-bin="12"]', 150); await jc('[data-j="do"]', 1300); check('holds the maker’s record' in await text('#job-cap') and await pen() == p1, 'coming back is free, and aisle 12 holds the maker’s record'); await shot('shift_found', False)
-    log = await pg.evaluate("GAME.S.shift.trials.map(t => [t.kind, t.fee, t.found || 0])"); check(log == [['test', 30, 0], ['run', 50, 0], ['run', 110, 12]] and abs(await pen() - p0 - 190) < 0.01, f'the log holds one paid test and two paid runs, and nothing else was charged (got {log})')
+    await jc('#job-list [data-bin="12"]', 150); await jc('[data-j="do"]', 1300); check('holds the maker’s record' in await text('#job-cap') and mine[0] in await text('#job-cap') and await pg.locator('.plate-tag.open').count() >= 1 and await pen() == p1, 'coming back is free, and the shelf that kept coming back holds the maker’s record'); await shot('shift_found', False)
+    log = await pg.evaluate("GAME.S.shift.trials.map(t => [t.kind, t.n || 0, t.fee, t.found || 0])"); check(log == [['test', 0, 60, 0], ['run', 4, 50, 0], ['run', 20, 140, 12]] and abs(await pen() - p0 - 250) < 0.01, f'the log holds one paid estimate and two paid runs, the second with its four extra samples, and nothing else was charged (got {log})')
     await jc('[data-j="close"]', 500); await pg.wait_for_function('GAME.LS.view() === "record"', timeout=6000); await pg.wait_for_timeout(500)
     # step 5: the record, and Sol's last recording
     page = await text('.maker-page'); words = ''.join(c for c in page if '\u0370' <= c <= '\u03ff')
@@ -428,6 +476,8 @@ AT_DOORWAY = """(() => { const S = GAME.S; S.started = S.qpe = S.gate = true; S.
   GAME.M.forEach((f, i) => { S.fw[i] = f.id; S.cpl[i] = f.mask.slice(); S.svc[i] = 'quantum'; S.prep[i] = GAME.E.average(i); S.certs[i] = {E: GAME.E.floorEnergy(i), dp: 9, svc: 'quantum', qubits: 32, fw: f.id, mask: f.mask.slice()}; }); GAME.render(); })()"""
 # and what it has when the keeper's seal breaks, with the archive already counted in the hall
 AT_SEAL = AT_DOORWAY.replace('GAME.render(); })()', """const t = GAME.E.archiveTruth(); Object.assign(S.arch.in, {a: t.a, b: t.b}); S.arch.woke = S.arch.sized = S.hall.seen = S.hall.survey = S.seal.box = S.seal.broken = true; GAME.go('shift'); })()""")
+# and what it has when the machine has taken its reconstruction
+AT_SEARCH = AT_SEAL.replace("GAME.go('shift'); })()", """Object.assign(S.arch.in, {c: t.c, d: t.d}); Object.assign(S.shift, {seen: true, view: 'restore', pick: ['arun', 'mira'], flip: {c: true, d: false}, fault: 'mira', restored: true}); GAME.go('shift'); })()""")
 
 async def main(parts):
     async with async_playwright() as p:
@@ -436,10 +486,11 @@ async def main(parts):
             c = Crew(await (await b.new_context(viewport={'width': 1440, 'height': 900})).new_page()); await c.pg.goto('file://' + ROOT + 'marble-gate.html?no3d'); await c.pg.wait_for_timeout(500); return c
         c = None
         for name in parts:
-            if name == 'play': c = await crew(); await lab(c); await hall(c); await shift(c)
+            if name == 'play': c = await crew(); await lab(c); await hall(c); await shift(c); await search(c)
             elif name == 'lab': c = await crew(); await lab(c)
             elif name == 'hall': c = await crew(); await c.pg.evaluate(AT_DOORWAY); await hall(c)
             elif name == 'shift': c = await crew(); await c.pg.evaluate(AT_SEAL); await shift(c)
+            elif name == 'search': c = await crew(); await c.pg.evaluate(AT_SEARCH); await search(c)
             elif name == 'hints': c = await crew(); await hints(c)
             else: raise SystemExit(f'no part called {name}')
             check(not c.logs, f'{name}: no console errors or warnings: ' + '; '.join(c.logs[:5])); await c.pg.context.close()

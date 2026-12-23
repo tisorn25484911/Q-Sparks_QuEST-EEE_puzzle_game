@@ -332,17 +332,17 @@ s = pres.addSlide({masterName: 'P_CONTENT', sectionTitle: 'The screen'});
 s.addText('Grover’s machine', {placeholder: 'title'});
 p = shot(s, 'p_machine.jpg', 0.6, 1.45, 8.0, 5.2, {alt: 'Grover’s machine as the crew finds it, with its register, turns and samples at their lowest and a marble half dial with a bronze hand at rest'});
 B = p.box;
-mark(s, p, 1, [B.reg[0] + 172, B.reg[1] - 22], 0.28); mark(s, p, 2, [B.turns[0] + 94, B.turns[1] - 22], 0.28); mark(s, p, 3, [B.samples[0] + 116, B.samples[1] - 22], 0.28); mark(s, p, 4, [B.test[0] + 222, B.test[1] + B.test[3] - 27], 0.28); mark(s, p, 5, [B.run[0] + 226, B.run[1] + B.run[3] - 27], 0.28); mark(s, p, 6, tr(B.dial, 20, 20), 0.28);
+mark(s, p, 1, [B.reg[0] + 172, B.reg[1] - 22], 0.28); mark(s, p, 2, [B.turns[0] + 94, B.turns[1] - 22], 0.28); mark(s, p, 3, [B.samples[0] + 116, B.samples[1] - 22], 0.28); mark(s, p, 4, [B.estimate[0] + 241, B.estimate[1] + B.estimate[3] - 27], 0.28); mark(s, p, 5, [B.run[0] + 226, B.run[1] + B.run[3] - 27], 0.28); mark(s, p, 6, tr(B.dial, 20, 20), 0.28);
 legend(pres, s, [
   {label: 'Register qubits', text: 'How many places it can look in.'},
   {label: 'Turns', text: 'How long it searches for each sample.'},
   {label: 'Samples', text: 'How many times it searches and names a shelf.'},
-  {label: 'The simulator', text: 'Works out where the needle would stop. It never opens a shelf.'},
+  {label: 'The probability estimator', text: 'Works out how likely one sample is to find the record.'},
   {label: 'The machine itself', text: 'The price of a run and the time it leaves stand here before you press.'},
-  {label: 'The needle', text: 'Moves when you test.'}
+  {label: 'The needle', text: 'Shows what the estimator found.'}
 ], 9.0, 1.45, 3.75, C, ON_DARK, {rowH: 0.76, gap: 0.12, labelSize: 15, textSize: 14});
-text(s, 'Changing a setting is free. Testing and running are not. Agree on how much time a result is worth before anyone presses the button.', {x: 0.6, y: p.y + p.h + 0.25, w: 8.0, h: 0.75, fontSize: 15, color: C.accent2, objectName: 'Machine note'});
-s.addNotes('This is Grover’s machine as the crew finds it. The page that explains it appears on the screen when the crew gets there, and you hand over the same page on paper. After a run, the samples come back as bars, one for each aisle of the archive. The crew chooses which aisle to check, and each run comes with two checks. Do not say which settings are good, and do not say how large the archive is.');
+text(s, 'Changing a setting is free. Estimates and runs are not. Agree on how much time a result is worth before anyone presses the button.', {x: 0.6, y: p.y + p.h + 0.25, w: 8.0, h: 0.75, fontSize: 15, color: C.accent2, objectName: 'Machine note'});
+s.addNotes('This is Grover’s machine as the crew finds it. The page that explains it appears on the screen when the crew gets there, and you hand over the same page on paper. After a run, the samples come back as bars, one for each aisle of the archive. The crew chooses which aisle to check, and each run comes with two checks. Before the first check it may take four more samples. Do not say which settings are good, how large the archive is, or what the shelf labels under the bars are for.');
 
 // 19. The door
 s = pres.addSlide({masterName: 'P_CONTENT', sectionTitle: 'The screen'});
@@ -369,12 +369,12 @@ text(s, 'Nothing is refused for lack of time. A run that would pass zero warns y
 const rows = [
   ['Take a hint', '2 minutes'], ['Run the optimiser', '5 seconds'], ['Light the wrong lamps', '15 seconds'], ['Offer a trial energy it refuses', '15 seconds'],
   ['Run the estimator', 'Shown before you run it'], ['Scan the archive record by record', '30 seconds, once'], ['Open an entry in the keepers’ roll', '5 seconds'],
-  ['Try a wrong keeper’s seal', '10 seconds'], ['Test a new setting on the simulator', '30 seconds'], ['Run Grover’s machine', 'Shown before you run it'], ['Pull the lever with a wrong code', '15 seconds'], ['Enter a wrong keypad code', '15 seconds']
+  ['Try a wrong keeper’s seal', '10 seconds'], ['Make a new probability estimate', '1 minute'], ['Run Grover’s machine, or take more samples', 'Shown before you run it'], ['Give a machine an account it turns down', '15 seconds, the first is free'], ['Pull the lever with a wrong code', '15 seconds'], ['Enter a wrong keypad code', '15 seconds']
 ];
 s.addTable([
   [{text: 'What you do', options: {bold: true, color: C.background1, fill: {color: C.accent1}}}, {text: 'Mission time', options: {bold: true, color: C.background1, fill: {color: C.accent1}}}],
   ...rows.map(([a, b], i) => [{text: a, options: {color: C.background1, fill: {color: i % 2 ? C.text2 : C.accent5}}}, {text: b, options: {color: C.background1, fill: {color: i % 2 ? C.text2 : C.accent5}}}])
-], {x: 5.7, y: 1.5, w: 7.05, colW: [4.15, 2.9], fontSize: 14, rowH: 0.365, valign: 'middle', margin: [0.02, 0.14, 0.02, 0.16], border: {type: 'solid', pt: 0.75, color: '3E5365'}, objectName: 'Costs'});
+], {x: 5.7, y: 1.5, w: 7.05, colW: [4.15, 2.9], fontSize: 14, rowH: 0.34, valign: 'middle', margin: [0.02, 0.14, 0.02, 0.16], border: {type: 'solid', pt: 0.75, color: '3E5365'}, objectName: 'Costs'});
 text(s, 'Long runs ask before they start. Pause is for the facilitator.', {x: 5.7, y: 6.35, w: 7.05, h: 0.45, fontSize: 16, color: C.accent2, objectName: 'Pause note'});
 s.addNotes('Everything that costs time says so before you commit, and long runs ask first. Nothing is refused for lack of time. If a run would carry the clock past zero, a framed red warning says so and the run asks first. Go ahead and the clock runs on into overtime, which the final report records along with the run that caused it.');
 

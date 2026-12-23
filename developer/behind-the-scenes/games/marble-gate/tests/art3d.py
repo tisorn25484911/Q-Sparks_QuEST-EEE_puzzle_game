@@ -5,8 +5,9 @@
 # the terminal wakes, the last shift moves through its views and
 # answers clicks on the holograms and the copies, the inner door opens, the ending mounts with its hologram, and
 # nothing errors. The same rooms are then checked as films and stills with ?no3d. The joins between the hall's pages are
-# watched live, because a stopped draw loop shows nothing of them.
-#   python3 tests/art3d.py [rooms] [shift] [joins] [films] [sizes]     all five without a name; run them side by side to save time
+# watched live, because a stopped draw loop shows nothing of them, and so is the proof, in which the three scans are thrown back
+# onto the stones.
+#   python3 tests/art3d.py [rooms] [shift] [proof] [joins] [films] [sizes]     all six without a name; run them side by side to save time
 #   (writes screenshots to tests/out-3d/; set CHROME to use an installed browser)
 import asyncio, os, json, pathlib, sys
 from playwright.async_api import async_playwright
@@ -16,7 +17,7 @@ HTML = ROOT.parents[2] / 'html'
 OUT = ROOT / 'tests' / 'out-3d'
 CHROME = os.environ.get('CHROME') or None
 ARGS = ['--use-angle=metal'] if sys.platform == 'darwin' and CHROME else ['--no-sandbox', '--use-angle=vulkan', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
-PARTS = sys.argv[1:] or ['rooms', 'shift', 'joins', 'films', 'sizes']
+PARTS = sys.argv[1:] or ['rooms', 'shift', 'proof', 'joins', 'films', 'sizes']
 PROJECT = '''(j => { const s = MG3D.debug.scene(), v = s.caps[j].hit.position.clone(); v.project(s.camera);
   const r = document.querySelector('.mg3d-canvas').getBoundingClientRect(); return [r.left + (v.x * .5 + .5) * r.width, r.top + (-v.y * .5 + .5) * r.height]; })'''
 
@@ -175,13 +176,14 @@ async def shift(b):
     for who in 'arun', 'mira':
         x, y = await pg.evaluate(at + f'(s => s.shift.hits.find(h => h.userData.key === "{who}"))'); await pg.mouse.click(x, y); await pg.wait_for_timeout(120)
     check(await pg.evaluate('GAME.S.shift.pick.join()') == 'arun,mira', 'clicking two holograms selects their scans')
-    await pg.evaluate('document.querySelector(\'[data-act="scanCompare"]\').click()'); await pg.wait_for_function('GAME.S.shift.conflict'); await pg.evaluate('MG3D.debug.renderAt(15, 1/30, 30)'); await settle(pg); await shot('shift-clash')
+    await pg.evaluate('MG3D.debug.renderAt(15, 1/30, 30)'); await settle(pg); await shot('shift-pair')
     # a click on a copy turns that copy, and only that one, over
     await pg.evaluate('GAME.LS.ACT.shiftGo({v: "restore"})'); await pg.wait_for_timeout(300); await pg.evaluate('MG3D.debug.renderAt(20, 1/30, 150)'); await settle(pg)
     x, y = await pg.evaluate(at + '(s => s.copies.copyC.slab)'); await pg.mouse.click(x, y); await pg.wait_for_timeout(150); await pg.evaluate('MG3D.debug.renderAt(22, 1/30, 60)'); await settle(pg); f = await now()
     check(await pg.evaluate('GAME.S.shift.flip.c && !GAME.S.shift.flip.d') and f['c'] == 3.14 and f['d'] == 0, 'clicking copy C turns it over and leaves copy D ' + json.dumps([f['c'], f['d']])); await shot('shift-copies')
     # the dial: it rises for the search, and its hand stands where the page's numbers say
-    await pg.evaluate('GAME.LS.ACT.tellMachine(); GAME.LS.ACT.scanFault({w: "mira"}); GAME.S.arch.sized = true; GAME.S.arch.reg = 40; GAME.S.arch.turns = 800000; GAME.LS.ACT.shiftGo({v: "tune"})'); await pg.wait_for_timeout(300)
+    await pg.evaluate('GAME.LS.ACT.scanFault({w: "mira"}); GAME.LS.ACT.submit(); GAME.LS.ACT.shiftSkip()'); await pg.wait_for_function('document.querySelectorAll(".told.held").length === 4'); await pg.wait_for_timeout(200)
+    await pg.evaluate('GAME.S.arch.sized = true; GAME.S.arch.reg = 40; GAME.S.arch.turns = 800000; GAME.LS.ACT.shiftGo({v: "tune"})'); await pg.wait_for_timeout(300)
     await pg.evaluate('MG3D.debug.renderAt(26, 1/30, 110); GAME.LS.ACT.tuneTest()'); await pg.wait_for_timeout(2100); await pg.evaluate('MG3D.debug.renderAt(27, 1/30, 20)'); await settle(pg); g = await now()
     check(g['dial'] == 1 and g['needle'] == 87.4 and await pg.evaluate("document.querySelector('#t-angle').textContent") == '87.43°', 'the marble dial stands in the arch, and its hand follows the test ' + json.dumps([g['dial'], g['needle']])); await shot('shift-dial')
     # the record: Sol alone, the inner door behind; then the walk through the arch
@@ -192,6 +194,35 @@ async def shift(b):
     check(await pg.evaluate('MG3D.active === "hall" && !!document.querySelector(".door-head.has-3d .mg3d-canvas")') and i['view'] == 'door' and i['lit'] == 0 and k['lit'] > 0.9, 'the inner door stands in the same scene, and its lintel lights when the page’s does ' + json.dumps([i['lit'], k['lit']]))
     await pg.evaluate('MG3D.cue("open")'); await pg.evaluate('MG3D.debug.renderAt(40.4, 1/30, 70)'); await settle(pg); m = await now(); await shot('door-open')
     check(m['open'] == 1, 'the inner door swings open'); check(not errors, 'no console errors or warnings in the last shift' + ('' if not errors else ': ' + ' | '.join(errors[:4])))
+
+
+# Every frame of the proof: its phase, how high each worker stands in the light, and where every mark lies and how bright it is.
+PROOF = '''(() => { const t0 = performance.now(), log = window.__log = []; let id = 0; window.__stop = () => cancelAnimationFrame(id); const ear = window.__said; window.__said = []; if (!ear) { addEventListener('mg3d-proof', () => __said.push(document.querySelector('#stage-line').textContent)); addEventListener('mg3d-phase', e => __said.push(e.detail.phase)); }
+  (function f() { const H = MG3D.debug.scene().shift; log.push({t: (performance.now() - t0) / 1000, phase: H.phase, line: document.querySelector('#stage-line').textContent, clock: Math.round(GAME.S.remaining), said: (document.querySelector('#shift-status') || {}).textContent, held: document.querySelectorAll('.told.held').length,
+    marks: (H.marks || []).map(m => ({who: m.who, stone: m.stone, on: m.plane.visible, at: Math.round((m.plane.position.x - m.at(0)) / (m.at(1) - m.at(0)) * 100) / 100, x: m.plane.position.x}))}); id = requestAnimationFrame(f); })(); })()'''
+
+
+async def proof(b):
+    pg = await b.new_page(viewport={'width': 1440, 'height': 900}, device_scale_factor=1)
+    pg.set_default_timeout(60000); errors = []
+    pg.on('console', lambda m: errors.append(m.text) if m.type in ('error', 'warning') and 'GPU stall' not in m.text else None); pg.on('pageerror', lambda e: errors.append(str(e)))
+    await pg.goto('file://' + str(HTML / 'marble-gate.html')); await pg.evaluate('localStorage.clear()'); await pg.reload(); await pg.wait_for_timeout(600)
+    await pg.evaluate(SEALED + 'GAME.S.frozen = true; GAME.S.remaining = 1800; Object.assign(GAME.S.shift, {seen: true, view: "restore", pick: ["arun", "mira"], flip: {c: true, d: true}, fault: "arun", refused: ["arun+sol|as|as|sol"]}); GAME.go("shift")')
+    await pg.wait_for_function('MG3D.active === "hall" && MG3D.debug.scene().ready && MG3D.debug.scene().shift.built'); await pg.wait_for_timeout(2200)
+    async def show():
+        spec = await pg.evaluate('GAME.E.projected(GAME.S.shift)'); await pg.evaluate(PROOF); await pg.evaluate('document.querySelector(\'[data-act="submit"]\').click()')
+        await pg.wait_for_timeout(4200); await pg.locator('.shift-stage').screenshot(path=str(OUT / f'proof-{"right" if all(m["sits"] for m in spec) else "wrong"}.png'))
+        await pg.wait_for_function('MG3D.debug.scene().shift.phase === "rest" && !GAME.LS.opening()'); await pg.wait_for_timeout(1300); await pg.evaluate('__stop()'); return spec, await pg.evaluate('__log'), await pg.evaluate('__said')
+    # a wrong account: every mark lands where its scan says, the reversed one crosses over, and the lights go out
+    spec, log, said = await show(); run = [f for f in log if f['phase'] == 'proof']; full = [f for f in run if len(f['marks']) == 4 and all(m['on'] for m in f['marks'])]
+    first = {w: next(f['t'] for f in run for m in f['marks'] if m['who'] == w and m['on']) for w in ('sol', 'arun', 'mira')}
+    check(first['sol'] < first['arun'] < first['mira'] and full and [round(m['at'], 1) for m in full[-1]['marks']] == [s['at'] for s in spec] and [round(m['at'], 1) for m in full[0]['marks']] == [s['from'] for s in spec], 'one after another the scans shine on the stones, and the mark of the accused scanner crosses to the far end ' + json.dumps([{k: round(v, 1) for k, v in first.items()}, [m['at'] for m in full[0]['marks']], [m['at'] for m in full[-1]['marks']]]))
+    end = log[-1]; paid = next(f['t'] for f in log if f['clock'] == 1785); check(said == ['proof', 'The machine turns your account down.', 'rest'] and paid >= run[-1]['t'] and 'does not fit all of the evidence' in end['said'] and end['held'] == 0 and not any(m['on'] for m in end['marks']) and await pg.evaluate('GAME.S.shift.flip.c && GAME.S.shift.flip.d && GAME.S.shift.fault === "arun"'), 'a wrong account is turned down under the picture first, and only then on the clock and in the panel, with every choice kept ' + json.dumps([said, round(paid, 1), round(run[-1]['t'], 1)]))
+    # the right one: every mark comes to lie on its own sign, turns to gold and stays
+    await pg.evaluate('GAME.LS.ACT.flipCast({k: "d"}); GAME.LS.ACT.scanFault({w: "mira"})'); await pg.wait_for_timeout(1100); spec, log, said = await show(); run = [f for f in log if f['phase'] == 'proof']; full = [f for f in run if len(f['marks']) == 4 and all(m['on'] for m in f['marks'])]; end = log[-1]
+    rows = await pg.evaluate('({C: GAME.E.castRow("C", true), D: GAME.E.castRow("D", false)})'); on_sign = all(rows[s['stone']][round(m['at'])][0] == s['sign'] for s, m in zip(spec, full[-1]['marks']))
+    check(on_sign and said == ['proof', 'Every mark finds its sign.', 'rest'] and end['held'] == 4 and sum(m['on'] for m in end['marks']) == 3 and end['clock'] == 1785, 'the right account: all four marks lie on their own signs and stay there in gold, the page says that everything is accepted, and it costs nothing ' + json.dumps([[m['at'] for m in full[-1]['marks']], said, end['held']]))
+    check(run[-1]['t'] - run[0]['t'] < 7.5 and not errors, f'the proof takes {run[-1]["t"] - run[0]["t"]:.1f} seconds, with no console errors or warnings' + ('' if not errors else ': ' + ' | '.join(errors[:4])))
 
 
 # Every frame for a while: the room, how large the picture shows things, how far it is slid aside, which pictures the page's
@@ -215,7 +246,7 @@ async def joins(b):
     seen = {f['moving'] for f in await pg.evaluate('__log')} - {''}
     check(away < 0 and seen == {'new'} and await pg.evaluate('!!document.querySelector(".chamber.quiet") && scrollY === 0'), 'the seal gives way at the foot of the page, and the hall’s picture fades in where it belongs instead of dropping into view ' + json.dumps([round(away), sorted(seen)]))
     # from the maker's record, by the walk through the arch, to the inner door's own page
-    await pg.evaluate(SEALED + FOUND + 'Object.assign(GAME.S.shift, {seen: true, view: "record", conflict: true, rows: true, restored: true, farewell: true}); GAME.go("shift")'); await pg.wait_for_timeout(2200)
+    await pg.evaluate(SEALED + FOUND + 'Object.assign(GAME.S.shift, {seen: true, view: "record", restored: true, farewell: true}); GAME.go("shift")'); await pg.wait_for_timeout(2200)
     await pg.evaluate(WATCH + '(6800)'); await pg.evaluate('document.querySelector(\'[data-act="shiftDoor"]\').click()'); await pg.wait_for_timeout(7000)
     log = await pg.evaluate('__log'); at = next(i for i, f in enumerate(log) if f['room'] == 'door'); walk, door = log[at - 1], log[at:]
     check(abs(door[0]['scale'] / walk['scale'] - 1) < 0.01 and abs(door[0]['aside'] - walk['aside']) < 0.01, 'the inner door’s page takes over the very picture the walk ended on, at the same size and in the same place ' + json.dumps([round(f[k], 3) for f in (walk, door[0]) for k in ('scale', 'aside')]))
@@ -273,9 +304,9 @@ async def films(b):
     for ms in 5700, 2800, 2100: await fp.wait_for_timeout(ms); seen.append(await fp.evaluate(pics))
     await fp.screenshot(path=str(OUT / 'film-shift-opening.png')); await fp.evaluate('GAME.LS.ACT.shiftSkip()'); await fp.wait_for_timeout(1200); d = await fp.evaluate(pics); shots = [x['shot'] for x in [*seen, d]]
     check(shots == ['needs', 'copies', 'cables', 'woken', 'compare'] and all(x['ok'] for x in [*seen, d]) and d['n'] == 1, 'without 3D the opening goes from the terminal to the copies, the cables and the three workers, as stills ' + json.dumps(shots))
-    await fp.evaluate('GAME.S.shift.conflict = true; GAME.S.shift.view = "restore"; GAME.render(); GAME.LS.ACT.flipCast({k: "c"})'); await fp.wait_for_timeout(500); e = await fp.evaluate(pics)
+    await fp.evaluate('GAME.S.shift.view = "restore"; GAME.render(); GAME.LS.ACT.flipCast({k: "c"})'); await fp.wait_for_timeout(500); e = await fp.evaluate(pics)
     check(e['shot'] == 'restore' and e['ok'] and e['on'] == 'c', 'flipping copy C turns only its half of the picture ' + json.dumps(e))
-    await fp.evaluate('GAME.S.shift.rows = GAME.S.shift.restored = GAME.S.arch.sized = true; Object.assign(GAME.S.arch.in, GAME.E.archiveTruth()); GAME.S.arch.reg = 40; GAME.S.arch.turns = 800000; GAME.S.shift.view = "tune"; GAME.render(); GAME.LS.ACT.tuneTest()'); await fp.wait_for_timeout(2000); f = await fp.evaluate(pics)
+    await fp.evaluate('GAME.S.shift.restored = GAME.S.arch.sized = true; Object.assign(GAME.S.arch.in, GAME.E.archiveTruth()); GAME.S.arch.reg = 40; GAME.S.arch.turns = 800000; GAME.S.shift.view = "tune"; GAME.render(); GAME.LS.ACT.tuneTest()'); await fp.wait_for_timeout(2000); f = await fp.evaluate(pics)
     check(f['shot'] == 'tune' and f['ok'] and f['hand'] == 'rotate(-87.43)', 'a drawn hand moves over the dial’s picture ' + json.dumps(f)); await fp.screenshot(path=str(OUT / 'film-shift-dial.png'))
     await fp.evaluate(FOUND + 'GAME.go("door")'); await fp.wait_for_timeout(500); g = await fp.evaluate(pics); check(g['shot'] == 'door' and g['ok'], 'the inner door has its picture ' + json.dumps(g))
     await fp.evaluate('GAME.S.gate = true; GAME.S.slip = {ok: true, kind: "found", via: "grover", address: GAME.E.ADDRESS, words: GAME.E.trueWords(), reg: 40, turns: 823549}; GAME.S.done = true; GAME.S.finished = {used: 1800, at: Date.now()}; GAME.go("dawn"); window.scrollTo(0, 0)')
@@ -315,7 +346,7 @@ async def main():
     OUT.mkdir(exist_ok=True)
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=ARGS)
-        for name in PARTS: await {'rooms': rooms, 'shift': shift, 'joins': joins, 'films': films, 'sizes': sizes}[name](b)
+        for name in PARTS: await {'rooms': rooms, 'shift': shift, 'proof': proof, 'joins': joins, 'films': films, 'sizes': sizes}[name](b)
         await b.close()
     print(f'{" ".join(PARTS)}: ' + ('ALL PASSED' if not fails else f'{len(fails)} FAILED'))
     raise SystemExit(1 if fails else 0)

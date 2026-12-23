@@ -16,6 +16,7 @@ C.lab.surveys.forEach((t, i) => lines.push([`survey ${i}`, t])); C.lab.verses.fo
 C.lab.log.entries.forEach(([d, t]) => lines.push([`night log ${d}`, t]));
 C.chamber.walls.forEach(w => { lines.push(['title', w.title]); (w.verse || []).forEach(t => lines.push([w.title, t])); });
 C.chamber.notebook.poem.forEach((t, i) => lines.push([`conservator ${i + 1}`, t])); C.chamber.manual.poem.forEach((t, i) => lines.push([`manual ${i + 1}`, t]));
+C.chamber.manual.note.forEach((t, i) => lines.push([`the note on the manual page ${i + 1}`, t]));
 seal.note.forEach((t, i) => lines.push([`keeper ${i + 1}`, t]));
 for (const w of Object.values(C.shift.crew)) lines.push([w.name, `{${w.name}}{${w.role}}`], [w.name, w.words]);
 lines.push(['plaque', C.door.plaque], ['alphabet', D.seal.order], ['keeper title', seal.noteTitle], ['words title', seal.words], ['square title', seal.board]);

@@ -32,12 +32,12 @@ L.opening.forEach((l, i) => check.push([`last shift opening ${i}`, l]));
 for (const w of Object.values(L.crew)) check.push([`${w.name}'s words`, w.words]);
 L.story.forEach((p, i) => check.push([`why the crew is here ${i}`, p]));
 C.passage.survey.forEach((l, i) => check.push([`the walk to the inner door ${i}`, l]));
-check.push(['the door seen first', C.chamber.scan.pieces.door.say], ['the way on', C.chamber.scan.pieces.door.goal], ['hall', C.chamber.intro], ['door', C.door.intro], ['fault', L.restore.faultText], ['dial note', L.tune.note], ['which aisle', L.tune.job.ask], ['the bars', L.tune.job.how(2)]);
-check.push(['recordings', L.compare.text], ['clash', L.compare.foundText], ['stones', L.restore.text], ['scan', L.scan.text], ['tune', L.tune.text], ['record', L.record.text], ['rubbing', L.record.back], ['farewell', L.record.bye.words]);
+check.push(['the door seen first', C.chamber.scan.pieces.door.say], ['the way on', C.chamber.scan.pieces.door.goal], ['hall', C.chamber.intro], ['door', C.door.intro], ['dial note', L.tune.note], ['which aisle', L.tune.job.ask], ['the bars', L.tune.job.how(2)], ['the labels', L.tune.job.shelves], ['new labels', L.tune.job.fresh], ['four more', L.tune.job.more], ['until when', L.tune.job.until]);
+check.push(['recordings', L.compare.text], ['stones', L.restore.text], ['a wrong reconstruction', L.restore.no], ['the same one again', L.restore.same], ['what a mistake costs', L.restore.price(true, 15)], ['the button', L.restore.run], ['the right one', L.restore.foundText('Mira')], ['scan', L.scan.text], ['tune', L.tune.text], ['record', L.record.text], ['rubbing', L.record.back], ['farewell', L.record.bye.words]);
 C.chamber.archive.seal.note.forEach((l, i) => check.push([`keeper's note ${i + 1}`, l]));
 C.chamber.walls.slice(0, 2).forEach((w, i) => w.verse.forEach((l, j) => check.push([`wall ${i} ${j}`, l])));
 C.chamber.notebook.poem.forEach((l, i) => check.push([`notebook ${i}`, l]));
-C.chamber.manual.poem.forEach((l, i) => check.push([`manual ${i}`, l]));
+C.chamber.manual.poem.forEach((l, i) => check.push([`manual ${i}`, l])); C.chamber.manual.note.forEach((l, i) => check.push([`the note on the manual page ${i}`, l]));
 let bad = 0;
 for (const [name, text] of check) { if (!texN.includes(norm(text))) { bad++; console.log('MISSING', name, '|', text); } }
 // every whole message quoted in the screen-messages table must be the game's own words

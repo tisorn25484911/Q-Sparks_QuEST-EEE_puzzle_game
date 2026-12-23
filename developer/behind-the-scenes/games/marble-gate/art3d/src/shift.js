@@ -5,7 +5,8 @@
 // The page says which view it is in (state.shift.view); the camera glides there and the lights follow. The passage and the
 // inner door belong to the hall as well: the crew walks up to them as soon as the terminal is awake (hall.js).
 import * as THREE from 'three';
-import { cloneTex, softSprite, rng, smooth, easeInOut, easeOutCubic, clamp01 } from './core.js';
+import { cloneTex, softSprite, canvasTexture, rng, smooth, easeInOut, easeOutCubic, clamp01 } from './core.js';
+import { COPY, paintMark } from './hallart.js';
 import { beamMaterial } from './holo.js';
 import { buildWorker } from './workers.js';
 import { buildDoorway, setDoorway, DOOR_W, DOOR_H } from './doorway.js';
@@ -19,13 +20,16 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), DEG = Math.PI / 180;
 // The opening, in seconds: the terminal, the two copies, the light on the cables, the projectors, and the end. The page keeps
 // the same times when it tells the story over stills (BEATS and END in src/shift.js).
 export const OPENING = {beats: [0, 2.6, 5.2, 8.2, 10.4], copies: 5.2, cables: 8.2, fire: 10.3, step: 0.45, end: 13};
+// The proof, in seconds: the figures stand up behind the copies, each throws the marks of its scan onto the stones as the crew has
+// set them, the mark of the accused scanner goes over to the other end, and then the marks settle in the plaster or go out.
+export const PROOF = {rise: 0.35, throw: {sol: 1.25, arun: 1.95, mira: 2.55}, slide: 3.35, tell: 4.35, end: 6.2};
 
 export class LastShift {
   constructor(hall, marble, meander) {
     this.hall = hall; this.env = hall.env; this.t = 0; this.openT = null; this.dusk = 0;
     this.power = {arun: 0, mira: 0, sol: 0}; this.rise = {arun: 0, mira: 0, sol: 0}; this.act = {arun: 0, mira: 0, sol: 0};
     this.turn = {copyC: 0, copyD: 0}; this.needle = 0; this.chance = 0; this.dialUp = 0; this.shelfK = 0; this.bye = null; this.burst = 0; this.lit = 0; this.pulseT = null; this.doorOpen = 0; this.opening = false;
-    this.glitch = 0; this.holoK = 0;
+    this.glitch = 0; this.holoK = 0; this.proofT = null; this.proofId = 0; this.settled = 0; this.fell = 0;
     this.passK = 0; this.from = null;
     this.marble = marble; this.meander = meander; this.projectors(); this.buildDoor(marble);
   }
@@ -81,6 +85,47 @@ export class LastShift {
     // clicking a hologram picks that scan
     this.hits = CREW.map(who => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.62), new THREE.MeshBasicMaterial({visible: false})); m.position.set(X[who], CHIN[who] + 0.02, Z); m.userData.key = who; scene.add(m); return m; });
     scene.updateMatrixWorld(true);
+  }
+
+  // The marks of the three scans, one sign of light for each, and the light that carries it from the figure to the stone. They lie
+  // on the plaster but do not turn with it, since a scan shows the stone from the front whichever way the copy stands.
+  buildMarks(marks) {
+    if (this.marks) return; const glyphs = this.hall.data && this.hall.data.archive && this.hall.data.archive.glyphs; if (!glyphs) return;
+    const m = COPY.margin, w = (20 + 2 * m) * COPY.unit, h = (26 + 2 * m) * COPY.unit, rows = this.hall.data.archive.rows, tex = {};
+    this.marks = marks.map(({who, stone, sign}) => {
+      const c = this.hall.copies['copy' + stone], n = rows['ABCD'.indexOf(stone)].length, pitch = 20 * COPY.unit + COPY.gap;
+      const mat = new THREE.MeshBasicMaterial({map: tex[sign] || (tex[sign] = canvasTexture(paintMark(glyphs, sign), true)), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, color: 0x000000});
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); plane.position.set(0, c.h / 2 + 0.03 - c.h * COPY.drop, 0.0285); plane.visible = false; plane.renderOrder = 3; c.slab.parent.add(plane);
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0.5, 0, 0, 1, 1, 1]), 2));
+      const ray = new THREE.Mesh(geo, new THREE.ShaderMaterial({transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: {uCol: {value: new THREE.Color(TINT[who])}, uK: {value: 0}, uHead: {value: 0}, uTime: {value: 0}},
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'uniform vec3 uCol; uniform float uK, uHead, uTime; varying vec2 vUv; void main(){ float u = vUv.y, x = u > 0.001 ? (vUv.x - 0.5) / u + 0.5 : 0.5; float edge = smoothstep(0.0, 0.16, x) * smoothstep(1.0, 0.84, x); float s = 0.86 + 0.14 * sin(x * 34.0 + uTime * 1.7); gl_FragColor = vec4(uCol * uK * edge * s * step(u, uHead) * (0.1 + 0.3 * smoothstep(0.0, 0.25, u)) * (1.0 - 0.62 * u), 1.0); }'}));
+      ray.frustumCulled = false; ray.visible = false; ray.renderOrder = 4; this.hall.scene.add(ray);
+      return {who, stone, sign, plane, ray, tint: new THREE.Color(TINT[who]), at: i => (i - (n - 1) / 2) * pitch, half: 10 * COPY.unit};
+    });
+  }
+  // Where every mark lies and how bright it is, at this moment of the proof or once it is over.
+  throwMarks(t, dt, step) {
+    const s = this.state, T = this.proofT, on = T != null, held = s && s.fixed && this.view === 'restore' ? 1 : 0; this.settled = step(this.settled, held, 1.6); if (!held && this.settled < 0.01) this.settled = 0;
+    if (!this.marks || !(on || this.settled) || !s || !s.marks) { if (this.marks) for (const m of this.marks) m.plane.visible = m.ray.visible = false; return; }
+    const right = on ? s.proof && s.proof.right : true, gold = this.gold || (this.gold = new THREE.Color('#FFCF86')), v = this.v3 || (this.v3 = V(0, 0, 0));
+    this.marks.forEach((m, i) => {
+      const spec = s.marks[i], t0 = PROOF.throw[m.who], up = on ? smooth(t0, t0 + 0.5, T) : 1, over = on ? easeInOut(clamp01((T - PROOF.slide) / 0.8)) : 1;
+      const x = m.at(spec.from) + (m.at(spec.at) - m.at(spec.from)) * over, told = on ? smooth(PROOF.tell, PROOF.tell + 0.6, T) : 1;
+      // two scans may mark the same sign, so that one lies on the other and both together must not be too bright
+      let k = 1.05 * up, c = m.tint;
+      if (on && right) { k *= 1 + 0.55 * Math.sin(told * Math.PI); c = this.mix || (this.mix = new THREE.Color()); c.copy(m.tint).lerp(gold, told); }
+      else if (on) k *= T < PROOF.tell ? 1 : (0.45 + 0.55 * Math.abs(Math.cos((T - PROOF.tell) * Math.PI * 1.25))) * (1 - smooth(PROOF.tell + 0.75, PROOF.tell + 1.35, T));
+      else { k = 0.6 * this.settled; c = gold; }
+      if (!on && i > 0 && s.marks.slice(0, i).some(y => y.stone === spec.stone && y.at === spec.at)) k = 0;
+      m.plane.position.x = x; m.plane.visible = k > 0.004; m.plane.material.color.copy(c).multiplyScalar(k);
+      const beam = on ? up * (right ? 1 - told : 1 - smooth(PROOF.tell + 0.3, PROOF.tell + 0.9, T)) * this.power[m.who] : 0; m.ray.visible = beam > 0.004;
+      if (m.ray.visible) {
+        const P = m.ray.geometry.attributes.position, z = m.plane.position.z, y = m.plane.position.y; P.setXYZ(0, X[m.who], CHIN[m.who] - 0.1, Z + 0.06);
+        for (const [j, e] of [[1, -1], [2, 1]]) { v.set(x + e * m.half * 1.25, y, z); m.plane.parent.localToWorld(v); P.setXYZ(j, v.x, v.y, v.z); }
+        P.needsUpdate = true; const u = m.ray.material.uniforms; u.uK.value = beam; u.uTime.value = t; u.uHead.value = smooth(t0 - 0.35, t0 + 0.15, T) * 1.02;
+      }
+    });
   }
 
   // Everything the opening needs, built and compiled ahead of it in an idle moment.
@@ -184,21 +229,24 @@ export class LastShift {
     if (s.view === 'opening' && (!was || was.view !== 'opening')) { this.openT = s.reduced ? OPENING.end : 0; for (const w of CREW) { this.power[w] = this.rise[w] = 0; } const c = this.hall.cam; this.from = instant ? null : {pos: c.pos.clone(), look: c.look.clone(), fov: c.fov, off: [c.ox, c.oy]}; }
     if (s.view !== 'opening') this.openT = null;
     if (s.farewell && !(was && was.farewell)) this.bye = 0; else if (!s.farewell) this.bye = null;
-    if (s.conflict && !(was && was.conflict) && !instant) this.burst = 1;
+    if (s.marks) this.buildMarks(s.marks);
+    // a new proof begins; when the page has heard how it ended, the marks stay in the plaster or are gone
+    if (s.proof && s.proof.id !== this.proofId) { this.proofId = s.proof.id; this.proofT = 0; this.told = false; } else if (!s.proof && this.proofT != null) { this.proofT = null; this.settled = s.fixed ? 1 : 0; }
     if (s.gone) this.bye = 99;
     if (s.view === 'opening' && !s.reduced) { if (instant) this.dusk = 0; } else if (instant || s.reduced) {
       this.dusk = 1; for (const w of CREW) this.rise[w] = 1;
-      this.turn.copyC = s.flip && s.flip.c ? 1 : 0; this.turn.copyD = s.flip && s.flip.d ? 1 : 0;
+      this.turn.copyC = s.flip && s.flip.c ? 1 : 0; this.turn.copyD = s.flip && s.flip.d ? 1 : 0; this.settled = s.fixed && s.view === 'restore' ? 1 : 0;
       this.dialUp = this.view === 'tune' ? 1 : 0; this.lit = s.lit ? 1 : 0;
     }
   }
   feed(o) { if (o.needle != null) this.needle = o.needle; if (o.chance != null) this.chance = o.chance; }
   cue(name) {
     if (name === 'skip' && this.openT != null) { this.openT = OPENING.end; this.dusk = 1; for (const w of CREW) this.rise[w] = this.power[w] = 1; this.hall.snap = true; }
+    if (name === 'skip' && this.proofT != null) this.proofT = PROOF.end;
     if (name === 'pulse') this.pulseT = 0;
     if (name === 'open') this.opening = true;
   }
-  get phase() { return this.openT != null && this.openT < OPENING.end ? 'opening' : 'rest'; }
+  get phase() { return this.openT != null && this.openT < OPENING.end ? 'opening' : this.proofT != null && this.proofT < PROOF.end ? 'proof' : 'rest'; }
 
   // the terminal's screen from close by, square on: k is the distance, 1 just fills the picture
   screenPose(k) { const a = this.hall.aspect || 2, term = this.hall.pieces.terminal, d = Math.max(1.02, 1.5 / a) / (2 * Math.tan(15 * DEG)); return {pos: term.centre.clone().addScaledVector(term.normal, d * k), look: term.centre.clone(), fov: 30, off: [0, 0.04]}; }
@@ -221,7 +269,8 @@ export class LastShift {
       return mix(cables, compare(), go(O.fire, O.end - O.fire));
     }
     switch (this.view) {
-      case 'restore': return copies();
+      // for the proof the camera steps back and down, so that the three figures stand over the two copies
+      case 'restore': { if (this.phase !== 'proof' || this.proofT > PROOF.end - 0.5) return copies(); const fov = 30, h = Math.max(2.92 / a, 1.02), c = V(0.03, 1.27, 0.18); return {pos: c.clone().add(V(0, 0.2, back(h, fov))), look: c, fov, off: [0, 0]}; }
       case 'scan': { const wide = clamp01((a - 1.5) / 1.2); return {pos: V(-0.36, 1.52, 0.1 + 0.3 * (1 - wide)), look: V(0.12 * wide, 1.5, -2.4), fov: a > 1.6 ? 46 : 60, off: [0, foot / 2]}; }
       case 'tune': { const h = Math.max(1.42, 1.7 / a), fov = 38; return {pos: V(0, 1.42, DIAL.z + back(h, fov) + 0.05), look: V(0, 1.4, DIAL.z), fov, off: [0, foot / 2]}; }
       case 'record': { const fov = 30, h = Math.max(1.02, 1.5 / a); return {pos: V(0.52, 1.5, Z + back(h, fov)), look: V(0.52, 1.47, Z), fov, off: [a > 1.5 ? -0.06 : 0.1, foot / 2 - 0.02]}; }
@@ -236,13 +285,20 @@ export class LastShift {
   }
 
   // Points the page pins its tabs to, and the planes a click can pick, for the view on show.
-  anchors(out) { for (const who of CREW) out[who] = V(X[who], CHIN[who] - 0.12, Z); }
-  picks() { const v = this.view; return !this.built || this.phase === 'opening' ? [] : v === 'compare' ? this.hits : v === 'restore' ? this.hall.hits.filter(h => h.userData.key === 'copyC' || h.userData.key === 'copyD') : []; }
+  // where the page hangs its labels: at the figures, and while the copies are being turned over their upper edges, clear of the signs
+  anchors(out) {
+    for (const who of CREW) out[who] = V(X[who], CHIN[who] - 0.12, Z);
+    if (this.view === 'restore') for (const key of ['copyC', 'copyD']) { const c = this.hall.copies[key]; out[key] = c.slab.parent.localToWorld(V(0, c.h + 0.035, 0.02)); }
+  }
+  picks() { const v = this.view; return !this.built || this.phase !== 'rest' ? [] : v === 'compare' ? this.hits : v === 'restore' ? this.hall.hits.filter(h => h.userData.key === 'copyC' || h.userData.key === 'copyD') : []; }
 
   update(t, dt, snap) {
     const s = this.state, on = !!s, H = this.hall, L = H.lamps, step = (from, to, rate) => (snap ? to : from + (to - from) * clamp01(dt * rate));
     if (this.openT != null && this.openT < OPENING.end) { this.openT += dt; if (this.openT >= OPENING.end) H.snap = true; }
     const T = this.openT, opening = T != null && T < OPENING.end, v = this.view;
+    if (this.proofT != null && this.proofT < PROOF.end) this.proofT += dt;
+    const P = this.phase === 'proof' ? this.proofT : null, ok = !!(s && s.proof && s.proof.right);
+    if (P != null && P > PROOF.tell && !this.told) { this.told = true; if (!ok) this.burst = 1; window.dispatchEvent(new CustomEvent('mg3d-proof')); }
     // the page puts one line of the story under each move of the opening
     const move = opening ? OPENING.beats.filter(b => T >= b).length - 1 : null; if (move !== this.move) { this.move = move; if (move) window.dispatchEvent(new CustomEvent('mg3d-beat', {detail: move})); }
     this.dusk = step(this.dusk, on && (!opening || T > OPENING.cables - 0.4) ? 1 : 0, 1.9);
@@ -253,7 +309,9 @@ export class LastShift {
     // how far into the passage the camera has come, and whether the crew has seen where it leads
     const inside = clamp01((ZB + 0.9 - H.cam.pos.z) / 1.2), seen = !!H.state.door;
     this.passK = step(this.passK, seen || door || v === 'record' ? 1 : 0, 0.9);
-    this.near = step(this.near || 0, near, 2.5);
+    // the lamp over the trestle goes down for the proof, and comes up again if every mark has found its sign
+    this.near = step(this.near || 0, P == null ? near : P < PROOF.tell ? 0.42 : ok ? 1.05 : 0.12, P == null ? 2.5 : 3.2);
+    this.hush = step(this.hush || 0, P != null ? 1 : 0, 2.6); H.papers.notebook.mat.color.setHex(0xD8D6D0).multiplyScalar(1 - 0.8 * this.hush);   // the notebook goes dark, and the line under the picture can be read
     L.sun.intensity = 150 - 141 * D; H.shaftMat.uniforms.uK.value = 0.06 - 0.05 * D; H.dustPts.material.opacity = 0.55 - 0.35 * D;
     for (const x of L.wash) x.intensity = 9 - 8.2 * D; L.hemi.intensity = (1.25 - 0.86 * D) * (1 - 0.5 * inside * (1 - D)); L.work.intensity = 2.6 + D * (-1.9 + 4.6 * this.near);
     // three lamps that light the way in are free now, and stand in for the glow of the holograms and the dial's lamp
@@ -263,11 +321,11 @@ export class LastShift {
     };
     const homes = this.homes || (this.homes = Object.fromEntries(['left', 'mid', 'right', 'key'].map(k => [k, {pos: L[k].position.clone(), col: L[k].color.clone(), dist: L[k].distance, i: L[k].intensity}])));
     CREW.forEach((who, i) => {
-      const play = s && s.playing, fire = opening ? (T > OPENING.fire + i * OPENING.step ? 1 : 0) : v === 'compare' ? (play && play !== who ? 0.4 : 1) : v === 'record' && who === 'sol' && this.bye !== 99 ? 1 : 0;
+      const play = s && s.playing, fire = opening ? (T > OPENING.fire + i * OPENING.step ? 1 : 0) : P != null ? (P > PROOF.rise && (ok || P < PROOF.tell + 0.8) ? 1 : 0) : v === 'compare' ? (play && play !== who ? 0.4 : 1) : v === 'record' && who === 'sol' && this.bye !== 99 ? 1 : 0;
       this.power[who] = step(this.power[who], fire, fire > this.power[who] ? 5 : 3);
       if (this.power[who] < 0.004) this.power[who] = 0;
       this.rise[who] = fire ? Math.min(1, snap ? 1 : this.rise[who] + dt / 1.25) : this.power[who] ? this.rise[who] : 0;
-      this.act[who] = step(this.act[who], play === who ? 1 : 0, 2.6);
+      this.act[who] = step(this.act[who], play === who || (P != null && P > PROOF.throw[who] - 0.3 && P < PROOF.throw[who] + 0.6) ? 1 : 0, 2.6);
       const p = this.power[who], col = TINT[who];
       lend(L[['left', 'mid', 'right'][i]], homes[['left', 'mid', 'right'][i]], V(X[who], 1.34, Z + 0.24), 1.7 * p * (this.bye != null && this.bye < 90 ? 1 - 0.7 * smooth(2, 7.4, this.bye) : 1), col);
       this.lens[who].color.set(on && (p || D > 0.9) ? col : '#10181D').multiplyScalar(p ? 0.35 + 2.5 * p : on ? 0.22 : 1);
@@ -280,12 +338,12 @@ export class LastShift {
     this.passage(t, dt, v, {on, door, seen, inside, step});
     if (!this.built) { this.holoK = 0; return; }
     const top = Math.max(...CREW.map(w => this.power[w])); this.holoK = top > 0 ? 1 : 0;
-    // short bursts of interference: while a figure forms, every few seconds after that, and when two scans clash
+    // short bursts of interference: while a figure forms, every few seconds after that, and when the machine turns an account down
     this.burst = Math.max(0, this.burst - dt / 1.1);
     const cyc = t % 6.3, idle = cyc > 5.9 ? Math.sin((cyc - 5.9) / 0.4 * Math.PI) * 0.8 : 0;
     const form = opening ? Math.max(...CREW.map((w, i) => { const u = T - OPENING.fire - i * OPENING.step; return u > 0 && u < 1.3 ? 1 - u / 1.3 : 0; })) : 0;
     this.glitch = s && s.reduced ? 0.06 : 0.1 + 0.75 * form + idle + 0.85 * Math.sin(this.burst * Math.PI) + (this.bye != null && this.bye < 90 ? 0.35 * smooth(2.2, 4, this.bye) : 0);
-    this.sparks(t, v);
+    this.sparks(t, v); this.throwMarks(t, dt, step);
     // the copies: off the rest, over through the narrow edge, and down again
     for (const [key, k] of [['copyC', 'c'], ['copyD', 'd']]) {
       const want = s && s.flip && s.flip[k] ? 1 : 0, u = this.turn[key];

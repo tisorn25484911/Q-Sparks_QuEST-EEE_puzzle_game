@@ -90,16 +90,22 @@
   "note": "Bond codes: intact 1, weakened 0, coupling 1 on the left. The estimator opens with the last six binary digits of the sum of the four codes."
  },
  "archive": {
-  "note": "The city archive. 2^40 unindexed records in 16 aisles; one founders record satisfies all four conditions. Leaving a condition out multiplies the matching records by its factor. Prices are in mission seconds and are there to make planning worth while; they say nothing about real quantum hardware. A test on the simulator costs the simulator seconds for each new pair of register and turns. A run of the machine costs machine.prepare, machine.qubit for every register qubit beyond bits, machine.sample for every sample, and one second for every machine.work turns of all its samples together, rounded up once. register, turns and samples say where each control starts (min) and ends (max); samples double. A run allows this many wrong aisles (checks) before its samples are spent.",
+  "note": "The city archive. 2^40 unindexed records in 16 aisles; one founders record satisfies all four conditions. Leaving a condition out multiplies the matching records by its factor. Prices are in mission seconds and are there to make planning worth while; they say nothing about real quantum hardware. The probability estimator charges the same estimate seconds for each new pair of register and turns, however large they are. A run of the machine costs machine.prepare, machine.qubit for every register qubit beyond bits, machine.sample for every sample, and one second for every machine.work turns of all its samples together, rounded up once. Until its first check a run can be given machine.more samples at a time, up to samples.max, for machine.restart and what those samples cost by themselves. register, turns and samples say where each control starts (min) and ends (max); samples double. A run allows this many wrong aisles (checks) before its samples are spent. The first refusal.free reconstructions that the machine turns down cost nothing, and each one after that costs refusal.cost.",
   "bits": 40,
   "rate": 10000000,
   "pass": 30,
-  "simulator": 30,
+  "estimate": 60,
   "machine": {
    "prepare": 30,
    "qubit": 15,
    "sample": 1,
-   "work": 200000
+   "work": 200000,
+   "more": 4,
+   "restart": 10
+  },
+  "refusal": {
+   "free": 1,
+   "cost": 15
   },
   "register": {
    "min": 5,

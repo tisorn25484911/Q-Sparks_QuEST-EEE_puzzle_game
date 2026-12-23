@@ -144,6 +144,16 @@ export function paintCopy({glyphs, row, mirror, seed = 0}, wm, hm) {
   return {col, nrm: normalFromHeight(hgt, 5)};
 }
 
+// One sign drawn in light, for a scan thrown back onto a copy: white lines with a soft glow around them, on black, because the
+// scene adds it to the plaster. It has the very size and shape of the sign paintCopy cuts, with a margin of 7 units for the glow.
+export const COPY = {unit: 0.17 / 26, gap: 0.06, drop: 0.02, margin: 7};
+export function paintMark(glyphs, sid) {
+  const m = COPY.margin, k = 14, c = canvas((20 + 2 * m) * k, (26 + 2 * m) * k), g = c.getContext('2d'), paths = glyphPaths(glyphs, sid);
+  g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.lineCap = g.lineJoin = 'round';
+  for (const [w, blur, tone] of [[2.6, 34, 'rgba(255, 255, 255, 0.5)'], [2, 14, 'rgba(255, 255, 255, 0.8)'], [1.15, 0, '#fff']]) { g.shadowColor = '#fff'; g.shadowBlur = blur; g.strokeStyle = tone; g.lineWidth = w * k; strokeGlyph(g, paths, m * k, m * k, k); }
+  return c;
+}
+
 // The conservator's spiral notebook page: squared paper, a torn left edge with its punched holes, pencil in Caveat.
 export function paintNotebook({title, poem}, wm, hm) {
   const W = 1400, H = Math.round(W * hm / wm), col = canvas(W, H), c = col.getContext('2d'), r = mulberry(7);

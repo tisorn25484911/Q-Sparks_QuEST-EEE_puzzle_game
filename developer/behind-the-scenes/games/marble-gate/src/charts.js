@@ -246,20 +246,27 @@ const DRAW = (() => {
 
   // The samples of one run, counted by the aisle of the shelf each of them named, in the style of the estimator's readings:
   // thin ink bars from a common floor. All of them look alike until the crew chooses one, which turns bronze and shows its
-  // count; a checked one is struck through, and the one that held the record turns verdigris once it has been found.
-  // run: {counts, none}; opts: shown (the counts so far, while the samples still pile up), sel (aisle), wrong (aisles), found, text.
+  // count; a checked one is struck through, and the one that held the record turns verdigris once it has been found. When a run
+  // has been given more samples, a fine bronze line stays across each bar at the height it had before.
+  // run: {counts, none}; opts: shown (the counts so far, while the samples still pile up), before (the counts the bronze lines
+  // mark), k (from 0 to 1, how far the scale has gone from the one before suited to the one the run needs), sel (aisle), wrong
+  // (aisles), found, text.
   function aisles(run, opts = {}) {
     const W = 760, H = 350, L = 64, R = 20, T = 50, B = 64, pw = W - L - R, ph = H - T - B, K = run.counts.length, X = opts.text || {}, wrong = opts.wrong || [];
-    const most = Math.max(1, ...run.counts), raw = most / 4, mag = 10 ** Math.floor(Math.log10(raw)), step = Math.max(1, [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => k >= raw && (k >= 10 || Number.isInteger(k))) || Math.ceil(raw)), top = Math.max(step * 2, Math.ceil(most * 1.04 / step) * step);
+    // the scale that suits a tallest bar: the distance between its lines, and where it ends
+    const scale = most => { const raw = most / 4, mag = 10 ** Math.floor(Math.log10(raw)), step = Math.max(1, [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => k >= raw && (k >= 10 || Number.isInteger(k))) || Math.ceil(raw)); return [step, Math.max(step * 2, Math.ceil(most * 1.04 / step) * step)]; };
+    const suits = c => scale(Math.max(1, ...c)), [step, end] = suits(run.counts), k = opts.before ? opts.k ?? 1 : 1, [step0, end0] = k < 1 ? suits(opts.before) : [step, end], top = end0 + (end - end0) * k;
     const now = opts.shown || run, slot = pw / K, bw = Math.min(26, slot * 0.6), Y = n => T + ph * (1 - n / top), cx = i => L + slot * (i + 0.5);
     let s = `<svg viewBox="0 0 ${W} ${H}" class="chart readout aisles" role="img" aria-label="${X.alt || ''}">`;
-    for (let t = 0; t <= top + 1e-9; t += step) s += `<path d="M${L} ${f1(Y(t))}H${L + pw}" stroke="${RULE}" stroke-width="1"/><text class="ax" x="${L - 10}" y="${f1(Y(t) + 5)}" text-anchor="end">${t.toLocaleString('en-GB')}</text>`;
+    const rules = (by, fade) => { for (let t = 0; t <= top + 1e-9; t += by) s += `<g opacity="${fade.toFixed(2)}"><path d="M${L} ${f1(Y(t))}H${L + pw}" stroke="${RULE}" stroke-width="1"/><text class="ax" x="${L - 10}" y="${f1(Y(t) + 5)}" text-anchor="end">${t.toLocaleString('en-GB')}</text></g>`; };
+    if (step0 !== step) rules(step0, 1 - k); rules(step, step0 === step ? 1 : k);
     s += `<text class="ax" x="${L}" y="${T - 24}">${X.count || ''}</text><text class="ax" x="${L + pw}" y="${H - 8}" text-anchor="end">${X.axis || ''}</text>`;
     if (now.none) s += `<text class="ax" x="${L + pw}" y="${T - 24}" text-anchor="end">${X.nowhere(now.none)}</text>`;
     now.counts.forEach((n, i) => {
       const a = i + 1, on = opts.sel === a, out = wrong.includes(a), y = Y(n), h = Math.max(0, Y(0) - y), r = Math.min(3, h, bw / 2), x = cx(i) - bw / 2;
       s += `<g class="stem${on ? ' on' : ''}${out ? ' out' : ''}" data-bin="${a}"><title>${X.bar ? X.bar(a, n) : ''}</title><rect x="${f1(cx(i) - slot / 2)}" y="${T}" width="${f1(slot)}" height="${ph + 30}" fill="transparent"/>`;
       if (h > 0) s += `<path class="bar" d="M${f1(x)} ${f1(Y(0))}V${f1(y + r)}Q${f1(x)} ${f1(y)} ${f1(x + r)} ${f1(y)}H${f1(x + bw - r)}Q${f1(x + bw)} ${f1(y)} ${f1(x + bw)} ${f1(y + r)}V${f1(Y(0))}Z" fill="${out || !on ? INK : opts.found ? VERD : BRONZE}" fill-opacity="${out ? 0.28 : on ? 1 : 0.86}"/>`;
+      if (opts.before && opts.before[i]) { const b = `M${f1(x - 6)} ${f1(Y(opts.before[i]))}h${f1(bw + 12)}`; s += `<path d="${b}" stroke="${FILM}" stroke-width="4.5"/><path class="was" d="${b}" stroke="${BRONZE}" stroke-width="2"/>`; }
       if (out) s += `<path d="M${f1(cx(i) - 6)} ${f1(y - 18)}l12 12m0 -12l-12 12" stroke="${INK2}" stroke-width="2.2" stroke-linecap="round" fill="none"/>`;
       else if (on) s += `<text class="val small" x="${f1(cx(i))}" y="${f1(y - 9)}" text-anchor="middle">${n.toLocaleString('en-GB')}</text>`;
       s += `<text class="ax${on ? ' sel' : ''}" x="${f1(cx(i))}" y="${T + ph + 24}" text-anchor="middle">${a}</text></g>`;

@@ -129,7 +129,7 @@ flow.forEach(([name, body, fill], i) => {
   text(s, body, {x: x + 0.16, y: y + 0.72, w: w - 0.28, h: 1.5, fontSize: 14, color: dark ? C.accent6 : C.accent5, objectName: `Step ${i + 1} detail`});
   if (i < 5) chevron(s, x + w + 0.04, y + h / 2 - 0.15, `Arrow ${i + 1}`);
 });
-s.addNotes('Six to ten players share one screen, with sixty minutes on the mission clock. The four rooms take about fifty minutes to play. The other ten are there for what a crew spends on hints, tests and runs, so an average crew should finish close to zero. With the briefing, the debrief and the change between teams, plan for 80 minutes per team.');
+s.addNotes('Six to ten players share one screen, with sixty minutes on the mission clock. The four rooms take about fifty-two minutes to play. The other eight are there for what a crew spends on hints, probability estimates and runs, so an average crew should finish close to zero. With the briefing, the debrief and the change between teams, plan for 80 minutes per team.');
 
 // 2b. The story
 s = content('Overview', 'The story in brief');
@@ -158,7 +158,7 @@ s = content('Overview', 'What players should leave with');
   ['Approximation is not measurement', 'The optimiser never falls below the floor and lands tenths of a GU apart, far too coarse to show the code.', 'The optimiser'],
   ['Honest records can disagree', 'Three workers told the truth and one scanner was reversed. What settles it is evidence the fault could not spoil.', 'The two stones'],
   ['Search with no order left', `The ordered roll falls to ten looks. The archive has no order, so it takes fifteen hours record by record, or about ${num(best)} turns of Grover’s machine.`, 'The roll and the archive'],
-  ['Certainty has a price', 'Near upright a handful of samples agree. Far from upright even many scatter, so a better aim is worth more than extra samples.', 'The samples']
+  ['How much evidence is enough', 'Three scans can seem to contradict each other and all be true. Three samples can seem to agree and be three different shelves.', 'The scans and the samples']
 ].forEach(([t, b, w], i) => {
   const y = 1.4 + i * 0.91;
   card(s, 0.6, y, 12.1, 0.79, C.background2, `Goal ${i + 1}`);
@@ -166,7 +166,7 @@ s = content('Overview', 'What players should leave with');
   text(s, b, {x: 4.1, y, w: 6.1, h: 0.79, fontSize: 14, color: C.accent5, valign: 'middle', objectName: `Goal ${i + 1} body`});
   text(s, w, {x: 10.45, y, w: 2.05, h: 0.79, fontSize: 14, bold: true, color: C.accent1, valign: 'middle', objectName: `Goal ${i + 1} where`});
 });
-s.addNotes('These six ideas are what the debrief should land. The game never states them. Players meet each one through a choice they make, in the place named on the right. The laboratory shows where quantum computing helps and what it needs. The two stones show how to weigh evidence. The archive shows when a quadratic speed-up matters, and the samples show what certainty costs.');
+s.addNotes('These six ideas are what the debrief should land. The game never states them. Players meet each one through a choice they make, in the place named on the right. The laboratory shows where quantum computing helps and what it needs. The two stones show how to weigh evidence. The archive shows when a quadratic speed-up matters. The last idea runs through the whole of the last shift. How much evidence is enough to trust a conclusion? The screen never asks it, so keep the question for the debrief.');
 
 // 4. Before the event
 section('Before the event', 'The kit, printing and the room', 'What to prepare before the first team arrives.');
@@ -208,24 +208,25 @@ s = content('Before the event', 'Watch a first crew');
 card(s, 0.6, 1.45, 4.2, 5.3, C.text2, 'Aim card');
 text(s, 'No crew has played this version yet', {x: 0.9, y: 1.7, w: 3.6, h: 0.95, fontFace: SERIF, fontSize: 22, bold: true, color: C.background1, objectName: 'Aim heading'});
 text(s, 'Its times and prices are planned, not measured. Before the event, let a crew that has never seen the game play it without help.', {x: 0.9, y: 2.75, w: 3.6, h: 1.25, fontSize: 15, color: C.accent6, objectName: 'Aim text'});
-text(s, '12 to 17', {x: 0.9, y: 4.2, w: 3.6, h: 0.85, fontFace: SERIF, fontSize: 44, bold: true, color: C.accent2, objectName: 'Aim figure'});
+text(s, '13 to 19', {x: 0.9, y: 4.2, w: 3.6, h: 0.85, fontFace: SERIF, fontSize: 44, bold: true, color: C.accent2, objectName: 'Aim figure'});
 text(s, 'minutes is the aim for the last shift. A careful crew loses about 2 minutes of the clock to its machines. One that spends freely loses 5 to 8.', {x: 0.9, y: 5.1, w: 3.6, h: 1.35, fontSize: 15, color: C.accent6, objectName: 'Aim label'});
 text(s, 'Write down', {x: 5.2, y: 1.45, w: 7.5, h: 0.4, fontSize: 18, bold: true, color: C.accent1, objectName: 'Write down heading'});
-text(s, ['The clock when the crew enters and leaves the last shift.', 'Its first settings at Grover’s machine, and how many tests it pays for.', 'The samples and the price of every run.', 'Whether anyone away from the keyboard talked the operator into changing a setting. That is the sign that the crew decides together.'].map((t, i) => ({text: t, options: {breakLine: i < 3}})), {x: 5.2, y: 1.9, w: 7.5, h: 1.95, fontSize: 15, color: C.text1, paraSpaceAfter: 6, objectName: 'Write down'});
+text(s, ['The clock when the crew enters and leaves the last shift, and how many reconstructions were turned down.', 'Its first settings at Grover’s machine, and how many estimates it pays for.', 'The samples and the price of every run, and whether anyone read the shelf labels before a check.', 'Whether anyone away from the keyboard talked the operator into changing a setting. That is the sign that the crew decides together.'].map((t, i) => ({text: t, options: {breakLine: i < 3}})), {x: 5.2, y: 1.9, w: 7.5, h: 2.15, fontSize: 15, color: C.text1, paraSpaceAfter: 5, objectName: 'Write down'});
 s.addTable([[head('What you see'), head('What to change first')], ...[
+  ['One reconstruction guessed after another', 'The sentence that turns it down, not its price.'],
+  ['Nobody looks behind a bar before a check', 'The line under the chart, not the labels.'],
   ['The crew loses minutes clicking up from five qubits', 'The buttons and the number box, not the puzzle.'],
   ['Every crew buys the largest number of samples', 'Whether they saw the price and the time left. Make those plainer.'],
-  ['Nobody pays for a test', 'The words and the price of the first test, before anything gets harder.'],
-  ['The record is found in under eight minutes', 'Nothing yet. Watch a second crew.']
-].map((r, i) => [cell(r[0], i, {bold: true}), cell(r[1], i)])], Object.assign({x: 5.2, y: 4.1, w: 7.5, colW: [3.5, 4.0], rowH: 0.5, objectName: 'What to change'}, TBL));
-s.addNotes('The coordinator manual ends with a sheet for this, one row per crew. The tests and runs stand in the log on the game screen under What you have tried, with their prices, so copy them once the record is found. The prices are in src/encoding.json, and HANDOFF.md says how to change them.');
+  ['Nobody pays for an estimate', 'The words and the price of the probability estimator, before anything gets harder.']
+].map((r, i) => [cell(r[0], i, {bold: true}), cell(r[1], i)])], Object.assign({x: 5.2, y: 4.1, w: 7.5, colW: [3.75, 3.75], rowH: 0.38, objectName: 'What to change'}, TBL, {fontSize: 13}));
+s.addNotes('The coordinator manual ends with a sheet for this, one row per crew. The estimates and runs stand in the log on the game screen under What you have tried, with their prices, so copy them once the record is found. The prices are in src/encoding.json, and HANDOFF.md says how to change them.');
 
 // 7. Running the mission
 section('Running the mission', 'Room by room, with the answers', 'The timings come first, then each room in turn.');
 
 // 8. Run of show
 s = content('Running the mission', 'Run of show');
-const blocks = [['Briefing', 0, 7, C.background2], ['Laboratory', 7, 25, C.text2], ['Hall of signs', 25, 36, C.text2], ['The last shift', 36, 50, C.text2], ['Door', 50, 57, C.text2], ['To spend', 57, 67, C.accent2], ['Debrief, reset', 67, 80, C.background2]];
+const blocks = [['Briefing', 0, 7, C.background2], ['Laboratory', 7, 25, C.text2], ['Hall of signs', 25, 36, C.text2], ['The last shift', 36, 52, C.text2], ['Door', 52, 59, C.text2], ['To spend', 59, 67, C.accent2], ['Debrief, reset', 67, 80, C.background2]];
 const X = m => 0.6 + m / 80 * 12.1;
 blocks.forEach(([name, a, b, fill]) => {
   const dark = fill === C.text2, small = name === 'Briefing';
@@ -234,12 +235,12 @@ blocks.forEach(([name, a, b, fill]) => {
   text(s, `${b - a} min`, {x: X(a) + (small ? 0.08 : 0.13), y: 2.0, w: X(b) - X(a) - (small ? 0.1 : 0.2), h: 0.4, fontSize: 14, color: dark ? C.accent6 : C.text1, objectName: `Block ${name} length`});
 });
 for (let m = 0; m <= 80; m += 5) text(s, String(m), {x: X(m) - 0.3, y: 2.62, w: 0.6, h: 0.3, fontSize: 12, color: C.accent5, align: 'center', objectName: `Tick ${m}`});
-text(s, 'The mission clock runs from minute 7 to minute 67. The rooms take about 50 of its 60 minutes, and the rest is there for hints, tests and runs.', {x: 0.6, y: 2.98, w: 12.1, h: 0.35, fontSize: 14, color: C.accent5, objectName: 'Clock note'});
+text(s, 'The mission clock runs from minute 7 to minute 67. The rooms take about 52 of its 60 minutes, and the rest is there for hints, estimates and runs.', {x: 0.6, y: 2.98, w: 12.1, h: 0.35, fontSize: 14, color: C.accent5, objectName: 'Clock note'});
 s.addTable([
   ['Briefing and papers, 7 minutes', 'Show q-sparks-briefing.pptx and read the dispatch. Hand out props pages 1 to 5, one survey sheet to each group.'],
   ['Laboratory, about 18 minutes', 'Watch whether the groups pool their verse lines, and which qubit counts they try. Never suggest one.'],
   ['Hall of signs, about 11 minutes', 'Open the envelope with pages 6 to 8 when the marble doorway opens. Hand over page 9 when the keeper’s lock box opens.'],
-  ['The last shift, about 14 minutes', 'Hand over page 10 when the three figures appear, and page 11 at the machine’s settings. Watch who decides how much time a run is worth.'],
+  ['The last shift, about 16 minutes', 'Hand over page 10 when the three figures appear, and page 11 at the machine’s settings. Watch whether the crew tests its whole account before it submits, and who decides how much time a run is worth.'],
   ['Inner door, about 7 minutes', 'Watch for the torch read as rho (Ρ). Say nothing about what the lintel’s word means.'],
   ['Debrief and reset, 13 minutes', 'Ask the five questions and keep the physics honest. Then reset the game and the papers for the next team.']
 ].map((r, i) => [cell(r[0], i, {bold: true}), cell(r[1], i)]), Object.assign({x: 0.6, y: 3.5, w: 12.1, colW: [3.3, 8.8], rowH: 0.53, objectName: 'Jobs'}, TBL));
@@ -395,36 +396,46 @@ text(s, [{text: 'Arun and Mira cannot both be right', options: {bold: true, font
   ['The twist', 'All three told the truth. One scanner had left and right the wrong way round, and nothing on screen gives it away.']
 ].forEach(([l, b], i) => note(s, l, b, {x: 6.25, y: [4.35, 5.2, 6.02][i], w: 6.5, h: 0.72}, 13));
 text(s, 'Hologram heads adapted from a scan by Lee Perry-Smith, CC BY 3.0', {x: 6.25, y: 6.79, w: 6.5, h: 0.2, fontSize: 10, color: C.accent5, objectName: 'Image credit'});
-s.addNotes('The room opens by itself when the seal breaks. Thirteen seconds of story come first, then three figures stand up behind the trestle. They are salvage workers recorded in 2097 as the roof began to fall, and they had scanned the real stones. Hand over page 10 now. Every word and mark stays on the cards, so nothing depends on pressing Play. A wrong pair costs nothing. If the crew argues about whom to believe, ask which two marks could not both be true of the same stone. If nobody knows what the room is for, point to the two paragraphs under its title, which are on page 10 as well.');
+s.addNotes('The room opens by itself when the seal breaks. Thirteen seconds of story come first, then three figures stand up behind the trestle. They are salvage workers recorded in 2097 as the roof began to fall, and they had scanned the real stones. Hand over page 10 now. Every word and mark stays on the cards, so nothing depends on pressing Play. The crew chooses the two scans it believes disagree, and the screen does not say whether it is right. If the crew argues about whom to believe, ask which two marks could not both be true of the same stone. If nobody knows what the room is for, point to the two paragraphs under its title, which are on page 10 as well.');
 
-// 15b. Room III: the stones
-s = content('Running the mission', 'Room III: what the two stones really said');
-shot(s, 'stones.jpg', 0.6, 1.4, 6.1, 5.4, {alt: 'The second step, both plaster copies on the trestle, with the notebook, Sol’s scan and the four rows for the machine below'});
+// 15b. Room III: the reconstruction
+s = content('Running the mission', 'Room III: one reconstruction, submitted whole');
+shot(s, 'stones.jpg', 0.6, 1.4, 6.1, 5.4, {alt: 'The second step, with both plaster copies on the trestle, all the evidence below them, and the four parts of the crew’s reconstruction beside it'});
 [
+  ['Arun and Mira disagree', 'They found two different signs at one edge of one stone. Sol names no edge.'],
   ['Turn copy C over', 'The notebook says that the third word ends as the second ends. Wall B ends with the hook, so the third stone reads torch, waves, hook.'],
   ['Leave copy D', 'Sol caught the torch and the fork at the same end, and the torch now stands at the left. The fourth stone reads fork, eye, spindle, eye.'],
-  ['Choose Mira’s scanner', 'The fourth stone begins with the fork, as Arun’s scan shows. Mira’s eye belongs at the far end, so that scanner was reversed.']
+  ['Mira’s scanner was reversed', 'The fourth stone begins with the fork, as Arun’s scan shows. Mira’s eye belongs at the far end.']
 ].forEach(([l, b], i) => {
-  const y = 1.45 + i * 1.22;
+  const y = [1.42, 2.25, 3.3, 4.35][i];
   marker(pres, s, i + 1, 7.35, y + 0.2, 0.4, C);
-  text(s, [{text: l, options: {bold: true, fontSize: 17, color: C.accent1, breakLine: true}}, {text: b, options: {fontSize: 14, color: C.text1}}], {x: 7.75, y, w: 5.0, h: 1.15, objectName: `Reason ${i + 1}`});
+  text(s, [{text: l, options: {bold: true, fontSize: 17, color: C.accent1, breakLine: true}}, {text: b, options: {fontSize: 14, color: C.text1}}], {x: 7.75, y, w: 5.0, h: i ? 1.0 : 0.8, objectName: `Part ${i + 1}`});
 });
-s.addShape(pres.shapes.ROUNDED_RECTANGLE, {x: 7.15, y: 5.2, w: 5.6, h: 1.0, rectRadius: 0.06, fill: {color: C.accent3, transparency: 72}, line: {color: C.accent3, width: 1}, objectName: 'Evidence card'});
-text(s, 'If the crew argues about whom to trust, ask what a reversed scanner cannot spoil. The walls, the notebook, and two marks caught in one sweep.', {x: 7.37, y: 5.2, w: 5.2, h: 1.0, fontSize: 14, bold: true, color: C.text1, valign: 'middle', objectName: 'Evidence'});
-text(s, 'Everything in this step is free, and the machine keeps every choice.', {x: 7.15, y: 6.38, w: 5.6, h: 0.35, fontSize: 14, color: C.accent5, objectName: 'Free note'});
-s.addNotes('The order matters. The notebook settles the third stone, Sol’s sweep then settles the fourth, and the fourth stone settles the scanner. A reversed scanner would move both of Sol’s marks to the other end together, so the sweep holds whether or not Sol’s scanner was at fault. When the machine turns the rows down, it says which clue does not fit, the notebook first and then Sol’s scan. When it accepts all four, it asks whose scanner was the wrong way round. The right answer turns Mira’s scan about, and the screen says that all three told the truth.');
+s.addShape(pres.shapes.ROUNDED_RECTANGLE, {x: 7.15, y: 5.4, w: 5.6, h: 1.3, rectRadius: 0.06, fill: {color: C.accent3, transparency: 72}, line: {color: C.accent3, width: 1}, objectName: 'Price card'});
+text(s, [{text: 'All four parts at once', options: {bold: true, fontSize: 16, breakLine: true}}, {text: 'The machine never says which part is wrong. The first mistake is free, and every later one costs 15 seconds. Choosing, turning and naming cost nothing.', options: {fontSize: 14}}], {x: 7.37, y: 5.4, w: 5.2, h: 1.3, color: C.text1, valign: 'middle', objectName: 'Price'});
+s.addNotes('The order matters. The notebook settles the third stone, Sol’s sweep then settles the fourth, and the fourth stone settles the scanner. A reversed scanner would move both of Sol’s marks to the other end together, so the sweep holds whether or not Sol’s scanner was at fault. If the crew argues about whom to trust, ask what a reversed scanner cannot spoil. The walls, the notebook, and two marks caught in one sweep. If it submits one guess after another, ask what each part rests on. The machine keeps every choice, and it charges nothing for an empty part or for the same account sent again.');
+
+// 15b2. Room III: the proof
+s = content('Running the mission', 'Room III: the scans shine on the stones');
+const pr = shot(s, 'proof.jpg', 0.6, 1.4, 12.1, 3.75, {alt: 'The three figures throw their marks onto the two plaster copies, and Mira’s mark has crossed to the far end of the fourth stone'});
+[
+  ['When it all fits', 'The marks turn to gold and the machine accepts all four parts. Mira’s mark has crossed to the eye at the far end.'],
+  ['When it does not', 'The marks go out. The machine says that the account does not fit all of the evidence, and that the crew should look again at what stays the same when a scan is reversed.'],
+  ['The near miss', 'Copy C as found, copy D turned over and Arun’s scanner fit all three scans. That is the truth in a mirror, and only the notebook rules it out.']
+].forEach(([l, b], i) => note(s, l, b, {x: 0.6 + i * 4.1, y: 5.35, w: 3.9, h: 1.5}));
+s.addNotes('This takes six seconds and plays after every submission, right or wrong. The clock is charged only when the marks have gone out, so it never gives the answer away. The mark of the scanner the crew accuses crosses to the other end, because a reversed scanner puts it there. If a crew insists that all three scans fit, agree, and ask what else in the hall it has not used yet. When the account is right the screen says that all three told the truth, and that even so no scan was enough to trust by itself. That is the first half of the lesson. The second half comes with the samples.');
 
 // 15c. Room III: what the machine needs
 s = content('Running the mission', 'Room III: how much certainty can they afford?');
-const dl = shot(s, 'dial.jpg', 0.6, 1.45, 7.2, 5.0, {alt: 'Grover’s machine in the inspector after two tests, with 40 qubits, 800,000 turns and 8 samples, and 8:00 on the clock'});
+const dl = shot(s, 'dial.jpg', 0.6, 1.45, 7.2, 5.0, {alt: 'Grover’s machine in the inspector after two estimates, with 40 qubits, 800,000 turns and 8 samples, and 8:00 on the clock'});
 text(s, 'Hand over page 11 now. It holds the manual page and a table for what the crew tries.', {x: 0.6, y: dl.y + dl.h + 0.12, w: 7.2, h: 0.35, fontSize: 13, color: C.accent5, objectName: 'Machine caption'});
 [
   ['Register, 40 qubits', 'It starts at 5, and every qubit doubles the places. Below 40 the needle stays at rest and no run can be bought. Each qubit above 40 adds 15 seconds.'],
-  ['Turns, about 800,000', 'One test costs 30 seconds and shows how far its turns moved the needle. The rest is division, because the record stands upright at 90°.'],
+  ['Turns, about 800,000', 'One probability estimate costs a minute and shows how far its turns moved the needle. The rest is division, because the record stands upright at 90°.'],
   ['Samples, 4 or 8', 'Every sample sends the machine through all its turns again, and the crew pays for each one.'],
   ['What you never say', 'A qubit count, a number of turns or a number of samples. The chance of success stands on your desk’s State list and never on the crew’s screen.']
 ].forEach(([l, b], i) => note(s, l, b, {x: 8.15, y: [1.45, 2.85, 4.25, 5.4][i], w: 4.6, h: [1.35, 1.35, 1.1, 1.4][i]}));
-s.addNotes(`This is the decision the room is built around. A classical scan comes first. It costs 30 seconds, counts ${num(E.HALL)} records and says that reading them all would take 15 hours 16 minutes. The machine then starts at 5 qubits, 10,000 turns and 4 samples, and changing them is free. The best count is a quarter of pi times the square root of the number of records, ${num(best)} turns. At 820,000 turns, 41 qubits find the record ${Math.round(100 * E.chance(E.groverModel(Q, 41), 820000))}% of the time and 42 find it ${Math.round(100 * E.chance(E.groverModel(Q, 42), 820000))}%. Watching a test again is free.`);
+s.addNotes(`This is the decision the room is built around. A classical scan comes first. It costs 30 seconds, counts ${num(E.HALL)} records and says that reading them all would take 15 hours 16 minutes. The machine then starts at 5 qubits, 10,000 turns and 4 samples, and changing them is free. The best count is a quarter of pi times the square root of the number of records, ${num(best)} turns. At 820,000 turns, 41 qubits find the record ${Math.round(100 * E.chance(E.groverModel(Q, 41), 820000))}% of the time and 42 find it ${Math.round(100 * E.chance(E.groverModel(Q, 42), 820000))}%. An estimate costs one minute whatever the settings, which is more than a run with the right turns and four samples, and watching one again is free. The laboratory has a quantum estimator too, so call this one the probability estimator in full.`);
 
 // 15d. Room III: what a run costs
 s = content('Running the mission', 'Room III: what a run costs');
@@ -435,20 +446,35 @@ note(s, 'How the price is made', '30 seconds, plus 15 for each qubit above 40, p
 card(s, 8.4, 1.45, 4.35, 2.0, C.text2, 'Question card');
 text(s, [{text: 'Is the extra evidence worth 4:40?', options: {bold: true, fontSize: 17, color: C.background1, breakLine: true}}, {text: 'With 8:00 on the clock, 8 samples at 800,000 turns leave 6:50 and 64 leave 2:10. Somebody who can see the needle should say no to somebody who wants to be sure.', options: {fontSize: 14, color: C.accent6}}], {x: 8.65, y: 1.55, w: 3.9, h: 1.8, paraSpaceAfter: 4, valign: 'middle', objectName: 'Question'});
 const wo = shot(s, 'worth.jpg', 8.4, 3.7, 4.35, 1.95, {alt: 'The machine asks before a long run, with the price and the time that would be left'});
-text(s, 'The machine asks first when a test or a run takes two minutes, half of the time left, or the clock past zero.', {x: 8.4, y: wo.y + wo.h + 0.15, w: 4.35, h: 0.8, fontSize: 14, color: C.accent5, objectName: 'Ask caption'});
-s.addNotes('A careful crew pays 1:50 for this part, for the scan, one test and one run of 800,000 turns with four samples. Three tests and 64 samples bring it to 7:50. Do not settle the question for the crew. If someone reaches for a large number of samples, ask what the needle showed before you say a word about the time. The crew sees the needle and the price, and never the chance.');
+text(s, 'The machine asks first when an estimate or a run takes two minutes, half of the time left, or the clock past zero.', {x: 8.4, y: wo.y + wo.h + 0.15, w: 4.35, h: 0.8, fontSize: 14, color: C.accent5, objectName: 'Ask caption'});
+s.addNotes('A careful crew pays 2:20 for this part, for the scan, one estimate and one run of 800,000 turns with four samples. Three estimates and 64 samples bring it to 9:20. Do not settle the question for the crew. If someone reaches for a large number of samples, ask what the needle showed before you say a word about the time. The crew sees the needle and the price, and never the chance.');
 
 // 15e. Room III: the bars
 s = content('Running the mission', 'Room III: sixteen bars and two checks');
-const ba = shot(s, 'bars.jpg', 0.6, 1.45, 6.9, 4.4, {alt: 'Eight samples at 400,000 turns as sixteen bars, one for each aisle, with aisle 12 chosen and not yet checked'});
-text(s, 'Eight samples at 400,000 turns. The crew has chosen aisle 12 and not yet checked it.', {x: 0.6, y: ba.y + ba.h + 0.15, w: 6.9, h: 0.35, fontSize: 13, color: C.accent5, objectName: 'Bars caption'});
+const ba = shot(s, 'bars.jpg', 0.6, 1.45, 6.9, 4.5, {alt: 'Eight samples at 400,000 turns. Aisle 6 has the tallest bar, and the crew has looked behind aisle 12, where one shelf label stands twice'});
+text(s, 'Eight samples at 400,000 turns. Aisle 6 is the tallest bar. The crew has looked behind aisle 12.', {x: 0.6, y: ba.y + ba.h + 0.15, w: 6.9, h: 0.35, fontSize: 13, color: C.accent5, objectName: 'Bars caption'});
 card(s, 7.9, 1.45, 4.85, 0.75, C.text2, 'Aisle card');
 text(s, 'The record is in aisle 12', {x: 8.15, y: 1.45, w: 4.4, h: 0.75, fontSize: 18, bold: true, color: C.background1, valign: 'middle', objectName: 'Aisle'});
-note(s, 'Two checks for each run', 'They cost nothing. After two wrong aisles the samples are used up, and the machine has to run again at its full price.', {x: 7.9, y: 2.4, w: 4.85, h: 1.0});
-note(s, 'A tall bar can be luck', 'A bar counts visits to an aisle, not to one shelf. When the needle was far from upright, the tallest bar means very little.', {x: 7.9, y: 3.45, w: 4.85, h: 1.0});
-s.addTable([['Turns', 'Samples', 'Price', 'Found, simulated'].map(right), ...[[100000, 64, '38%'], [400000, 4, '79%'], [400000, 8, '96%'], [600000, 4, '99%'], [1600000, 4, '2%']].map(([k, n, v], i) => [num(k), String(n), span(E.runCost(40, k, n).total), v].map(x => cell(x, i, {align: 'right'})))], Object.assign({x: 7.9, y: 4.6, w: 4.85, colW: [1.25, 1.05, 0.95, 1.6], rowH: 0.33, objectName: 'Simulated results'}, TBL, {fontSize: 13}));
-text(s, 'A make-believe crew checked its two tallest bars, 20,000 times for each row. No real crew has played this version yet.', {x: 0.6, y: 6.42, w: 6.9, h: 0.55, fontSize: 13, color: C.accent5, objectName: 'Simulated note'});
-s.addNotes('The bars stand in the order of the aisles and are all drawn alike, so nothing on screen points at a winner. The crew chooses a bar and checks that aisle, and the terminal opens the shelf it saw most often there. A crew may leave the samples, change the settings and come back to them. A new run replaces them, and the machine asks before it does. At 400,000 turns, eight samples are worth their twelve extra seconds. Turning too far costs more and finds almost nothing.');
+note(s, 'An aisle is not a shelf', 'Choosing a bar is free and shows its shelf labels. Here aisle 6 is three different shelves, and aisle 12 is one shelf twice. That one is worth checking.', {x: 7.9, y: 2.35, w: 4.85, h: 1.25});
+note(s, 'Two checks for each run', 'A check opens the shelf that came up most often in the aisle. After two wrong ones the machine has to run again.', {x: 7.9, y: 3.65, w: 4.85, h: 1.0});
+s.addTable([['Turns', 'Samples', 'Price', 'Tallest bars', 'Labels first'].map(right), ...[[100000, 64, '38%', '68%'], [200000, 32, '84%', '95%'], [400000, 4, '79%', '79%'], [400000, 8, '96%', '96%'], [1600000, 4, '2%', '2%']].map(([k, n, a, b], i) => [num(k), String(n), span(E.runCost(40, k, n).total), a, b].map(x => cell(x, i, {align: 'right'})))], Object.assign({x: 7.9, y: 4.8, w: 4.85, colW: [1.05, 0.9, 0.75, 1.1, 1.05], rowH: 0.32, objectName: 'Simulated results'}, TBL, {fontSize: 13}));
+text(s, 'How often two checks find the record, simulated 20,000 times for each row. One make-believe crew checks its tallest bars, the other goes first where a label comes back.', {x: 0.6, y: 6.4, w: 6.9, h: 0.55, fontSize: 13, color: C.accent5, objectName: 'Simulated note'});
+s.addNotes('The bars stand in the order of the aisles and are all drawn alike, so nothing on screen points at a winner, and the screen never explains the labels. The only clue is a note somebody wrote on the manual page by hand. We returned to the same aisle three times yesterday. Three different shelves. Sol told me to write down the shelf numbers next time. Luck hardly ever names one shelf out of a trillion twice, so a label that comes back is strong evidence. The labels are new for every run. A crew may leave the samples, change the settings and come back to them. A new run replaces them, and the machine asks before it does. No real crew has played this version yet, so the figures say something about the model and nothing about people.');
+
+// 15e2. Room III: more samples
+s = content('Running the mission', 'Room III: is that enough evidence?');
+const mo = shot(s, 'more.jpg', 0.6, 1.45, 6.9, 4.5, {alt: 'Eight samples, four of them taken later. A bronze line on each bar marks its height after the first four, and aisle 12 has grown from one to three'});
+text(s, 'Four samples, then four more. The bronze lines show where the bars stood before.', {x: 0.6, y: mo.y + mo.h + 0.15, w: 6.9, h: 0.35, fontSize: 13, color: C.accent5, objectName: 'More caption'});
+note(s, 'Four more samples', 'Until the crew opens a shelf, it can add four samples to the run it has. It can do so again and again, up to 128. After the first check the offer is gone.', {x: 7.9, y: 1.4, w: 4.85, h: 1.25});
+note(s, 'What they cost', `10 seconds to start the machine again, and what four samples cost. That is ${E.moreCost(400000)} seconds at 400,000 turns and ${E.moreCost(800000)} at 800,000.`, {x: 7.9, y: 2.7, w: 4.85, h: 1.0});
+card(s, 7.9, 3.9, 4.85, 2.05, C.text2, 'Worth card');
+[['39%', 'with the four samples as they are'], ['89%', 'after four more']].forEach(([n, l], i) => {
+  text(s, n, {x: 8.15 + i * 2.3, y: 4.0, w: 2.1, h: 0.8, fontFace: SERIF, fontSize: 40, bold: true, color: C.accent2, valign: 'middle', objectName: `Worth ${i + 1}`});
+  text(s, l, {x: 8.15 + i * 2.3, y: 4.8, w: 2.05, h: 0.5, fontSize: 14, color: C.accent6, objectName: `Worth ${i + 1} label`});
+});
+text(s, 'The record found within two checks, simulated', {x: 8.15, y: 5.45, w: 4.4, h: 0.35, fontSize: 13, color: C.accent6, objectName: 'Worth note'});
+text(s, 'About 23 of 100 runs with 400,000 turns and four samples name four different aisles. Listen for somebody who says that this is no evidence yet.', {x: 7.9, y: 6.12, w: 4.85, h: 0.8, fontSize: 14, bold: true, color: C.accent1, objectName: 'Moment'});
+s.addNotes('This is the second half of the lesson. A few samples can look convincing and show very little. The old samples stay, the new ones pile up on them, and the crew sees its evidence grow. Eight samples bought at once are ten seconds cheaper than four and then four more, so it still pays to think before the first run. Near upright nobody needs this, because four samples agree. The figures come from 100,000 simulated runs on the game’s own engine, and the crew never sees them.');
 
 // 15f. Room III: the record
 s = content('Running the mission', 'Room III: the maker’s record');
@@ -484,9 +510,9 @@ s.addNotes('The crew builds its own alphabet from the record, laying each word u
 s = content('Running the mission', 'Time and penalties');
 s.addTable([[head('Action'), head('Mission time')], ...[
   ['A hint', '2 minutes'], ['An optimiser run', '5 seconds'], ['Wrong lamps, or a refused trial energy', '15 seconds each'], ['An estimator run', 'Free below 26 qubits, then it doubles'],
-  ['A scan of the archive', '30 seconds, once'], ['An entry opened in the roll', '5 seconds'], ['A wrong keeper’s seal', '10 seconds'], ['Comparing scans, turning copies', 'Free'], ['A new test on the simulator', '30 seconds'],
-  ['A run of Grover’s machine', `${span(E.runCost(40, 800000, 4).total)} for 800,000 turns and 4 samples`], ['Checking an aisle', 'Free, two for each run'], ['A wrong pull of the lever, or a wrong code', '15 seconds each']
-].map((r, i) => [cell(r[0], i), cell(r[1], i)])], Object.assign({x: 0.6, y: 1.45, w: 6.9, colW: [3.45, 3.45], rowH: 0.365, objectName: 'Costs'}, TBL, {fontSize: 13}));
+  ['A scan of the archive', '30 seconds, once'], ['An entry opened in the roll', '5 seconds'], ['A wrong keeper’s seal', '10 seconds'], ['A reconstruction turned down', 'The first is free, then 15 seconds each'], ['A new probability estimate', '1 minute'],
+  ['A run of Grover’s machine', `${span(E.runCost(40, 800000, 4).total)} for 800,000 turns and 4 samples`], ['Four more samples, before a check', `${span(E.moreCost(400000))} at 400,000 turns, ${span(E.moreCost(800000))} at 800,000`], ['Looking behind a bar, checking an aisle', 'Free, two checks for each run'], ['A wrong pull of the lever, or a wrong code', '15 seconds each']
+].map((r, i) => [cell(r[0], i), cell(r[1], i)])], Object.assign({x: 0.6, y: 1.45, w: 6.9, colW: [3.45, 3.45], rowH: 0.345, objectName: 'Costs'}, TBL, {fontSize: 13}));
 text(s, 'Every price stands on the screen before a run starts. Nothing is refused for lack of time. A run that would pass zero shows a red warning and asks first, and then the clock runs on as Overtime.', {x: 7.9, y: 1.4, w: 4.85, h: 1.3, fontSize: 14, color: C.text1, objectName: 'Past zero rule'});
 const pz = shot(s, 'confirm_past.jpg', 7.9, 2.55, 4.85, 2.15, {alt: 'The question before a run that would pass zero, headed Past the landing window'});
 const ro = shot(s, 'report_over.jpg', 7.9, pz.y + pz.h + 0.22, 4.85, 0.9, {alt: 'The final report of a crew that ran past zero, with the run that caused it'});
@@ -504,7 +530,7 @@ shot(s, 'hint_warning.jpg', 0.6, 1.45, 6.0, 4.6, {alt: 'A hint window with one h
   ['Where do we stand?', 'After the third hint the button changes its name. Each press then reports how far the crew has come within the step, for the same two minutes.']
 ].forEach(([l, b], i) => note(s, l, b, {x: 6.95, y: 1.45 + i * 1.2, w: 5.8, h: 1.12}));
 text(s, 'The inspector’s State list shows the crew’s step and its first wrong entry at any moment.', {x: 0.6, y: 6.45, w: 12.1, h: 0.4, fontSize: 15, bold: true, color: C.accent1, objectName: 'Desk note'});
-s.addNotes('The step comes from what the crew has filled in, accepted, filed or opened, so it never reveals whether an entry is right. A hint first checks every entry in the order of play. In the laboratory these are the surveys, the lamps, the trial energies, the certificates and the dials. In the hall they are the two wall words, a letter crossed out of the keeper’s square by mistake, and his seal. In the last shift they are the pair of scans, the two copies, the scanner, and the turns of a run that found nothing. At the door they are the four lintel signs. The first wrong one gets a red warning and a clue, and the hint ends there. At Grover’s machine a hint calls the turns too few or too many only after a run that was paid for and lost, so nobody can buy the answer with hints.');
+s.addNotes('The step comes from what the crew has filled in, accepted, filed or opened, so it never reveals whether an entry is right. A hint first checks every entry in the order of play. In the laboratory these are the surveys, the lamps, the trial energies, the certificates and the dials. In the hall they are the two wall words, a letter crossed out of the keeper’s square by mistake, and his seal. In the last shift they are the four parts of the last reconstruction the machine turned down, and the turns of a run that found nothing. The screen never says which part was wrong, so there a hint is worth its two minutes. At the door they are the four lintel signs. The first wrong one gets a red warning and a clue, and the hint ends there. At Grover’s machine a hint calls the turns too few or too many only after a run that was paid for and lost, so nobody can buy the answer with hints.');
 
 // 19. The hints, step by step
 const hints = (title, rows, notes) => {
@@ -526,20 +552,20 @@ hints('Hints in the laboratory and the hall', [
 hints('Hints in the last shift and at the door', [
   ['The three recordings', 'Nobody lied, so find two marks that clash', 'Four witnesses in the film Rashomon', 'The stone first, then the edge'],
   ['The two plaster copies', 'Three things that a mirror cannot fool', 'Leonardo’s mirror writing', 'Notebook for copy C, Sol for copy D'],
-  ['The reversed scanner', 'Only one mark fits the stone now', 'Billy the Kid’s photograph', 'Read the sign at the left end of copy D'],
+  ['The reversed scanner', 'Settle the stones first, then the scanner', 'Billy the Kid’s photograph', 'Read the sign at the left end of copy D'],
   ['The size of the archive', 'Only a scan can say how large it is', 'Callimachus’s library at Alexandria', 'Run the classical scan'],
   ['The register', 'A rule on the page, two numbers on screen', 'Rice on the chessboard', 'Keep doubling, and not one too far'],
-  ['How far to turn', 'One test shows the angle, paper is free', 'Eratosthenes and the well at Syene', 'How often it goes into a quarter circle'],
+  ['How far to turn', 'One estimate shows the angle, paper is free', 'Eratosthenes and the well at Syene', 'How often it goes into a quarter circle'],
   ['How many samples', 'One name proves nothing, and each costs', 'The Trial of the Pyx', 'Better turns beat extra samples'],
-  ['Reading the samples', 'One tall aisle, or sixteen much alike?', 'John Snow’s map of Soho', 'The tallest first, then the turns'],
+  ['Reading the samples', 'One tall aisle, or sixteen much alike?', 'Petersen and the fish he had marked', 'What is each bar made of?'],
   ['The lintel', 'The record is a key to the rubbings', 'Champollion and the Rosetta stone', 'Four signs, one rubbing still reversed'],
   ['The word above the door', 'It is a very old word', 'What a mother in Sparta said', 'The letters of an old telephone']
-], 'Eight of the nineteen steps are in the last shift. At Grover’s machine the report under Where do we stand? reads back the last test, or sets the tallest bar beside the next one and asks whether luck alone could have piled them up like that. No report gives a letter, a seal or an aisle, and none says whether a setting is good enough.');
+], 'Eight of the nineteen steps are in the last shift. At Grover’s machine the report under Where do we stand? reads back the last estimate, or sets the tallest bar beside the next one and says whether any shelf label has come up twice. No report gives a letter, a seal, a label or an aisle, and none says whether a setting is good enough.');
 
 // 20. Where teams get stuck
 const stuck = (title, rows, notes) => {
   s = content('Running the mission', title);
-  s.addTable([[head('Where'), head('What you see'), head('Ask, without telling')], ...rows.map((r, i) => r.map((v, j) => cell(v, i, {bold: j === 0})))], Object.assign({x: 0.6, y: 1.4, w: 12.1, colW: [2.0, 4.0, 6.1], rowH: 0.42, objectName: 'Sticking points'}, TBL, {fontSize: 13}));
+  s.addTable([[head('Where'), head('What you see'), head('Ask, without telling')], ...rows.map((r, i) => r.map((v, j) => cell(v, i, {bold: j === 0})))], Object.assign({x: 0.6, y: 1.4, w: 12.1, colW: [2.0, 4.0, 6.1], rowH: 0.38, objectName: 'Sticking points'}, TBL, {fontSize: 13}));
   s.addNotes(notes);
 };
 stuck('Stuck in the laboratory or the hall', [
@@ -558,12 +584,14 @@ stuck('Stuck in the laboratory or the hall', [
 stuck('Stuck in the last shift or at the door', [
   ['Copies', 'Nobody knows why the copies matter', 'What must the machine be told, and which two of the four can you read for certain?'],
   ['Recordings', 'An argument about whom to believe', 'Which two marks could not both be true of the same stone?'],
-  ['Stones', 'Copies turned at random', 'What does the notebook say about how the third word ends?'],
-  ['Stones', 'Copy D turned over as well', 'Could one sweep still catch both of Sol’s marks at one end?'],
+  ['Reconstruction', 'One guess submitted after another', 'What does each of the four parts rest on? Which are you least sure of?'],
+  ['Reconstruction', 'All three scans fit, and it still says no', 'They do fit. What else in this hall have you not used yet?'],
+  ['Reconstruction', 'Copy D turned over as well', 'Could one sweep still catch both of Sol’s marks at one end?'],
   ['Machine', 'The needle does not move', 'Which of the two numbers under the register is larger?'],
-  ['Machine', 'One test after another', 'How far did the first test move it, and where should it stand?'],
+  ['Machine', 'One estimate after another', 'How far did the first estimate move it, and where should it stand?'],
   ['Machine', 'Many samples, just to be safe', 'What did the needle show? What would the extra time buy you at the door?'],
-  ['Bars', 'The bars are all much alike', 'Would you bet on any of them? What would make one stand out?'],
+  ['Bars', 'The tallest bar checked at once', 'What is that bar made of?'],
+  ['Bars', 'The bars are all much alike', 'Would you bet on any of them? What else could you buy with a few seconds?'],
   ['Bars', 'Two wrong aisles', 'Would you buy the same run again, or change something first?'],
   ['Door', 'Torch given rho (Ρ), lintel dark', 'Did you read every copy the same way round?'],
   ['Keypad', 'Lintel lit, the word not yet read', 'What have you called things in this alphabet so far?']
@@ -596,7 +624,7 @@ s = content('After the mission', 'Debrief in five questions');
   ['Why did the estimator need the optimiser’s average first?', 'Phase estimation needs a start state close to the one you want, and a classical method supplies it.'],
   ['When two honest scans disagreed, what settled it?', 'Evidence the fault could not spoil. The walls, the notebook, and two marks caught in one sweep.'],
   ['Why did ten looks find the keeper, when no scan could find the record?', 'The roll is in order, so each look halves what is left. The archive has no order.'],
-  ['What told you how many samples were enough?', 'The needle. Near upright a handful agree. Far from it even many scatter, and every one costs time.']
+  ['When did you know enough to open a shelf?', 'Near upright a handful must agree. Further off, the same shelf had to come back.']
 ].forEach(([q, a], i) => {
   const x = 0.6 + (i % 3) * 4.1, y = 1.45 + Math.floor(i / 3) * 2.72, w = 3.9, h = 2.55;
   card(s, x, y, w, h, C.background2, `Question ${i + 1}`);
@@ -605,8 +633,8 @@ s = content('After the mission', 'Debrief in five questions');
   text(s, [{text: 'Listen for: ', options: {bold: true, color: C.accent1}}, {text: a, options: {color: C.accent5}}], {x: x + 0.25, y: y + 1.42, w: w - 0.45, h: 1.05, fontSize: 14, objectName: `Question ${i + 1} answer`});
 });
 card(s, 8.8, 4.17, 3.9, 2.55, C.text2, 'How to run it');
-text(s, [{text: 'Before you start', options: {bold: true, fontSize: 16, color: C.background1, breakLine: true}}, {text: 'Ask the questions before the crew reads the cards on the last screen. Let the people who found each answer speak first.', options: {fontSize: 14, color: C.accent6}}], {x: 9.05, y: 4.42, w: 3.45, h: 2.1, paraSpaceAfter: 6, objectName: 'How to run it text'});
-s.addNotes('The last screen carries three short cards that back these questions up, on the decimals, the search, and why we build quantum computers at all. The third question reaches beyond the game. A careful reader looks for evidence that a fault cannot touch before choosing whom to believe. The fifth is about spending. A crew that could read the needle knew when more samples would buy it nothing.');
+text(s, [{text: 'Before you start', options: {bold: true, fontSize: 16, color: C.background1, breakLine: true}}, {text: 'Ask these before the crew reads the cards on the last screen. End with the question behind the last shift. How much evidence is enough to trust a conclusion?', options: {fontSize: 14, color: C.accent6}}], {x: 9.05, y: 4.42, w: 3.45, h: 2.1, paraSpaceAfter: 6, objectName: 'How to run it text'});
+s.addNotes('The last screen carries three short cards that back these questions up, on the decimals, the search, and why we build quantum computers at all. The third question reaches beyond the game. A careful reader looks for evidence that a fault cannot touch before choosing whom to believe. The fifth is about spending. A crew that could read the needle knew when more samples would buy it nothing. The crew has met the last question twice, with three scans that seemed to contradict each other and with a handful of samples that seemed to agree. Let the people who found each answer speak first.');
 
 // 25. Honest physics
 s = content('After the mission', 'Keep the physics honest');
@@ -629,7 +657,7 @@ s = content('After the mission', 'Answer card');
 [
   ['Laboratory', [...MOL.map(f => `${f.id} ${f.name}, ${f.mask.map(v => (v ? 'W' : 'I')).join(' ')}`), 'Lamps 001001', `Averages ${avgs.map(neg).join(', ')}`, 'Qubits from 25, 29, 26, 28', 'Dials 3725']],
   ['Hall of signs', ['Wall A: ΗΛΙΟΣ (sun)', 'Wall B: ΥΔΩΡ (water)', `Square leaves ${SEAL.keeper}`, `Roll entry ${SEAL.place}`, `Seal ${SEAL.seal}`]],
-  ['The last shift', ['Clash: Arun and Mira', 'Turn copy C over', 'Leave copy D', 'Reversed scanner: Mira’s', '40 register qubits', '800,000 to 820,000 turns', '4 or 8 samples, for 0:50 or 1:10', 'Record in aisle 12', 'ΗΛΙΟΣ, ΥΔΩΡ, ΠΥΡ, ΓΑΙΑ']],
+  ['The last shift', ['Clash: Arun and Mira', 'Turn copy C over', 'Leave copy D', 'Reversed scanner: Mira’s', '40 register qubits', '800,000 to 820,000 turns', '4 or 8 samples, for 0:50 or 1:10', 'Record in aisle 12, the label that repeats', 'ΗΛΙΟΣ, ΥΔΩΡ, ΠΥΡ, ΓΑΙΑ']],
   ['Inner door', ['Eye Α', 'Lyre Σ', 'Torch Π', 'Spindle Ι', 'Lintel ΑΣΠΙΣ, meaning SHIELD', 'Keypad 744353']]
 ].forEach(([t, rows], i) => {
   const x = 0.6 + i * 3.07, y = 1.45, w = 2.89, h = 5.3;
@@ -641,9 +669,9 @@ s.addNotes('Print this slide and keep it face down beside you during the session
 
 // 27. Record
 s = content('After the mission', 'Record each session');
-const cols = ['Date and device', 'Team size', 'Estimator opened', 'Doorway opened', 'Seal broken, looks', 'Stones settled, tries', 'Record found, runs', 'Door opened, overtime', 'Hints', 'Wrong lamps or energies', 'First unclear moment'];
-s.addTable([cols.map(c => ({text: c, options: {bold: true, fontSize: 11, color: C.background1, fill: {color: C.accent1}}})), ...[0, 1, 2, 3].map(i => cols.map(() => cell('', i)))], Object.assign({x: 0.6, y: 1.5, w: 12.1, colW: [1.35, 0.7, 1.05, 1.0, 1.05, 1.1, 1.15, 1.1, 0.65, 1.2, 1.75], rowH: [0.8, 0.75, 0.75, 0.75, 0.75], objectName: 'Session record'}, TBL));
-text(s, 'The coordinator manual ends with this sheet to print, and a second one for the last shift. The first unclear moment matters most, with the looks in the roll, the tries at the two stones, and the tests and runs at Grover’s machine.', {x: 0.6, y: 5.55, w: 12.1, h: 0.8, fontSize: 15, color: C.accent5, objectName: 'Record note'});
+const cols = ['Date and device', 'Team size', 'Estimator opened', 'Doorway opened', 'Seal broken, looks', 'Reconstruction accepted, refusals', 'Record found, runs', 'Door opened, overtime', 'Hints', 'Wrong lamps or energies', 'First unclear moment'];
+s.addTable([cols.map(c => ({text: c, options: {bold: true, fontSize: 11, color: C.background1, fill: {color: C.accent1}}})), ...[0, 1, 2, 3].map(i => cols.map(() => cell('', i)))], Object.assign({x: 0.6, y: 1.5, w: 12.1, colW: [1.3, 0.7, 1.0, 1.0, 1.0, 1.35, 1.1, 1.1, 0.65, 1.15, 1.75], rowH: [0.8, 0.75, 0.75, 0.75, 0.75], objectName: 'Session record'}, TBL));
+text(s, 'The coordinator manual ends with this sheet to print, and a second one for the last shift. The first unclear moment matters most, with the looks in the roll, the reconstructions turned down, and the estimates and runs at Grover’s machine.', {x: 0.6, y: 5.55, w: 12.1, h: 0.8, fontSize: 15, color: C.accent5, objectName: 'Record note'});
 s.addNotes('Fill one row per team. Note any moment where the crew asked you what to do. That is where a clue is too weak or too strong.');
 
 (async () => {

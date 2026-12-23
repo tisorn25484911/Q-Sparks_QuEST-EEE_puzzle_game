@@ -10,9 +10,9 @@ const tier = (t, id) => (Array.isArray(t) ? t.join(' / ') : typeof t === 'functi
 const when = {
   scan: 'A framework or coupling on the tray unset', gate: 'Surveys read, estimator locked', prep: 'Estimator open, the sample not prepared',
   cert: 'Sample prepared, no certificate filed', dials: 'Four certificates filed, doorway shut', walls: 'Terminal asleep',
-  lock: 'Terminal awake, lock box shut', tiles: 'Lock box open, no entry opened', roll: 'An entry opened, seal whole', compare: 'Seal broken, the clash not found',
-  restore: 'Clash found, the four rows not accepted', fault: 'Rows accepted, the scanner not named', pass: 'Scanner named, archive not counted', register: 'Archive counted, too few qubits set',
-  turns: 'Enough qubits, no test of these turns, or a test that ran past upright', samples: 'Turns set away from the start, no run waiting', bars: 'A run waits to be read', alphabet: 'Record found, lintel dark', keypad: 'Lintel lit'
+  lock: 'Terminal awake, lock box shut', tiles: 'Lock box open, no entry opened', roll: 'An entry opened, seal whole', compare: 'Seal broken, fewer than two scans chosen',
+  restore: 'Two scans chosen, no scanner named', fault: 'All four parts filled in, not accepted yet', pass: 'Reconstruction accepted, archive not counted', register: 'Archive counted, too few qubits set',
+  turns: 'Enough qubits, no estimate for these turns, or one that ran past upright', samples: 'Turns set away from the start, no run waiting', bars: 'A run waits to be read', alphabet: 'Record found, lintel dark', keypad: 'Lintel lit'
 };
 const rows = [];
 for (const [k, d] of Object.entries(S)) {
@@ -42,10 +42,10 @@ const warn = [
   ['Wrong Greek word, wall B', W.wallWord('B'), W.wallWordClue.b],
   ['A letter crossed out that belongs to no word', W.stray(1, 6), W.strayClue],
   ['A wrong seal', W.seal, W.sealClue],
-  ['Two scans compared that do not clash', W.pair, W.pairClue],
-  ['Rows refused, copy C still as found', W.ending, W.endingClue],
-  ['Rows refused, copy D turned over', W.sweep, W.sweepClue],
-  ['The wrong scanner chosen', W.scanner, W.scannerClue],
+  ['A refused reconstruction, two scans that do not clash', W.pair, W.pairClue],
+  ['Refused, copy C still as found', W.ending, W.endingClue],
+  ['Refused, copy D turned over', W.sweep, W.sweepClue],
+  ['Refused, the wrong scanner named', W.scanner, W.scannerClue],
   ['A run lost with too few turns', W.few(400000), W.fewClue],
   ['A run lost with too many turns', W.many(1600000), W.manyClue],
   ['A lintel sign', W.sign('eye'), W.signClue('eye', 'rubbing D', false)],

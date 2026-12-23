@@ -18,13 +18,13 @@ const GAME = (() => {
       svc: ['', '', '', ''], qubits: [8, 8, 8, 8], runs: [0, 0, 0, 0], optLog: [[], [], [], []], certs: {}, dials: ['', '', '', ''], pulls: 0, gate: false,
       qpe: false, lamps: [0, 0, 0, 0, 0, 0], gateTries: 0, prep: [null, null, null, null], trial: ['', '', '', ''], prepTries: 0,
       arch: {in: {a: '', b: '', c: ['', '', ''], d: ['', '', '', '']}, woke: false, sized: false, reg: E.ARC.register.min, turns: E.ARC.turns.min, samples: E.ARC.samples.min}, searches: 0, slip: null,
-      shift: {seen: false, view: '', pick: [], tried: '', fits: [], pairs: 0, conflict: false, flip: {c: false, d: false}, tries: 0, rows: false, fault: '', restored: false, trials: [], run: null, farewell: false, time: 0},
+      shift: {seen: false, view: '', pick: [], flip: {c: false, d: false}, fault: '', refused: [], owed: 0, restored: false, trials: [], run: null, farewell: false, time: 0},
       notebook: {}, lit: false, pin: '', presses: 0, finished: null, hall: {seen: false, focus: null, survey: false},
       seal: {looks: [], tried: '', broken: false, strike: [], box: false},
       assist: params.has('assist'), answers: false, frozen: false};
   }
   // A mission saved by an earlier build opens in this one. Fields it did not have take their starting values, and the clock
-  // gains, once, the minutes the mission has gained. At Grover's machine a crew keeps what it had set and the tests it had paid
+  // gains, once, the minutes the mission has gained. At Grover's machine a crew keeps what it had set and the estimates it had paid
   // for; settings nobody had touched start where they start now. A run that was paid for keeps its samples, however many.
   function revive(v) {
     const n = fresh(), was = v.arch || {};
@@ -37,6 +37,10 @@ const GAME = (() => {
     was.samples = Math.min(was.samples || n.arch.samples, E.ARC.samples.max); delete was.edit;
     if (v.clock !== SHIFT) { if (!v.done) v.remaining += SHIFT - (v.clock || 2700); v.clock = SHIFT; }
     for (const k of ['arch', 'shift', 'hall', 'seal']) v[k] = Object.assign(n[k], v[k]);
+    // The parts of the reconstruction used to be judged one by one. What the crew had chosen stays, and its next mistake is its first.
+    // A run that waits to be read gets its shelf labels, which used to be nobody's business but the machine's.
+    for (const k of ['tried', 'fits', 'pairs', 'conflict', 'tries', 'rows']) delete v.shift[k];
+    if (v.shift.run && !v.shift.run.seen) { Object.assign(v.shift.run, E.labelled(v.shift.run, rand)); delete v.shift.run.u; }
     if (v.slip && !v.slip.ok) v.slip = null;
     if (v.seal.box || v.seal.broken) v.hall.survey = true;
     if (v.hall.focus && !(v.hall.focus in C.chamber.scan.pieces)) v.hall.focus = null;
@@ -103,7 +107,7 @@ const GAME = (() => {
     const l = onClock(), after = l - sec, share = l > 0 ? sec / l : 1;
     return {left: l, after, share: Math.min(1, share), key: l <= 0 || after < 0 ? 'over' : !after ? 'all' : share >= 0.5 ? 'half' : share >= 0.25 ? 'quarter' : share >= 0.1 ? 'part' : 'low'};
   }
-  // Grover's machine and its simulator also ask before a crew spends half of what it has left. also is a second thing the
+  // Grover's machine and the probability estimator also ask before a crew spends half of what it has left. also is a second thing the
   // crew should know before it goes ahead; it stands in the same window.
   function confirmStake(what, sec, go, also) { if (also || sec >= CONFIRM_AT || ['half', 'all', 'over'].includes(stake(sec).key)) CONFIRM.ask(what, sec, go, {live: true, also}); else go(); }
   // The door opens only once the archive has returned the maker's record.
@@ -210,7 +214,7 @@ const GAME = (() => {
       screen: {title: A.title, prompt: A.prompt, walls: [A.walls.a, A.walls.b], pass: A.pass.name, grover: A.grover.name, ...A.screen, rows: C.shift.restore.names, signs: E.rowsFor(E.ARC.conditions.mirror).map(r => [...r].join(''))}, mirror: E.ARC.conditions.mirror};
     // the 3D screen follows the story: asleep until the walls' words wake it, then Grover's machine locked, then open with
     // two of its four inscriptions missing, then with all four in place
-    const screenMode = () => (!S.arch.woke ? 'asleep' : !S.seal.broken ? 'awake' : S.shift.rows || (S.slip && S.slip.ok) ? 'full' : 'needs');
+    const screenMode = () => (!S.arch.woke ? 'asleep' : !S.seal.broken ? 'awake' : S.shift.restored || (S.slip && S.slip.ok) ? 'full' : 'needs');
     let vid = null, still = null, host = null;
     const frameSize = () => M0.hallFrame || [1280, 600];
     function repin() {
@@ -994,7 +998,7 @@ const GAME = (() => {
     run: null,
     shell(title, sub, split) {
       const dlg = $('#job');
-      dlg.innerHTML = `<div class="job enamel"><header class="job-head"><h2>${title}</h2><p class="job-sub">${sub}</p></header>
+      dlg.innerHTML = `<div class="job enamel"><header class="job-head"><h2>${title}</h2><p class="job-sub" id="job-sub">${sub}</p></header>
         <div class="readout paper${split ? ' split' : ''}" id="job-plot"></div><p class="job-caption" id="job-cap" aria-live="polite"></p>
         <div class="transport" id="job-transport"><button class="btn small" data-j="hold">Pause</button><input type="range" min="0" max="1000" value="0" id="job-scrub" aria-label="Playback position"><div class="speeds" role="group" aria-label="Playback speed">${[0.25, 0.5, 1].map(v => `<button data-j="speed" data-v="${v}" class="${v === 1 ? 'on' : ''}">${v}×</button>`).join('')}</div><button class="btn small" data-j="cancel">Cancel</button></div>
         <div class="job-actions" id="job-actions"></div></div>`;
@@ -1109,62 +1113,86 @@ const GAME = (() => {
     },
     // One run of Grover's machine. The samples were drawn and paid for before this window opened (shift.js), and they wait in
     // S.shift.run until the crew has found the record or used its checks, so closing the window or reloading the page loses
-    // nothing. The circuit turns, the samples pile up by aisle, and then the crew chooses which aisle to check. All bars look
-    // alike until one is chosen, and the window never says which. seen: the samples have been watched already, so the bars
-    // stand at once. The settings in its heading are those of the run, whatever the page behind it shows by now.
+    // nothing. The circuit turns, the samples pile up by aisle, and then the crew chooses a bar. That costs nothing and shows the
+    // labels of the shelves behind it, one for each sample. Opening a shelf uses a check. Until the first one is opened the crew
+    // may buy four more samples, which pile up on the ones it has. All bars look alike until one is chosen, and neither the
+    // window nor a label says which aisle is right. seen: the samples have been watched already, so the bars stand at once. The
+    // settings in the heading are those of the run, whatever the page behind it shows by now.
     grover(seen) {
       const T = C.shift.tune, L = T.job, run = S.shift.run, row = S.shift.trials.find(t => t.id === run.id), titles = C.chamber.archive.record.titles;
       // what stands on a wrong shelf: always the same page for one aisle of one run, and never the same page twice in a run
       const titleOf = a => { const at = x => (x * 7 + run.id * 3) % titles.length, was = run.wrong[0]; return titles[was && was !== a && at(was) === at(a) ? (at(a) + 1) % titles.length : at(a)]; };
       const text = {alt: L.alt, axis: L.axis, count: L.count, nowhere: n => L.nowhere(n, run.n), bar: L.bar}, CP = 0.5, empty = run.counts.every(k => !k);
-      // the order in which the samples came in, for the piling up: the counts are fixed, only their order is drawn here
-      const seq = []; run.counts.forEach((n, i) => { for (let k = 0; k < n; k++) seq.push(i); }); for (let k = 0; k < run.none; k++) seq.push(-1);
-      for (let k = seq.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [seq[k], seq[j]] = [seq[j], seq[k]]; }
       let sel = 0, crossed = run.wrong.slice();
       const left = () => E.ARC.checks - run.wrong.length;
-      const plot = (shown, found) => { $('#job-plot').innerHTML = D.aisles(run, {shown, sel, wrong: crossed, text, found}); };
+      // the first m samples counted, in the order in which they came in
+      const upTo = m => { const c = Array(run.counts.length).fill(0); let none = 0; for (const [a] of run.seen.slice(0, m)) if (a) c[a - 1]++; else none++; return {counts: c, none}; };
+      const plot = (opts = {}) => { $('#job-plot').innerHTML = D.aisles(run, {sel, wrong: crossed, text, ...opts}); };
       const cap = (t, good) => { const c = $('#job-cap'); c.innerHTML = t; c.classList.toggle('good', !!good); };
-      const acts = list => { $('#job-actions').innerHTML = list.map(([kind, label, main]) => `<button class="btn${main ? ' primary' : ''}" data-j="${kind}">${label}</button>`).join(''); };
-      const bars = off => {
-        const old = $('#job-list'); if (old) old.remove();
-        $('#job-plot').insertAdjacentHTML('afterend', `<div class="reading-list" id="job-list" role="group" aria-label="${L.list}">${run.counts.map((n, i) => { const out = crossed.includes(i + 1); return n ? `<button data-bin="${i + 1}" class="${sel === i + 1 ? 'on' : ''}${out ? ' out' : ''}" ${out || off ? 'disabled' : ''}>${out ? icon.cross : ''}${L.bar(i + 1, n)}</button>` : ''; }).join('')}</div>`);
+      const button = ([kind, label, main, extra]) => `<button class="btn${main ? ' primary' : ''}" data-j="${kind}">${label}${extra || ''}</button>`;
+      const acts = list => { $('#job-actions').innerHTML = list.map(button).join(''); };
+      // when the button that was pressed has gone, the keyboard goes on from the next thing to press
+      const hand = to => { const a = document.activeElement, b = $(to); if (b && (!a || a === document.body || a === $('#job'))) b.focus({preventScroll: true}); };
+      // what the crew can do while the samples are open: check the aisle it chose, add to the samples, or go back to the settings
+      const offer = () => {
+        const add = E.canAdd(run) && S.shift.run === run;
+        acts([...(sel ? [['do', L.check(sel), true]] : []), ...(add ? [['more', L.more, false, `<span class="cost">+${mmss(E.moreCost(run.turns))}</span>`]] : []), ['cancel', L.later]]);
+        if (add) $('#job-actions [data-j="more"]').insertAdjacentHTML('afterend', `<span class="fine job-until">${L.until}</span>`);
       };
-      const choose = () => {
-        JOB.pick = a => {
-          if (!run.counts[a - 1] || run.wrong.includes(a)) return;
-          sel = a; plot(); $$('#job-list button').forEach(b => b.classList.toggle('on', +b.dataset.bin === a));
-          cap(L.chosen(a, run.counts[a - 1], run.n)); acts([['do', L.check(a), true], ['cancel', L.later]]); JOB.onDo = () => check(a);
-        };
+      const bars = (off, counts = run.counts) => {
+        const old = $('#job-list'), html = counts.map((n, i) => { const out = crossed.includes(i + 1); return n ? `<button data-bin="${i + 1}" class="${sel === i + 1 ? 'on' : ''}${out ? ' out' : ''}" ${out || off ? 'disabled' : ''}>${out ? icon.cross : ''}${L.bar(i + 1, n)}</button>` : ''; }).join('');
+        if (old) old.innerHTML = html; else $('#job-shelves').insertAdjacentHTML('beforebegin', `<div class="reading-list grow" id="job-list" role="group" aria-label="${L.list}">${html}</div>`);
       };
+      // the labels behind the chosen bar, on the plates that hang in the aisle: open is the shelf the terminal is opening
+      const shelves = open => {
+        const box = $('#job-shelves'), names = sel ? E.labelsIn(run, sel) : [];
+        box.hidden = false; box.dataset.many = names.length > 24 ? 'yes' : '';
+        box.innerHTML = sel ? `<header><h3>${L.shelf(sel)}</h3><p class="fine">${L.fresh}</p></header><ol class="plates${open ? ' still' : ''}">${names.map((x, i) => `<li class="plate-tag${x === open ? ' open' : ''}" style="--i:${Math.min(i, 24)}">${x}</li>`).join('')}</ol>` : `<p>${L.shelves}</p>`;
+      };
+      const pick = a => {
+        if (!run.counts[a - 1] || run.wrong.includes(a) || S.shift.run !== run) return;
+        sel = a; plot(run.before ? {before: run.before} : {}); $$('#job-list button').forEach(b => b.classList.toggle('on', +b.dataset.bin === a));
+        shelves(); cap(L.chosen(a, run.counts[a - 1], run.n)); offer();
+      };
+      const choose = () => { JOB.pick = pick; JOB.onDo = () => { if (sel) check(sel); }; JOB.onMore = () => LS.addSamples(added); };
+      const idle = () => { JOB.pick = JOB.onDo = JOB.onMore = null; };
       // A check is settled and saved the moment it is made. The window takes a second to open the shelf and show what is there.
       const check = a => {
         if (S.shift.run !== run || !run.counts[a - 1] || run.wrong.includes(a)) return;
-        const right = E.aisleHolds(run, a, run.u), title = titleOf(a), me = JOB.run;
+        const right = E.aisleHolds(run, a), shelf = E.shelfIn(run, a), others = new Set(E.labelsIn(run, a)).size > 1, title = titleOf(a), me = JOB.run;
         if (right) {
           S.slip = {ok: true, kind: 'found', via: 'grover', address: E.ADDRESS, words: E.trueWords(), reg: run.reg, turns: run.turns, samples: run.n};
           S.shift.run = null; if (row) row.found = a; LS.found();
         } else { run.wrong.push(a); if (row) row.miss = run.wrong.slice(); if (!E.runOpen(run)) S.shift.run = null; }
         save(true); if (typeof DIRECTOR !== 'undefined') DIRECTOR.refresh();
-        JOB.pick = null; acts([]); bars(true); cap(L.checking(a)); $('#job-plot').classList.add('checking');
+        idle(); acts([]); bars(true); shelves(shelf); cap(L.checking(a, shelf)); $('#job-plot').classList.add('checking');
         setTimeout(() => {
           if (JOB.run !== me || !$('#job').open) return;   // the window was closed meanwhile, and the page behind it already knows
-          $('#job-plot').classList.remove('checking'); crossed = run.wrong.slice(); if (!right) sel = 0; plot(null, right); bars(right || !S.shift.run);
-          if (right) { cap(L.found(a), true); acts([['close', L.read, true]]); }
-          else if (S.shift.run) { cap(L.wrong(a, title)); acts([['cancel', L.later]]); choose(); }
-          else { cap(left() ? L.only(a, title) : L.spent(a, title)); acts([['close', L.rerun, true]]); }
+          $('#job-plot').classList.remove('checking'); crossed = run.wrong.slice(); if (!right) sel = 0; plot({found: right}); bars(right || !S.shift.run);
+          if (right) { cap(L.found(a, shelf), true); acts([['close', L.read, true]]); hand('#job-actions button'); return; }
+          if (S.shift.run) { shelves(); cap(L.wrong(a, title, shelf, others)); offer(); choose(); hand('#job-list button:not(:disabled)'); }
+          else { cap(left() ? L.only(a, title, shelf) : L.spent(a, title, shelf)); acts([['close', L.rerun, true]]); hand('#job-actions button'); }
         }, reduced() ? 0 : 1000);
       };
-      JOB.shell(T.machine.name, L.sub(run.reg, run.turns, run.n), false); JOB.pick = null; JOB.onDo = null;
+      // The new samples pile up on the old ones. The chart changes its scale first where it has to, and a fine bronze line stays
+      // at the height each bar had.
+      const added = () => {
+        const old = run.n - E.MORE, was = run.before; idle(); acts([]); sel = 0; bars(true, was); shelves(); $('#job-sub').textContent = L.sub(run.reg, run.turns, run.n);
+        JOB.animate(5.2, p => {
+          const u = Math.min(1, p / 0.22), m = Math.min(E.MORE, Math.floor(Math.max(0, p - 0.1) / 0.18));
+          plot({shown: upTo(old + m), before: was, k: u * u * (3 - 2 * u)}); cap(L.adding(m, E.MORE));
+        }, () => { plot({before: was}); bars(); shelves(); cap(`${L.added(run.n)} <strong>${L.ask}</strong>`); offer(); choose(); hand('#job-list button:not(:disabled)'); });
+      };
+      JOB.shell(T.machine.name, L.sub(run.reg, run.turns, run.n), false); idle(); $('#job .job').classList.add('run-window');
+      $('#job-plot').insertAdjacentHTML('afterend', '<section class="shelf-tags grow" id="job-shelves" aria-live="polite" hidden></section>');
       $('#job-transport [data-j="cancel"]').textContent = L.later;   // the samples are kept, so leaving cancels nothing
       const draw = p => {
         if (p < CP) { $('#job-plot').innerHTML = D.groverCircuit(run.reg, p / CP, run.turns); cap(''); return; }
-        const m = Math.round(run.n * Math.min(1, (p - CP) / 0.42)), shown = {counts: Array(run.counts.length).fill(0), none: 0};
-        for (let k = 0; k < m; k++) { const i = seq[k]; if (i < 0) shown.none++; else shown.counts[i]++; }
-        plot(shown); cap(L.sampling(m, run.n));
+        const m = Math.round(run.n * Math.min(1, (p - CP) / 0.42)); plot({shown: upTo(m)}); cap(L.sampling(m, run.n));
       };
       const ready = () => {
-        plot(); if (empty) { S.shift.run = null; save(true); cap(L.none); acts([['close', L.rerun, true]]); return; }
-        bars(); cap(`<strong>${L.ask}</strong> ${L.how(left())}`); acts([['cancel', L.later]]); choose();
+        plot(run.before ? {before: run.before} : {}); if (empty) { S.shift.run = null; save(true); cap(L.none); acts([['close', L.rerun, true]]); return; }
+        bars(); shelves(); cap(`<strong>${L.ask}</strong> ${L.how(left())}`); offer(); choose();
       };
       if (seen) { JOB.run = {done: true, draw}; $('#job-transport').hidden = true; ready(); } else JOB.animate(11, draw, ready);
     }
@@ -1180,6 +1208,7 @@ const GAME = (() => {
     else if (k === 'speed' && st) { st.speed = +b.dataset.v; $$('.speeds button').forEach(x => x.classList.toggle('on', x === b)); }
     else if (k === 'cancel') { JOB.pick = null; JOB.again = null; JOB.stop(); render(); }
     else if (k === 'do' && JOB.onDo) { const f = JOB.onDo; JOB.onDo = null; f(); }
+    else if (k === 'more' && JOB.onMore) JOB.onMore();
     else if (k === 'file' && JOB.onFile) { const f = JOB.onFile; JOB.onFile = null; JOB.pick = null; f(); }
     else if (k === 'close') { JOB.pick = null; JOB.close(); }
     else if (k === 'qubits' && JOB.again) { const i = JOB.again.i; S.qubits[i] = clampQ(S.qubits[i] + +b.dataset.step); const inp = b.parentNode.querySelector('.qcount'); if (inp) inp.value = S.qubits[i]; syncStepper(b.parentNode, S.qubits[i]); setCost($('#job-qcost'), E.qpeCost(S.qubits[i])); save(); }

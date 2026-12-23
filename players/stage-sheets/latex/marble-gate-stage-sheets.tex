@@ -207,8 +207,8 @@ Three figures stand up out of the light. One wears a hard hat, one a cap and hea
 
 They left you a few words each, and the marks they made on their scans. All three looked at the same two stones, so their scans ought to agree. They do not.
 
-\sheet{for the whole crew}{Restore the last two stones}
-\goal{Find the two scans that cannot both be true. Then set the two copies the right way round, and work out whose scanner was wrong.}
+\sheet{for the whole crew}{Put the whole story together}
+\goal{Find the one story that fits every piece of evidence. Which two scans cannot both be true, how did the last two stones run, and whose scanner was reversed? Then give the machine your whole account at once.}
 \head{Three recordings, 2097}
 \vspace{1mm}
 % \scan{name}{role}{marks}{words}: one worker in one row, with a clear gap between the name, the scan and the words.
@@ -223,18 +223,19 @@ They left you a few words each, and the marks they made on their scans. All thre
 \scan{Mira}{Conservator}{\strip{\sign{eye}}}{There are two eyes on the fourth stone. I tagged the one at the edge.}
 \scan{Sol}{Survey lead}{\pair{\sign{torch}}{\sign{fork}}}{Leave the stones, the roof is moving. I caught the torch and the fork in one sweep, both at the same end.}
 \vspace{2mm}
-\say{The two scans that cannot both be true\quad \blank{32mm}\quad and\quad \blank{32mm}}
-\head{The stones as they stood}
+\head{Your reconstruction}
+\say{Scans that disagree\quad \blank{36mm}\quad and\quad \blank{36mm}}
+\vspace{2mm}
 \say{Draw every sign in its place, facing the way it ran on the stone. The two copies, the notebook and wall B are on page \pageref{copies}.}
 \vspace{2mm}
 \newcommand{\cells}[1]{\tikz[baseline=6mm]\foreach \i in {1,...,#1} \draw[line width=0.7pt] (\i*14mm,0) rectangle ++(14mm,14mm);}
 {\sffamily\setlength{\parskip}{0pt}Copy C\hfill\cells{3}\hfill\hfill Copy D\hfill\cells{4}\par}
 \vspace{4mm}
-\say{The scanner that had left and right the wrong way round\quad \blank{44mm}}
+\say{Reversed scanner\quad \blank{36mm}}
 \head{Talk about it}
 \say{Can two people tell the truth about the same stone and still disagree?}
 \vfill
-\say{\textbf{Cost}\quad None. Nothing on this page takes mission time.}
+\say{\textbf{Cost}\quad The first mistake costs nothing. Every one after that costs 15 seconds.}
 
 \sheet{for the whole crew}{Find the maker's record}
 \goal{Learn the size of the archive. Then choose the register, the turns and the samples, and find the aisle that holds the maker's record.}
@@ -245,23 +246,23 @@ The register needs a place for every shelf. A shelf without a place can never an
 
 Each turn moves the needle through the same small angle. At a quarter of a circle the record stands upright. Turn further and it begins to lean away.
 
-When you stop, the machine names one shelf. That is one sample. Every sample repeats the turns. Take several and count, because the shelf you want comes up more often than chance allows.\end{tcolorbox}
-\vspace{1mm}
+When you stop, the machine names one shelf. That is one sample. Every sample repeats the turns. Take several and count, because the shelf you want comes up more often than chance allows.\par\vspace{-3.6mm}   % somebody wrote beside the last line, which is short
+\hfill\begin{minipage}{100mm}\RaggedRight\normalfont\hand\fontsize{12}{14.5}\selectfont We returned to the same aisle three times yesterday.\\ Three different shelves.\\ Sol told me to write down the shelf numbers next time.\end{minipage}\end{tcolorbox}
 \say{Records on the shelves\quad \blank{42mm}\hfill Time to read them all\quad \blank{30mm}}
 \head{What you have tried}
-\begin{tsf}\renewcommand{\arraystretch}{1.85}\begin{tabularx}{\linewidth}{|p{16mm}|p{25mm}|p{18mm}|p{19mm}|p{17mm}|L|}\hrow
+\begin{tsf}\renewcommand{\arraystretch}{1.6}\begin{tabularx}{\linewidth}{|p{16mm}|p{25mm}|p{18mm}|p{19mm}|p{17mm}|L|}\hrow
 \hd{Qubits} & \hd{Turns} & \hd{Needle} & \hd{Samples} & \hd{Price} & \hd{Aisles you checked}\\\hline & & & & & \\\hline & & & & & \\\hline & & & & & \\\hline & & & & & \\\hline & & & & & \\\hline\end{tabularx}\end{tsf}
-\vspace{5mm}
-\noindent\begin{minipage}[c]{72mm}\centering\begin{tikzpicture}[scale=0.88,font=\sffamily\footnotesize]
+\vspace{2mm}
+\noindent\begin{minipage}[c]{72mm}\centering\begin{tikzpicture}[scale=0.86,font=\sffamily\footnotesize]
 \draw[line width=0.8pt] (30mm,0) arc[start angle=0,end angle=180,radius=30mm] -- cycle;\fill (0,0) circle (0.8mm);
 \foreach \a in {10,20,...,170} \draw[line width=0.4pt] (\a:27.5mm) -- (\a:30mm);
 \foreach \a in {30,60,90,120,150} {\draw[line width=0.8pt] (\a:25.5mm) -- (\a:30mm);\node at (\a:34.5mm) {\a°};}
 \node[anchor=north] at (30mm,-1mm) {0°};\node[anchor=north] at (-30mm,-1mm) {180°};\node[anchor=south] at (0,37mm) {Upright};\end{tikzpicture}\end{minipage}\hfill
-\begin{minipage}[c]{82mm}\RaggedRight\say{Draw the needle after each test. Before you pay for the next one, mark where you think it will stop.}
+\begin{minipage}[c]{82mm}\RaggedRight\say{Draw the needle after each probability estimate. Before you pay for the next one, mark where you think it will stop.}
 \head{Talk about it}
 \say{Look at the needle. How many samples are worth their price?}\end{minipage}\par
 \vfill
-\say{\textbf{Cost}\quad A classical scan or a new test takes 30 seconds. A run shows its price before you start.}
+\say{\textbf{Cost}\quad A classical scan takes 30 seconds, an estimate a minute. Everything else shows its price.}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Stage 6
 \story{6}{The inner door}{door3d}{\textwidth}{0mm,-1mm}
