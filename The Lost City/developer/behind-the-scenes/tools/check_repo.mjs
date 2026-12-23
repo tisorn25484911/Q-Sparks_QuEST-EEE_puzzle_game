@@ -36,7 +36,7 @@ if (!files.includes(top('VISION.md'))) for (const f of ['README.md', 'VISION.md'
 for (const f of files.filter(f => /\/latex\/[^/]+\.tex$/.test(f) && !f.includes('/shared/'))) check(existsSync(path.join(path.dirname(f), '..', path.basename(f, '.tex') + '.pdf')), `${path.relative(TOP, f)} has no PDF`);
 for (const f of files.filter(f => f.endsWith('.md') && !f.includes('design-guide'))) {
   const name = path.relative(TOP, f), text = read(f).replace(/```[\s\S]*?```/g, '');
-  for (const [, link] of text.matchAll(/\]\((?!https?:|#)([^)#\s]+)\)/g)) check(existsSync(path.resolve(path.dirname(f), link)), `${name}: broken link ${link}`);
+  for (const [, link] of text.matchAll(/\]\((?!https?:|#)([^)#\s]+)\)/g)) check(existsSync(path.resolve(path.dirname(f), decodeURIComponent(link))), `${name}: broken link ${link}`);
   if (name.includes('_template')) continue;   // its paths are for a game that does not exist yet
   for (const [, p] of text.matchAll(/`((?:organiser|players|developer|event-hub|shared|games|tools)\/[^`\s*<]*)`/g))
     check(p.endsWith('index.html') || existsSync(top(p)) || existsSync(path.join(BACK, p)), `${name}: no such path ${p}`);
