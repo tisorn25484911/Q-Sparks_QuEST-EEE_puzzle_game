@@ -1,0 +1,64 @@
+{
+  "id": "cabinet-of-light",
+  "title": "The Cabinet of Light",
+  "edition": "1.0",
+  "play": "cabinet-of-light.html",
+  "inspector": "cabinet-of-light-inspector.html",
+  "bridge": 1,
+  "players": {
+    "min": 6,
+    "max": 10,
+    "screens": 1
+  },
+  "clockMinutes": 15,
+  "hintSource": "src/content.js",
+  "hintCostSeconds": 30,
+  "note": "plannedMinutes sum to 13. The other two minutes of the clock are for what hints and wrong numbers cost. Benches one to three can be done in any order, and three small groups can prepare them on paper at the same time. Every figure is an estimate until a timed playtest.",
+  "stages": [
+    {
+      "id": "tubes",
+      "title": "The three tubes",
+      "plannedMinutes": 3,
+      "endsWhen": "The first drawer opens",
+      "hintSteps": ["tubes.light", "tubes.sharpen", "tubes.match"],
+      "handouts": ["Stage sheets, pages 3 and 4"],
+      "idea": "Atoms give out light only at colours of their own"
+    },
+    {
+      "id": "filters",
+      "title": "The dark window",
+      "plannedMinutes": 2,
+      "endsWhen": "The second drawer opens",
+      "hintSteps": ["filters.place", "filters.turn", "filters.read"],
+      "handouts": ["Stage sheets, pages 5 and 6"],
+      "idea": "Measuring changes what you measure"
+    },
+    {
+      "id": "plate",
+      "title": "The lamp and the plate",
+      "plannedMinutes": 3,
+      "endsWhen": "The third drawer opens",
+      "hintSteps": ["plate.current", "plate.edge", "plate.frame"],
+      "handouts": ["Stage sheets, pages 7 and 8"],
+      "idea": "Light comes in grains"
+    },
+    {
+      "id": "slits",
+      "title": "The two slits",
+      "plannedMinutes": 4,
+      "endsWhen": "The fourth drawer opens",
+      "hintSteps": ["slits.open", "slits.lamp", "slits.wipe", "slits.count"],
+      "handouts": ["Stage sheets, pages 9 and 10"],
+      "idea": "Electrons travel like waves until somebody looks"
+    },
+    {
+      "id": "cabinet",
+      "title": "The cabinet",
+      "plannedMinutes": 1,
+      "endsWhen": "The cabinet opens",
+      "hintSteps": ["cabinet.order"],
+      "handouts": ["Stage sheets, pages 11 and 12"],
+      "idea": "None"
+    }
+  ]
+}

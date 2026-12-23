@@ -51,6 +51,9 @@ same(G.stages.flatMap(s => s.hintSteps), E.STEPS, 'game.json lists every step on
 // ---- 7. the words
 const words = []; (function walk(v, k) { if (typeof v === 'string') words.push([k, v]); else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${k}[${i}]`)); else if (v && typeof v === 'object') for (const q in v) walk(v[q], `${k}.${q}`); })(C, 'CONTENT');
 for (const [k, v] of words) { ok(!/[\u2013\u2014;]|\.\.\.|\u2026/.test(v), `${k} has a dash, a semicolon or trailing dots: ${v}`); ok(!/[\u00b7\u2022]/.test(v), `${k} has a decorative dot`); ok(!/ - /.test(v), `${k} has a loose hyphen`); ok(!/\b(utilize|leverage|delve|crucial|seamless)\b/i.test(v), `${k} does not sound like a person`); }
-ok(C.film.cues.every((c, i, a) => c[1] > c[0] && (!i || c[0] >= a[i - 1][1])), 'captions of the film never overlap'); ok(C.film.cues.every(c => c[3].split(/\s+/).length / (c[1] - c[0]) <= 3.4), 'and leave time to read'); ok(C.film.cues.at(-1)[1] <= 60, 'and end with it');
-for (const [k, B] of Object.entries(C.beats)) for (const l of B.lines) ok(l.split(/\s+/).length <= 22, `${k}: a spoken line stays short`);
+// the film for the briefing slides keeps its words beside its pictures
+const F = require(at('art3d/film/words.json')).cues; ok(F.every((c, i, a) => c.to > c.from && (!i || c.from >= a[i - 1].to)), 'captions of the film never overlap'); ok(F.every(c => c.text.split(/\s+/).length / (c.to - c.from) <= 3.2), 'and leave time to read'); ok(F.at(-1).to <= 60, 'and end with it');
+for (const c of F) ok(!/[\u2013\u2014;\u00b7\u2022\u2026]|\.\.\./.test(c.text), `the film has a dash, a semicolon or dots: ${c.text}`);
+for (const [k, B] of Object.entries(C.beats)) for (const q of B) { ok(q.line.split(/\s+/).length <= 22, `${k}: a spoken line stays short`); ok(C.PEOPLE[q.who] && (!q.see || C.alt[q.see]), `${k}: somebody says it, and the picture has a description`); }
+ok(!C.film && !/\bP1\b|\bshot/i.test(words.map(w => w[1]).join(' ')), 'one name for one thing: no old names are left');
 console.log(`${n} checks of the rules and the words passed`);

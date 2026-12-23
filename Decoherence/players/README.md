@@ -2,12 +2,9 @@
 
 Everything here is safe to hand out. It has no answers.
 
-| Folder | What it is | How to use it |
-|---|---|---|
-| `crew-kit/` | **Print this.** `Decoherence-Crew.pdf`, 19 pages: a welcome card, five packets with a cover and four sections each, and the crew log | One kit for each crew of ten. Print at actual size |
-| `film/` | The film that opens the game, 60 seconds. `Decoherence-Intro.mp4` has its captions in the picture. The `.vtt` file is the same captions for a player that shows its own, and the `.txt` file tells the film in words | The game and the slides have the film inside them. Use this one as a trailer, or if they will not play it |
+**Print `crew-kit/Decoherence-Crew.pdf`, one for each crew of ten, at actual size.** It has 19 pages: a welcome card, five packets with a cover and four sections each, and the crew log.
 
-How to print the kit:
+What to do with each page:
 
 | Pages | Paper | Then |
 |---|---|---|

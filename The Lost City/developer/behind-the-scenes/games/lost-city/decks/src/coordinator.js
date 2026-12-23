@@ -107,7 +107,7 @@ s.addImage({path: img('logo_dark.png'), x: 0.76, y: 0.64, w: 1.63, h: 0.92, altT
 s.addText('The Lost City', {placeholder: 'title'});
 s.addText('Coordinator briefing', {placeholder: 'body'});
 text(s, 'Edition 3.1, 23 December 2026', {x: 0.7, y: 4.75, w: 6, h: 0.4, fontSize: 16, color: C.accent6, objectName: 'Edition'});
-text(s, 'QuEST@EEE, Quantum City Recovery', {x: 0.7, y: 5.15, w: 6, h: 0.4, fontSize: 16, color: C.accent6, objectName: 'Organiser'});
+text(s, 'QuEST@EEE, Qsparks escape room games', {x: 0.7, y: 5.15, w: 6, h: 0.4, fontSize: 16, color: C.accent6, objectName: 'Organiser'});
 text(s, 'Contains every answer. Keep it away from players.', {x: 0.7, y: 6.45, w: 6, h: 0.4, fontSize: 14, bold: true, color: C.accent3, objectName: 'Warning'});
 text(s, 'Hologram head adapted from “Infinite, 3D Head Scan” by Lee Perry-Smith, CC BY 3.0', {x: 0.7, y: 6.95, w: 6.1, h: 0.28, fontSize: 10, color: 'B9C6CE', objectName: 'Image credit'});
 s.addNotes('This deck is for coordinators and facilitators only. It explains how the game works, gives every answer and covers how to run a session. Players see q-sparks-briefing.pptx, which has no answers.');

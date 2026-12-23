@@ -1,10 +1,10 @@
-% Organiser manual for the Q-Sparks event. Spoils the story; codes and answers are in the solution book.
+% Organiser manual for the Qsparks event. Spoils the story; codes and answers are in the solution book.
 % Build: sh developer/behind-the-scenes/tools/build_papers.sh
 \documentclass[11pt,a4paper]{article}
 \usepackage[a4paper,top=25mm,bottom=23mm,left=23mm,right=23mm,headheight=15pt,headsep=8mm]{geometry}
 \newcommand{\shared}{../../../developer/behind-the-scenes/shared/latex}
 \input{\shared/quest}
-\questheader{Q-Sparks, organiser manual}{Organisers only}
+\questheader{Qsparks, organiser manual}{Organisers only}
 \setcounter{tocdepth}{1}
 \NewDocumentEnvironment{tab}{m +b}{\begin{tsf}\vspace{6pt}\begin{tabularx}{\textwidth}{#1}\toprule #2\bottomrule\end{tabularx}\par\vspace{8pt}\end{tsf}}{}   % tabularx, so a table never splits across pages
 \widowpenalty=10000 \clubpenalty=10000
@@ -12,15 +12,15 @@
 \newcommand{\room}[3]{\begin{center}\begin{tikzpicture}\clip (0,0) rectangle (\textwidth,#2);\node[inner sep=0] at ($(0.5\textwidth,0)!0.5!(0.5\textwidth,#2)$) {\includegraphics[width=\textwidth]{#1}};\end{tikzpicture}\par\nopagebreak{\sffamily\footnotesize #3}\end{center}}   % \room{picture}{height}{caption}
 \begin{document}
 \thispagestyle{empty}\includegraphics[height=17mm]{logo-light.png}\par\vspace{10mm}
-{\sffamily\bfseries\fontsize{34}{38}\selectfont\color{night} Q-Sparks\par}\vspace{2mm}
+{\sffamily\bfseries\fontsize{34}{38}\selectfont\color{night} Qsparks escape room games\par}\vspace{2mm}
 {\sffamily\LARGE Organiser manual\par}\vspace{6mm}
 \rule{\textwidth}{0.5pt}\par
-{\sffamily\small QuEST@EEE, Quantum City Recovery\hfill First game: The Lost City, edition 3.1\par}\vspace{8mm}
+{\sffamily\small QuEST@EEE\hfill The Lost City, edition 3.1\par}\vspace{8mm}
 \begin{notebox}This manual describes the event, the story to its end, and how the game works. The codes and answers are in the solution book. Keep both away from players.\end{notebox}
 \vspace{4mm}\tocloftpagestyle{empty}{\sffamily\tableofcontents}
 
 \clearpage\section{The event in brief}
-Q-Sparks is a story told through games. Teams play them in order, and each game moves the same story forward. One game is ready, \emph{The Lost City}. One or two more will follow.
+The Qsparks escape room games are three games that take about 90 minutes to play together. \emph{The Lost City} is the longest, with 60 minutes. \emph{Decoherence} takes 20 and has a guide of its own. The third game is still to come and is planned for 10. Briefings, debriefs and resets come on top. This manual is about The Lost City.
 
 \begin{tab}{P{42mm}L}
 Players & Teams of six to ten around one screen\\

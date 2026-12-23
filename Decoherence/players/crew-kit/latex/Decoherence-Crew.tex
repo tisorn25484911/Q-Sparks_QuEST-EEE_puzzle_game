@@ -10,7 +10,7 @@
 \input{\shared/quest}
 \input{\shared/packets}
 \newfontfamily\hand{Caveat}[Path=\shared/fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-SemiBold,Scale=1.12]
-\newcommand{\revision}{Revision 1.0}
+\newcommand{\revision}{Edition 1.1}
 \pagestyle{empty}\hyphenpenalty=10000
 % \sheet{width}{height}{drawing}: one page of any size. Inside it x runs right and y runs down, in millimetres
 \newcommand{\sheet}[3]{\begingroup\pdfpagewidth=#1mm\relax\pdfpageheight=#2mm\relax\hoffset=-1in\voffset=-1in\setbox0=\hbox{\begin{tikzpicture}[x=1mm,y=-1mm]\useasboundingbox (0,0) rectangle (#1,#2);#3\end{tikzpicture}}\shipout\vbox{\offinterlineskip\box0}\endgroup}
@@ -40,8 +40,8 @@
   \foreach \a/\b in {A/B,B/C,C/D,D/E,E/A}{\edef\this{\a\b}\ifx\this\own\draw[ink,line width=2pt] (\a) -- (\b);\else\draw[edge,line width=0.6pt] (\a) -- (\b);\fi\node[font=\sffamily\small] at ($0.5*(\a)+0.5*(\b)+0.30*($0.5*(\a)+0.5*(\b)$)$) {\ifx\this\own\textbf{\this}\else\this\fi};}
   \draw[ink,line width=0.9pt,dash pattern=on 4pt off 2pt] (-44,21) -- (-5.4,21); \node[anchor=south west,inner sep=1.5pt,font=\sffamily\small] at (-44,21.4) {House signal, UP}; \draw[ink,line width=1.4pt] (-49,17.5) -- (-49,25); \fill[ink] (-49,27.2) -- (-50.8,23.6) -- (-47.2,23.6) -- cycle;
   \foreach \p in {A,B,C,D,E}{\node[circle,draw=ink,fill=white,line width=0.8pt,minimum size=10mm,inner sep=0,font=\sffamily\bfseries] at (\p) {\p};}\end{tikzpicture}}
-\newcommand{\leaftwo}[4]{\leaf{#1}{II}{\titleII}{}{\textbf{#3}\par #4\par\begin{center}\ring{#2}\end{center}\vspace{1mm}My proposed outgoing direction\gapline{44}\par\vspace{1.5mm}My switch\gapline{84}\par\vspace{1.5mm}My neighbours' checks\gapline{62}}}
-\newcommand{\leafthree}[5]{\leaf{#1}{III}{\titleIII}{}{\begin{tcolorbox}[enhanced,colback=paper!60,colframe=edge,boxrule=0.6pt,arc=2pt,left=9pt,right=9pt,top=8pt,bottom=8pt]#2\end{tcolorbox}\vspace{1mm}#3\lines{3}\par\vspace{3mm}#4\lines{2}\par\vspace{5mm}\textbf{#5}}}
+\newcommand{\leaftwo}[4]{\leaf{#1}{II}{\titleII}{}{\textbf{#3}\par #4\par\begin{center}\ring{#2}\end{center}\vspace{1mm}My arrow should go out\gapline{58}\par\vspace{1.5mm}So my switch is\gapline{75}\par\vspace{1.5mm}My neighbours say\gapline{67}}}
+\newcommand{\leafthree}[5]{\leaf{#1}{III}{\titleIII}{}{\begin{tcolorbox}[enhanced,colback=paper!60,colframe=edge,boxrule=0.6pt,arc=2pt,left=9pt,right=9pt,top=8pt,bottom=8pt]\setlength{\parskip}{0.35em}#2\end{tcolorbox}\vspace{1mm}#3\lines{2}\par\vspace{3mm}#4\lines{2}\par\vspace{5mm}\textbf{#5}}}
 % eight sites with seven gaps between them. The practice row is not one of the crew's records
 \newcommand{\sites}{\begin{tikzpicture}[x=1mm,y=1mm,anchor=center,inner sep=2pt]\foreach \i in {0,...,7}{\draw[ink,line width=0.8pt] (\i*16.3,0) rectangle +(9.6,12); \node[font=\sffamily\footnotesize\color{edge}] at (\i*16.3+4.8,-3.4) {\the\numexpr\i+1\relax};}\end{tikzpicture}}
 \newcommand{\practice}{\begin{tikzpicture}[x=1mm,y=1mm,anchor=center,inner sep=2pt]\foreach \s [count=\i from 0] in {U,U,D,U}{\draw[edge,line width=0.6pt] (\i*12,0) rectangle +(8,8.6); \node[font=\sffamily\bfseries] at (\i*12+4,4.3) {\s};}\foreach \i in {1,2}{\draw[ink,line width=1.4pt] (\i*12+10,1.2) -- +(0,6.2);}\end{tikzpicture}}
@@ -79,14 +79,14 @@
 \newcommand{\logleft}{
   \at{14}{13}{\sffamily\bfseries\fontsize{26}{28}\selectfont\color{night}Crew log}
   \at{62}{17.2}{\sffamily\large\color{edge}R17, one booking, five pairs}
-  \foreach \x/\w/\t in {14/20/Pair,34/40/Job size,74/40/GiB,114/48/Output direction,162/48/Switch}{\fill[paper] (\x,30) rectangle +(\w,13); \draw[edge,line width=0.6pt] (\x,30) rectangle +(\w,103); \at[anchor=west]{\x+3}{36.5}{\sffamily\bfseries\t}}
+  \foreach \x/\w/\t in {14/20/Pair,34/40/Job in spins,74/40/Memory in GiB,114/48/Arrow goes out,162/48/Switch}{\fill[paper] (\x,30) rectangle +(\w,13); \draw[edge,line width=0.6pt] (\x,30) rectangle +(\w,103); \at[anchor=west]{\x+3}{36.5}{\sffamily\bfseries\t}}
   \foreach \p [count=\i from 0] in {A,B,C,D,E}{\draw[edge,line width=0.6pt] (14,43+18*\i) -- (210,43+18*\i); \at[anchor=west]{19}{52+18*\i}{\sffamily\bfseries\LARGE\p}}
-  \foreach \t [count=\i from 0] in {Memory limit,Fresh test at 40 microseconds}{\draw[edge,line width=0.6pt] (14,142+66*\i) rectangle +(190,60); \at{18}{146+66*\i}{\sffamily\bfseries\large\color{night}\t}}
-  \at{14}{276}{\sffamily One observation that could change our minds\gapline{104}}}
+  \foreach \t [count=\i from 0] in {How far the workstation can go,Fresh test after 40 microseconds}{\draw[edge,line width=0.6pt] (14,142+66*\i) rectangle +(190,60); \at{18}{146+66*\i}{\sffamily\bfseries\large\color{night}\t}}
+  \at{14}{276}{\sffamily One thing that would change our minds\gapline{114}}}
 \newcommand{\logright}{% drawn from x = 210
-  \foreach \x/\w/\t in {210/52/Link reading,262/86/Service clue,348/58/Changes out of 7}{\fill[paper] (\x,30) rectangle +(\w,13); \draw[edge,line width=0.6pt] (\x,30) rectangle +(\w,103); \at[anchor=west]{\x+3}{36.5}{\sffamily\bfseries\t}}
+  \foreach \x/\w/\t in {210/52/Port last week,262/86/What my note says,348/58/Changes out of 7}{\fill[paper] (\x,30) rectangle +(\w,13); \draw[edge,line width=0.6pt] (\x,30) rectangle +(\w,103); \at[anchor=west]{\x+3}{36.5}{\sffamily\bfseries\t}}
   \foreach \i in {0,...,4}{\draw[edge,line width=0.6pt] (210,43+18*\i) -- (406,43+18*\i);}
-  \foreach \t [count=\i from 0] in {Fault and evidence,Recommendation and total out of 35}{\draw[edge,line width=0.6pt] (216,142+66*\i) rectangle +(190,60); \at{220}{146+66*\i}{\sffamily\bfseries\large\color{night}\t}}
+  \foreach \t [count=\i from 0] in {What went wrong and how we know,Total out of 35 and what Nok should do}{\draw[edge,line width=0.6pt] (216,142+66*\i) rectangle +(190,60); \at{220}{146+66*\i}{\sffamily\bfseries\large\color{night}\t}}
   \at[anchor=north east]{406}{278}{\sffamily\footnotesize\color{edge}Decoherence. \revision}}
 \sheet{420}{297}{\logleft\logright}
 \sheet{210}{297}{\begin{scope}\clip (0,0) rectangle (210,297);\logleft\end{scope}}

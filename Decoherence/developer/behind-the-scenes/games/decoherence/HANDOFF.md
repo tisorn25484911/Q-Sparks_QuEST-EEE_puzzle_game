@@ -1,12 +1,12 @@
 # Decoherence | Project handoff
 
-**QuEST@EEE, edition 1.0, 23 December 2026**
+**QuEST@EEE, edition 1.1, 23 December 2026**
 
 **For the next collaborator. Contains every answer. Keep this file out of the player packet.**
 
 ## Start here
 
-Ten people in five pairs share one laboratory for twenty minutes. Nok is on the first ferry with a thin film called R17, and she has one booking at an instrument across the harbour. If neighbouring spins in the film tend to point opposite ways, she should book a scan that looks for that. The crew has to find out what a model of the film does, and tell her. The workstation runs out of memory, the quantum simulator's signal has faded, and the crew has to earn some trust in the machine before it believes the answer.
+Ten people in five pairs share one laboratory for twenty minutes. Nok is on the first ferry with a thin film called R17, and she has one hour on the beamline across the harbour. If neighbouring spins in the film tend to point opposite ways, she should start with a scan that looks for that. The crew has to find out what a model of the film does, and tell her. The workstation runs out of memory, the quantum simulator's signal has faded, and the crew has to earn some trust in the machine before it believes the answer.
 
 1. Open [decoherence.html](../../../html/decoherence.html) and play it cold, before you read further.
 2. Open [decoherence-inspector.html](../../../html/decoherence-inspector.html). The desk on the right opens any step, shows the answers, sets the clock and plays both endings.
@@ -19,10 +19,10 @@ Paths below start in `games/decoherence/`.
 
 | Stage | What the crew does | Answer | Target |
 |---|---|---|---|
-| Storage | Matches five jobs to their memory, finds the largest that fits and what forty spins need. Then chooses a start for forty simulator sites | 4, 8, 16, 32, 64 GiB, 30 spins, 16 TiB, equal in phase | 4 min |
+| Workstation | Matches five jobs to their memory, finds the largest that fits and what forty spins need. Then chooses a start for forty qubits | 4, 8, 16, 32, 64 GiB, 30 spins, 16 TiB, equal in phase | 4 min |
 | Phase bridge | Says what two ports will show, then sets five switches from what five pairs hold | bright and dark, then FLIP KEEP FLIP FLIP KEEP | 6 min |
-| Contrast | Takes two more readings, explains the fault in one sentence, repairs it and measures again | Y and survival. Random phase noise, X shrinks while Y stays near zero and P1 hardly moves, restore isolation. Prepare first, then test | 5 min |
-| Last run | Counts the gaps where neighbours differ, and tells Nok what to book | 6, 6, 5, 7, 5, which is 29 of 35, alternating-order scan | 3 min |
+| Qubit monitor | Takes two more readings, explains the fault in one sentence, repairs it and measures again | Y and survival. Random phase noise, different in every run. X shrinks, Y stays near zero and survival hardly moves. Close the bypass on the motor line. Prepare first, then test | 5 min |
+| Last run | Counts the gaps where neighbours differ, and tells Nok what to book | 6, 6, 5, 7, 5, which is 29 of 35, alternating scan | 3 min |
 
 ## Decisions to keep
 
@@ -31,8 +31,10 @@ Paths below start in `games/decoherence/`.
 - **The clock stops only for the facilitator.** A hidden tab or a reload does not stop it. A report signed in the last second counts.
 - **Nothing is ever lost.** At zero Nok takes the broad survey and the crew may finish in practice.
 - **Honest science.** The records are a prepared teaching set and no browser simulates forty spins. The game says so in its debrief. It never claims that the quantum computer was faster.
-- **Captions, not voices.** Nobody has recorded the lines, and the game does not put a synthetic voice in their mouths. `assets/voices/README.md` says how to add recordings.
-- **Nobody real.** Nok and Imani are original figures, seen from behind or as hands.
+- **Captions, not voices.** Every line is written on the picture, and no synthetic voice reads it.
+- **The film belongs to the slides.** It is silent, it lasts sixty seconds, and slide 4 plays it. The game opens on Imani's letter and never needs it.
+- **Hands and faces only.** Nobody is shown whole. The picture cuts between a close face or a pair of hands and what that person sees. Nok and Imani are not modelled on anyone.
+- **Only CC0 models.** The page carries its models inside it, so everybody who gets the page gets them too.
 
 ## Where things are
 
@@ -40,14 +42,16 @@ Paths below start in `games/decoherence/`.
 |---|---|
 | `src/content.js` | Every word a player reads, the hints, and the packets. **Change words here and nowhere else** |
 | `src/engine.js` | Every rule and number. It has no page in it, so Node can test it alone |
-| `src/game.js` | The page: state, clock, steps, hints, film, endings, the facilitator's panel |
+| `src/game.js` | The page: state, clock, steps, hints, calls from the ferry, endings, the facilitator's panel |
 | `src/charts.js`, `src/sound.js`, `src/style.css` | Drawings, sound and looks |
 | `src/director.js` | The desk. Only the inspector has it |
 | `src/bridge.js` | Tells an event hub the stage, the clock and the hint count. It posts nothing when the game is opened on its own |
 | `src/art3d.js` | Built from `art3d/src/`. Do not edit it |
 | `art3d/src/` | The laboratory, its instruments, the harbour, the ferry and the people, in three.js |
-| `art3d/film/` | The film's scenes and the script that draws it |
-| `assets/media/` | The film, its first picture, and stills for browsers without 3D |
+| `art3d/models/` | Where every downloaded model came from, and the scripts that fetch and pack them. **Read its `README.md` before you add one** |
+| `art3d/film/` | The film's scenes, its words in `words.json`, and the script that draws it |
+| `assets/models/`, `assets/textures/` | The packed models and surfaces, ready for the page |
+| `assets/media/` | A still of every place, for browsers without 3D |
 | `game.json` | Stage names, planned minutes and players |
 
 After a change:
@@ -56,13 +60,14 @@ After a change:
 |---|---|
 | Words, rules or looks in `src/` | `python3 build.py`, and then the papers and slides if the words are printed in them |
 | A 3D scene in `art3d/src/` | `npm install` once in `art3d/`, then `node art3d/build-art.mjs`, `python3 art3d/make_stills.py` and `python3 build.py` |
-| The film | `node art3d/build-art.mjs`, then `python3 art3d/film/make_film.py work-folder` (about four minutes) |
+| A model or a surface | The four commands in `art3d/models/README.md`, and then the line above |
+| The film | `node art3d/build-art.mjs`, then `python3 art3d/film/make_film.py work-folder` (a minute or two). It writes `organiser/briefing-slides/story-film.mp4`. Then make the slides again |
 
 `developer/README.md` has the commands for the papers and the slides, in order. The solution book and the guide quote some of the game's lines by hand. Their hints and the packets come from `src/content.js` by themselves.
 
 ## How the picture works
 
-One picture lives behind the whole page. It fills the page when somebody speaks and becomes a band when there is work to do. The page gives way with a view transition while the camera walks inside the picture. It opens on a still, and the live room fades in over it when it is ready. If 3D is missing or fails, the still stays and nothing else changes. `?no3d` turns the room off, and `?still3d` holds it still.
+One picture serves the whole page. It fills the page when somebody speaks, hangs in a frame above the work, and stands beside the words on the first page and the last ones. The page gives way with a view transition while the camera walks inside the picture. It opens on a still, and the live room fades in over it when it is ready. If 3D is missing or fails, the still stays and nothing else changes. `?no3d` turns the room off, and `?still3d` holds it still.
 
 A redraw of the page shows the clock but never ends the game. Only the clock's own tick does that. Otherwise the last steps of a reading could write over the ending, which did happen in testing.
 
@@ -80,7 +85,6 @@ The last three need Playwright with Google Chrome. Each runs its parts side by s
 ## Not done
 
 1. **No crew has played it.** Every minute and every difficulty is a target from the plan. Watch three crews of beginners first. The guide has a sheet for it.
-2. **No voices.** See above.
-3. **Not joined to the event hub.** The game already sends the hub's messages, and `game.json` has its stages. Nobody has added it to `event.json` in The Lost City's folder. That needs a decision about the order of the games.
-4. **Its place in the story.** The plan sets the game in a laboratory of our own time. Nothing in it mentions 2102, the *Wayfarer* or the Engineered. Decide whether a line should join the two.
-5. **Not tried** on Windows, on a tablet, in the real Safari, on a projector, or on paper from a real printer.
+2. **Not joined to the event hub.** The game already sends the hub's messages, and `game.json` has its stages. Nobody has added it to `event.json` in The Lost City's folder. That needs a decision about the order of the games.
+3. **Its place in the story.** The plan sets the game in a laboratory of our own time. Nothing in it mentions 2102, the *Wayfarer* or the Engineered. Decide whether a line should join the two.
+4. **Not tried** on Windows, on a tablet, in the real Safari, on a projector, or on paper from a real printer.

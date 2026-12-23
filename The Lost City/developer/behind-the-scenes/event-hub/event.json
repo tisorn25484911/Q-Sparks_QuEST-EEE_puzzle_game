@@ -1,5 +1,6 @@
 {
-  "title": "Q-Sparks: Quantum City Recovery",
+  "title": "Qsparks escape room games",
+  "playMinutes": 90,
   "unit": "team",
   "note": "Settings for the future event hub. Nothing reads this file yet except tools/check_repo.mjs.",
   "games": [

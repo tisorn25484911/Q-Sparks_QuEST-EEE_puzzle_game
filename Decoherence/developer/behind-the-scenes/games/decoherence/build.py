@@ -4,7 +4,7 @@
     python3 build.py
 
 Writes decoherence.html (players) and decoherence-inspector.html (the director's desk) into developer/html/. It needs only
-Python's own library. Fonts, pictures, the film and the 3D bundle are all inside the pages, so they open with a double click and
+Python's own library. Fonts, pictures, models and the 3D bundle are all inside the pages, so they open with a double click and
 never ask for a network. src/art3d.js is built beforehand: to change the 3D scenes, edit art3d/src and run `node build-art.mjs`
 in art3d/ (that needs Node and `npm install` there).
 """
@@ -26,14 +26,11 @@ def fonts():
 
 
 def media():
-    """The film, and a still of every place for computers that cannot draw the room in 3D."""
-    m, out = ASSETS / 'media', {}
-    if (m / 'intro-720.mp4').exists():
-        out['film'] = data_uri(m / 'intro-720.mp4', 'video/mp4')
-    stills = {p.stem[6:]: data_uri(p, 'image/jpeg') for p in sorted(m.glob('still-*.jpg'))}
-    if stills:
-        out['stills'] = stills
-    return '<script>const ART_MEDIA = ' + json.dumps(out, separators=(',', ':')) + ';</script>'
+    """A still of every place for computers that cannot draw the room in 3D, and the models and surfaces for those that can."""
+    text = lambda p: base64.b64encode(p.read_bytes()).decode('ascii')
+    stills = {p.stem[6:]: data_uri(p, 'image/webp') for p in sorted((ASSETS / 'media').glob('still-*.webp'))}
+    art = {'models': {p.stem: text(p) for p in sorted((ASSETS / 'models').glob('*.glb'))}, 'textures': {p.stem: text(p) for p in sorted((ASSETS / 'textures').glob('*.webp'))}}
+    return f'<script>const ART_MEDIA = {json.dumps({"stills": stills}, separators=(",", ":"))}, ART_FILES = {json.dumps(art, separators=(",", ":"))};</script>'
 
 
 def build(inspect):

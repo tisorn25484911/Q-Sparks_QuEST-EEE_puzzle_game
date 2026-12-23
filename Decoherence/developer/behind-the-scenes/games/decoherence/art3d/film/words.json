@@ -1,0 +1,37 @@
+{
+  "title": "Decoherence",
+  "subtitle": "The last run before dawn",
+  "tags": [
+    {"from": 0.8, "to": 4.7, "text": "Harbour Materials Lab, 05:38"},
+    {"from": 6.5, "to": 21.5, "text": "Yesterday"},
+    {"from": 25.6, "to": 30.6, "text": "A message from Dr Imani Qubit"},
+    {"from": 41.4, "to": 50.6, "text": "On the first ferry"}
+  ],
+  "cues": [
+    {"from": 6.8, "to": 10.2, "who": "Nok", "text": "Six weekends. I finally got one thin enough."},
+    {"from": 10.5, "to": 13.9, "who": "Nok", "text": "And now they’ve given us one hour on the beamline."},
+    {"from": 14.6, "to": 18.0, "who": "Nok", "text": "We keep asking for a map of the whole thing."},
+    {"from": 18.3, "to": 21.7, "who": "Nok", "text": "What if we just ask what the neighbours do?"},
+    {"from": 22.8, "to": 26.5, "who": "Imani", "text": "She was right. I gave the workstation all forty spins."},
+    {"from": 26.9, "to": 30.7, "who": "Imani", "text": "It ran out of memory before the first step."},
+    {"from": 31.5, "to": 34.4, "who": "Imani", "text": "The quantum simulator can answer her question."},
+    {"from": 35.4, "to": 37.8, "who": "Imani", "text": "But this morning its signal faded."},
+    {"from": 38.4, "to": 40.8, "who": "Imani", "text": "I don’t trust it yet."},
+    {"from": 41.6, "to": 45.7, "who": "Nok", "text": "Do I scan for opposite neighbours, or take the broad survey?"},
+    {"from": 46.5, "to": 50.6, "who": "Nok", "text": "Tell me what you saw. Even if you’re unsure."},
+    {"from": 51.4, "to": 53.9, "who": "Imani", "text": "The cold is switched off at six."},
+    {"from": 54.1, "to": 56.9, "who": "Imani", "text": "You have twenty minutes once you take control."}
+  ],
+  "scenes": [
+    {"at": 0, "text": "Before dawn, the first ferry crosses the harbour outside a laboratory window. A pencil line marks the sill where the sun comes up."},
+    {"at": 6, "text": "Two gloved hands close a green case over a thin film that shines like a soap bubble."},
+    {"at": 14, "text": "A hand with a pencil draws two arrows side by side. One points up and the other points down."},
+    {"at": 22, "text": "On the workstation the two arrows grow to forty, and a warning covers them. Out of memory."},
+    {"at": 31, "text": "Forty lamps shine on the front of the quantum simulator. On the monitor beside it a strong signal sinks to a weak one."},
+    {"at": 38, "text": "Imani looks up from her screen."},
+    {"at": 41, "text": "On the ferry a hand rests on the green case. Across the dark water one window is lit."},
+    {"at": 46, "text": "Nok looks at the case, and then at us."},
+    {"at": 51, "text": "A notice in the laboratory says that the cold stage goes off at six. The camera moves back until the whole room is in view."},
+    {"at": 57, "text": "The title, over the empty desk where the crew will sit."}
+  ]
+}

@@ -3,7 +3,7 @@
 // machines  the relay, the paper feed, the ports, the ferry horn and one soft chime
 'use strict';
 const SOUND = (() => {
-  const KEY = 'decoherence.sound', pref = {master: true, room: true, speech: true, captions: true};
+  const KEY = 'decoherence.sound', pref = {master: true, room: true};
   try { Object.assign(pref, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* the browser keeps nothing, so the defaults stay */ }
   let A = null, out, room, noise;
   const live = () => A && A.state !== 'closed';

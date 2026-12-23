@@ -158,7 +158,7 @@ const ENGINE = (() => {
     for (const k of ['store', 'bridge', 'contrast', 'report']) S[k] = {...f[k], ...o[k]};
     if (!STEPS.includes(S.step)) return null;
     while (S.step !== STEPS[0] && !reach(S, S.step)) S.step = STEPS[STEPS.indexOf(S.step) - 1];
-    if (S.phase === 'film') S.phase = 'armed';
+    if (!['ready', 'play', 'success', 'timeout'].includes(S.phase)) S.phase = 'ready';
     return S;
   }
   return {PAIRS, LIMIT, secondsLeft, running, STORE, gib, largest, storeProblem, BRIDGE, outgoing, bridge, sumPort, bridgeProblem, WAIT, TRACE, CASE, PASS, arrow, caseProblem, freshOK, SHOTS, GAPS, BOOKINGS, changes, bookingFor, TOTAL, OUT_OF, sum, reportProblem, STEPS, STAGE, VERSION, fresh, done, reach, win, hintStep, firstWrong, progress, revive};

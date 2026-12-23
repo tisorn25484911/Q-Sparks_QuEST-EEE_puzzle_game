@@ -51,8 +51,8 @@ The Lost City/
     developer/     the game in html/, and its source in behind-the-scenes/
 
 Decoherence/
-    organiser/     manual, solution books, briefing slides
-    players/       the crew's printed kit, the opening film
+    organiser/     manual, solution books, briefing slides with the opening film
+    players/       the crew's printed kit
     developer/     the game in html/, and its source in behind-the-scenes/
 
 VISION.md          where the event is going, and what we have learned about building it

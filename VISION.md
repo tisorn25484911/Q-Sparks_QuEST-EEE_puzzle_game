@@ -4,7 +4,7 @@ For anyone who clones this repository. It says what the event should become, how
 
 ## What we are making
 
-Q-Sparks is one story, played as two or three games in a row. Every team plays at the same time. A team that finishes one game moves straight into the next, and the story carries on.
+The **Qsparks escape room games** are one story, played as three games in a row, in about 90 minutes. Every team plays at the same time. A team that finishes one game moves straight into the next, and the story carries on.
 
 When it is finished:
 
@@ -19,12 +19,24 @@ When it is finished:
 | Piece | State |
 |---|---|
 | The Lost City, edition 3.1 | Playable and tested by script. No crew has played this version yet |
-| Decoherence, edition 1.0 | Playable and tested by script, with papers and slides, in a folder of its own. No crew has played it yet. Not joined to this story or to the hub |
+| Decoherence, edition 1.1 | Playable and tested by script, with papers and slides, in a folder of its own. No crew has played it yet. Not joined to this story or to the hub |
 | Progress reports from the game | Working. The game posts its state to any page that embeds it |
 | The contract, stage list and hint times | Written, in `event-hub/` and `game.json` |
 | Player papers, manual, solution book, briefing | Written for The Lost City |
 | The event hub: linking page, organiser screen, scoreboard, scheduled hints | **Not started** |
-| Games 2 and 3 | **Not started** |
+| The third game | **Not started** |
+
+## How the 90 minutes are divided
+
+| Game | Playing time |
+|---|---|
+| The Lost City, the longest | 60 minutes |
+| Decoherence | 20 minutes |
+| The third game | 10 minutes |
+
+The first two are the clocks those games have now. The third game gets what is left, so plan it as one short puzzle or two. If it needs more, take the minutes from The Lost City and balance that game again, because its prices and hints are set for a 60-minute clock.
+
+Briefings, debriefs and resets come on top of the 90 minutes. The organiser of an event with all three should brief the teams once, at the start, and keep the long talk for the end.
 
 ## The overall game
 
@@ -140,7 +152,7 @@ What building The Lost City taught us about pictures, movement and story that ru
 2. **Answer the open questions** in `event-hub/CONTRACT.md`, above all how the screens will reach the organiser.
 3. **Build the hub**, starting with the organiser screen. It is useful even before the games are linked.
 4. **Add scheduled hints** to the team screen. Until then, facilitators can follow the table in the manual by hand.
-5. **Add games 2 and 3** with `developer/behind-the-scenes/games/_template/README.md`.
+5. **Add the third game**, planned for 10 minutes, with `developer/behind-the-scenes/games/_template/README.md`.
 
 ## Before calling a game finished
 

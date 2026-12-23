@@ -13,7 +13,7 @@ These files are built. Change the source and rebuild instead of editing them. Ad
 
 | Folder | What is in it |
 |---|---|
-| `games/decoherence/` | Source, 3D art, film, fonts and tests. **Read its `HANDOFF.md` first** |
+| `games/decoherence/` | Source, 3D art, downloaded models, film, fonts and tests. **Read its `HANDOFF.md` first** |
 | `shared/` | The progress bridge, the logo, and the LaTeX style, fonts and pictures that the papers use |
 | `tools/` | Scripts that build the papers, the slides and the offline copy, and check the repository |
 | `design-guide/` | How this game looks, sounds and speaks |
@@ -34,7 +34,7 @@ python3 developer/behind-the-scenes/tools/make_zip.py                   # Decohe
 
 Keep this order after a change to the words. The papers take the packets and the hints from the game's own `content.js`, and the slides take their pictures from the game and the printed kit.
 
-To change the 3D room or the film, run `npm install` once in `games/decoherence/art3d`. `HANDOFF.md` has the rest.
+To change the 3D room, a model or the film, run `npm install` once in `games/decoherence/art3d`. `HANDOFF.md` has the rest, and `games/decoherence/art3d/models/README.md` says where every downloaded model came from. The film goes to `organiser/briefing-slides/`, so make the slides again after it.
 
 ## Check
 

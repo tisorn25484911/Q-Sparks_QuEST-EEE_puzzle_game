@@ -1,74 +1,115 @@
-// The opening film, 60 seconds at 24 pictures a second. It is played in the same room as the game, with the same objects, and it
-// ends on the camera place where the game begins. SHOTS holds the cuts. make_film.py asks for one picture after another.
+// The film for the briefing slides: sixty seconds at 24 pictures a second, silent, with its words in the picture. It is played in
+// the rooms of the game, with the same objects and the same light, and it ends where the crew will sit. People are seen only as a
+// pair of hands or one close face, cut together with what that person sees. SHOTS holds the cuts. make_film.py asks for one picture
+// after another, and words.json holds every word.
 import * as THREE from 'three';
 import { makePost, clamp01, easeInOut, smooth } from '../src/core.js';
+import { whenSettled } from '../src/models.js';
 import { LabScene, PLACES } from '../src/lab.js';
 import { FerryScene } from '../src/ferry.js';
-import { buildCarrier, materials } from '../src/instruments.js';
-import { hand, writingHand, pencil, cloth, POSE } from '../src/people.js';
+import { buildCarrier, rbox } from '../src/instruments.js';
+import { buildHand, holdPencil, mix, POSE } from '../src/people.js';
 
-const TOP = 0.76, V = (x, y, z) => new THREE.Vector3(x, y, z), at = (t, a, b) => easeInOut(clamp01((t - a) / (b - a)));
+const TOP = 0.76, W = 1920, H = 1080, V = (x, y, z) => new THREE.Vector3(x, y, z), at = (t, a, b) => easeInOut(clamp01((t - a) / (b - a)));
 // a camera that goes from one place to the next, easing out of each and into the other
 const path = (t, keys) => { let i = 0; while (i < keys.length - 2 && t > keys[i + 1].t) i++; const a = keys[i], b = keys[i + 1], u = at(t, a.t, b.t), m = (p, q) => p.map((v, k) => v + (q[k] - v) * u); return {pos: m(a.pos, b.pos), look: m(a.look, b.look), fov: a.fov + (b.fov - a.fov) * u}; };
-const desk = () => { const P = PLACES.desk, d = V(...P.pos).distanceTo(V(...P.look)); return {pos: P.pos, look: P.look, fov: 2 * Math.atan(Math.max(P.h / 2, P.w / 2 / (16 / 9)) / d) * 180 / Math.PI}; };
+const stand = name => { const P = PLACES[name], d = V(...P.pos).distanceTo(V(...P.look)); return {pos: P.pos, look: P.look, fov: 2 * Math.atan(Math.max(P.h / 2, P.w / 2 / (W / H)) / d) * 180 / Math.PI}; };
 const CLEAN = [1, 0.96, 0.92, 0.89, 0.86], WEAK = [1, 0.61, 0.37, 0.22, 0.14];
-export const CUTS = [0, 6, 14, 22, 31, 41, 51, 60];
 
-const F = {};
+const F = {post: {}};
+const LOOK = {lab: {bloom: 0.32, radius: 0.5, threshold: 1.25, vignette: 0.42, grain: 0.022}, ferry: {bloom: 0.34, radius: 0.55, threshold: 1.1, vignette: 0.45, grain: 0.024}, message: {bloom: 0.30, radius: 0.6, threshold: 1.0, vignette: 0.5, grain: 0.024}}, EXPOSE = {lab: 1.22, ferry: 1.25, message: 1.15};
 function init() {
-  const c = F.canvas = document.createElement('canvas'), r = F.renderer = new THREE.WebGLRenderer({canvas: c, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true}); r.setPixelRatio(1); r.setSize(1920, 1080, false); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(c);
-  F.out = document.createElement('canvas'); F.out.width = 1920; F.out.height = 1080; F.g = F.out.getContext('2d');
+  const c = F.canvas = document.createElement('canvas'), r = F.renderer = new THREE.WebGLRenderer({canvas: c, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true}); r.setPixelRatio(1); r.setSize(W * 4 / 3, H * 4 / 3, false); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  F.out = document.createElement('canvas'); F.out.width = W; F.out.height = H; F.g = F.out.getContext('2d'); F.g.imageSmoothingQuality = 'high';
+  F.lab = new LabScene(r); F.ferry = new FerryScene(r); for (const k of ['lab', 'ferry']) { F[k].stiff = true; F[k].resize(W, H, 0); lens(k, F[k].scene, F[k].camera); } F.cam = new THREE.PerspectiveCamera(17, W / H, 0.05, 20); lens('message', F.lab.message.scene, F.cam); props(F.lab); document.body.append(F.out);
+  return new Promise(ok => whenSettled(() => { F.lab.finish(r); F.ferry.finish(r); near(F.lab.message); ok(true); }));
 }
-const LOOK = {lab: {bloom: 0.32, radius: 0.5, threshold: 1.25, vignette: 0.42, grain: 0.022}, ferry: {bloom: 0.34, radius: 0.55, threshold: 1.1, vignette: 0.45, grain: 0.024}};
-function scene(kind) { if (F[kind]) return F[kind]; const s = F[kind] = kind === 'ferry' ? new FerryScene(F.renderer) : new LabScene(F.renderer); s.stiff = true; s.resize(1920, 1080, 0); const p = F[kind + 'Post'] = makePost(F.renderer, s.scene, s.camera, LOOK[kind]); p.setSize(1920, 1080); if (kind === 'lab') props(s); return s; }
+// Imani fills the picture here, so what shone on the small screen is turned down: her glasses, and the lamps behind her
+const near = m => m.scene.traverse(q => { if (q.isSprite) { q.material.color.multiplyScalar(0.55); q.scale.multiplyScalar(0.8); } else if (q.material && q.material.name === 'glasses') { q.material.color.multiplyScalar(0.38); q.material.envMapIntensity = 0.7; } else if (q.material && q.material.name === 'cornea') q.material.envMapIntensity = 0.16; else if (q.isDirectionalLight && q.position.x < 0) q.intensity = 3.5; });
+const lens = (k, scene, cam) => { const p = F.post[k] = makePost(F.renderer, scene, cam, LOOK[k]); p.setSize(W * 4 / 3, H * 4 / 3); };
 
-// yesterday's bench: the carrier, Nok's two hands and her pencil
+// ---------- yesterday's bench: the case with the film in it, and Nok's hands ----------
 function props(s) {
-  const M = s.M, env = s.env, mats = {glove: new THREE.MeshPhysicalMaterial({color: 0x7FA6B4, roughness: 0.5, clearcoat: 0.15, envMap: env, envMapIntensity: 0.45}), sleeve: cloth(0xA8792C, {rough: 0.78, bump: 0.9, sheen: 0.15})};
-  const g = F.props = new THREE.Group(); s.scene.add(g); const c = F.carrier = buildCarrier(M, env); c.group.position.set(-0.24, TOP, 0.2); c.group.rotation.y = 0.04; g.add(c.group); c.write({words: ''}); c.label.material.color.set(0x8d8d88);
-  F.leaf = s.notebook.group.children.find(m => m.material && m.material.map); F.leaf.material = F.leaf.material.clone();   // paper close to the lamp is toned down, so the pencil can be read
-  F.right = hand({...POSE.press, elbow: [0.10, 0.03, 0.36]}, mats); F.left = hand({...POSE.rest, mirror: true, elbow: [0.10, 0.03, 0.36]}, mats); F.pen = writingHand({...mats, glove: new THREE.MeshPhysicalMaterial({color: 0x9a6a4a, roughness: 0.56, envMap: env, envMapIntensity: 0.4})}, pencil(0x24506b)); F.flat = hand({...POSE.rest, mirror: true, elbow: [0.10, 0.03, 0.36]}, {...mats, glove: F.pen.hand.children[0].material}); g.add(F.right, F.left, F.pen, F.flat);
-  F.warm = new THREE.SpotLight('#FFE0B4', 7, 4, 0.8, 0.9, 1.7); F.warm.position.set(-1.0, 1.9, 0.9); F.warm.target.position.set(-0.35, TOP, 0.2); g.add(F.warm, F.warm.target);
+  const env = s.env, g = F.props = new THREE.Group(), coat = {sleeve: '#B9822C', cloth: {rough: 0.6}}; s.scene.add(g);
+  const c = F.case = buildCarrier(s.M, env); c.group.position.set(-0.03, TOP, 0.16); c.group.rotation.y = -0.05; c.write({words: ''}); c.label.material.color.set(0x9c9c96); g.add(c.group);
+  // the film on its square of glass, in a holder on the blue felt. It is so thin that it takes its colour from the light, like a soap bubble.
+  const holder = rbox(0.064, 0.007, 0.064, 0.002, new THREE.MeshStandardMaterial({color: 0xE4E6E1, roughness: 0.55, envMap: env, envMapIntensity: 0.5}), [0, 0.0165, 0.008]), film = F.film = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.0012, 0.044), new THREE.MeshPhysicalMaterial({color: 0x2b333c, metalness: 0.4, roughness: 0.16, envMap: env, envMapIntensity: 1.6, clearcoat: 1, clearcoatRoughness: 0.05, emissive: 0xffffff, emissiveMap: bubble(), emissiveIntensity: 0.42})); film.position.set(0, 0.0208, 0.008); c.group.add(holder, film);
+  F.right = buildHand(env, {wear: 'glove', pose: POSE.steady, ...coat}); F.left = buildHand(env, {wear: 'glove', mirror: true, pose: POSE.steady, ...coat}); F.pen = buildHand(env, {wear: 'bare', pose: POSE.write, ...coat}); F.nib = holdPencil(F.pen, env); F.flat = buildHand(env, {wear: 'bare', mirror: true, pose: POSE.steady, ...coat}); g.add(F.right.group, F.left.group, F.pen.group, F.flat.group);
+  const w = F.warm = new THREE.SpotLight('#FFE0B4', 2, 4, 0.7, 0.9, 1.7); w.position.set(-0.75, 1.75, 0.55); w.target.position.set(-0.15, TOP, 0.18); w.castShadow = true; w.shadow.mapSize.set(2048, 2048); w.shadow.bias = -0.0006; w.shadow.normalBias = 0.008; w.shadow.radius = 5; g.add(w, w.target);
 }
+// the colours of a soap bubble: bands that bend a little, as they do on any film thinner than light is long
+function bubble() {
+  const c = document.createElement('canvas'), n = 256, g = c.getContext('2d'), d = g.createImageData(n, n); c.width = c.height = n;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x / n, v = y / n, thick = 250 + 190 * (0.62 * u + 0.46 * v + 0.10 * Math.sin(5 * v + 2.4 * u) + 0.06 * Math.sin(9 * u - 3 * v)), k = l => { const p = Math.sin(2 * Math.PI * 1.45 * thick / l); return p * p; }, i = (y * n + x) * 4; const C = [k(640), 0.86 * k(545), k(455)], grey = (C[0] + C[1] + C[2]) / 3; C.forEach((q, j) => { d.data[i + j] = 40 + 165 * (0.55 * q + 0.45 * grey); }); d.data[i + 3] = 255; }
+  c.width = c.height = n; g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+// puts a hand so that the pads of the named fingers touch a point
+const tips = (h, list) => { h.group.updateWorldMatrix(true, true); const s = V(0, 0, 0); for (const i of list) s.add(h.group.worldToLocal(h.bone(`finger${i}-3`).localToWorld(V(0, 0, -0.018)))); return s.multiplyScalar(1 / list.length); };
+const reach = (h, p, rot, list = [2, 3, 4]) => { h.group.visible = true; h.group.rotation.set(...rot, 'YXZ'); h.group.position.copy(p).sub(tips(h, list).applyEuler(h.group.rotation)); };
+const bent = (pose, by) => ({...pose, bend: pose.bend.map((b, i) => (i ? [b[0] + by, b[1], b[2]] : b))});
+const PAGE = {w: 0.1374, h: 0.1863}, onPage = (n, x, y) => ({x: n.leaf.position.x + (x / 900 - 0.5) * PAGE.w, z: n.leaf.position.z + (y / 1220 - 0.5) * PAGE.h});
+const wide = s => { const g = F.g; g.save(); g.font = '600 112px Caveat'; const w = g.measureText(s).width; g.restore(); return w; };
+
+// the bench by night, with nothing on it that belongs to yesterday
+function bench(over) {
+  const s = F.lab; s.setState({place: 'desk', dawn: 0.05, ferry: 0.25, hour: 0, recipe: 'up', prepared: false, isolated: false, lit: 0, strip: null, guess: {}, real: {}, flips: [0, 0, 0, 0, 0], ports: [null, null, null, null, null], scope: {}, sphere: {mode: 'rest'}, work: {grow: 1, warn: 1}, graph: {series: [{pts: WEAK, col: '#9CE0CF', name: 'X'}], lo: 0, all: 1}, ...over, instant: true}); s.ferryAt = s.state.ferry;
+  F.props.visible = false; s.reader.group.visible = true; s.notebook.leaf.material.color.set(0xffffff); s.notebook.group.position.set(-0.46, TOP + 0.0022, 0.26); s.notebook.group.rotation.y = 0.10; s.notebook.set({arrows: 1, words: 1}); return s;
+}
+
+// ---------- the shots ----------
+const PEN = [-0.42, 0.62, -0.62], PINCH = mix(POSE.steady, POSE.write, 0.62);
+const SHOTS = [
+  // the ferry crosses, and the camera comes down to the pencil mark on the sill
+  {from: 0, to: 6, soft: 0, set(t) { const s = bench({ferry: 0.08 + t * 0.07}); s.over = path(t, [{t: -0.8, pos: [-0.30, 1.44, -0.95], look: [-0.62, 1.32, -3.1], fov: 36}, {t: 2.6, pos: [-0.40, 1.42, -1.25], look: [-0.62, 1.27, -3.1], fov: 33}, {t: 6.6, pos: [-0.76, 1.235, -2.40], look: [-0.57, 1.05, -3.02], fov: 25}]); return 'lab'; }},
+  // one take: the lid comes down over the film, the gloves come off, and she draws
+  {from: 6, to: 22, soft: 0.5, light: () => ({bench: 0.42, lamp: 0.8, hemi: 0.8}), set(t) {
+    const s = bench({}); F.props.visible = true; s.reader.group.visible = false; const n = s.notebook, c = F.case, N = V(-0.50, TOP + 0.0022, 0.25); n.group.position.copy(N); n.group.rotation.y = 0.12; n.leaf.material.color.set(0x9b9c98);
+    s.over = path(t, [{t: 5.4, pos: [0.015, 1.10, 0.50], look: [-0.028, 0.783, 0.165], fov: 27}, {t: 6.6, pos: [0.015, 1.11, 0.51], look: [-0.028, 0.783, 0.165], fov: 27}, {t: 9.6, pos: [0.03, 1.27, 0.74], look: [-0.035, 0.80, 0.17], fov: 34}, {t: 12.6, pos: [0.02, 1.28, 0.76], look: [-0.045, 0.79, 0.18], fov: 34}, {t: 15.2, pos: [-0.44, 1.17, 0.64], look: [-0.415, TOP, 0.235], fov: 31}, {t: 22.6, pos: [-0.43, 1.12, 0.57], look: [-0.41, TOP, 0.235], fov: 29}]);
+    // Her fingers leave the film, find the edge of the lid and bring it down. Then she presses it once more, to be sure.
+    const open = 1 - at(t, 8.3, 10.3), c1 = at(t, 6.3, 8.2), off = at(t, 12.2, 13.5), test = at(t, 11.0, 11.3) * (1 - at(t, 11.45, 11.8)); c.lid.rotation.x = -0.98 * open; c.group.updateMatrixWorld(true);
+    const laid = c.group.localToWorld(V(0.030, 0.034, 0.034)), edge = c.lid.localToWorld(V(0.050, 0.030, 0.168)), p = laid.lerp(edge, c1); p.add(V(0.03 * Math.sin(Math.PI * c1), 0.045 * Math.sin(Math.PI * c1) - 0.0015 * test, 0.02 * Math.sin(Math.PI * c1))).add(V(0.30 * off, 0.04 * off, 0.42 * off));
+    F.right.pose(mix(PINCH, bent(POSE.steady, 54 * open), c1)); reach(F.right, p, [-0.30 + 0.26 * c1 - 0.12 * (1 - open), 0.62 + 0.42 * c1 - 0.50 * (1 - open), -0.08 - 0.10 * c1 * open]); const q = c.group.localToWorld(V(-0.166, 0.030, 0.045)); q.add(V(-0.10 * off, 0.03 * off, 0.42 * off)); F.left.pose(POSE.steady); reach(F.left, q, [-0.14, -0.62, 0.10]); F.right.group.visible = F.left.group.visible = t < 13.6;
+    // the pencil: two arrows, and then the line above them
+    const k = clamp01((t - 15.0) / 3.0), w1 = wide('Ask what the'), w2 = wide('neighbours do.'), T = t - 18.5, L = 1.2, line = T < L + 0.12 ? 0 : 1, u = clamp01(line ? (T - L - 0.24) / (L + 0.1) : T / L), x = 92 + u * (line ? w2 : w1), wrote = T <= 0 ? 0 : line ? 0.5 + 0.5 * (x - 88) / 720 : 0.5 * (x - 88) / 720; n.set({arrows: Math.round(k * 200) / 200, words: Math.round(Math.min(1, wrote) * 300) / 300});
+    let m = n.at(k), up = m.up || t < 15.0 ? 1 : 0; const home = onPage(n, 92, 180); if (t > 18) { const g = at(t, 18.0, 18.45), wob = Math.sin(t * 31) * 13 + Math.sin(t * 19) * 7, o = onPage(n, x + Math.cos(t * 31) * 5, (line ? 300 : 178) + wob); m = t < 18.5 ? {x: m.x + (home.x - m.x) * g, z: m.z + (home.z - m.z) * g} : o; up = t < 18.5 || (T > L && T < L + 0.24) || u >= 1 ? 1 : 0; } else if (k > 0 && k < 1) m = tip(n, k);
+    F.lift = (F.lift ?? 1) + ((m.up ?? up) - (F.lift ?? 1)) * 0.34; const into = at(t, 14.0, 15.0), away = at(t, 21.15, 22.1), b = V(m.x, 0.0150, m.z); n.group.updateMatrixWorld(true); n.group.localToWorld(b); b.add(V(F.lift * 0.004 + 0.26 * (1 - into) + 0.06 * away, F.lift * 0.009 + 0.05 * (1 - into) + 0.01 * away, F.lift * 0.004 + 0.30 * (1 - into) + 0.02 * away)); const pen = F.pen.group; pen.visible = t > 13.9; pen.rotation.set(PEN[0], PEN[1], PEN[2] + 0.02 * Math.sin(t * 23) * (up ? 0 : 1), 'YXZ'); pen.position.copy(b).sub(F.nib().applyEuler(pen.rotation));
+    const f = n.group.localToWorld(V(-0.075, 0.024, 0.052)); f.add(V(-0.16 * (1 - into), 0.03 * (1 - into), 0.30 * (1 - into))); reach(F.flat, f, [-0.12, -0.55, 0.06]); F.flat.group.visible = t > 13.9; return 'lab';
+  }},
+  // two arrows become forty, and the workstation runs out of room
+  {from: 22, to: 31, soft: 0.5, set(t) { const s = bench({work: t < 23.2 ? {pair: 1, grow: 0, warn: 0} : {grow: at(t, 23.2, 27.0), warn: at(t, 27.3, 28.0)}}); s.over = path(t, [{t: 21.6, pos: [-1.459, 1.062, -1.235], look: [-1.570, 1.049, -1.772], fov: 32}, {t: 23.0, pos: [-1.456, 1.064, -1.215], look: [-1.569, 1.050, -1.772], fov: 32}, {t: 27.2, pos: [-1.12, 1.19, -0.34], look: [-1.37, 1.04, -1.74], fov: 33}, {t: 31.5, pos: [-1.08, 1.20, -0.28], look: [-1.35, 1.04, -1.74], fov: 33}]); return 'lab'; }},
+  // the machine that can answer, and the signal it lost this morning
+  {from: 31, to: 38, soft: 0, set(t) { const w = at(t, 35.6, 37.4); const s = bench({recipe: 'plus', prepared: true, graph: {series: [...(w > 0 ? [{pts: CLEAN, faint: 1, col: '#9FB3BE', name: ''}] : []), {pts: CLEAN.map((v, i) => v + (WEAK[i] - v) * w), col: '#9CE0CF', name: 'X'}], lo: 0, all: 1}}); s.over = path(t, [{t: 30.8, pos: [0.40, 1.50, 0.80], look: [1.06, 1.09, -2.7], fov: 28.5}, {t: 33.4, pos: [0.52, 1.48, 0.80], look: [1.14, 1.09, -2.7], fov: 28.5}, {t: 35.4, pos: [1.26, 1.18, 1.20], look: [1.40, 0.955, 0.05], fov: 30}, {t: 38.4, pos: [1.28, 1.16, 1.12], look: [1.40, 0.955, 0.05], fov: 29}]); return 'lab'; }},
+  // Imani, in the light of her own screen
+  {from: 38, to: 41, soft: 0, set(t) { const u = t - 38, up = smooth(0.35, 0.95, u), she = F.lab.message.she; she.update(t, {look: [6 - 11 * up, -15 + 14 * up], blink: smooth(0.30, 0.42, u) * (1 - smooth(0.46, 0.62, u))}); she.group.rotation.set(0.14 - 0.09 * up + 0.006 * Math.sin(t * 0.9), -0.10 - 0.06 * up, 0.012 * Math.sin(t * 0.5)); F.cam.position.set(0.20, 0.075, 1.00 - 0.02 * u / 3); F.cam.lookAt(0.072, 0.022, 0.05); return 'message'; }},
+  // what Nok sees: the case under her hand, and across the water one lit window
+  {from: 41, to: 46, soft: 0, set(t) { const s = sea('shore', 0.15), h = s.rest; s.call.visible = false; h.group.visible = true; s.carrier.write({words: ''}); s.over = path(t, [{t: 40.6, pos: [0.60, 1.36, 0.60], look: [0.64, 0.905, 0.045], fov: 36}, {t: 42.3, pos: [0.60, 1.37, 0.62], look: [0.64, 0.91, 0.04], fov: 36}, {t: 45.0, pos: [0.50, 1.52, 1.00], look: [0.16, 1.27, -0.9], fov: 38}, {t: 46.4, pos: [0.50, 1.52, 1.00], look: [0.14, 1.28, -0.9], fov: 37}]); const g = h.group, B = s.carrier.group.position; g.position.set(B.x + 0.092, B.y + 0.10, B.z + 0.175); g.rotation.set(-0.20, 0.20, -0.04, 'YXZ'); h.lay(B.y + s.carrier.top); return 'ferry'; }},
+  // and Nok
+  {from: 46, to: 51, soft: 0, set(t) { const s = sea('face', 0.26), up = smooth(47.0, 47.9, t); s.look = [5 - 9 * up, -13 + 13 * up]; s.smile = 0.10 + 0.22 * smooth(48.6, 50, t); s.t0 = 45.2 + (t - 45.2) * 0; s.over = null; return 'ferry'; }},
+  // back in the room: the notice, and then the desk where the crew will sit
+  {from: 51, to: 60, soft: 0.5, light: t => ({fridge: 0.52 + 0.48 * at(t, 52.6, 56), wash: 0.75 + 0.25 * at(t, 52.6, 56), bridge: 0.7 + 0.3 * at(t, 52.6, 56)}), set(t) { const d = stand('desk'), s = bench({dawn: 0.10, ferry: 0.40 + (t - 51) * 0.012}); s.over = path(t, [{t: 50.6, pos: [1.20, 1.78, 0.10], look: [1.60, 1.99, -1.9], fov: 27}, {t: 53.4, pos: [1.17, 1.765, 0.17], look: [1.585, 1.975, -1.9], fov: 27.8}, {t: 57.6, ...d}, {t: 61, ...d}]); return 'lab'; }}
+];
+export const CUTS = [...SHOTS.map(s => s.from), 60];
+function sea(view, dawn) { const s = F.ferry; if (F.view !== view) { F.view = view; } s.setState({view, dawn, words: '', done: 0, reduced: false}); return s; }
 // between two strokes the pencil travels, it does not jump
 const tip = (n, k) => { for (const [a, b] of [[0.26, 0.31], [0.46, 0.54], [0.8, 0.85]]) if (k > a && k < b) { const p = n.at(a), q = n.at(b), u = easeInOut((k - a) / (b - a)); return {x: p.x + (q.x - p.x) * u, z: p.z + (q.z - p.z) * u, up: 1}; } return n.at(k); };
-const put = (h, p, r) => { h.visible = true; h.position.set(...p); h.rotation.set(...r); };
-
-// ---------- what stands before the camera at t ----------
-function lab(t) {
-  const s = scene('lab'), S = {place: 'desk', dawn: 0.05, ferry: 0.25, graph: {series: [{pts: WEAK, col: '#9CE0CF', name: 'X'}], all: 1}}; for (const h of [F.right, F.left, F.pen, F.flat]) h.visible = false; F.carrier.group.visible = false; F.warm.visible = false; F.warm.intensity = 5; F.leaf.material.color.set(0xffffff); s.notebook.group.position.set(-0.46, TOP, 0.24); s.notebook.group.rotation.y = 0.14; s.noticeAt = 1; s.notebook.set({arrows: 1, words: 1});
-  if (t < 6) {   // the ferry crosses, then the pencil mark on the sill
-    s.over = path(t, [{t: -0.6, pos: [-0.36, 1.42, -1.05], look: [-0.66, 1.26, -3.1], fov: 34}, {t: 2.4, pos: [-0.42, 1.40, -1.30], look: [-0.62, 1.22, -3.1], fov: 32}, {t: 6.4, pos: [-0.74, 1.215, -2.42], look: [-0.56, 1.03, -3.02], fov: 24}]); S.ferry = 0.10 + t * 0.075;
-  } else if (t < 14) {   // six weekends: the lid comes down, and the latch is tried once more before she lets go
-    F.carrier.group.visible = F.warm.visible = true; s.notebook.group.position.set(-0.66, TOP, 0.27); s.notebook.group.rotation.y = 0.22; s.notebook.set({arrows: 0, words: 1}); s.over = path(t, [{t: 6, pos: [-0.30, 1.21, 0.90], look: [-0.27, 0.845, 0.19], fov: 33}, {t: 14, pos: [-0.26, 1.17, 0.83], look: [-0.25, 0.835, 0.2], fov: 31}]);
-    const open = 1 - at(t, 6.9, 9.4), a = -1.15 * open, c = F.carrier; c.lid.rotation.x = a; const press = at(t, 9.9, 10.5) * (1 - at(t, 10.9, 11.4)) + at(t, 11.8, 12.2) * (1 - at(t, 12.5, 12.9)); c.latch.rotation.x = -0.9 * (1 - at(t, 9.9, 10.5));
-    const z = 0.178, y = 0.045, yy = y * Math.cos(a) - z * Math.sin(a), zz = y * Math.sin(a) + z * Math.cos(a), low = at(t, 9.4, 10.2), e = V(0.06, 0.079 + yy, -0.085 + zz); c.group.updateMatrixWorld(true); c.group.localToWorld(e); put(F.right, [e.x + 0.015, e.y + 0.030 - 0.052 * low - 0.006 * press, e.z + 0.088 + 0.012 * low + 0.006 * press], [-0.12 + 0.25 * open + 0.1 * low, 0.22, 0.12]);
-    const off = at(t, 13.0, 14.4); F.right.position.z += off * 0.05; F.right.position.y += off * 0.02; put(F.left, [-0.408, TOP + 0.133 + off * 0.012, 0.222 + off * 0.05], [0.1, -0.26, -0.10]); F.leaf.material.color.set(0x77746c); S.sphere = {mode: 'rest'};
-  } else if (t < 22) {   // two neighbours, drawn side by side, and the book turned round to show them
-    const k = clamp01((t - 14.8) / 4.6), turn = at(t, 20.2, 21.9), n = s.notebook, q = tip(n, k); n.group.position.set(-0.46, TOP, 0.24); n.group.rotation.y = 0.14 + turn * 0.42; n.set({arrows: k, words: 1}); F.leaf.material.color.set(0x8a8c8a); F.warm.visible = true; F.warm.intensity = 2.2; s.over = path(t, [{t: 14, pos: [-0.44, 1.18, 0.62], look: [-0.41, TOP, 0.215], fov: 30}, {t: 22, pos: [-0.42, 1.10, 0.53], look: [-0.40, TOP, 0.225], fov: 28}]);
-    const p = V(q.x, 0.0135, q.z); n.group.updateMatrixWorld(true); n.group.localToWorld(p); const up = q.up || k >= 1 || t < 14.8 ? 1 : 0; F.lift = (F.lift ?? 1) + (up - (F.lift ?? 1)) * 0.3; const gone = at(t, 19.5, 20.6); put(F.pen, [p.x + gone * 0.10 + F.lift * 0.004, p.y + F.lift * 0.014 + gone * 0.05, p.z + gone * 0.10 + F.lift * 0.004], [0, 0, 0]);
-    const h = V(-0.128, 0.034, 0.140); n.group.localToWorld(h); put(F.flat, [h.x, h.y, h.z], [0.12, -0.5 + turn * 0.3, 0.05]);
-  } else if (t < 31) {   // two arrows become forty, and the workstation runs out of room
-    S.work = t < 23.2 ? {pair: 1, grow: 0, warn: 0} : {grow: at(t, 23.2, 27.4), warn: at(t, 27.6, 28.3)}; s.over = path(t, [{t: 22, pos: [-1.44, 1.10, -0.92], look: [-1.60, 1.06, -1.72], fov: 30}, {t: 23, pos: [-1.43, 1.11, -0.86], look: [-1.59, 1.06, -1.72], fov: 31}, {t: 27, pos: [-1.18, 1.20, -0.36], look: [-1.40, 1.04, -1.66], fov: 34}, {t: 31.5, pos: [-1.10, 1.22, -0.26], look: [-1.36, 1.05, -1.66], fov: 34}]);
-  } else if (t < 41) {   // past the rack to the closed refrigerator, and to a trace that will not hold
-    const w = at(t, 37.2, 39.2); s.over = path(t, [{t: 31, pos: [1.55, 1.36, 0.15], look: [2.75, 1.16, -1.35], fov: 36}, {t: 32.6, pos: [1.46, 1.36, 0.25], look: [2.55, 1.16, -1.5], fov: 36}, {t: 34.4, pos: [1.24, 1.36, 0.50], look: [1.58, 1.20, -1.9], fov: 37}, {t: 37.6, pos: [1.38, 1.18, 1.04], look: [1.44, 0.955, 0.05], fov: 34}, {t: 41.5, pos: [1.40, 1.14, 0.92], look: [1.44, 0.955, 0.05], fov: 32}]);
-    S.graph = {series: [...(w > 0 ? [{pts: CLEAN, faint: 1, col: '#9FB3BE', name: ''}] : []), {pts: CLEAN.map((v, i) => v + (WEAK[i] - v) * w), col: '#9CE0CF', name: 'X'}], title: w < 0.5 ? 'Saved trace, last week' : 'Live trace, 05:38', all: 1}; S.sphere = {mode: 'rest'}; S.flips = [0, 0, 0, 0, 0]; S.ports = [null, null, null, null, null];
-  } else {   // back to the desk, where somebody is needed
-    s.noticeAt = clamp01((t - 53.2) / 1.6); const d = desk(); s.over = path(t, [{t: 51, pos: [-0.98, 1.17, -0.78], look: [-1.02, 0.99, -1.6], fov: 26}, {t: 52, pos: [-0.94, 1.18, -0.68], look: [-0.98, 1.0, -1.6], fov: 27}, {t: 56.4, ...d}, {t: 61, ...d}]);
-  }
-  s.setState({...S, instant: true}); s.ferryAt = S.ferry; return s;
-}
-function ferry(t) {
-  const s = scene('ferry'); s.setState({view: 'call', dawn: 0.32, words: ''}); s.over = path(t, [{t: 41, pos: [0.66, 1.50, 2.30], look: [0.22, 1.00, -0.5], fov: 34}, {t: 51.5, pos: [0.58, 1.46, 2.02], look: [0.20, 1.01, -0.5], fov: 33}]); s.look = -0.34 * (at(t, 43.2, 44.4) - at(t, 46.6, 47.8)); s.over.fov = s.over.fov; return s;
-}
 
 // ---------- one picture ----------
-const say = (g, s, x, y, size, a, o = {}) => { if (a <= 0) return; g.save(); g.globalAlpha = a; g.font = `${o.w || 560} ${size}px Commissioner, sans-serif`; g.letterSpacing = `${o.space || 0}px`; g.textAlign = o.align || 'left'; g.fillStyle = '#F2F5F3'; g.shadowColor = 'rgba(4,8,11,.95)'; g.shadowBlur = o.blur ?? 18; g.fillText(s, x, y); if (o.blur !== 0) g.fillText(s, x, y); g.restore(); };
-function frame(t, words) {
-  if (!F.renderer) init(); const kind = t >= 41 && t < 51 ? 'ferry' : 'lab', s = kind === 'ferry' ? ferry(t) : lab(t), g = F.g; s.update(t, 1 / 24); if (s.beforeRender) s.beforeRender(F.renderer); if (kind === 'lab') { s.noticeAt = s.noticeAt; } F.renderer.toneMappingExposure = kind === 'ferry' ? 1.25 : 1.22; F[kind + 'Post'].render(t); g.globalAlpha = 1; g.drawImage(F.canvas, 0, 0, 1920, 1080);
-  const dark = Math.max(1 - clamp01(t / 0.9), ...[6, 14, 41, 51].map(c => 0.0 * c)); if (dark > 0) { g.fillStyle = `rgba(5,9,12,${dark})`; g.fillRect(0, 0, 1920, 1080); }
-  // where each recording comes from is written in the corner, as an archive would
-  const tag = (a, b, w) => say(g, w, 72, 96, 30, clamp01((t - a - 0.4) / 0.5) * clamp01((b - t - 0.3) / 0.4)); tag(0, 6, words.place); tag(6, 14, words.tags[0]); tag(14, 22, words.tags[0]); tag(23.6, 31, words.tags[1]); tag(41, 51, words.tags[2]);
-  const k = clamp01((t - 57) / 0.9); if (k > 0) { g.fillStyle = `rgba(7,13,19,${0.44 * k})`; g.fillRect(0, 0, 1920, 1080); say(g, words.title, 960, 520, 132, k, {align: 'center', w: 680, space: -2}); say(g, words.subtitle, 960, 596, 40, clamp01((t - 57.7) / 0.9), {align: 'center', w: 420}); } return F.out;
+function take(i, t) {
+  const kind = SHOTS[i].set(t), r = F.renderer, s = F[kind]; r.shadowMap.autoUpdate = true;
+  if (kind !== 'message') { s.update(t, 1 / 24); for (const [k, v] of Object.entries(SHOTS[i].light ? SHOTS[i].light(t) : {})) s.L[k].intensity *= v; if (kind === 'ferry' && SHOTS[i].from === 46) s.frame(); if (s.beforeRender) s.beforeRender(r); } r.toneMappingExposure = EXPOSE[kind]; F.post[kind].render(t); return F.canvas;
 }
-window.FILM = {CUTS, frame(t, words, q = 0.93) { return frame(t, words).toDataURL('image/jpeg', q); }, warm(t, n, words) { for (let i = n; i > 0; i--) frame(t, words); }};
+const shade = (k, y0, y1, a) => { const g = F.g, q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, 'rgba(5,10,14,0)'); q.addColorStop(1, `rgba(5,10,14,${a * k})`); g.fillStyle = q; g.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)); };
+const fade = (t, a, b, d = 0.28) => clamp01((t - a) / d) * clamp01((b - t) / d);
+function say(runs, y, size, k, o = {}) {
+  if (k <= 0) return; const g = F.g; g.save(); g.globalAlpha = k; g.textBaseline = 'alphabetic'; g.shadowColor = 'rgba(4,8,11,.9)'; g.shadowBlur = o.blur ?? 14; g.shadowOffsetY = 2; let total = 0; for (const q of runs) { g.font = `${q.style || ''} ${q.w || 500} ${size}px ${q.font || 'Commissioner'}`; g.letterSpacing = `${o.space || 0}px`; q.wide = g.measureText(q.text).width; total += q.wide + (q.gap || 0); }
+  let x = o.x ?? (W - total) / 2; for (const q of runs) { g.font = `${q.style || ''} ${q.w || 500} ${size}px ${q.font || 'Commissioner'}`; g.fillStyle = q.col || '#F4F7F6'; g.fillText(q.text, x, y); x += q.wide + (q.gap || 0); } g.restore();
+}
+function frame(t, words) {
+  const g = F.g; let i = SHOTS.findIndex(s => t < s.to); if (i < 0) i = SHOTS.length - 1; g.globalAlpha = 1; let mixing = 0; const next = SHOTS[i + 1], me = SHOTS[i];
+  if (me.soft && t < me.from + me.soft / 2) { g.drawImage(take(i - 1, t), 0, 0, W, H); mixing = 0.5 + (t - me.from) / me.soft; } g.globalAlpha = mixing || 1; g.drawImage(take(i, t), 0, 0, W, H); if (next && next.soft && t >= next.from - next.soft / 2) { g.globalAlpha = 0.5 + (t - next.from) / next.soft; g.drawImage(take(i + 1, t), 0, 0, W, H); } g.globalAlpha = 1;
+  shade(1, H - 330, H, 0.62); shade(Math.max(0, ...words.tags.map(q => fade(t, q.from, q.to))), 200, 0, 0.5);
+  for (const q of words.tags) say([{text: q.text, w: 560}], 98, 34, fade(t, q.from, q.to), {x: 76}); for (const q of words.cues) say([{text: q.who, w: 650, col: '#F3D6A0', gap: 18}, {text: q.text, w: 480}], H - 92, 46, fade(t, q.from, q.to));
+  const k = clamp01((t - 57.0) / 1.0); if (k > 0) { g.fillStyle = `rgba(9,16,23,${0.50 * k})`; g.fillRect(0, 0, W, H); say([{text: words.title, w: 700}], 532, 148, k, {space: -3, blur: 30}); say([{text: words.subtitle, w: 400, style: 'italic', font: 'Cardo', col: '#F3D6A0'}], 622, 50, clamp01((t - 57.7) / 0.9)); }
+  const dark = 1 - clamp01(t / 0.9); if (dark > 0) { g.fillStyle = `rgba(5,9,12,${dark})`; g.fillRect(0, 0, W, H); } return F.out;
+}
+window.FILM = {CUTS, init, frame(t, words, q = 0.94) { return frame(t, words).toDataURL('image/jpeg', q); }, warm(t, n, words) { for (let i = n; i > 0; i--) frame(t, words); }, scene: k => F[k], F, THREE};

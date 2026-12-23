@@ -1,6 +1,6 @@
 # The Lost City | Project handoff
 
-**QuEST@EEE, Quantum City Recovery, edition 3.1, 23 December 2026**
+**QuEST@EEE, Qsparks escape room games, edition 3.1, 23 December 2026**
 
 **For the next collaborator. Contains every answer. Keep this file out of the player packet.**
 
@@ -25,7 +25,7 @@ The quantum estimator in the laboratory is locked behind two codes, the last two
 
 ## In the event repository
 
-The kit lives in the Q-Sparks repository as the first of several games. The move on 22 December 2026 changed no gameplay, answer, cost or text. The last shift and the club's four rounds of notes on it did, and the next two sections describe them.
+The kit lives in the Qsparks repository as the first and longest of three games. The move on 22 December 2026 changed no gameplay, answer, cost or text. The last shift and the club's four rounds of notes on it did, and the next two sections describe them.
 
 - **One folder for each game.** On 23 December 2026 the club put `organiser/`, `players/` and `developer/` inside a folder called The Lost City. Paths in this file that begin with one of those names start there, and so do the commands. README.md and VISION.md stayed at the top of the repository. The scripts find their files by where they stand, so the folder can be renamed or moved again as long as its inside stays the same.
 - **A new name.** The game was given the name of its folder on the same day. The original kit and the older commits still carry the name it had before, and `MG3D` in the code is short for that one.

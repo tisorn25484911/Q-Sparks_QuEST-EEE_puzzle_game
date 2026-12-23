@@ -11,9 +11,9 @@ from crew import Crew, main, SHOTS
 
 
 def room(p):
-    c = Crew(p, '', wait=False); pg = c.pg; c.check(pg.locator('.still').count() == 1 or c.js('!!DC3D.active'), 'the page opens on a picture, never on a blank'); c.until('DC3D.active', 20000); t = c.js("performance.now()"); c.check(t < 9000, 'the live room is there within a few seconds', round(t))
+    c = Crew(p, '', wait=False); pg = c.pg; c.check(pg.locator('.still').count() == 1 or c.js('!!DC3D.active'), 'the page opens on a picture, never on a blank'); c.until("document.querySelector('#art').classList.contains('has-3d')", 20000); t = c.js("performance.now()"); c.check(t < 9000, f'the live room is there within a few seconds ({t / 1000:.1f} here)', round(t))
     c.rest(3500); n = c.js("""() => new Promise(r => { const d = DC3D.debug, s = d.scene(), u = s.update.bind(s); let k = 0; const a = performance.now(); s.update = (...x) => { k++; u(...x); }; setTimeout(() => { s.update = u; r(k / (performance.now() - a) * 1000); }, 3000); })"""); c.check(n > 24, f'it draws about 30 pictures a second ({n:.0f} here)', n)
-    for s in ('store', 'bridge', 'measure', 'count'): c.reach(s); c.rest(900); i = c.js('DC3D.debug.info()'); c.check(i['kind'] == 'lab' and i['inset'] > 0.2, f'{s}: the picture stands beside the words, not under them', i)
+    for s in ('store', 'bridge', 'measure', 'count'): c.reach(s); c.rest(900); i = c.js('DC3D.debug.info()'); c.check(i['kind'] == 'lab' and i['inset'] > 0.2, f'{s}: the picture stands beside the words, not under them', i); c.check(i['calls'] < 800 and i['tris'] < 7e5, f'{s}: the room is light enough for a laptop', i)
     c.reach('bridge'); c.rest(1500); at = c.js('DC3D.debug.levers()'); pg.mouse.click(*at[2]); c.rest(700); a = c.js('GAME.S.bridge.flips'); pg.mouse.click(*c.js('DC3D.debug.levers()')[2]); c.rest(500); b = c.js('GAME.S.bridge.flips'); c.check(a[2] is not None and b[2] is not None and a[2] != b[2], 'a lever in the picture does the same as the switch on the page', [a, b])
     c.check(c.js("getComputedStyle(document.querySelector('.dc3d-canvas')).touchAction") == 'pan-y', 'a finger on the picture still scrolls the page'); return c.end()
 
@@ -26,9 +26,9 @@ def joins(p):
     def frame(e): film.append((e['metadata']['timestamp'], e['data'])); cdp.send('Page.screencastFrameAck', {'sessionId': e['sessionId']})
     cdp.on('Page.screencastFrame', frame); mark = lambda name: marks.append((name, c.js('Date.now() / 1000')))
     c.rest(1500); cdp.send('Page.startScreencast', {'format': 'jpeg', 'quality': 70, 'maxWidth': 640, 'maxHeight': 360})
-    mark('armed'); c.key('skipFilm'); c.rest(1500); mark('take'); c.key('take'); c.rest(2600); mark('store'); c.key('beatSkip'); c.rest(2000)
-    c.reach('recipe'); c.js("GAME.S.store.recipe = 'plus'; GAME.S.store.tries = ['plus']; GAME.S.store.prepared = true; GAME.S.beats = ['store']; GAME.render()"); c.rest(1500); mark('to-the-rack'); c.key('go'); c.rest(2800); mark('rack'); c.key('beatSkip'); c.rest(2000)
-    c.reach('fresh'); c.js("Object.assign(GAME.S.contrast, {prepared: true, passed: true}); GAME.S.beats = ['store', 'predict', 'measure']; GAME.render()"); c.rest(1500); mark('to-the-desk'); c.key('go'); c.rest(2800); mark('desk'); c.key('beatSkip'); c.rest(2000); cdp.send('Page.stopScreencast')
+    mark('take'); c.key('take'); c.rest(2600); mark('store'); c.key('skip'); c.rest(2000)
+    c.reach('recipe'); c.js("GAME.S.store.recipe = 'plus'; GAME.S.store.tries = ['plus']; GAME.S.store.prepared = true; GAME.S.beats = ['store']; GAME.render()"); c.rest(1500); mark('to-the-rack'); c.key('go'); c.rest(2800); mark('rack'); c.key('skip'); c.rest(2000)
+    c.reach('fresh'); c.js("Object.assign(GAME.S.contrast, {prepared: true, passed: true}); GAME.S.beats = ['store', 'predict', 'measure']; GAME.render()"); c.rest(1500); mark('to-the-desk'); c.key('go'); c.rest(2800); mark('desk'); c.key('skip'); c.rest(2000); cdp.send('Page.stopScreencast')
     for name, t in marks:
         seg = [Image.open(io.BytesIO(base64.b64decode(d))).convert('RGB').resize((640, 360)) for at, d in film if t - 0.1 <= at <= t + 1.9]; g = [np.asarray(m.convert('L'), float) for m in seg]; d = np.array([np.abs(x - y).mean() for x, y in zip(g[1:], g)]); top, share = d.max(), d.max() / max(d.sum(), 1e-6)
         pick = [seg[round(i * (len(seg) - 1) / 19)] for i in range(20)]; S = Image.new('RGB', (5 * 384, 4 * 216)); [S.paste(m.resize((384, 216)), (j % 5 * 384, j // 5 * 216)) for j, m in enumerate(pick)]; S.save(SHOTS / f'joins-{name}.jpg', quality=80)

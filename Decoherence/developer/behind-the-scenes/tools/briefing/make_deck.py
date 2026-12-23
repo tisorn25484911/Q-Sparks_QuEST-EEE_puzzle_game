@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Build organiser/briefing-slides/Decoherence-Briefing.pptx: three slides before the film, the film, and three for the talk afterwards.
+"""Build organiser/briefing-slides/Decoherence-Briefing.pptx: three slides before the film, the silent film, and three for the talk afterwards.
 
-    python3 make_deck.py           the slides (needs python-pptx; run make_media.py first)
+    python3 make_deck.py           the slides (needs python-pptx and Pillow; run make_media.py first)
     python3 make_deck.py --pdf     and the two PDFs (needs Playwright with Google Chrome)
 Slides 5 to 7 give the answers away. They start with a title alone, so one click too many after the film shows nothing.
 """
 import pathlib, sys
+from PIL import Image
 from lxml import etree
 from pptx import Presentation
 from pptx.enum.dml import MSO_LINE, MSO_THEME_COLOR as T
@@ -16,8 +17,8 @@ from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
 HERE = pathlib.Path(__file__).resolve().parent; TOP, MEDIA = HERE.parents[3], HERE / 'media'
-OUT = TOP / 'organiser/briefing-slides'; FILM = TOP / 'players/film/Decoherence-Intro.mp4'
-POSTER = TOP / 'developer/behind-the-scenes/games/decoherence/assets/media/film-poster.jpg'; LOGO = TOP / 'developer/behind-the-scenes/shared/brand/quest-logo-clear.png'
+OUT = TOP / 'organiser/briefing-slides'; FILM, POSTER = OUT / 'story-film.mp4', MEDIA / 'film-poster.jpg'   # both made by art3d/film/make_film.py
+LOGO = TOP / 'developer/behind-the-scenes/shared/brand/quest-logo-clear.png'
 W, H = 13.333, 7.5
 # The colours and font live in the deck's theme, so slides added by hand in PowerPoint match the rest. Values from the design guide.
 THEME = dict(dk1='222A31', lt1='EEF0EC', dk2='22313F', lt2='B7C3CC', accent1='4D6477', accent2='9CCBBE', accent3='D2A04A', accent4='F28B82', accent5='2B3C4C', accent6='1F5F52', hlink='9CCBBE', folHlink='B7C3CC')
@@ -117,7 +118,7 @@ def movie(s, path, poster, x, y, w, h, alt, ms):
     timing(s, f'''<p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst><p:childTnLst>
 <p:par><p:cTn id="4" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="5" presetID="1" presetClass="mediacall" presetSubtype="0" fill="hold" nodeType="afterEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>
 <p:cmd type="call" cmd="playFrom(0.0)"><p:cBhvr><p:cTn id="6" dur="{ms}" fill="hold"/><p:tgtEl><p:spTgt spid="{i}"/></p:tgtEl></p:cBhvr></p:cmd></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>''',
-           f'<p:video><p:cMediaNode vol="100000"><p:cTn id="7" fill="hold" display="0"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="{i}"/></p:tgtEl></p:cMediaNode></p:video>')
+           f'<p:video><p:cMediaNode mute="1"><p:cTn id="7" fill="hold" display="0"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="{i}"/></p:tgtEl></p:cMediaNode></p:video>')
 
 
 def clicks(s, *groups):
@@ -133,28 +134,28 @@ def clicks(s, *groups):
 
 # 1. Title, 15 seconds
 s = slide('Decoherence', 'Fifteen seconds. Have this on screen as the crew comes in.\n\n\u201cYou\u2019re the morning crew. Someone travelling across the harbour needs a decision from you.\u201d')
-bg = picture(s, MEDIA / 'desk.jpg', 0, 0, W, H, 'The laboratory before sunrise: a window over the harbour, a desk, and a closed sample reader'); s.shapes._spTree.remove(bg._element); s.shapes._spTree.insert(2, bg._element)
+bg = picture(s, MEDIA / 'desk.jpg', 0, 0, W, H, 'The laboratory before sunrise: a window over the harbour, a long bench, and the instruments that the crew will use'); s.shapes._spTree.remove(bg._element); s.shapes._spTree.insert(2, bg._element)
 s.shapes.add_picture(str(LOGO), Inches(0.8), Inches(0.6), height=Inches(0.95)); place_title(s, 0.8, 2.75, 7, 1.2, 60)
-text(s, ['One sample.', 'One booking.', 'Ten people on shift.'], 0.8, 4.05, 6, 2.2, 30, 'soft', gap=6)
+text(s, ['One thin film.', 'One hour on the beamline.', 'Ten people on shift.'], 0.8, 4.05, 6, 2.2, 30, 'soft', gap=6)
 
 # 2. Five pairs, 25 seconds
-s = slide('Five pairs share one instrument', 'Twenty-five seconds. Hand out the packets, closed.\n\n\u201cChoose a reader and a recorder in each pair, and change over after the phase bridge. Keep each section closed until the screen names it. Hand the mouse to a different pair at each stage.\u201d')
-text(s, 'Read your sheet. Predict together. Then test.', 0.8, 1.4, 11.7, 0.6, 28, 'soft')
+s = slide('Five pairs share one laboratory', 'Twenty-five seconds. Hand out the packets, closed.\n\n\u201cChoose a reader and a recorder in each pair, and change over after the phase bridge. Keep each section closed until the screen names it. Hand the mouse to a different pair at each stage.\u201d')
+text(s, 'Read your page aloud. Say what you expect. Then test it.', 0.8, 1.4, 11.7, 0.6, 28, 'soft')
 for i, k in enumerate('ABCDE'): picture(s, MEDIA / f'packet-{k}.png', 1.17 + i * 2.25, 2.5, 2.0, 2.83, f'The closed packet of pair {k}')
 picture(s, MEDIA / 'log.png', 2.67, 5.75, 8.0, 1.75, 'The top of the crew log, which everyone shares')
 
 # 3. The clock, 20 seconds
-s = slide('20 minutes from Take control', 'Twenty seconds. Point to the top of the game screen.\n\n\u201cThere is no penalty for a failed test. Say what you expect before you commit. If the clock runs out, we can finish in practice.\u201d')
-for i, (f, r, a, b) in enumerate([('clock', 120.2 / 49.9, 'The clock', 'It starts when you press Take control.'), ('hint', 86.3 / 47.9, 'Hints are free', 'Take one whenever you are stuck.'), ('evidence', 131.7 / 47.9, 'Evidence stays in the log', 'Whatever you find, you can read again.')]):
-    y = 2.0 + i * 1.7; picture(s, MEDIA / f'{f}.png', 0.8, y, 1.1 * r, 1.1, f'{a}, as it looks in the game')
+s = slide('Twenty minutes, once you take control', 'Twenty seconds. These three are at the top of the game screen.\n\n\u201cA wrong answer costs you nothing. Say what you expect before you test. If the clock runs out, you can still finish in practice.\u201d')
+for i, (f, a, b) in enumerate([('clock', 'The clock', 'It starts when you press Take control.'), ('hint', 'Hints are free', 'Take one whenever you are stuck.'), ('evidence', 'Everything you find is kept', 'Open Evidence and read it again.')]):
+    y = 2.0 + i * 1.7; r = (lambda q: q[0] / q[1])(Image.open(MEDIA / f'{f}.png').size); picture(s, MEDIA / f'{f}.png', 0.8, y, 1.1 * r, 1.1, f'{a}, as it looks in the game')
     text(s, [(a, {'bold': True, 'size': 30}), (b, {'col': 'soft', 'size': 25})], 4.6, y - 0.02, 8, 1.2, gap=2)
 
 # 4. The film
-s = slide('A message from the harbour', 'The film starts by itself and lasts sixty seconds. Its words are captions in the picture. If it does not start, click it. Do not play it again in the game.\n\nThen switch to the game, which should be waiting on its first page. Ask: \u201cWho needs your answer, and what is she choosing?\u201d Take a short reply, and begin.\n\nSTOP HERE until the game is over. Slides 5 to 7 give the answers away.')
-movie(s, FILM, POSTER, 0, 0, W, H, 'Film with captions. Nok shows the thin film she has made. Imani shows how the memory ran out and how the signal faded, and hands over the laboratory.', 60000)
+s = slide('A message from the harbour', 'The film starts by itself and lasts sixty seconds. It has no sound, and its words are in the picture. If it does not start, click it.\n\nThen switch to the game, which should be waiting on Imani\u2019s letter. Let a player read the letter aloud. Ask: \u201cWho needs your answer, and what is she choosing?\u201d Take a short reply, and begin.\n\nSTOP HERE until the game is over. Slides 5 to 7 give the answers away.')
+movie(s, FILM, POSTER, 0, 0, W, H, 'Silent film with captions. Nok closes a case over the thin film she has made and writes down her question. Imani shows how the memory ran out and how the signal faded. Nok waits on the ferry for an answer, and the last picture is the desk where the crew will sit.', 60000)
 
 # 5. The memory, 55 seconds
-s = slide('What broke first?', 'Fifty-five seconds, three clicks.\n\nAsk for the doubling rule before the second click. Our dense simulator needed 16 TiB for forty spins. Other classical approximations may help, and having forty qubits does not by itself promise a faster answer.')
+s = slide('What broke first?', 'Fifty-five seconds, three clicks.\n\nAsk for the doubling rule before the second click. This way of storing the spins needs 16 TiB for forty of them. Cleverer programs can handle some models, and having forty qubits does not by itself promise a faster answer.')
 rack = [line(s, 0.8, 4.1, 7.75, 4.1, 'text', 1.5, dash=True), text(s, ('The rack ends here, at 16 GiB', {'size': 18, 'col': 'soft'}), 0.8, 3.62, 3.7, 0.4)]
 size = lambda n, x: text(s, (n, {'size': 26, 'bold': True}), x, 6.2, 2.4, 0.5, align=PP_ALIGN.CENTER)
 def block(x, y, fill, t):
@@ -165,7 +166,7 @@ forty = [text(s, [('40 spins', {'size': 26, 'bold': True, 'gap': 0}), ('16 TiB',
 clicks(s, rack + one, two, forty)
 
 # 6. The contrast, 65 seconds
-s = slide('A turning signal or a fading one?', 'Sixty-five seconds, four clicks.\n\nAsk why X alone misled us. A turning arrow and a fading one can give the same X. Say what relative phase is, and that random phase from run to run makes the average arrow short. That is loss of coherence. No later turn can mend the old average, so we prepared the qubit again. The twenty minutes were our booking. The signal itself lasts for millionths of a second.')
+s = slide('A turning signal or a fading one?', 'Sixty-five seconds, four clicks.\n\nAsk why X alone could mislead you. A turning arrow and a fading one can give the same X. The phase came out differently in every run, so the average arrow grew short. That is decoherence. Turning it back cannot mend the old average, so you closed the bypass and prepared the qubit again. The twenty minutes were your booking. The signal itself lasts for millionths of a second.')
 def dial(x, head, col, X, Y, length, note):
     cx, cy, r = x + 1.75, 3.45, 1.3; tip = (cx + r * X, cy - r * Y)
     return [text(s, (head, {'size': 25, 'bold': True}), x, 1.6, 3.5, 0.5, align=PP_ALIGN.CENTER), panel(s, cx - r, cy - r, 2 * r, 2 * r, 'raised', 'edge', MSO_SHAPE.OVAL), line(s, cx - r, cy, cx + r, cy), line(s, cx, cy + r, cx, cy - r),
@@ -175,9 +176,9 @@ clicks(s, dial(0.8, 'At the start', 'text', 1, 0, 1, 'The arrow is long.'), dial
        [text(s, ('X is the same in both. Only Y tells them apart.', {'size': 28, 'bold': True}), 0.8, 6.4, 11.7, 0.6, align=PP_ALIGN.CENTER)])
 
 # 7. The report, 60 seconds
-s = slide('What could we tell Nok?', 'Sixty seconds, three clicks.\n\nAsk for the count, what the crew recommended, and one thing they still do not know. We never had the whole state. One thing we could measure about neighbours was enough to choose the next experiment. The film itself has not been measured yet. Finish with the last question, and let the crew answer it.')
+s = slide('What could we tell Nok?', 'Sixty seconds, three clicks.\n\nAsk for the count, what the crew recommended, and one thing they still do not know. We never knew everything about forty spins. One pattern that we could count was enough to choose the next experiment. Nok\u2019s film itself has not been measured yet. Finish with the last question, and let the crew answer it.')
 note = [picture(s, MEDIA / 'notebook.jpg', 0.8, 1.75, 6.2, 3.49, 'Nok\u2019s notebook. She has drawn one arrow up and the one beside it down, and written: ask what the neighbours do'), text(s, ('What she asked', {'size': 22, 'col': 'soft'}), 0.8, 5.35, 6.2, 0.5)]
-report = [panel(s, 7.45, 1.75, 5.05, 3.49, 'text', 'text'), text(s, [('R17', {'size': 24, 'bold': True, 'gap': 6}), ('29 of 35', {'size': 50, 'bold': True, 'gap': 2}), ('neighbours point opposite ways', {'size': 20, 'gap': 14}), ('Alternating-order scan recommended', {'size': 20, 'bold': True})], 7.85, 2.05, 4.4, 3.0, col='ink'), text(s, ('What you sent', {'size': 22, 'col': 'soft'}), 7.45, 5.35, 5, 0.5)]
+report = [panel(s, 7.45, 1.75, 5.05, 3.49, 'text', 'text'), text(s, [('R17', {'size': 24, 'bold': True, 'gap': 6}), ('29 of 35', {'size': 50, 'bold': True, 'gap': 2}), ('neighbours point opposite ways', {'size': 20, 'gap': 14}), ('Alternating scan recommended', {'size': 20, 'bold': True})], 7.85, 2.05, 4.4, 3.0, col='ink'), text(s, ('What you sent', {'size': 22, 'col': 'soft'}), 7.45, 5.35, 5, 0.5)]
 clicks(s, note, report, [text(s, ('What would you measure next?', {'size': 34, 'bold': True}), 0.8, 6.25, 11.7, 0.7)])
 
 for i, s in enumerate(prs.slides):   # a soft fade between slides, and no click past the film

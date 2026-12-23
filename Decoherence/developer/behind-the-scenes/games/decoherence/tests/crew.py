@@ -26,7 +26,8 @@ class Crew:
         self.url = (HTML / page).as_uri() + query; self.pg.goto(self.url, timeout=30000)
         if wait: self.ready()
 
-    def ready(self): self.pg.wait_for_function('typeof GAME === "object"' if 'no3d' in self.url else 'DC3D.active', timeout=30000)
+    def ready(self): self.pg.wait_for_function('typeof GAME === "object"' if 'no3d' in self.url else 'DC3D.active && DC3D.loaded', timeout=30000)
+    def hear(self, words, ms=16000): self.pg.wait_for_function('w => { const c = document.querySelector("#caption"); return c && c.textContent.includes(w); }', arg=words, timeout=ms)
     def check(self, ok, what, got=None):
         self.n += 1
         if not ok: self.fail.append(what)
@@ -41,6 +42,9 @@ class Crew:
     def esc(self): self.pg.keyboard.press('Escape'); self.rest(350)
     def text(self, s): return ' '.join(self.pg.locator(s).first.inner_text().split())
     def status(self): return self.text('#status')
+    def ferry(self):
+        """Is the picture on the ferry? The live scene knows. Without 3D the still that stands in for it does."""
+        return self.js("DC3D.active || Object.keys(ART_MEDIA.stills).find(k => ART_MEDIA.stills[k] === (document.querySelector('#art .still:not(.off)') || {}).src)") in ('ferry', 'shore', 'face', 'dock', 'label')
     def step(self): return self.js('GAME.S.phase === "play" ? GAME.S.step : GAME.S.phase')
     def reach(self, step): self.js(f'({REACH})({json.dumps(step)})'); self.rest(500)
     def idle(self): self.until('!GAME.ui.busy && !GAME.ui.beat')

@@ -61,7 +61,7 @@ s.addShape(pres.shapes.ROUNDED_RECTANGLE, {x: 0.7, y: 0.6, w: 1.75, h: 1.0, rect
 s.addImage({path: img('logo_dark.png'), x: 0.76, y: 0.64, w: 1.63, h: 0.92, altText: 'QuEST@EEE logo', objectName: 'Logo'});
 s.addText('The Lost City', {placeholder: 'title'});
 s.addText('A signal from Earth, 2102', {placeholder: 'body'});
-text(s, 'QuEST@EEE, Quantum City Recovery', {x: 0.7, y: 4.75, w: 6, h: 0.4, fontSize: 16, color: C.accent6, objectName: 'Organiser'});
+text(s, 'QuEST@EEE, Qsparks escape room games', {x: 0.7, y: 4.75, w: 6, h: 0.4, fontSize: 16, color: C.accent6, objectName: 'Organiser'});
 text(s, 'Crew briefing for six to ten players', {x: 0.7, y: 6.45, w: 6, h: 0.4, fontSize: 14, color: C.accent6, objectName: 'Audience'});
 s.addNotes('Welcome the crew. Tonight they are the scouts of the Wayfarer, sent back to a ruined Earth in 2102 to answer a coded signal. The story comes first, then a tour of the screen. The tour shows how the controls work and leaves the crew to decide what to do with them. For the event itself, use the shorter q-sparks-briefing.pptx.');
 

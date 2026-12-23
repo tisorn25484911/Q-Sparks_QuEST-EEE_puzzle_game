@@ -2,7 +2,7 @@
   "id": "decoherence",
   "title": "Decoherence",
   "subtitle": "The last run before dawn",
-  "edition": "1.0",
+  "edition": "1.1",
   "play": "decoherence.html",
   "inspector": "decoherence-inspector.html",
   "bridge": 1,
@@ -14,9 +14,9 @@
   "neverHint": ["next"],
   "note": "plannedMinutes add to 18. The other two minutes of the clock are for talk and mistakes. Every figure is a target until a timed playtest.",
   "stages": [
-    { "id": "storage", "title": "Storage", "plannedMinutes": 4, "endsWhen": "Forty simulator sites are prepared", "hintSteps": ["store", "recipe"], "handouts": ["Welcome card", "Section I of each packet"], "idea": "The state vector doubles with every spin" },
+    { "id": "storage", "title": "Workstation", "plannedMinutes": 4, "endsWhen": "Forty qubits are prepared", "hintSteps": ["store", "recipe"], "handouts": ["Welcome card", "Section I of each packet"], "idea": "The state vector doubles with every spin" },
     { "id": "phase-bridge", "title": "Phase bridge", "plannedMinutes": 6, "endsWhen": "Five ports and the house signal agree", "hintSteps": ["predict", "bridge"], "handouts": ["Section II of each packet"], "idea": "Relative phase and interference" },
-    { "id": "contrast", "title": "Contrast", "plannedMinutes": 5, "endsWhen": "A fresh test passes", "hintSteps": ["measure", "explain", "fresh"], "handouts": ["Section III of each packet"], "idea": "Decoherence, told apart from a turning arrow and from energy loss" },
+    { "id": "contrast", "title": "Qubit monitor", "plannedMinutes": 5, "endsWhen": "A fresh test passes", "hintSteps": ["measure", "explain", "fresh"], "handouts": ["Section III of each packet"], "idea": "Decoherence, told apart from a turning arrow and from energy loss" },
     { "id": "last-run", "title": "Last run", "plannedMinutes": 3, "endsWhen": "The report to Nok is signed", "hintSteps": ["run", "count"], "handouts": ["Section IV of each packet"], "idea": "Estimating one local property from repeated runs" }
   ]
 }
