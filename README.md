@@ -1,19 +1,28 @@
-# Q-Sparks: Quantum City Recovery
+# Qsparks escape room games
 
-Story puzzle games about quantum technology, by QuEST@EEE. Each team plays around one shared screen, with printed papers on the table. No knowledge of quantum physics is needed.
+Escape room games about quantum technology, by QuEST@EEE. A team plays each one around one shared screen, with printed papers on the table. No knowledge of quantum physics is needed.
 
 ## The games
 
+There will be three games, and together they take about 90 minutes to play. Two are here. Each folder is a game, with everything it needs inside.
+
 | | [The Lost City](The%20Lost%20City/) | [Decoherence](Decoherence/) |
 |---|---|---|
-| **The story** | It is 2102. A signal repeats from ruined Earth, and your crew follows it down to a buried laboratory and a marble door | A scientist is on the first ferry of the morning with one booking at an instrument across the harbour. Your crew has until she lands to tell her what to measure |
-| **Players** | 6 to 10 | 10, in five pairs |
-| **Clock** | 60 minutes | 20 minutes |
-| **Time to plan for each team** | 80 minutes | 30 minutes |
-| **Play** | `lost-city.html` | `decoherence.html` |
-| **State** | Edition 3.1, tested by script | Edition 1.0, tested by script |
+| **The story** | It is 2102. A coded signal repeats from ruined Earth, and your crew follows it down to a buried laboratory and a sealed marble door | It is the last run before dawn. Nok, a student, is on the first ferry with a thin film and one booking at an instrument across the harbour. Before she lands, your crew must find out which scan she should book |
+| **Players** | 6 to 10 | Made for 10, in five pairs |
+| **Playing time** | 60 minutes | 20 minutes |
+| **Game file** | `lost-city.html` | `decoherence.html` |
 
-No crew has played either of these editions yet, so the times are planned and not measured.
+### How the 90 minutes are divided
+
+| Game | Playing time | State |
+|---|---|---|
+| The Lost City, the longest | 60 minutes | Ready to play |
+| Decoherence | 20 minutes | Ready to play |
+| The third game | 10 minutes | Not started |
+| **All three** | **90 minutes** | |
+
+This is time on the games' clocks. Briefings, the talk after each game and resetting the room come on top. The organiser manual of each game says how long to allow for them.
 
 ## Play
 
@@ -51,7 +60,7 @@ VISION.md          where the event is going, and what we have learned about buil
 
 ## What comes next
 
-The plan is to link the games on one page, with a screen where the organiser sees every team's progress, a scoreboard, and hints that arrive by schedule. None of that is built yet. Read [VISION.md](VISION.md) before you work on it or add a game.
+The third game comes first. After that, the plan is to link the games on one page, with a screen where the organiser sees every team's progress, a scoreboard, and hints that arrive by schedule. None of that is built yet. Read [VISION.md](VISION.md) before you work on it or add a game.
 
 ## Keep the answers away from players
 
