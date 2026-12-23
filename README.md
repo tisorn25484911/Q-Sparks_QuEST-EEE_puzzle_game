@@ -1,67 +1,107 @@
-# Qsparks escape room games
+# Q-Sparks Quantum Escape Rooms
 
-Escape room games about quantum technology, by QuEST@EEE. A team plays each one around one shared screen, with printed papers on the table. No knowledge of quantum physics is needed.
+**Three cooperative browser games by QuEST@EEE at Nanyang Technological University**
 
-## The games
+At a quarter to midnight in Brussels, a caretaker stands guard over a covered experiment. Nearly a century later, a student boards the first ferry with six weekends of work in a sample case. In 2102, a signal from a ruined Earth is still repeating.
 
-There will be three games, and together they take about 90 minutes to play. Two are here. Each folder is a game, with everything it needs inside.
+Each story gives the crew a different reason to ask the same question. **When do you have enough evidence to trust what a machine tells you?**
 
-| | [The Lost City](The%20Lost%20City/) | [Decoherence](Decoherence/) |
+The games follow quantum physics from the first surprising observations, through the difficulty of controlling a quantum system, to a future where people rely on quantum computers. They can be played independently or in chronological order. No prior quantum physics is required.
+
+## Choose a game
+
+| Game | Setting | Crew | Mission clock | Main challenge |
+|---|---|---|---:|---|
+| [The Cabinet of Light](The%20Cabinet%20of%20Light/) | Brussels, 1927 | 6–10 | 15 min | Question an observation |
+| [Decoherence](Decoherence/) | A harbour laboratory, present day | 10, in five pairs | 20 min | Diagnose a fading signal |
+| [The Lost City](The%20Lost%20City/) | Earth, 2102 | 6–10 | 60 min | Decide how much evidence is enough |
+
+Each team shares one computer and a set of printed papers. The three clocks total **95 minutes**. Allow extra time for introductions, changing materials and discussion.
+
+## The Cabinet of Light
+
+*The past / A mystery in an exhibition hall*
+
+Theo Maes has left on the night train. His daughter is about to have her first child, and he has entrusted the hall to its caretaker. Four experiment benches stand between the crew and a glass cabinet. Theo has left a warning about the last one.
+
+The opening game makes a virtue of its small setting. A line of colour, a loose filter and a twitch of a meter are enough to start an argument. The first three benches can be tackled in any order, giving groups time to compare notes on paper while someone else operates the apparatus. By the time the crew gathers at the fourth bench, the question has changed. What exactly did Theo see?
+
+The most satisfying touch is the way his notebook brings the family story back into the room. Players who rush past the handwriting to collect numbers may find themselves reading every word again.
+
+**What players should take away.** A pattern of spectral lines can identify a gas. Changing the brightness of light and changing its colour can have very different effects. Most importantly, the apparatus used to learn about a particle’s path can change the pattern that appears on the screen.
+
+[Player papers](The%20Cabinet%20of%20Light/players/) / [Organiser materials](The%20Cabinet%20of%20Light/organiser/) / [Game files](The%20Cabinet%20of%20Light/developer/html/)
+
+## Decoherence
+
+*The present / The last run before dawn*
+
+Nok has one hour booked at a beamline across the harbour. By the time her ferry docks, she needs to know which scan to try first. Her colleagues have a model of the magnetic film she has made. Their workstation cannot hold the full calculation, and the quantum simulator has started giving readings they no longer trust.
+
+This is the quietest of the three games and the strongest for a team of ten. Each pair holds part of the calibration record. At the phase bridge, everyone can have a convincing explanation for their own reading and still disagree about the machine as a whole. A reference signal that seemed incidental suddenly matters.
+
+The most revealing moment comes after the crew makes a repair. Somebody still has to ask whether the old reading is any good. That question gives the title its meaning and the closing experiment its purpose.
+
+**What players should take away.** Every extra spin doubles the memory needed by the lab’s full state-vector method. A quantum simulator offers another way to study the system, provided the crew can preserve and verify its coherence. Players learn to distinguish a turning signal from a fading one and use repeated measurements to recommend a scan. The prepared teaching data illustrate the reasoning. They do not demonstrate a computational speedup.
+
+[Player papers](Decoherence/players/) / [Organiser materials](Decoherence/organiser/) / [Game files](Decoherence/developer/html/)
+
+## The Lost City
+
+*The future / An expedition beneath a ruined Earth*
+
+In 2102, scouts from the *Wayfarer* follow a repeating signal into a buried laboratory. They find four molecular specimens, a marble doorway and an archive whose index has disappeared. Someone went to considerable trouble to leave a message. The crew has an hour to learn how to read it.
+
+The longest game asks the most of its players. Early on, a more precise energy estimate looks irresistible until the crew sees what it costs. Later, inscriptions and conflicting accounts demand a different kind of attention. Details that one person dismissed can become the evidence another person needs.
+
+The standout sequence is *The Last Shift*. A damaged search machine can give an unreliable result even when its controls look right. Another sample might settle the argument, but every minute spent at the machine is a minute the crew will no longer have at the inner door. The best part of the scene is the conversation around the keyboard.
+
+**What players should take away.** Precision has a cost. Quantum phase estimation and Grover’s search address different computational problems. An ideal prediction and a noisy measurement can disagree, and a sensible decision depends on the quality of the evidence as well as the time left.
+
+[Player papers](The%20Lost%20City/players/) / [Organiser materials](The%20Lost%20City/organiser/) / [Game files](The%20Lost%20City/developer/html/)
+
+## Playing the trilogy
+
+Start with **The Cabinet of Light** for the quickest introduction. Choose **Decoherence** for a short workshop where everybody should have evidence to contribute. Give **The Lost City** a session of its own if you want the full narrative and room for debate.
+
+Together, the games work because each one complicates a lesson from the last. In Brussels, the crew discovers that an experiment can change what it reveals. At the harbour, they have to stop unwanted interactions from washing out a signal. By 2102, they must make a decision while some uncertainty remains.
+
+The main challenge for a large group is keeping the people away from the screen involved. Rotate the operator and ask someone holding a paper clue to predict the next result before the team commits.
+
+## Run a game
+
+1. Download and extract the repository, or clone it locally.
+2. Open the chosen game’s `organiser/` folder. Read the manual and prepare the papers in `players/`. Keep later clues covered until the game calls for them.
+3. Open the player file below in a current desktop browser. The games run offline without a server or account.
+4. Show the briefing, distribute the opening papers and start the clock when the crew is ready.
+
+| Game | Player file inside the game folder | Hint cost |
+|---|---|---:|
+| The Cabinet of Light | `developer/html/cabinet-of-light.html` | 30 seconds |
+| Decoherence | `developer/html/decoherence.html` | Free |
+| The Lost City | `developer/html/lost-city.html` | 2 minutes |
+
+**Keep the inspector off the shared screen.** Files ending in `-inspector.html` expose answers and controls for rehearsal. For The Cabinet of Light, use the player file above instead of the older December demo.
+
+## Find your way around the repository
+
+Each game has three main folders. The developer folder separates the playable files from their source.
+
+| Folder | Who it is for | What you will find |
 |---|---|---|
-| **The story** | It is 2102. A coded signal repeats from ruined Earth, and your crew follows it down to a buried laboratory and a sealed marble door | It is the last run before dawn. Nok, a student, is on the first ferry with a thin film and one booking at an instrument across the harbour. Before she lands, your crew must find out which scan she should book |
-| **Players** | 6 to 10 | Made for 10, in five pairs |
-| **Playing time** | 60 minutes | 20 minutes |
-| **Game file** | `lost-city.html` | `decoherence.html` |
+| `players/` | The crew | Story sheets, props, reference material or team packets |
+| `organiser/` | The host | Running instructions, briefing materials and solution books |
+| `developer/html/` | Players and testers | Standalone game and inspector builds |
+| `developer/behind-the-scenes/` | Contributors | Game source, artwork, configuration, tests and build tools |
 
-### How the 90 minutes are divided
+Contributors should start with the game’s `HANDOFF.md` and `game.json` under `developer/behind-the-scenes/games/`. Change the source and rebuild the release files. If a clue changes, check the printed copy, hints and solution book against the same build.
 
-| Game | Playing time | State |
-|---|---|---|
-| The Lost City, the longest | 60 minutes | Ready to play |
-| Decoherence | 20 minutes | Ready to play |
-| The third game | 10 minutes | Not started |
-| **All three** | **90 minutes** | |
+## After the final door
 
-This is time on the games' clocks. Briefings, the talk after each game and resetting the room come on top. The organiser manual of each game says how long to allow for them.
+Ask someone who spent most of the game away from the keyboard to answer one question from each story.
 
-## Play
+- **Brussels** — What did the apparatus change when you tried to find out more?
+- **The harbour** — What convinced you that the repaired instrument could be trusted?
+- **Earth** — When would you spend another minute on a measurement, and when would you act?
 
-1. Download or clone the repository.
-2. Open the game's folder, then `developer/html/`.
-3. Open the game's file in a current desktop browser. We test in Chrome. There is nothing to install, and it works without a network.
-
-The file beside it that ends in `-inspector.html` is for organisers. It shows every answer, so never project it.
-
-If the 3D pictures are too slow, add `?no3d` to the end of the address.
-
-## Find your way
-
-Both games are arranged in the same way.
-
-| I want to | Open in the game's folder | Start with |
-|---|---|---|
-| **Run the event** | `organiser/` | Its `README.md`, then the manual |
-| **Print what players get** | `players/` | Its `README.md`, which says how to print each paper |
-| **Change something** | `developer/` | Its `README.md`, then the game's `HANDOFF.md` |
-
-```
-The Lost City/
-    organiser/     manual, solution books, briefing slides
-    players/       stage sheets, spare props, a sheet of Greek letters
-    developer/     the game in html/, and its source in behind-the-scenes/
-
-Decoherence/
-    organiser/     manual, solution books, briefing slides with the opening film
-    players/       the crew's printed kit
-    developer/     the game in html/, and its source in behind-the-scenes/
-
-VISION.md          where the event is going, and what we have learned about building it
-```
-
-## What comes next
-
-The third game comes first. After that, the plan is to link the games on one page, with a screen where the organiser sees every team's progress, a scoreboard, and hints that arrive by schedule. None of that is built yet. Read [VISION.md](VISION.md) before you work on it or add a game.
-
-## Keep the answers away from players
-
-The `organiser/` and `developer/` folders hold every answer. Only `players/` is safe to hand out, and even those papers go out a part at a time, because later pages give away earlier puzzles. Keep the repository private until the event is over.
+If the crew can disagree about the last question and defend both choices with evidence, the games have done their job.
