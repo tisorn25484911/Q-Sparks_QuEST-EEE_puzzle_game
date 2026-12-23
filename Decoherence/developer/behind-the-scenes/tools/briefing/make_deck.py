@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build organiser/briefing-slides/Decoherence-Briefing.pptx: three slides before the film, the silent film, and three for the talk afterwards.
+"""Build organiser/briefing-slides/Decoherence-Briefing.pptx: three slides before the film, the film, and three for the talk afterwards.
 
     python3 make_deck.py           the slides (needs python-pptx and Pillow; run make_media.py first)
     python3 make_deck.py --pdf     and the two PDFs (needs Playwright with Google Chrome)
@@ -118,7 +118,7 @@ def movie(s, path, poster, x, y, w, h, alt, ms):
     timing(s, f'''<p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst><p:childTnLst>
 <p:par><p:cTn id="4" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="5" presetID="1" presetClass="mediacall" presetSubtype="0" fill="hold" nodeType="afterEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>
 <p:cmd type="call" cmd="playFrom(0.0)"><p:cBhvr><p:cTn id="6" dur="{ms}" fill="hold"/><p:tgtEl><p:spTgt spid="{i}"/></p:tgtEl></p:cBhvr></p:cmd></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>''',
-           f'<p:video><p:cMediaNode mute="1"><p:cTn id="7" fill="hold" display="0"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="{i}"/></p:tgtEl></p:cMediaNode></p:video>')
+           f'<p:video><p:cMediaNode vol="100000"><p:cTn id="7" fill="hold" display="0"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="{i}"/></p:tgtEl></p:cMediaNode></p:video>')
 
 
 def clicks(s, *groups):
@@ -151,8 +151,8 @@ for i, (f, a, b) in enumerate([('clock', 'The clock', 'It starts when you press 
     text(s, [(a, {'bold': True, 'size': 30}), (b, {'col': 'soft', 'size': 25})], 4.6, y - 0.02, 8, 1.2, gap=2)
 
 # 4. The film
-s = slide('A message from the harbour', 'The film starts by itself and lasts sixty seconds. It has no sound, and its words are in the picture. If it does not start, click it.\n\nThen switch to the game, which should be waiting on Imani\u2019s letter. Let a player read the letter aloud. Ask: \u201cWho needs your answer, and what is she choosing?\u201d Take a short reply, and begin.\n\nSTOP HERE until the game is over. Slides 5 to 7 give the answers away.')
-movie(s, FILM, POSTER, 0, 0, W, H, 'Silent film with captions. Nok closes a case over the thin film she has made and writes down her question. Imani shows how the memory ran out and how the signal faded. Nok waits on the ferry for an answer, and the last picture is the desk where the crew will sit.', 60000)
+s = slide('A message from the harbour', 'The film starts by itself and lasts sixty seconds, with music. Check the sound before anyone comes in. Nobody speaks, and the words are in the picture. If it does not start, click it.\n\nThen switch to the game, which should be waiting on Imani\u2019s letter. Let a player read the letter aloud. Ask: \u201cWho needs your answer, and what is she choosing?\u201d Take a short reply, and begin.\n\nSTOP HERE until the game is over. Slides 5 to 7 give the answers away.')
+movie(s, FILM, POSTER, 0, 0, W, H, 'Film with music and captions. Nok closes a case over the thin film she has made and writes down her question. Imani shows how the memory ran out and how the signal faded. Nok waits on the ferry for an answer, and the last picture is the desk where the crew will sit.', 60000)
 
 # 5. The memory, 55 seconds
 s = slide('What broke first?', 'Fifty-five seconds, three clicks.\n\nAsk for the doubling rule before the second click. This way of storing the spins needs 16 TiB for forty of them. Cleverer programs can handle some models, and having forty qubits does not by itself promise a faster answer.')

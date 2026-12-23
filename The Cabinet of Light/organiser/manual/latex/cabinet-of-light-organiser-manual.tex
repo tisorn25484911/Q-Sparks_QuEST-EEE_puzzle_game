@@ -1,0 +1,243 @@
+% The Cabinet of Light: organiser manual. Spoils the story; codes and answers are in the solution book.
+% Build: sh developer/behind-the-scenes/tools/build_papers.sh
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=25mm,bottom=23mm,left=23mm,right=23mm,headheight=15pt,headsep=8mm]{geometry}
+\newcommand{\shared}{../../../developer/behind-the-scenes/shared/latex}
+\input{\shared/quest}
+\questheader{The Cabinet of Light, organiser manual}{Organisers only}
+\setcounter{tocdepth}{1}
+\NewDocumentEnvironment{tab}{m +b}{\begin{tsf}\vspace{6pt}\begin{tabularx}{\textwidth}{#1}\toprule #2\bottomrule\end{tabularx}\par\vspace{8pt}\end{tsf}}{}   % tabularx, so a table never splits across pages
+\widowpenalty=10000 \clubpenalty=10000
+\newcommand{\room}[4]{\begin{center}\begin{tikzpicture}\clip (0,0) rectangle (\textwidth,#2);\node[inner sep=0] at ($(0.5\textwidth,0.5*#2)+(0,#3)$) {\includegraphics[width=\textwidth]{#1}};\end{tikzpicture}\par\nopagebreak{\sffamily\footnotesize #4}\end{center}}   % \room{picture}{height}{shift up}{caption}
+\begin{document}
+\thispagestyle{empty}\includegraphics[height=17mm]{logo-light.png}\par\vspace{10mm}
+{\sffamily\bfseries\fontsize{34}{38}\selectfont\color{night} The Cabinet of Light\par}\vspace{2mm}
+{\sffamily\LARGE Organiser manual\par}\vspace{6mm}
+\rule{\textwidth}{0.5pt}\par
+{\sffamily\small QuEST@EEE\hfill Qsparks escape room games, edition 1.0\par}\vspace{8mm}
+\begin{notebox}This manual describes the story to its end and how the game works. The numbers and answers are in the solution book. Keep both away from players.\end{notebox}
+\vspace{4mm}\tocloftpagestyle{empty}{\sffamily\tableofcontents}
+
+\clearpage\section{The game in brief}
+The Qsparks escape room games are three games that take about 90 minutes to play together. This one is the first. It plays in the past, on a wet night in Brussels in 1927. \emph{Decoherence} plays in the present and \emph{The Lost City} in the future. Each has a folder and a manual of its own, and each can also be played alone.
+
+\begin{tab}{P{42mm}L}
+Players & Teams of six to ten around one screen\\
+Length & A 15-minute clock, which runs on past midnight. Allow about 30 minutes for each team, with briefing, debrief and reset\\
+Needs & One computer with a current desktop browser for each team. No network, account or server. The game makes no sound. Only the story film in the slides needs a loudspeaker\\
+What players learn & That atoms have colours of their own, that light comes in grains, that electrons travel like waves, and that looking at something can change it\\
+What players need to know first & Nothing about physics\\\end{tab}
+
+\subsection{Which paper is for what}
+\begin{tab}{P{62mm}L}\hrow\textbf{Paper}&\textbf{Use it for}\\\midrule
+This manual & Understanding the game, setting up, running the session\\
+Solution book & Answers, which words of each clue lead where, and what to say when asked\\
+Briefing slides & The few minutes before the clock starts\\
+Stage sheets & Handing to players, a part at a time\\
+Who was there & A sheet for players to take home, at the very end\\\end{tab}
+
+\clearpage\section{The story, to its end}
+\room{street}{52mm}{-6mm}{The Institute of Physiology in Brussels, on the night before the meeting.}
+\begin{tab}{P{38mm}L}\hrow\textbf{When}&\textbf{What happens}\\\midrule
+Thursday, 20 October 1927 & Theo Maes, who makes instruments, finishes the last of his four benches. Electrons fly through two slits and draw bright bands on a screen. It is the prettiest thing he has ever built.\\
+Friday & He puts a lamp over the slits, so that everybody can see which slit each electron takes. The bands disappear. He does not connect the two.\\
+Saturday & He cleans and dries everything, and finds no fault.\\
+Sunday, half past ten & A telegram. His daughter is having her first child. He writes a letter standing up, locks his notes and the programmes in the cabinet, and takes the night train.\\
+A quarter to twelve & The crew comes in out of the rain. The caretaker gives them his letter, and the clock starts.\\
+Midnight & The caretaker should lock the hall. If the crew is still at work, she sits down in the last row and waits.\\
+Monday, a quarter to nine & The cabinet stands open. A telegram arrives. The child is a girl, and Theo asks what was wrong with his bands. The crew wires back that nothing was wrong. He was looking.\\
+What became of it & Each bench turns out to be one of the great discoveries of the time. The bands are the reason a quantum computer works, and the lamp is the reason it is so hard to build.\\\end{tab}
+Theo Maes, his daughter and the caretaker are invented. The meeting is not. Twenty-nine physicists came to Brussels for a week that October, to talk about electrons and light.
+
+\textbf{Do not tell players that nothing is wrong with the fourth bench.} Theo says in his letter that it is spoiled, and the crew has to find out that he is mistaken.
+
+\clearpage\section{The game, stage by stage}
+The hall has four benches, and a glass cabinet at the back. Every bench hides a number. The number opens the drawer under the bench, and in the drawer lies a page of Theo's notebook. With all four pages the crew can work out the order in which the cabinet wants the numbers.
+
+\begin{tab}{P{5mm}P{38mm}P{15mm}P{40mm}L}\hrow&\textbf{Stage}&\textbf{Minutes}&\textbf{It ends when}&\textbf{The idea in it}\\\midrule
+1&The three tubes&3&Its drawer opens&Atoms have colours of their own\\
+2&The dark window&2&Its drawer opens&Measuring changes what you measure\\
+3&The lamp and the plate&3&Its drawer opens&Light comes in grains\\
+4&The two slits&4&Its drawer opens&Electrons travel like waves until somebody looks\\
+5&The cabinet&1&The cabinet opens&Reading, not calculating\\\end{tab}
+The planned minutes add to 13. The other two minutes on the clock are for what hints and mistakes cost. All of these figures are planned, to correct after a timed run.
+
+\textbf{Stages 1 to 3 can be played in any order.} The screen shows one bench at a time, so split the crew into three groups and give each group the sheets of one bench. Two groups prepare on paper while the third is at the screen. Stage 4 comes after them, because the story turns there and everybody should be watching.
+
+\textbf{A drawer cannot be guessed open.} It is held fast until the bench has shown the crew what they need. Trying it before then costs nothing. After that, a wrong number costs time.
+
+\subsection{Stage 1: the three tubes}
+\room{tubes}{47mm}{-3mm}{The first bench. A coil makes the gas in a tube glow, and the spectroscope spreads its light out.}
+Two of the three glass tubes have a label, and the third has lost it. The bare eye sees one colour. The spectroscope shows that this colour is made of thin lines, and that they stand in different places for every gas. The crew lights the third tube, closes the opening until the lines stand apart, and looks for the same lines in the atlas. One bright line will tempt them, because two gases have it in almost the same place. Only the other lines tell the two apart.
+
+\subsection{Stage 2: the dark window}
+\room{filters}{47mm}{2mm}{The second bench. The loose filter lies in front of the rail.}
+A lamp shines along a rail towards a small window. Two filters stand in the way and stop all the light between them. A third filter lies loose on the table. Everybody expects it to make things darker still. Put in the right place and turned, it lets light through again, and a number appears in the window. The number looks different while the light is poor, so a crew that stops at the first glimmer reads it wrong.
+
+\subsection{Stage 3: the lamp and the plate}
+\room{plate}{47mm}{0mm}{The third bench. Six coloured filters, a plate in a glass bulb, and a meter.}
+Light falls on a metal plate and knocks electrons out of it, and a needle shows how many. Some colours do it and some never do, however bright the lamp is. The crew looks for the last colour that still works. The lamp is nearly off when they arrive, so the needle hardly moves, and it is easy to give up one colour too early.
+
+\subsection{Stage 4: the two slits}
+\room{slits}{50mm}{-2mm}{The fourth bench, after the caretaker has taken the sheet off. Theo's lamp hangs over the slits.}
+This is the climax of the game. The caretaker pulls the sheet away and the crew finds a bench that seems to be broken. The electrons draw a cloud on the screen, and no bands.
+
+Theo left an account of his week. He changed four things on Friday and he has suspected all of them but one. Three of them were over and done with on Friday evening. The lamp is still shining on the slits. When the crew puts it out and wipes the screen, the bands come back.
+
+The lamp has four settings. The dimmer it is, the fewer electrons it shows, and the clearer the bands become. Crews that try the settings in between learn the most.
+
+\begin{notebox}\textbf{Listen for two questions.} While the screen shows a cloud, somebody should ask \emph{Which of the things he did on Friday is still going on?} And when the bands are back, somebody should ask \emph{How do the electrons know?} Do not answer either of them. If nobody gets to the first one, ask the crew to read Friday aloud.\end{notebox}
+
+\subsection{Stage 5: the cabinet}
+\room{cabinet}{47mm}{0mm}{The cabinet has four dials and a lever.}
+The crew has four numbers and four pages. Theo's letter asks for the numbers in the order he lived them. Each page has a moment from his daughter's life on it and no date, so the crew reads them again and puts her life in order. This stage has nothing to do with physics, and it often goes to somebody who has been quiet until then.
+
+Then the cabinet opens and the clock stops. The next scene is the morning after, with a telegram to answer. A wrong answer costs nothing there.
+
+\clearpage\section{Before the day}
+\subsection{Decide these, and tell every team the same}
+\begin{checklist}
+\item May a team finish in overtime? The game allows it and records it.
+\item Do you play the three games in a row? Then keep the teams as they are, and write down every clock. Section~\ref{sec:row} has a timetable.
+\item May teams use phones? This game does not need them. Everything is on the benches and on the sheets.
+\end{checklist}
+\subsection{Print, for each team}
+\begin{tab}{P{48mm}P{14mm}L}\hrow\textbf{Paper}&\textbf{Sides}&\textbf{Where}\\\midrule
+Stage sheets, 12 pages&Single&\texttt{\small players/stage-sheets}\\
+Who was there, one for each player&Double&\texttt{\small players/who-was-there}\\
+Session record, last page here&Single&This manual\\\end{tab}
+The stage sheets hold every prop, so you do not need \texttt{players/props} as well. Print from it only for spare copies. Black and white is enough. Add pencils, an eraser and scrap paper.
+\subsection{Rehearse}
+\begin{checklist}
+\item Let one crew that has never seen the game play it, and time every stage. The minutes here are planned, not measured. Section~\ref{sec:watch} says what to write down.
+\item Play the player build once, cold, without the solution book.
+\item Open the inspector build, \texttt{developer/html/cabinet-of-light-inspector.html}. Its desk jumps to any moment and shows answers beside the controls.
+\item On the machine and projector you will use, walk in from the street, take the sheet off the fourth bench and open the cabinet. Check that the 3D runs smoothly. If it does not, add \texttt{?no3d} to the address to play with still pictures instead.
+\item Play the story film from the slides on the same machine. Check that it starts by itself and that the music reaches the back row.
+\item Look at the dark window from the back of the room. Can you read the number when it is as bright as it gets? If not, dim the room.
+\end{checklist}
+\subsection{Set up the room}
+\begin{checklist}
+\item One screen for each team. The game saves on the device it runs on, so a team stays on one device.
+\item Open \texttt{developer/html/cabinet-of-light.html} and leave it on the first page. Turn off sleep and screen savers.
+\item Sort the stage sheets into the sets in section~\ref{sec:hand}. Keep pages 9 to 12 and the sheet to take home with you.
+\item Open the inspector on your own device and freeze its clock.
+\end{checklist}
+
+\clearpage\section{On the day}
+\subsection{Who does what}
+\begin{tab}{P{34mm}L}\hrow\textbf{Role}&\textbf{Job}\\\midrule
+Host&Gives the briefing, starts all teams together, runs the debrief\\
+Facilitator, one for each team&Hands over papers, watches progress, fills in the record, answers from the solution book\\
+Technician&Looks after screens, resets games between teams\\\end{tab}
+\subsection{Run of show}
+\begin{tab}{P{26mm}L}\hrow\textbf{Minutes}&\textbf{What happens}\\\midrule
+0 to 4&Briefing slides with the story film. Say how hints and the clock work. Give no method.\\
+4 to 6&Give out pages 1 to 8 of the stage sheets. Teams press \emph{Go in out of the rain} and walk to the cabinet. One player reads Theo's letter aloud. The clock is not running yet.\\
+6&All teams press \emph{Look round the hall} together, and the clock starts.\\
+6 to 21&Play. Hand over papers as the story goes on. The clock reaches midnight at 21 and runs on.\\
+21 to 27&Debrief, then the scoreboard.\\
+27 to 30&Reset for the next team.\\\end{tab}
+\subsection{What to hand over, and when}\label{sec:hand}
+\begin{tab}{P{56mm}L}\hrow\textbf{When you see}&\textbf{Hand over, from the stage sheets}\\\midrule
+The briefing ends&Pages 1 and 2 to share. Pages 3 and 4, 5 and 6, and 7 and 8 are the first three benches. Give each pair to one group\\
+The caretaker takes the sheet off the fourth bench&Pages 9 and 10\\
+The fourth drawer opens&Pages 11 and 12\\
+The last page of the game, \emph{What became of his benches}&The sheet \emph{Who was there}, for everybody to keep\\\end{tab}
+\begin{notebox}\textbf{Keep the last sheet back until the end.} \emph{Who was there} tells who sat where in the famous photograph, and what the four benches showed. It gives away the turn of the story.\end{notebox}
+
+\subsection{Is the crew on time?}
+\begin{tab}{P{56mm}L}\hrow\textbf{When the clock reads}&\textbf{A crew on time has}\\\midrule
+12:00&Opened one drawer\\
+9:30&Opened two\\
+7:00&Opened three, and the sheet is off\\
+3:00&Opened all four\\
+2:00&Opened the cabinet\\\end{tab}
+If a crew is more than two minutes behind, remind it of the Hint button.
+
+\clearpage\section{The clock}
+The clock starts at 15:00 and shows the time left until midnight. It runs all the time. Two kinds of action take a fixed amount off it at once.
+\begin{tab}{LP{52mm}}\hrow\textbf{Action}&\textbf{Time}\\\midrule
+A hint&30 seconds\\
+A wrong number at a drawer&15 seconds\\
+A wrong order at the cabinet&15 seconds\\
+A drawer that is still held fast&Free\\
+Everything the crew does on a bench, as often as it likes&Free\\
+A wrong answer to the telegram&Free, the clock has stopped\\\end{tab}
+Trying things is free on purpose. Only a number that the crew commits to can cost it time, and the price stands beside the button.
+
+When ten, five and two minutes are left, the caretaker puts out a lamp. The light on the benches stays as it was, so this changes the mood and not the puzzle. At midnight she sits down, and the crew plays on. The clock then counts up behind the word \emph{Overtime}. A crew that finishes late has still opened the cabinet, and the ending is the same but for one sentence.
+
+\section{Hints}
+\subsection{Today: the Hint button}
+The button speaks only about the step the crew is on. If the last number they tried was wrong, it says so first, in red, with a clue about that number. Otherwise it gives the next of three hints. The first is another way to look at the problem, the second is often a true story, and the third is sharper. After those it tells the crew how far they have come in the step, as often as they ask. No hint gives an answer. The fourteen steps from the first tube to the last dial all have their hints. Suggest the button when a team has made no progress for about two minutes.
+\subsection{Planned: scheduled hints}
+The future event screen will send hints to every team at once, by schedule, according to where each team is. This is the proposed rule: when a team has been in a stage for its planned minutes, it gets the next unread hint for its current step, and again one and two minutes later. Scheduled hints would be free.
+
+\needspace{65mm}You can run the same schedule by hand until then. Watch the minutes each team spends in a stage:
+\begin{tab}{LP{28mm}P{28mm}P{28mm}}\hrow\textbf{Stage}&\textbf{First hint}&\textbf{Second}&\textbf{Third}\\\midrule
+1\quad The three tubes&3 min&4 min&5 min\\ 2\quad The dark window&2 min&3 min&4 min\\ 3\quad The lamp and the plate&3 min&4 min&5 min\\ 4\quad The two slits&4 min&5 min&6 min\\ 5\quad The cabinet&1 min&2 min&3 min\\\end{tab}
+By hand, ask a question from the solution book rather than reading a hint aloud. At the fourth bench, never say that it is the lamp. Finding that out is what the whole game is for.
+
+\section{Progress and the scoreboard}
+Write down the clock each time a team opens a drawer, on the record at the end of this manual. Rank teams by stages finished, then by the time left before midnight. The last page of the game shows the time left, the hints taken, the time added and the pulls on the lever. Penalties are already inside the clock, so do not count them twice.
+
+The game already reports the same facts to any page that embeds it, so the future event screen can fill in the record and the scoreboard by itself.
+
+\needspace{80mm}\section{Watching a playtest}\label{sec:watch}
+No crew has played this game yet, so watch the first ones closely. Write down the clock at every drawer, the wrong numbers they try, which bench they start with, and what each group does while it is waiting for the screen. At the fourth bench, write down what they suspect first, how long it takes until somebody names the lamp, and whether they wipe the screen without being told.
+\begin{tab}{P{66mm}L}\hrow\textbf{If you see}&\textbf{Change this first}\\\midrule
+Two groups stand idle while the third plays&What there is to do on paper, on pages 4, 6 and 8 of the stage sheets\\
+Everybody reads the window too early&The line in the note, before the number itself\\
+The lamp goes out before anybody has read his week&The bench as it stands at the start, or the words about Friday\\
+Nobody thinks of the lamp&How much Theo did on Friday. With fewer things on the list, the lamp stands out more\\
+The lamp is out, and nobody wipes the screen&The button under the screen, then the count of electrons beside it\\
+Crews pull the lever again and again&The price of a wrong order\\
+Most crews finish with five minutes to spare&The clock, in one line of \texttt{src/engine.js}, before any puzzle gets harder\\\end{tab}
+
+\needspace{80mm}\section{When something goes wrong}
+\begin{tab}{P{58mm}L}\hrow\textbf{Problem}&\textbf{What to do}\\\midrule
+The page must close in the middle of a game&Press Pause first. It reopens where it was. Without Pause, the clock counts the time it was closed\\
+The 3D stutters or stays black&Add \texttt{?no3d} to the address. Progress is kept\\
+The drawer does not turn&It is held fast until the bench has shown its evidence. This is normal\\
+The lamp is out and there are still no bands&The old marks are on the screen until somebody wipes it. This is normal\\
+A crew wants to read a page again&Every bench keeps its page beside it, and pages 11 and 12 show all four\\
+Teams finish far apart&Give the early team the debrief questions, away from the others\\\end{tab}
+
+\section{Between teams}
+\begin{checklist}
+\item Press \textbf{Pause}, then \textbf{Reset for a new crew}, and press it again to confirm. Do not clear the browser's storage instead: the open page writes the old state back.
+\item Replace all papers that carry pencil marks, and collect every stage sheet from page 9 on.
+\end{checklist}
+
+\needspace{75mm}\section{Debrief}
+Ask these before the crew reads the cards on the last page.
+\begin{tab}{P{70mm}L}\hrow\textbf{Ask}&\textbf{Listen for}\\\midrule
+Why was it right to tell Theo that nothing was wrong?&The lamp did just what he wanted. It showed the way of each electron, and that is what takes the bands away\\
+Why did a brighter lamp not help the customer in Ghent?&It sends more grains of light, but each one is as small as before\\
+What does the loose filter do to light that has already passed the upright one?&It changes it. Light that comes through a slanted filter shakes at that slant, and no longer knows that it was ever upright\\
+On which two benches did looking change what you saw?&The filters and the slits. The first measures light, the second measures where an electron goes\\
+Which bench would you show first tomorrow, and why?&Any answer. It makes them explain a bench to each other\\\end{tab}
+Then read them the last two lines of the game: \textbf{the bands are the reason a quantum computer works, and the lamp is the reason it is so hard to build.} That is where the next game begins.
+
+Keep the science honest. Looking does not mean that a person is watching. The light of the lamp leaves a mark of where each electron went, and that is enough, even if nobody ever reads it. Nobody had a bench like the fourth one in 1927. Electrons were known to travel like waves from experiments with crystals, and the first with real slits was done by Claus Jönsson in 1961. The three filters are a picture of a quantum measurement. With so much light, ordinary waves explain them just as well. Real plates do not stop as sharply between two colours as this one does. A real tube of nitrogen also shows broad bands from its molecules, and the atlas leaves them out.
+
+\needspace{85mm}\section{Playing the three games in a row}\label{sec:row}
+\begin{tab}{P{40mm}P{24mm}P{26mm}P{28mm}L}\hrow\textbf{Game}&\textbf{Time}&\textbf{Clock}&\textbf{Planned play}&\textbf{Allow for a team}\\\midrule
+The Cabinet of Light&The past&15 minutes&13 minutes&30 minutes\\
+Decoherence&The present&20 minutes&18 minutes&30 minutes\\
+The Lost City&The future&60 minutes&52 minutes&80 minutes\\\midrule
+\textbf{All three}&&95 minutes&83 minutes&2 hours 20 minutes\\\end{tab}
+Played in this order, the games tell one story. In 1927 somebody sees for the first time that looking at an electron changes it. In the present a crew fights the same trouble inside a quantum simulator. In 2102 a crew depends on a quantum machine that still makes mistakes. None of the three needs another one to make sense.
+
+\section{Credits}
+Furniture and most surfaces: Poly Haven (CC0), by Dimitrios Savva, Rico Cilliers, Jenelle van Heerden, Sergej Majboroda, colormass, Rob Tuytel and Charlotte Baglioni. 3D drawing: three.js (MIT). Typefaces: Commissioner, Cardo, Caveat and Jost (SIL Open Font Licence). Music in the story film: Chopin, Prelude in D flat major, Op. 28 No. 15, played by Jeannette Fang for Musopen (CC0). The sources for the history and the physics are in \texttt{developer/behind-the-scenes/CREDITS.md}.
+
+\clearpage\section*{Session record}
+{\sffamily Date \rule{32mm}{0.4pt}\quad Team \rule{42mm}{0.4pt}\quad Players \rule{12mm}{0.4pt}\quad Facilitator \rule{16mm}{0.4pt}\par}\vspace{4mm}
+\begin{tsf}\renewcommand{\arraystretch}{2.3}\begin{tabularx}{\textwidth}{|p{42mm}|p{28mm}|p{18mm}|L|}\hline\hrow\textbf{Stage finished}&\textbf{Clock reads}&\textbf{Hints}&\textbf{Where they got stuck, first unclear moment}\\\hline
+1\quad The three tubes&&&\\\hline 2\quad The dark window&&&\\\hline 3\quad The lamp and the plate&&&\\\hline 4\quad The two slits&&&\\\hline 5\quad The cabinet&&&\\\hline\end{tabularx}\end{tsf}
+\vspace{5mm}{\sffamily Left before midnight \rule{28mm}{0.4pt}\quad Overtime \rule{26mm}{0.4pt}\quad Time added \rule{26mm}{0.4pt}\par}\vspace{5mm}
+{\sffamily What did they suspect first at the fourth bench? \rule{70mm}{0.4pt}\par}\vspace{6mm}
+{\sffamily What would you change?\par}\foreach \n in {1,...,4}{\par\vspace{7mm}\rule{\textwidth}{0.3pt}}
+\end{document}

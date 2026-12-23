@@ -18,7 +18,7 @@ export const PLACES = {
   desk: {pos: [0.06, 1.42, 3.3], look: [0.14, 1.20, -1.7], w: 5.3, h: 2.35, tall: {look: [0.05, 1.2, -1.7], w: 2.75}}, store: {pos: [-2.02, 1.42, 0.98], look: [-1.98, 1.14, -2.0], w: 2.2, h: 1.86}, recipe: {pos: [0.12, 1.32, 1.44], look: [0.93, 1.09, -0.5], w: 1.44, h: 0.84},
   bridge: {pos: [BR.x - 0.751 * BR.off, 1.25, BR.z + 0.66 * BR.off], look: [BR.x, 1.13, BR.z], w: 1.86, h: 1.12}, monitor: {pos: [1.30, 1.20, 1.78], look: [1.42, 0.985, 0.05], w: 1.52, h: 0.62}, reader: {pos: [-0.10, 1.05, 0.96], look: [0.24, 0.868, 0.17], w: 0.76, h: 0.36},
   front: {pos: [-0.62, 1.42, 1.95], look: [-0.74, 1.0, -1.7], w: 2.8, h: 2.9}, end: {pos: [0.44, 1.04, 0.92], look: [-0.10, 1.05, -1.2], w: 1.62, h: 1.74},   // the upright pictures of the first page and the last
-  window: {pos: [-0.25, 1.4, -1.15], look: [-0.6, 1.235, WALL], w: 1.75, h: 0.82}, sill: {pos: [-0.80, 1.27, -2.40], look: [-0.60, 1.035, WALL + 0.06], w: 0.5, h: 0.22}
+  window: {pos: [-0.25, 1.4, -1.15], look: [-0.6, 1.43, WALL], w: 1.75, h: 0.82}, sill: {pos: [-0.80, 1.27, -2.40], look: [-0.60, 1.035, WALL + 0.06], w: 0.5, h: 0.22}
 };
 
 // The message from the beamline: Imani's face at her own desk, lit by the screen she is reading.

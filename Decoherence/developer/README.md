@@ -16,7 +16,7 @@ These files are built. Change the source and rebuild instead of editing them. Ad
 | `games/decoherence/` | Source, 3D art, downloaded models, film, fonts and tests. **Read its `HANDOFF.md` first** |
 | `shared/` | The progress bridge, the logo, and the LaTeX style, fonts and pictures that the papers use |
 | `tools/` | Scripts that build the papers, the slides and the offline copy, and check the repository |
-| `design-guide/` | How this game looks, sounds and speaks |
+| `design-guide/` | How this game looks and speaks |
 | `CREDITS.md` | Who made what, and the licences |
 
 ## Build

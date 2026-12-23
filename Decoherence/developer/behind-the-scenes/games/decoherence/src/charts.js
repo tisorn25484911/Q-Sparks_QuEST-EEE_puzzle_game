@@ -6,7 +6,7 @@ const DRAW = (() => {
   const n2 = v => v.toFixed(2).replace('-', '\u2212');
   const svg = (w, h, body, o = {}) => `<svg viewBox="0 0 ${w} ${h}" class="${o.cls || ''}" ${o.label ? `role="img" aria-label="${o.label}"` : 'aria-hidden="true"'}>${body}</svg>`;
   const icon = {
-    lock: svg(16, 16, '<path d="M4.5 7V5.2a3.5 3.5 0 0 1 7 0V7M3.4 7h9.2v6.6H3.4z" fill="none" stroke="currentColor" stroke-width="1.6"/>'),
+    lock: svg(16, 16, '<rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/>'),
     done: svg(16, 16, '<path d="M3 8.6l3.2 3.2L13 4.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>'),
     close: svg(16, 16, '<path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>'),
     minus: svg(16, 16, '<path d="M3 8h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'),

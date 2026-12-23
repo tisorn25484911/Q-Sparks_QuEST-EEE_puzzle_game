@@ -1,0 +1,224 @@
+% The Cabinet of Light: stage sheets for players. Two pages for the whole crew, then for each of the five stages a story page and a new page
+% with that stage's props and everything the crew writes on. Contains no answers. Each prop and each line of a clue appears once.
+% The clues are quoted from games/cabinet-of-light/src/content.js, and the atlas is drawn from the game's own data by make_atlas.cjs in the tools folder.
+% Print single-sided and hand the pages over as the organiser manual says. Build: sh developer/behind-the-scenes/tools/build_papers.sh
+\documentclass[12pt,a4paper]{article}
+\usepackage[a4paper,top=20mm,bottom=20mm,left=22mm,right=22mm,headheight=15pt,headsep=7mm]{geometry}
+\newcommand{\shared}{../../../developer/behind-the-scenes/shared/latex}
+\input{\shared/quest}
+\input{\shared/atlas}
+\newfontfamily\hand{Caveat}[Path=\shared/fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-SemiBold,Scale=1.12]
+\definecolor{bluepen}{HTML}{26375A}
+\questheader{The Cabinet of Light}{Brussels, the night of 23 October 1927}
+\newcommand{\stagenum}{}\newcommand{\stagename}{Before you begin}
+\fancyfoot[C]{}\fancyfoot[L]{\sffamily\footnotesize \stagename}\fancyfoot[R]{\sffamily\footnotesize Page \thepage\ of \pageref*{LastPage}}
+\tcbset{card/.style={enhanced,coltext=night,colback=white,colframe=edge,boxrule=0.6pt,arc=2pt,left=5mm,right=5mm,top=3mm,bottom=3mm}}
+
+% \story{small label}{title}{image}{width}{shift right, shift up}: the image is cropped to the banner, never stretched
+\newcommand{\story}[5]{\clearpage\hyphenpenalty=50
+  {\centering\begin{tikzpicture}\clip (0,0) rectangle (\textwidth,62mm);\node[inner sep=0] at ($(0.5\textwidth,31mm)+(#5)$) {\includegraphics[width=#4]{#3}};\end{tikzpicture}\par}\vspace{7mm}
+  {\sffamily\large\color{edge} #1\par}\vspace{1mm}
+  {\sffamily\bfseries\fontsize{28}{32}\selectfont\color{night} #2\par}\vspace{6mm}
+  \fontsize{14.5}{21}\selectfont\setlength{\parskip}{0.7em}}
+\newcommand{\stage}[5]{\clearpage\renewcommand{\stagenum}{#1}\renewcommand{\stagename}{Stage #1 of 5}\story{Stage #1, the story}{#2}{#3}{#4}{#5}}
+% \sheet{small label}{title}: a new page for the game
+\newcommand{\sheet}[2]{\clearpage\hyphenpenalty=10000 \normalsize\setlength{\parskip}{0.5em}\setlength{\tabcolsep}{6pt}%
+  {\sffamily\large\color{edge} #1\par}\vspace{1mm}
+  {\sffamily\bfseries\fontsize{24}{28}\selectfont\color{night} #2\par}\vspace{3mm}}
+\newcommand{\goal}[1]{\begin{tcolorbox}[enhanced,colback=paper!60,colframe=edge,boxrule=0.6pt,arc=2pt,fontupper=\sffamily]\textbf{Your goal}\quad #1\end{tcolorbox}}
+\newcommand{\head}[1]{\par\vspace{3.5mm}{\sffamily\bfseries\large\color{night} #1\par}\vspace{1mm}}
+\newcommand{\say}[1]{{\sffamily #1\par}}
+% \pen{size}{leading}: his handwriting, inside a card
+\newcommand{\pen}[2]{\hand\color{bluepen}\fontsize{#1}{#2}\selectfont\RaggedRight\setlength{\parskip}{0.35em}}
+% \hd: a heading cell of a ruled table. The heading band has no rules, so none can half show
+\newcommand{\hd}[1]{\multicolumn{1}{l}{\textbf{#1}}}
+\newcommand{\bx}[1][10mm]{\tikz[baseline=(b.base)]{\node[inner sep=0] (b) {\strut};\draw[line width=0.7pt] ($(b.center)+(-0.5*#1,-0.5*#1)$) rectangle ($(b.center)+(0.5*#1,0.5*#1)$);}}
+\newcommand{\cost}[1]{\par\vfill\say{\textbf{Cost}\quad #1}}
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Before you begin
+\story{Before you begin, the story}{The night before}{street}{\textwidth}{0mm,-2mm}
+It has rained on Brussels since noon. The last trams throw water over the pavement, and only one building in the street still has a light on.
+
+It is the Institute of Physiology. Twenty-nine guests are expected there in the morning, and most of the names on the list have been in the newspapers. They have a whole week to argue about two things that everybody thought were settled. One is light. The other is the electron. Good experiments say that light is a wave, and experiments just as good say that it comes in grains.
+
+None of the twenty-nine could have built what stands in the lecture hall tonight. Theo Maes built it. He makes instruments, and for this week he has set up four benches that show what light and electrons really do.
+
+You only came to help with the chairs. Then, at half past ten, a telegram arrived. His daughter is having her first child, and the night train would not wait. So tomorrow you will show his benches in his place, and tonight you have to get into the glass cabinet where he has locked his notes.
+
+The caretaker has left the door open for you. It is a quarter to twelve.
+
+\sheet{Before you begin, for the whole crew}{Midnight is close}
+\goal{Open the glass cabinet before the caretaker locks the hall at midnight.}
+\head{The letter he left with the caretaker}
+\begin{tcolorbox}[card]\pen{14}{17.4}
+To whoever shows my benches tomorrow,\par
+I could have left you the number of this lock. But then you would only have a number, and Madame Curie asks questions.\par
+So work the benches the way I did. Each one gives you a number, and the number opens the drawer under it. In the drawer lies a page from my notebook.\par
+When you have all four pages, set the four numbers on the cabinet in the order I lived them.\par
+The fourth bench is spoiled. On Thursday it showed the prettiest thing I ever built. On Friday it was gone, and I have cleaned everything twice. If you can make it work again, you are better than I am.\par
+\vspace{1.5mm}{\fontsize{19}{21}\selectfont Theo Maes\par}\end{tcolorbox}
+\vspace{3mm}
+\noindent\begin{minipage}[t]{69mm}\vspace{0pt}
+\begin{tikzpicture}[x=5.05mm,y=-5.05mm,line width=0.7pt,draw=night,font=\sffamily\footnotesize,
+  bench/.style={draw=night,fill=paper,line width=0.7pt},chair/.style={draw=edge,line width=0.45pt}]
+  \draw[line width=1.6pt] (-0.9,7.6) -- (-6.7,7.6) -- (-6.7,-4.4) -- (6.7,-4.4) -- (6.7,7.6) -- (0.9,7.6);
+  \draw[line width=0.7pt] (-0.9,7.6) -- (-0.9,6.7) (0.9,7.6) -- (0.9,6.7);
+  \draw[fill=night] (-1.35,-4.3) rectangle (1.35,-3.55); \node[anchor=north] at (0,-3.45) {His cabinet};
+  \draw[line width=2pt] (-5.6,-4.2) -- (-2.1,-4.2); \node[anchor=north] at (-3.95,-4.05) {Blackboard};
+  \foreach \x/\y/\n in {-3.2/1.55/I,-3.2/-1.2/II,3.2/-1.2/III,3.2/1.55/IV} {\draw[bench] (\x-1.5,\y-0.55) rectangle (\x+1.5,\y+0.55); \node[font=\sffamily\bfseries] at (\x,\y) {\n};}
+  \foreach \y in {3.75,4.7,5.65} \foreach \x in {-3.1,-2.17,-1.25,1.25,2.17,3.1} \draw[chair] (\x-0.24,\y-0.24) rectangle (\x+0.24,\y+0.24);
+  \node[anchor=north] at (0,7.75) {The door};
+\end{tikzpicture}\end{minipage}\hfill
+\begin{minipage}[t]{88mm}\vspace{0pt}\sffamily\setlength{\parskip}{0.6em}
+Benches I, II and III can be done in any order. Bench IV waits under its sheet until three drawers are open.
+
+There is one screen for all of you. Split into three groups and take one bench each. While one group is at the screen, the others get ready on paper.
+
+\vspace{4mm}\textbf{The numbers you find}\par\vspace{6mm}
+{\centering\setlength{\tabcolsep}{4mm}\renewcommand{\arraystretch}{1}\begin{tabular}{cccc}\bx[13mm]&\bx[13mm]&\bx[13mm]&\bx[13mm]\\[9mm]I&II&III&IV\end{tabular}\par}
+\end{minipage}
+\cost{A wrong number takes 15 seconds off the clock, and a hint takes 30.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Stage 1
+\stage{1}{The three tubes}{tubes}{\textwidth}{0mm,8mm}
+The first bench stands on your left as you come in. Three glass tubes lie on it in a wooden rack, and each has a little gas sealed inside.
+
+People have loved such tubes for seventy years. You send a current through one and the gas begins to glow. At first they were a toy for drawing rooms. Now Paris hangs them over its shops, bent into letters.
+
+Theo has a better use for them. He blew these three himself, filled them and wrote a label for each. Hydrogen still has its label, and so has neon. The third has lost its own. You can hold that tube up to the lamp and turn it round as often as you like. The gas inside has no colour, no smell and no name.
+
+But the instrument beside the rack is a spectroscope, and the book beside that is an atlas. Somebody who knows how to use the two of them does not need a label.
+
+\sheet{Stage 1, for one group}{Name the third tube}
+\goal{Give the third tube its name back, and open the drawer under bench I.}
+\head{His note}
+\begin{tcolorbox}[card]\pen{14}{17.4}
+Every gas glows in colours of its own, and no two gases are alike. The eye cannot tell, because it mixes the colours into one. The spectroscope spreads them out again.\par
+The label has come off the third tube. Find it in the atlas. The number beside its name opens the drawer.\end{tcolorbox}
+\head{The atlas}
+\say{What each gas shows in a spectroscope, from violet to red.}
+\vspace{2.5mm}
+\setlength{\atlaswidth}{122mm}\setlength{\stripheight}{6.7mm}
+\newcommand{\strip}[3]{\noindent\makebox[8mm][r]{\sffamily\bfseries\Large #1}\hspace{3mm}\makebox[24mm][l]{\sffamily #2}\hfill\raisebox{-2.2mm}{\gas{#3}}\par\vspace{1.4mm}}
+{\setlength{\parskip}{0pt}\strip{1}{Hydrogen}{hydrogen}\strip{2}{Helium}{helium}\strip{3}{Lithium}{lithium}\strip{7}{Nitrogen}{nitrogen}\strip{8}{Oxygen}{oxygen}\strip{10}{Neon}{neon}\strip{11}{Sodium}{sodium}
+\hfill\nanometres\par}
+\head{What you see in the eyepiece}
+\say{Draw a line for every colour you see, and make the bright ones thick.}
+\vspace{2.5mm}
+{\setlength{\parskip}{0pt}\setlength{\stripheight}{11.5mm}\hfill\gas{none}\par\hfill\nanometres\par}
+\head{Talk about it}
+\say{Two tubes glow in the same pink. How could you tell whether the gas in them is the same?}
+\cost{A wrong number takes 15 seconds. You can look into the spectroscope as often as you like.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Stage 2
+\stage{2}{The dark window}{filters}{\textwidth}{0mm,-4mm}
+The second bench looks like a toy railway. A lamp stands at one end, a small window of black glass at the other, and a brass rail runs between them. Two round filters are clamped to the rail. A third lies loose on the table, as if somebody had forgotten to put it back.
+
+The lamp is burning. You can follow its beam through the dust in the air as far as the first filter, and then, much weaker, as far as the second. After that there is nothing.
+
+“The cleaners polish that window every week,” says the caretaker, “and they swear that there is nothing in it.” Then she tells you about his visitors. Theo sits them down in front of the window and lets them look until they are sure. Then he gets up and does something small. She could never see from the door what it was. She only saw their faces.
+
+Two filters have already stopped all of the light. It is hard to think what a third could do, except to make it darker.
+
+\sheet{Stage 2, for one group}{Read the window}
+\goal{Read the number in the dark window, and open the drawer under bench II.}
+\head{His note}
+\begin{tcolorbox}[card]\pen{14}{17.4}
+Light shakes as it flies, and a filter lets through only the light that shakes its way. The first filter on the rail stands upright. The second lies level. Whatever passes the one cannot pass the other, so the window at the end stays dark.\par
+There is a number in that window all the same, etched into the glass. I have read it many times with this lamp and these three filters. Nobody believes me until they see it.\end{tcolorbox}
+\head{His measurements}
+\begin{tcolorbox}[card]\pen{14}{17.4}I turned one filter behind another and wrote down how much light was left.\par\vspace{2.5mm}
+\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.25}\begin{tabularx}{\linewidth}{P{37mm}*{7}{>{\centering\arraybackslash}X}}
+Angle, in degrees&0&15&30&45&60&75&90\\
+Light left, in 100&100&93&75&50&25&7&None\end{tabularx}\end{tcolorbox}
+\head{What you have tried}
+\begin{tsf}\normalsize\renewcommand{\arraystretch}{1.72}\begin{tabularx}{\textwidth}{|P{58mm}|P{22mm}|L|}\hrow
+\hd{Where the loose filter stood}&\hd{Angle}&\hd{What the window showed}\\\hline
+&&\\\hline&&\\\hline&&\\\hline&&\\\hline&&\\\hline\end{tabularx}\end{tsf}
+\head{Talk about it}
+\say{What do you expect a third filter to do? Decide before you try it.}
+\cost{A wrong number takes 15 seconds. Moving and turning the loose filter is free.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Stage 3
+\stage{3}{The lamp and the plate}{plate}{\textwidth}{0mm,-4mm}
+On the third bench a lamp shines on a small metal plate inside a glass bulb, and a wire runs from the bulb to a meter. Sometimes the needle moves. Most of the time it lies still.
+
+In front of the lamp Theo keeps a wooden block with six pieces of coloured glass, each in a brass frame. Every visitor does the same thing with them. They take the red one, because red looks warm and strong, and they wait for the needle. Then they ask him for a brighter lamp.
+
+It is a sensible thing to ask for. A big wave lifts a boat that a small one leaves alone, so more light ought to do more. A customer in Ghent was so sure of it that he wrote an angry letter, and Theo has kept it at this bench ever since.
+
+The man who worked out what really happens here will be sitting in the front row tomorrow. It would be good if you understood it by then.
+
+\sheet{Stage 3, for one group}{Find the right colour}
+\goal{Choose the right one of the six filters, and open the drawer under bench III.}
+\head{The customer from Ghent}
+\begin{tcolorbox}[card,coltext=ink]\hand\fontsize{14}{16.8}\selectfont\RaggedRight\setlength{\parskip}{0.35em}
+Dear Mr Maes,\par
+The plate you sold me does not work. I have shone red light on it for an hour and the needle has not moved. I then bought the strongest lamp in Ghent, and it still has not moved. I should like my money back.\par
+\vspace{1mm}{\fontsize{17}{19}\selectfont J. De Smet\par}
+\tcblower\pen{14}{17.4}There is nothing wrong with his plate. Sent him a piece of blue glass, free of charge.\end{tcolorbox}
+\head{His note}
+\begin{tcolorbox}[card]\pen{14}{17.4}
+Light can knock electrons out of metal. The meter shows how many are leaving.\par
+Start at violet and go down towards red. One colour is the last that still works. The number on its frame opens the drawer.\end{tcolorbox}
+\head{Six filters}
+\begin{tsf}\normalsize\renewcommand{\arraystretch}{1.3}\newcommand{\tint}[2]{\tikz[baseline=0.4mm]\draw[line width=0.4pt,fill={#1}] (0,0) rectangle (4.4mm,4.4mm);\hspace{3mm}#2}
+\definecolor{fv}{HTML}{6A34B8}\definecolor{fb}{HTML}{2A5FC4}\definecolor{fg}{HTML}{2F9A4C}\definecolor{fy}{HTML}{DCB422}\definecolor{fo}{HTML}{D9701A}\definecolor{fr}{HTML}{C22A1C}
+\begin{tabularx}{\textwidth}{|P{32mm}|P{30mm}|L|L|}\hrow
+\hd{Colour}&\hd{On its frame}&\hd{The needle, weak lamp}&\hd{The needle, strong lamp}\\\hline
+\tint{fv}{Violet}&&&\\\hline\tint{fb}{Blue}&&&\\\hline\tint{fg}{Green}&&&\\\hline\tint{fy}{Yellow}&&&\\\hline\tint{fo}{Orange}&&&\\\hline\tint{fr}{Red}&&&\\\hline\end{tabularx}\end{tsf}
+\head{Talk about it}
+\say{The customer changed how strong his light was. What does another colour change?}
+\cost{A wrong number takes 15 seconds. Changing the filter and the lamp is free.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Stage 4
+\stage{4}{The two slits}{sheet}{\textwidth}{0mm,-3mm}
+Under the sheet is the bench he is proudest of. A glass tube longer than your arm lies across it, with an electron gun at one end and a round green screen at the other. In between stands a plate with two slits in it, side by side and far too thin to see. Each slit has a shutter of its own.
+
+The gun sends electrons at the plate. Some of them come through, and each of those leaves one small green dot on the screen. One dot tells you nothing. A few thousand of them draw a picture.
+
+On Thursday they drew something that hardly anybody on earth has ever seen, and Theo went home singing. On Friday he got the bench ready for the visitors. Since then the screen has shown a green cloud and nothing else.
+
+He has hardly slept. He was on his knees under the bench with a torch when the telegram came, and he threw the sheet over it and ran for his train.
+
+\sheet{Stage 4, for the whole crew}{Bring back Thursday}
+\goal{Make the bench show what it showed on Thursday, and open the last drawer.}
+\head{His week}
+\begin{tcolorbox}[card]\pen{14.6}{18.4}\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{P{25mm}L}
+\textbf{Thursday}&Both slits open, and the electrons draw bright bands on the screen. Nobody told them to. Counted the bands between the two brass wires, twice, and set the drawer to that number.\\[2.2mm]
+\textbf{Friday}&New battery for the gun. Oiled the shutters. Moved the bench away from the tram line. Put a lamp over the slits, so that everybody can see which slit each electron takes.\\[2.2mm]
+\textbf{Saturday}&No bands since yesterday. Cleaned the screen. Dried the slit plate on the stove. Sent the electrons one at a time, in case they were pushing each other.\\[2.2mm]
+\textbf{Sunday}&Still none. Telegram at half past ten.\end{tabularx}\end{tcolorbox}
+\head{What you have changed}
+\begin{tsf}\normalsize\renewcommand{\arraystretch}{1.95}\begin{tabularx}{\textwidth}{|P{66mm}|L|}\hrow
+\hd{We changed}&\hd{The screen showed}\\\hline
+&\\\hline&\\\hline&\\\hline&\\\hline&\\\hline\end{tabularx}\end{tsf}
+\head{Talk about it}
+\say{When several things were changed on the same day, how do you find out which of them mattered?}
+\cost{A wrong number takes 15 seconds. Everything else on this bench is free.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Stage 5
+\stage{5}{The cabinet}{lock}{\textwidth}{0mm,0mm}
+Four drawers stand open, and four pages lie on the table. They come from the same notebook, and none of them has a date.
+
+On each page Theo wrote down what one bench had taught him. That is the part he wants Madame Curie to ask about. But he never could keep his life out of his notebooks, and so the same girl turns up on every page.
+
+At the back of the hall the cabinet is still shut. Through the glass you can see the programmes, and beside them the first things he ever built, small and bright and set out with great care. The lock does not mind how much you know about light. It wants to know whether you have been listening to the man who made it.
+
+You have never met him. By now you know him quite well.
+
+The caretaker has her key ready, but she is not looking at the clock any more. She is looking at the cabinet.
+
+\sheet{Stage 5, for the whole crew}{Open the cabinet}
+\goal{Put the four numbers in the right order, set the dials and pull the lever.}
+\head{The pages from the drawers}
+\newcommand{\leaf}[3]{\begin{tcolorbox}[card,height=73mm,space to=\rest,left=4.5mm,right=4.5mm]\pen{13.4}{16.2}#2\par\vspace{1mm}#3\par\vspace{\rest}{\sffamily\footnotesize\color{ink}Bench #1, its number\quad\bx[8mm]\par}\end{tcolorbox}}
+\noindent\begin{minipage}[t]{0.488\textwidth}\leaf{I}{She had just lost both her front teeth when I let her hold the prism. She put a rainbow on the cat.}{An atom has a few colours and no others, the way a bell has its own note. Whoever knows the colours knows the atom.}\end{minipage}\hfill
+\begin{minipage}[t]{0.488\textwidth}\leaf{II}{My right hand never mended after the war, so she held the file for this one and I told her where.}{I used to think a filter only holds light back. It does more than that. Light that has come through the slanted one no longer knows that it ever stood upright.}\end{minipage}\par\vspace{1mm}
+\noindent\begin{minipage}[t]{0.488\textwidth}\leaf{III}{The week my daughter was born I polished this plate with one hand and rocked the cradle with the other.}{Blue light throws electrons out of the metal however weak the lamp is. Red light never does, however strong. So light must come in grains, and what counts is the size of the grain, not how many there are.}\end{minipage}\hfill
+\begin{minipage}[t]{0.488\textwidth}\leaf{IV}{This summer she read me the articles while I turned the brass. She had to sit down a good deal.}{Each electron lands in one place, like a grain of sand. All of them together draw bands, as only waves can. I built it, and I still do not understand it.}\end{minipage}
+\head{The four dials}
+\vspace{5mm}{\centering\setlength{\tabcolsep}{5mm}\renewcommand{\arraystretch}{1}\begin{tabular}{cccc}\bx[14mm]&\bx[14mm]&\bx[14mm]&\bx[14mm]\end{tabular}\par}\vspace{3mm}
+\cost{Pulling the lever on a wrong order takes 15 seconds. The lock tells you how many dials have caught, but not which.}
+\end{document}

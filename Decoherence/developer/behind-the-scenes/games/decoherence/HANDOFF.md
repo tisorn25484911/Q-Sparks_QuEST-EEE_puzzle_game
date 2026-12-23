@@ -11,7 +11,7 @@ Ten people in five pairs share one laboratory for twenty minutes. Nok is on the 
 1. Open [decoherence.html](../../../html/decoherence.html) and play it cold, before you read further.
 2. Open [decoherence-inspector.html](../../../html/decoherence-inspector.html). The desk on the right opens any step, shows the answers, sets the clock and plays both endings.
 3. Read the [facilitator's guide](../../../../organiser/manual/Decoherence-Facilitator.pdf) and the [solution book](../../../../organiser/solution-book/decoherence-solution-book.pdf).
-4. Read [how the game looks, sounds and speaks](../../design-guide/README.md), and [what has been tested](../../../Decoherence-Verification.md).
+4. Read [how the game looks and speaks](../../design-guide/README.md), and [what has been tested](../../../Decoherence-Verification.md).
 
 Paths below start in `games/decoherence/`.
 
@@ -27,12 +27,14 @@ Paths below start in `games/decoherence/`.
 ## Decisions to keep
 
 - **A crew commits a whole answer.** A refusal says what to look at again and never which part is wrong. Everything they chose stays on the desk.
-- **Hints are free.** The Hint button first says a word about an answer that was tested and has not been changed. Then come three hints for the step, each sharper than the last. After that it reports how far the crew has come, as often as they ask. After 75 quiet seconds it offers itself.
-- **The clock stops only for the facilitator.** A hidden tab or a reload does not stop it. A report signed in the last second counts.
+- **Hints are free.** The Hint button first says a word about an answer that was tested and has not been changed. Then come three hints for the step, each sharper than the last. After that it reports how far the crew has come, as often as they ask. After 75 quiet seconds the word beside the button changes from *free* to *ready*.
+- **Only *Pause* stops the clock.** A hidden tab or a reload does not stop it. A report signed in the last second counts.
+- **The bar, the clock, the pause, the reset and the hint window are the same in all our games.** The [design guide](../../design-guide/README.md) says where they are described and what is different here.
 - **Nothing is ever lost.** At zero Nok takes the broad survey and the crew may finish in practice.
 - **Honest science.** The records are a prepared teaching set and no browser simulates forty spins. The game says so in its debrief. It never claims that the quantum computer was faster.
 - **Captions, not voices.** Every line is written on the picture, and no synthetic voice reads it.
-- **The film belongs to the slides.** It is silent, it lasts sixty seconds, and slide 4 plays it. The game opens on Imani's letter and never needs it.
+- **The film belongs to the slides.** It lasts sixty seconds, and slide 4 plays it, with music. The game opens on Imani's letter and never needs it.
+- **The game is silent.** A noise could be taken for a clue, so everything that happens is shown and written. Only the film has sound.
 - **Hands and faces only.** Nobody is shown whole. The picture cuts between a close face or a pair of hands and what that person sees. Nok and Imani are not modelled on anyone.
 - **Only CC0 models.** The page carries its models inside it, so everybody who gets the page gets them too.
 
@@ -42,8 +44,8 @@ Paths below start in `games/decoherence/`.
 |---|---|
 | `src/content.js` | Every word a player reads, the hints, and the packets. **Change words here and nowhere else** |
 | `src/engine.js` | Every rule and number. It has no page in it, so Node can test it alone |
-| `src/game.js` | The page: state, clock, steps, hints, calls from the ferry, endings, the facilitator's panel |
-| `src/charts.js`, `src/sound.js`, `src/style.css` | Drawings, sound and looks |
+| `src/game.js` | The page: state, clock, steps, hints, pause and reset, calls from the ferry, endings |
+| `src/charts.js`, `src/style.css` | Drawings and looks |
 | `src/director.js` | The desk. Only the inspector has it |
 | `src/bridge.js` | Tells an event hub the stage, the clock and the hint count. It posts nothing when the game is opened on its own |
 | `src/art3d.js` | Built from `art3d/src/`. Do not edit it |

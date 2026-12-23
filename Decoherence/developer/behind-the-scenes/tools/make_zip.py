@@ -13,13 +13,16 @@ To play
   1. Unpack this folder. Do not run the game from inside the zip.
   2. Double-click decoherence.html. It opens in your browser and needs no network.
   3. Press F11, or Control Command F on a Mac, to fill the screen.
-  4. Click Host to test the sound.
+  4. To try it before the crew comes, press Take control and skip the call.
+     Then press Pause, and press Reset for a new crew twice.
+
+The game makes no sound. Only the film in the slides has music.
 
 If the picture moves badly
   Add ?no3d to the end of the address and press Return. The game is the same without the 3D room.
 
-If the browser says it cannot save
-  Click Host and save a checkpoint after each stage.
+If the pause window says that the browser is not saving
+  Save a checkpoint there after each stage.
 
 For the facilitator only
   The folder "organisers only" holds the same game with every answer and a director's desk. Never project it.

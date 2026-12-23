@@ -35,7 +35,7 @@ def media():
 
 def build(inspect):
     shell, css = ((SRC / n).read_text(encoding='utf-8') for n in ('shell.html', 'style.css'))
-    files = [SRC / n for n in ['content.js', 'engine.js', 'charts.js', 'sound.js', 'art3d.js', 'game.js'] + (['director.js'] if inspect else [])]
+    files = [SRC / n for n in ['content.js', 'engine.js', 'charts.js', 'art3d.js', 'game.js'] + (['director.js'] if inspect else [])]
     if not inspect:   # the players' page tells the event hub how far it has come, when a hub embeds it
         files += [BRIDGE, SRC / 'bridge.js']
     scripts = (media() + '\n' + '\n'.join(f'<script>\n{f.read_text(encoding="utf-8")}\n</script>' for f in files)).replace('__LOGO__', data_uri(ASSETS / 'quest-logo-clear.png', 'image/png'))

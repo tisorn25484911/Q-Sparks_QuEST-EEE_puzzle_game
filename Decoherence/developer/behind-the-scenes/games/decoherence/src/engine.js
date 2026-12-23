@@ -10,7 +10,8 @@ const ENGINE = (() => {
 
   // ---------- the clock ----------
   // While it runs only the deadline counts, so a sleeping laptop or a hidden tab loses no time and gains none.
-  const secondsLeft = (S, now) => (S.deadline == null ? S.left : Math.max(0, (S.deadline - now) / 1000));
+  // The clock runs down to zero, where the ferry docks. For a crew that goes on in practice it counts on from there, below zero.
+  const secondsLeft = (S, now) => { const l = S.deadline == null ? S.left : (S.deadline - now) / 1000; return S.mode === 'practice' ? l : Math.max(0, l); };
   const running = S => S.deadline != null;
 
   // ---------- 1. storage ----------

@@ -7,7 +7,8 @@
 | The desk, the lamp and the other small things, the walls and floor, and the shapes of the clouds | [Poly Haven](https://polyhaven.com). Every piece and its maker is listed in `games/decoherence/art3d/models/README.md` | CC0 |
 | Nok, Imani and the hands | Mixed from [MakeHuman](http://www.makehumancommunity.org)'s general shapes, with clothes of our own. Nobody is modelled on a real person | CC0 |
 | The film and the still pictures | Photographed in the game's own rooms | QuEST@EEE |
-| Sound | Made by the page itself from noise and a few tones. There is no recorded or synthetic speech and no music from elsewhere. The film is silent | QuEST@EEE |
+| The music in the film | "Lifewave 2k" by [The Cynic Project](https://opengameart.org/content/calm-ambient-3-lifewave-2k) | CC0 |
+| The small sounds in the film | Recordings by Joseph Sardin, Axeline T. and Denis Chardonnet from [BigSoundBank](https://bigsoundbank.com). Each one is listed in `games/decoherence/art3d/film/sound/SOURCES.md`. Nobody speaks, and the game itself makes no sound | CC0 |
 | Club logo | QuEST@EEE | QuEST@EEE |
 | three.js 0.170.0 | https://threejs.org | MIT, `games/decoherence/art3d/THREE-LICENSE.txt` |
 | The part of meshoptimizer that unpacks the models. It comes with three.js | https://meshoptimizer.org, by Arseny Kapoulkine | MIT, `games/decoherence/art3d/MESHOPTIMIZER-LICENSE.txt` |

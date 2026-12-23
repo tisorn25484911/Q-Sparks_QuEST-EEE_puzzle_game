@@ -1,4 +1,4 @@
-# How Decoherence looks, sounds and speaks
+# How Decoherence looks and speaks
 
 The club's own guide is `developer/behind-the-scenes/design-guide/SKILL.md` in The Lost City's folder, and `VISION.md` at the top of the repository has the lessons about pictures and movement. The Lost City is also the standard for how a finished picture should look. This page holds only what belongs to this game.
 
@@ -25,6 +25,21 @@ Nok is quick and a little tired. Imani is careful and says less.
 - One name for each thing, on the screen, in the room and on paper: *workstation*, *rack*, *quantum simulator*, *qubit*, *phase bridge*, *channel*, *port*, *house signal*, *qubit monitor*, *survival*, *motor line*, *bypass*, *strip*, *change*, *report*, *amber crystal*. A strip is never a shot or a record, and a bypass is open or closed.
 - A refusal says what to look at again. It never says which part is wrong.
 - Never write that the quantum computer was faster, that it tried every answer at once, or that the film has been proven to do anything.
+
+## The controls every game shares
+
+A crew that has played one of our games should find its way in the next one. The bar, the clock, the pause window, the reset and the hint window are described once, in `developer/behind-the-scenes/games/_template/README.md` in The Lost City's folder. This game follows that page and differs in four things:
+
+- *Hint* has the word *free* where the other games have a price, because here the game ends at zero and a price would take time that nobody can win back. After 75 quiet seconds the word changes to *ready*.
+- *Evidence* stands between *Hint* and *Pause*. It opens everything the crew has found, and their papers.
+- At zero the ferry docks. If the crew goes on, the clock counts on behind the word *Practice*. The other games say *Overtime*.
+- The pause window has a quiet row under its two buttons, for the checkpoints.
+
+## The game is silent
+
+The game makes no sound. A click or a chime could be taken for a clue, and a crew that talks would miss it anyway. What happens is shown and written.
+
+Sound belongs to the film on slide 4. It has quiet music that changes with the pictures, and a few recorded sounds where something is seen to touch: the lid of the case, the pencil, the water. Nobody speaks. Where each recording comes from is in `games/decoherence/art3d/film/sound/SOURCES.md`.
 
 ## On the screen
 

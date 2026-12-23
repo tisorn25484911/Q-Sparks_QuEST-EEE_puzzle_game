@@ -5,7 +5,10 @@ from playwright.sync_api import sync_playwright
 HERE = pathlib.Path(__file__).resolve().parent
 HTML = HERE.parents[3] / 'html'
 SHOTS = HERE / 'shots'; SHOTS.mkdir(exist_ok=True)
-ARGS = ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] if sys.platform == 'darwin' else ['--autoplay-policy=no-user-gesture-required']
+ARGS = ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] if sys.platform == 'darwin' else []
+# The game is silent, so nobody mistakes a noise for a clue. This counts every try to make a sound.
+EARS = """(() => { window.__sounds = 0; for (const k of ['AudioContext', 'webkitAudioContext', 'Audio']) if (window[k]) window[k] = new Proxy(window[k], {construct(T, a) { window.__sounds++; return new T(...a); }});
+  const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__sounds++; return play.call(this); }; if (window.speechSynthesis) { const s = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = u => { window.__sounds++; s(u); }; } })()"""
 # a game that an honest crew has brought as far as the named step
 REACH = """step => { const E = ENGINE, S = E.fresh(), D = {
   store: () => { const s = S.store; E.STORE.jobs.forEach(n => { s.place[n] = E.gib(n); }); s.limit = 30; s.request = 16384; s.tests.push({place: {...s.place}, limit: 30, request: 16384, why: null}); s.passed = true; }, recipe: () => { S.store.recipe = 'plus'; S.store.tries.push('plus'); S.store.prepared = true; },
@@ -20,7 +23,7 @@ class Crew:
         self.browser = p.chromium.launch(channel='chrome', args=ARGS) if kind == 'chrome' else getattr(p, kind).launch()
         if kind != 'chrome': query = '?no3d'
         self.ctx = self.browser.new_context(viewport={'width': size[0], 'height': size[1]}, **ctx)
-        self.pg = self.ctx.new_page(); self.pg.set_default_timeout(8000); self.logs, self.net, self.fail, self.n = [], [], [], 0
+        self.ctx.add_init_script(EARS); self.pg = self.ctx.new_page(); self.pg.set_default_timeout(8000); self.logs, self.net, self.fail, self.n = [], [], [], 0
         self.pg.on('console', lambda m: self.logs.append(m.text) if m.type == 'error' else None); self.pg.on('pageerror', lambda e: self.logs.append('pageerror ' + str(e)))
         self.pg.on('request', lambda r: self.net.append(r.url) if not r.url.startswith(('file:', 'data:', 'blob:')) else None)
         self.url = (HTML / page).as_uri() + query; self.pg.goto(self.url, timeout=30000)
@@ -52,6 +55,7 @@ class Crew:
     def overflow(self): return self.js('[document.documentElement.scrollHeight - innerHeight, document.documentElement.scrollWidth - innerWidth]')
     def end(self):
         bad = [l for l in self.logs if 'GPU stall' not in l]; self.check(not bad, 'the page reports no errors', bad[:3]); self.check(not self.net, 'and asks the network for nothing', self.net[:3])
+        self.check(self.js('window.__sounds') == 0 and self.js("document.querySelectorAll('audio, video').length") == 0, 'and makes no sound', self.js('window.__sounds'))
         self.browser.close(); print(f'{self.n - len(self.fail)} of {self.n} passed', flush=True); return len(self.fail)
 
 

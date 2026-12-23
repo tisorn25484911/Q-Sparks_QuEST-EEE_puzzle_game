@@ -1,0 +1,78 @@
+% Who was there: one sheet to take home after The Cabinet of Light, two sides. It tells the turn of the game, so hand it out at the end.
+% Ages are for 24 October 1927. Sources are in developer/behind-the-scenes/CREDITS.md. Build: sh developer/behind-the-scenes/tools/build_papers.sh
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=20mm,bottom=17mm,left=18mm,right=18mm,headheight=15pt,headsep=6mm]{geometry}
+\newcommand{\shared}{../../../developer/behind-the-scenes/shared/latex}
+\input{\shared/quest}
+\questheader{QuEST@EEE, The Cabinet of Light}{To take home}
+\newcommand{\tit}[1]{{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{night} #1\par}\vspace{2mm}}
+\newcommand{\row}[1]{\midrule\hrow\multicolumn{4}{l}{\textbf{#1}}\\\midrule}
+\begin{document}
+\tit{Who was there}
+{\sffamily Twenty-nine people came to Brussels in the last week of October 1927 and had their picture taken on the steps. Seventeen of them had a Nobel Prize or were going to get one. This is how they sat and stood, from left to right.}
+\vspace{1mm}
+\begin{tsf}\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\textwidth}{P{40mm}P{14mm}LP{45mm}}
+\toprule\hrow\textbf{Name}&\textbf{Age}&\textbf{Remembered for}&\textbf{Nobel Prize}\\
+\row{On the nine chairs}
+Irving Langmuir&46&What happens on the surface of things&Chemistry 1932\\
+Max Planck&69&The first quantum, in 1900&Physics 1918\\
+Marie Curie&59&Radioactivity, polonium and radium&Physics 1903, chemistry 1911\\
+Hendrik Lorentz&74&The force on a moving charge&Physics 1902\\
+Albert Einstein&48&Relativity, and light in grains&Physics 1921\\
+Paul Langevin&55&Why specks jitter in a liquid&\\
+Charles-Eugène Guye&61&An electron gets heavier as it speeds up&\\
+C. T. R. Wilson&58&The tracks of particles in a cloud&Physics 1927\\
+Owen Richardson&48&How hot metal gives off electrons&Physics 1928\\
+\row{In the middle}
+Peter Debye&43&How molecules are built&Chemistry 1936\\
+Martin Knudsen&56&How very thin gases flow&\\
+Lawrence Bragg&37&Where the atoms sit in a crystal&Physics 1915\\
+Hendrik Kramers&32&How light and matter act on each other&\\
+Paul Dirac&25&The equation of the electron, in 1928&Physics 1933\\
+Arthur Compton&35&Light can knock an electron aside&Physics 1927\\
+Louis de Broglie&35&Electrons travel like waves&Physics 1929\\
+Max Born&44&The wave tells you only the chances&Physics 1954\\
+Niels Bohr&42&Why atoms have colours of their own&Physics 1922\\
+\row{Standing at the back}
+Auguste Piccard&43&The first person in the stratosphere&\\
+Émile Henriot&42&Potassium is radioactive&\\
+Paul Ehrenfest&47&Where old and new physics meet&\\
+Édouard Herzen&about 50&Chemistry, and work for Ernest Solvay&\\
+Théophile de Donder&55&What makes a chemical reaction go&\\
+Erwin Schrödinger&40&The equation for waves of matter&Physics 1933\\
+Jules-Émile Verschaffelt&57&Work in the coldest laboratory on earth&\\
+Wolfgang Pauli&27&No two electrons can share a state&Physics 1945\\
+Werner Heisenberg&25&Place and speed, never both at once&Physics 1932\\
+Ralph Fowler&38&How electrons slip out of cold metal&\\
+Léon Brillouin&38&How waves travel in a crystal&\\\bottomrule
+\end{tabularx}\end{tsf}
+\clearpage
+\tit{What the benches showed}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{7mm}P{42mm}LP{46mm}}\toprule\hrow&\textbf{The idea}&\textbf{Who found it}&\textbf{Where you meet it}\\\midrule
+I&Atoms have colours of their own&Robert Bunsen and Gustav Kirchhoff read them in 1860. Niels Bohr explained them in 1913&Neon signs, and knowing what stars are made of\\
+II&Measuring changes what you measure&Étienne Louis Malus with light in 1808. Otto Stern and Walther Gerlach with silver atoms in 1922&Good sunglasses, and every reading of a qubit\\
+III&Light comes in grains&Albert Einstein in 1905. Robert Millikan measured it by 1916&Solar cells, and the sensor in a phone camera\\
+IV&Electrons travel like waves until somebody looks&Louis de Broglie said so in 1924. In 1927 Clinton Davisson and Lester Germer saw it in New York, and George Thomson in Aberdeen&Electron microscopes, and quantum computers\\\bottomrule\end{tabularx}\end{tsf}
+\subsection*{The same four ideas in a quantum computer}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{7mm}L}\toprule
+I&An atom has only certain steps of energy. A qubit is two of those steps, and they are called 0 and 1.\\
+II&A qubit can be a mix of 0 and 1. When you read it, you get one of the two, and the mix is gone.\\
+III&Light of exactly the right colour moves a qubit from one step to the other. Any other colour leaves it alone.\\
+IV&The ways to a wrong answer cancel, the way the dark bands did. Anything that looks too early spoils it.\\\bottomrule\end{tabularx}\end{tsf}
+\subsection*{Numbers worth knowing}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{52mm}L}\toprule
+400 to 700 nanometres&The light that eyes can see, from violet to red. A nanometre is a millionth of a millimetre.\\
+{\rmfamily\large$E = 1240\,/\,\lambda$}&The energy of one grain of light in electronvolts, for a wavelength $\lambda$ in nanometres. A grain of violet has about 3, and a grain of red has less than 2.\\
+{\rmfamily\large$\cos^2\theta$}&The share of the light that passes a second filter turned by an angle $\theta$ from the first.\\
+0.12 nanometres&The wavelength of an electron that has been through 100 volts. It is about as wide as an atom, and that is why nobody saw it for so long.\\\bottomrule\end{tabularx}\end{tsf}
+\subsection*{Facts worth knowing}
+\begin{enumerate}
+\item Hendrik Lorentz led the meeting. It was about electrons and photons, and the word \emph{photon} was not yet a year old.
+\item Helium was seen in the light of the sun in 1868. Nobody found it on earth until 1895.
+\item J.~J. Thomson discovered the electron and thought of it as a tiny grain. His son George showed that it travels like a wave. Both of them got a Nobel Prize.
+\item In 1909 Geoffrey Taylor made the light behind a needle so weak that one picture took three months. The bands were as sharp as ever.
+\item Nobody had a bench like the fourth one in 1927. Claus Jönsson sent electrons through slits in 1961, and in the 1970s Pier Giorgio Merli, Gian Franco Missiroli and Giulio Pozzi watched the bands grow from one electron at a time.
+\item Theo Maes, his daughter and the caretaker never lived. Everybody else on this sheet did.
+\end{enumerate}
+\end{document}

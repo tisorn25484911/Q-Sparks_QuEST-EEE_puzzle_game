@@ -1,4 +1,4 @@
-// The film for the briefing slides: sixty seconds at 24 pictures a second, silent, with its words in the picture. It is played in
+// The film for the briefing slides: sixty seconds at 24 pictures a second, with its words in the picture. It is played in
 // the rooms of the game, with the same objects and the same light, and it ends where the crew will sit. People are seen only as a
 // pair of hands or one close face, cut together with what that person sees. SHOTS holds the cuts. make_film.py asks for one picture
 // after another, and words.json holds every word.
@@ -109,7 +109,7 @@ function frame(t, words) {
   if (me.soft && t < me.from + me.soft / 2) { g.drawImage(take(i - 1, t), 0, 0, W, H); mixing = 0.5 + (t - me.from) / me.soft; } g.globalAlpha = mixing || 1; g.drawImage(take(i, t), 0, 0, W, H); if (next && next.soft && t >= next.from - next.soft / 2) { g.globalAlpha = 0.5 + (t - next.from) / next.soft; g.drawImage(take(i + 1, t), 0, 0, W, H); } g.globalAlpha = 1;
   shade(1, H - 330, H, 0.62); shade(Math.max(0, ...words.tags.map(q => fade(t, q.from, q.to))), 200, 0, 0.5);
   for (const q of words.tags) say([{text: q.text, w: 560}], 98, 34, fade(t, q.from, q.to), {x: 76}); for (const q of words.cues) say([{text: q.who, w: 650, col: '#F3D6A0', gap: 18}, {text: q.text, w: 480}], H - 92, 46, fade(t, q.from, q.to));
-  const k = clamp01((t - 57.0) / 1.0); if (k > 0) { g.fillStyle = `rgba(9,16,23,${0.50 * k})`; g.fillRect(0, 0, W, H); say([{text: words.title, w: 700}], 532, 148, k, {space: -3, blur: 30}); say([{text: words.subtitle, w: 400, style: 'italic', font: 'Cardo', col: '#F3D6A0'}], 622, 50, clamp01((t - 57.7) / 0.9)); }
+  const k = clamp01((t - 57.0) / 1.0); if (k > 0) { g.fillStyle = `rgba(9,16,23,${0.50 * k})`; g.fillRect(0, 0, W, H); say([{text: words.title, w: 700}], 532, 148, k, {space: -3, blur: 30}); say([{text: words.subtitle, w: 400, style: 'italic', font: 'Cardo', col: '#F3D6A0'}], 622, 50, clamp01((t - 57.7) / 0.9)); say([{text: words.credit, w: 450, col: '#D5DDDE'}], H - 62, 28, clamp01((t - 58.1) / 0.9)); }
   const dark = 1 - clamp01(t / 0.9); if (dark > 0) { g.fillStyle = `rgba(5,9,12,${dark})`; g.fillRect(0, 0, W, H); } return F.out;
 }
 window.FILM = {CUTS, init, frame(t, words, q = 0.94) { return frame(t, words).toDataURL('image/jpeg', q); }, warm(t, n, words) { for (let i = n; i > 0; i--) frame(t, words); }, scene: k => F[k], F, THREE};

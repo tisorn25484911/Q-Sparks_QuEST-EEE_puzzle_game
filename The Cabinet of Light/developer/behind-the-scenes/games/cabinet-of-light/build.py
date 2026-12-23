@@ -26,13 +26,12 @@ def fonts():
 
 
 def stills():
-    """One picture for each place, for a browser that cannot draw the hall, and where each tag stands in it."""
+    """The pictures for a browser without WebGL 2, each with its size and the places of the tags in it."""
     folder, pins = ASSETS / 'stills', ASSETS / 'stills' / 'pins.json'
     if not pins.exists():
-        return 'null'
-    data = json.loads(pins.read_text())
-    data['shots'] = {p.stem: f'data:image/jpeg;base64,{b64(p)}' for p in sorted(folder.glob('*.jpg'))}
-    return json.dumps(data, separators=(',', ':'))
+        return '{}'
+    pages = json.loads(pins.read_text())
+    return json.dumps({'pins': pages, 'shots': {n: 'data:image/jpeg;base64,' + b64(folder / f'{n}.jpg') for n in pages}}, separators=(',', ':'))
 
 
 def script(name, text=None):
@@ -44,7 +43,7 @@ def build(inspect):
     shell = (SRC / 'shell.html').read_text()
     art = {'models': {p.stem: b64(p) for p in sorted((ASSETS / 'models').glob('*.glb'))}, 'textures': {p.stem: b64(p) for p in sorted((ASSETS / 'textures').glob('*.webp'))}}
     logo = 'data:image/svg+xml;base64,' + b64(ASSETS / 'logo.svg') if (ASSETS / 'logo.svg').exists() else 'data:image/png;base64,' + b64(ASSETS / 'logo.png')
-    parts = [script('engine.js'), script('content.js'), script('charts.js'), script('sound.js'), script('stills', f'window.STILLS = {stills()};'), script('art3d.js'), script('game.js', (SRC / 'game.js').read_text().replace('__LOGO__', logo))]
+    parts = [script('engine.js'), script('content.js'), script('charts.js'), script('stills', f'window.STILLS = {stills()};'), script('art3d.js'), script('game.js', (SRC / 'game.js').read_text().replace('__LOGO__', logo))]
     css = (SRC / 'style.css').read_text()
     if inspect:
         css += (SRC / 'director.css').read_text() if (SRC / 'director.css').exists() else ''
@@ -52,7 +51,7 @@ def build(inspect):
             parts.append(script('director.js'))
     elif BRIDGE.exists():
         parts += [script('quest-bridge.js', BRIDGE.read_text()), script('bridge.js')]
-    title = GAME['title'] + (', inspector' if inspect else '')
+    title = GAME['title'] + (', director’s desk' if inspect else '')
     for key, value in {'__TITLE__': title, '__FONTS__': fonts(), '__CSS__': css, '__FLAGS__': json.dumps({'inspect': inspect, 'edition': GAME['edition']}), '__ART__': json.dumps(art, separators=(',', ':')), '__SCRIPTS__': '\n'.join(parts)}.items():
         shell = shell.replace(key, value)
     return shell

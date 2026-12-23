@@ -1,0 +1,208 @@
+% The Cabinet of Light: organiser solution book. Contains every answer.
+% Clue text is quoted from developer/behind-the-scenes/games/cabinet-of-light/src/content.js; change it there first. Build: sh developer/behind-the-scenes/tools/build_papers.sh
+% cabinet-of-light-solution-book-screenshots.tex prints this same text with pictures of the screens. The short names in [brackets], \edition, \onscreen and \shot are for it, and change nothing here.
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=19mm,bottom=16mm,left=20mm,right=20mm,headheight=15pt,headsep=6mm,footskip=8mm]{geometry}
+\newcommand{\shared}{../../../developer/behind-the-scenes/shared/latex}
+\input{\shared/quest}
+\input{\shared/atlas}
+\providecommand{\edition}{}\providecommand{\onscreen}{}\providecommand{\shot}[2]{#2}
+\questheader{The Cabinet of Light, solution book\edition}{Organisers only}
+\sethlcolor{mark}\renewcommand{\arraystretch}{1.13}\titlespacing*{\section}{0pt}{0pt}{0.4em}\setlength{\LTpre}{4pt}\setlength{\LTpost}{5pt}   % close enough for a stage to stand on one page
+\newcommand{\key}[2]{\hl{#2}\,\mk{#1}}
+\newcommand{\mk}[1]{\tikz[baseline=(t.base)]\node[fill=night,text=white,inner sep=1.6pt,rounded corners=1pt,font=\sffamily\bfseries\scriptsize] (t) {#1};}
+\newtcolorbox{clue}[2][]{enhanced,breakable,colback=white,colframe=edge,boxrule=0.6pt,arc=2pt,left=9pt,right=9pt,top=6pt,bottom=6pt,title={#2},coltitle=ink,colbacktitle=paper,fonttitle=\sffamily\bfseries\small,before skip=7pt,after skip=5pt}
+\newtcolorbox{answer}[1][]{enhanced,colback=confirm!8,colframe=confirm,boxrule=0.9pt,arc=2pt,left=9pt,right=9pt,top=6pt,bottom=6pt,fontupper=\sffamily,before skip=6pt,after skip=6pt}
+\NewDocumentEnvironment{leads}{+b}{\begin{tsf}\begin{xltabular}{\textwidth}{P{8mm}P{76mm}L}\toprule\hrow\textbf{Mark}&\textbf{What it tells the crew}&\textbf{What they should do}\\\midrule\endhead #1\bottomrule\end{xltabular}\end{tsf}}{}
+\NewDocumentEnvironment{asks}{+b}{\begin{tsf}\begin{xltabular}{\textwidth}{P{58mm}L}\toprule\hrow\textbf{If they ask or say}&\textbf{You may answer}\\\midrule\endhead #1\bottomrule\end{xltabular}\end{tsf}}{}
+\NewDocumentEnvironment{slips}{+b}{\begin{tsf}\begin{xltabular}{\textwidth}{P{50mm}L}\toprule\hrow\textbf{What you see}&\textbf{What went wrong}\\\midrule\endhead #1\bottomrule\end{xltabular}\end{tsf}}{}
+\newcommand{\strip}[1]{{\setlength{\atlaswidth}{58mm}\setlength{\stripheight}{3.6mm}\raisebox{-0.7mm}{\gas{#1}}}}   % the lines of one gas, small enough for a table
+\newcommand{\hintrow}[1]{{\sffamily\small\textbf{Hint button}\quad #1\par}}
+\renewcommand{\thesection}{\arabic{section}}
+\titleformat{\section}{\sffamily\bfseries\LARGE\color{night}}{Stage \thesection}{0.7em}{}
+\begin{document}
+{\sffamily\bfseries\fontsize{30}{34}\selectfont\color{night} The Cabinet of Light\par}
+{\sffamily\Large Solution book for organisers\edition\par}\vspace{3mm}
+\begin{notebox}\textbf{This book contains every answer.} Keep it away from players and off shared screens. Edition 1.0 of the game.\end{notebox}
+
+\subsection*{How to use this book}
+Each stage shows the clue as players see it. \key{1}{Highlighted words} carry the hint, and the number leads to the table below: what those words tell the crew, and what they should do next. When a team is stuck, find the mark they have missed and point at the \emph{object} it is on. Ask a question from the last table. Never read out the right-hand column. When a team has read the three hints for a step, the Hint button reports where it stands, as often as they ask.\onscreen
+
+\subsection*{Answer card}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{47mm}P{64mm}L}\toprule\hrow\textbf{Task}&\textbf{Answer}&\textbf{Clue is on}\\\midrule
+1\quad The third tube & Helium, so \textbf{2} & The atlas, line by line\\
+2\quad The number in the window & \textbf{8} & His note, and his measurements\\
+2\quad The loose filter & Between the other two, turned \textbf{45 degrees} & The same\\
+3\quad The last colour that works & Green, and its frame says \textbf{4} & The needle, with a strong lamp\\
+4\quad What took the bands away & The \textbf{lamp over the slits}. Nothing is broken & Friday, in his week\\
+4\quad Bands between the wires & \textbf{5} & The screen, once the lamp is out\\
+5\quad The order of the pages & Benches III, I, II, IV & His daughter, page by page\\
+5\quad The four dials & \textbf{4 2 8 5} & \\
+\quad\enspace The telegram & \textbf{NOTHING STOP YOU WERE LOOKING} & Everything from stage 4\\\bottomrule\end{tabularx}\end{tsf}
+{\sffamily\small Stages 1, 2 and 3 can be played in any order. A drawer cannot be opened by guessing. It is held fast until the bench has shown the crew what they need, and trying it before then costs nothing.\par}
+
+\clearpage\section{The three tubes}\shot{bench-tubes}{}
+Three glass tubes hold three gases, and the third has lost its label. The crew has to recognise it by the colours it gives out.
+
+\begin{clue}[tubes]{His note}
+Every gas glows in colours of its own, and \key{1}{no two gases are alike}. The eye cannot tell, because it mixes the colours into one. \key{2}{The spectroscope spreads them out again.}\par
+The label has come off the third tube. Find it in the atlas. \key{3}{The number beside its name} opens the drawer.
+\end{clue}
+\begin{leads}
+\mk{2} & A colour seen with the bare eye proves nothing. & Put the third tube in the holder, switch the coil on and look through the eyepiece. Close the opening to 3 or less, until the lines stand apart.\\
+\mk{1} & One line that fits is not enough. & Compare every line with the atlas and cross out each gas that has one too many or one too few.\\
+\mk{3} & The answer stands in the atlas and not in the eyepiece. & Read the number beside the name and set it on the drawer.\\
+\end{leads}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{9mm}P{22mm}LP{62mm}}\toprule\hrow&\textbf{Gas}&\textbf{Its lines}&\textbf{Why it is not this one}\\\midrule
+1&Hydrogen&\strip{hydrogen}&No yellow line at all\\
+\cellcolor{mark}\textbf{2}&\cellcolor{mark}\textbf{Helium}&\strip{helium}&\textbf{This is the one}\\
+3&Lithium&\strip{lithium}&Its bright lines are orange and red\\
+7&Nitrogen&\strip{nitrogen}&Lines in pairs, green and yellow\\
+8&Oxygen&\strip{oxygen}&Orange where helium is yellow\\
+10&Neon&\strip{neon}&A crowd of orange and red lines\\
+11&Sodium&\strip{sodium}&The same yellow, but no red\\\bottomrule\end{tabularx}\end{tsf}
+\begin{answer}[tubes]\textbf{2}\quad Helium. One bright yellow line, two red ones, and five more between violet and green.\end{answer}
+\begin{slips}
+Soft patches of colour, no lines & The opening is too wide. Close it with the screw at the front. Mark 2.\\
+It is dark in the eyepiece & The coil is off, or the holder is empty.\\
+The crew wants to dial 11 & They matched the yellow line and stopped. The dial has one figure only, and that should make them look again. Mark 1.\\
+\emph{The drawer is held fast.} & They have not looked at the third tube with the opening at 3 or less. Mark 2.\\\end{slips}
+\begin{asks}
+Which tube do we start with? & Which of them do you know already? What could you learn from one of those?\\
+It looks the same as sodium. & What else does sodium have, and what else have you got?\\
+The lines are too blurred to tell. & What could you let less of into the spectroscope?\\
+Do we need to know chemistry? & No. Everything you need is in the atlas.\\\end{asks}
+\hintrow{Three steps with three hints each: the holder and the coil, the opening, and the atlas. One of them tells how Bunsen and Kirchhoff found a new metal in a little mineral water.}
+
+\clearpage\section{The dark window}\shot{bench-filters}{}
+Two fixed filters stop all the light. The third one, which lies loose on the table, lets some of it through again, and the number in the window appears.
+
+\begin{clue}[filters]{His note}
+Light shakes as it flies, and \key{1}{a filter lets through only the light that shakes its way}. The first filter on the rail stands upright. The second lies level. \key{2}{Whatever passes the one cannot pass the other}, so the window at the end stays dark.\par
+There is a number in that window all the same, etched into the glass. I have read it many times with \key{3}{this lamp and these three filters}. Nobody believes me until they see it.
+\end{clue}
+\begin{clue}[angles]{His measurements}
+I turned one filter behind another and \key{4}{wrote down how much light was left}.\par\vspace{1mm}
+\shot{angles}{{\sffamily\small\begin{tabularx}{\linewidth}{@{}P{36mm}*{7}{>{\centering\arraybackslash}X}@{}}Angle between them&0&15&30&45&60&75&90\\Light left, in 100&100&93&75&50&25&7&None\end{tabularx}}}
+\end{clue}
+\begin{leads}
+\mk{3} & He used all three filters, and one of them lies on the table. & Put the loose filter on the rail.\\
+\mk{2} & The light has to be changed before it reaches the level filter. & Put the loose filter between the other two. In front of both, or behind both, it changes nothing.\\
+\mk{1} & Light that has passed a slanted filter shakes at that slant. & Turn the loose filter. Upright or level it is no help, and in between it is.\\
+\mk{4} & The light takes two steps, from upright to slanted and from slanted to level. & Multiply the two numbers for each angle. The largest product is at 45 degrees.\\
+\end{leads}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{27mm}P{23mm}P{24mm}P{25mm}L}\toprule\hrow\textbf{Loose filter at}&\textbf{First step}&\textbf{Second step}&\textbf{Both together}&\textbf{What the window shows}\\\midrule
+0 or 90 degrees&100 or 0&0 or 100&0&Nothing\\
+15 or 75&93 or 7&7 or 93&6 in 100&A faint \textbf{3}\\
+30 or 60&75 or 25&25 or 75&19 in 100&A 3 with a thin edge\\
+\textbf{45, or 135}&\textbf{50}&\textbf{50}&\textbf{25 in 100}&\textbf{A clear 8}\\\bottomrule\end{tabularx}\end{tsf}
+\begin{answer}[window]\textbf{8}\quad The loose filter stands between the other two, turned 45 degrees to either side.\end{answer}
+\begin{slips}
+The window stays dark & The loose filter is outside the other two, or upright, or level. Marks 1, 2.\\
+They read a 3 & They stopped too early. The left side of the 8 needs the most light. Mark 4.\\
+They give up on the third filter & They expect it to make things darker. Ask them to try it anyway. Mark 3.\\
+\emph{The drawer is held fast.} & The window has not shown anything they could have read.\\\end{slips}
+\begin{asks}
+How can one more filter help? & Which way does the light shake after a filter that stands at a slant?\\
+Where does it have to go? & Where on the rail is there still light to work with?\\
+Is it a 3? & Does it still look like a 3 when you turn the filter a little further?\\
+Do we have to multiply? & No. You can also turn the filter and watch the window.\\\end{asks}
+\hintrow{Three steps with three hints each: where the loose filter stands, how far it is turned, and reading the window. One of them tells of Malus, a crystal and the evening sun in the windows of the Luxembourg Palace.}
+
+\clearpage\section{The lamp and the plate}\shot{bench-plate}{}
+Some colours of light knock electrons out of the metal plate and others never do. The crew looks for the last colour that still works.
+
+\begin{clue}[plate]{His note}
+Light can knock electrons out of metal. \key{1}{The meter shows how many are leaving.}\par
+A customer in Ghent wrote that his plate was broken. He had shone red light on it and the needle did not move. So \key{2}{he bought a brighter lamp, and it did not move then either}. There was nothing wrong with his plate.\par
+Start at violet and go down towards red. \key{3}{One colour is the last that still works.} \key{4}{The number on its frame} opens the drawer.
+\end{clue}
+\begin{leads}
+\mk{1} & The needle moves only while electrons are leaving the plate. & Try each filter and watch the needle, not the light.\\
+\mk{2} & A stronger lamp cannot rescue a colour that does nothing. It does make a small movement large enough to see. & Turn the lamp up before you say that a colour does nothing.\\
+\mk{3} & It stops all at once, between two colours that stand side by side. & Compare green and yellow with the lamp turned all the way up.\\
+\mk{4} & The answer is not on the meter. & Read the number on the green frame.\\
+\end{leads}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{24mm}P{22mm}P{34mm}P{34mm}L}\toprule\hrow\textbf{Filter}&\textbf{Its frame}&\textbf{Needle, lamp at 5}&\textbf{Needle, lamp at 100}&\textbf{One grain carries}\\\midrule
+Violet&1&0.1&1.9&3.0 electronvolts\\ Blue&7&0.1&2.1&2.7\\ \cellcolor{mark}\textbf{Green}&\cellcolor{mark}\textbf{4}&0.1&2.4&2.4\\\midrule
+Yellow&6&0&0&2.2\\ Orange&9&0&0&2.1\\ Red&3&0&0&1.9\\\bottomrule\end{tabularx}\end{tsf}
+{\sffamily\small The meter reads microamperes. An electron needs 2.3 electronvolts to leave this plate, and it gets them from one grain of light or not at all. The bench starts with the red filter in the holder and the lamp at 5 in 100.\par}
+\begin{answer}[plate]\textbf{4}\quad Green is the last colour that works, and 4 is the number on its frame.\end{answer}
+\begin{slips}
+The dial says 7 & They stopped at blue. A weak lamp hides the needle's move for green. Mark 2.\\
+The dial says 6 & They took the first colour that does not work. Mark 3.\\
+The dial says 1 & They took violet because it sounds the strongest. Mark 3.\\
+\emph{The drawer is held fast.} & They have not yet seen a colour that works beside one that does nothing. For the second, the lamp must be at least half up.\\\end{slips}
+\begin{asks}
+Is the meter broken? & Is there any colour that moves it?\\
+Which colour is the strongest? & Is that what his note asks for?\\
+Did the needle move just now? & What could you do to be sure?\\
+Why does strong red light do nothing? & That is the right question. Keep it until you have read his page.\\\end{asks}
+\hintrow{Three steps with three hints each: getting the needle to move, finding where it stops, and choosing the right frame. One of them tells how Robert Millikan tried for ten years to prove Einstein wrong.}
+
+\clearpage\section{The two slits}\shot{bench-slits}{}
+When three drawers are open, the caretaker takes the sheet off the fourth bench. Hand over pages 9 and 10. This is the turn of the story, so let everybody see the screen. Theo thinks that the bench is broken. \textbf{Nothing is broken.} On Friday he put a lamp over the slits, and an electron that has been seen draws no bands. Do not say that it is the lamp.
+
+\begin{clue}[week]{His week}
+\textbf{Thursday}\quad \key{1}{Both slits open}, and the electrons draw bright bands on the screen. Nobody told them to. \key{2}{Counted the bands between the two brass wires}, twice, and set the drawer to that number.\par
+\textbf{Friday}\quad New battery for the gun. Oiled the shutters. Moved the bench away from the tram line. \key{3}{Put a lamp over the slits, so that everybody can see which slit each electron takes.}\par
+\textbf{Saturday}\quad No bands since yesterday. Cleaned the screen. Dried the slit plate on the stove. \key{4}{Sent the electrons one at a time}, in case they were pushing each other.\par
+\textbf{Sunday}\quad Still none. Telegram at half past ten.
+\end{clue}
+\begin{leads}
+\mk{1} & The bench does not stand as it did on Thursday. Shutter B is shut. & Open both shutters and set the gun to full.\\
+\mk{4} & He has ruled out that the electrons push each other. & Leave the gun at full. One at a time only takes longer.\\
+\mk{3} & Four things changed on Friday, and only this one is still going on while the electrons fly. & Put the lamp out. Wipe the screen and let it fill again.\\
+\mk{2} & It says what to count, and between what. & Count only the bright bands between the wires.\\
+\end{leads}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{22mm}P{42mm}L}\toprule\hrow\textbf{The lamp}&\textbf{It shows}&\textbf{What the electrons draw, with both shutters open}\\\midrule
+Full&Every electron&One smooth cloud\\ Half&One in two&A cloud with weak bands in it\\ Low&One in four&Bands, a little soft\\ \cellcolor{mark}\textbf{Out}&\cellcolor{mark}None&\textbf{Sharp bands, five of them between the wires}\\\bottomrule\end{tabularx}\end{tsf}
+{\sffamily\small With one shutter shut there is a cloud whatever the lamp does. The screen keeps every mark until it is wiped.\par}
+\begin{answer}[bands]\textbf{5}\quad One in the middle and two on each side, with both shutters open, the lamp out and the screen wiped.\end{answer}
+\begin{slips}
+Lamp out, but no bands & The old marks are still on the screen. It has to be wiped after every change.\\
+Lamp out, screen wiped, a cloud & One of the shutters is shut. Mark 1.\\
+They count seven or more & They counted outside the wires as well. Mark 2.\\
+They count three or four & The screen has too few marks. Let more electrons arrive.\\
+They wait and wait & The gun sends one at a time. Mark 4.\\
+\emph{The drawer is held fast.} & There have been no clear bands on the screen yet.\\\end{slips}
+\begin{asks}
+Which part is broken? & Read Friday aloud. Which of the four things is still going on now?\\
+Does the lamp push them about? & What do you know with the lamp on that you do not know without it?\\
+What if the lamp is only low? & Try it, and wipe the screen first. What do the bands do?\\
+Do the dim ones at the edge count? & What did he count between?\\\end{asks}
+\hintrow{Four steps with three hints each. One of them tells of Geoffrey Taylor, who waited three months for one picture.}
+
+\clearpage\section{The cabinet}\shot{cabinet}{}
+All four drawers are open. Hand over pages 11 and 12. Only the order is left, and it has nothing to do with light.
+
+\begin{clue}[letter]{The letter from Theo Maes, near the end}
+When you have all four pages, set the four numbers on the cabinet \key{1}{in the order I lived them}.\end{clue}
+\begin{clue}[pages]{The first lines of his four pages}
+\textbf{Bench I, number 2}\quad \key{2}{She had just lost both her front teeth} when I let her hold the prism. She put a rainbow on the cat.\par
+\textbf{Bench II, number 8}\quad My right hand never mended \key{3}{after the war, so she held the file} for this one and I told her where.\par
+\textbf{Bench III, number 4}\quad \key{4}{The week my daughter was born} I polished this plate with one hand and rocked the cradle with the other.\par
+\textbf{Bench IV, number 5}\quad This summer she read me the articles while I turned the brass. \key{5}{She had to sit down a good deal.}\end{clue}
+\begin{leads}
+\mk{1} & He means the order of his life, and not the numbers of the benches. & Look for what each page says about time.\\
+\mk{4} & A baby in a cradle. & Bench III comes first, with 4.\\
+\mk{2} & A child of six or seven. & Bench I comes second, with 2.\\
+\mk{3} & After the war of 1914, and old enough to hold a file for him. & Bench II comes third, with 8.\\
+\mk{5} & This summer. She is grown up and is expecting a child. & Bench IV comes last, with 5.\\
+\end{leads}
+\begin{answer}[dials]\textbf{4 2 8 5}\quad The pages of benches III, I, II and IV. Then pull the lever.\end{answer}
+\begin{slips}
+\emph{One of the four dials has caught.} & Probably 2 8 4 5, the order of the benches. Only the last one is right. Mark 1.\\
+\emph{Two of the four dials have caught.} & Two pages have changed places, often the teeth and the file. Marks 2 and 3.\\
+\emph{None of the dials has caught.} & Perhaps they started with this summer and went back, 5 8 2 4.\\
+\emph{The lever does not move.} & A drawer is still shut.\\\end{slips}
+\begin{asks}
+There is no date on any of them. & What is there on every page instead?\\
+Which comes first, the teeth or the file? & How old were you when you lost your front teeth?\\
+What does he mean by lived? & Whose life is it? Who else is on every page?\\\end{asks}
+\hintrow{One step with three hints. The third says to lay the pages in the order in which she grew up.}
+
+\subsection*{The telegram}
+The clock has stopped, and it is morning. Theo wires that the child is a girl, and he asks what was wrong with his bands.
+\begin{answer}[wire]\textbf{NOTHING STOP YOU WERE LOOKING}\quad\small He has tried the other three already.\end{answer}
+\end{document}

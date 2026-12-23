@@ -10,6 +10,7 @@
 \setcounter{tocdepth}{1}
 \NewDocumentEnvironment{tab}{m +b}{\begin{tsf}\vspace{6pt}\begin{tabularx}{\textwidth}{#1}\toprule #2\bottomrule\end{tabularx}\par\vspace{8pt}\end{tsf}}{}
 \newtcolorbox{aloud}{enhanced,colback=white,colframe=night,boxrule=0pt,leftrule=2.4pt,arc=0pt,left=10pt,right=6pt,top=4pt,bottom=4pt,before skip=8pt,after skip=10pt,fontupper=\large}
+\newcommand{\ctl}[1]{\emph{#1}}   % a control, by the name it has on the screen. check_repo.mjs looks for every one of them in the game
 \newcommand{\room}[3]{\begin{center}\begin{tikzpicture}\clip (0,0) rectangle (\textwidth,#2);\node[inner sep=0] at ($(0.5\textwidth,0)!0.5!(0.5\textwidth,#2)$) {\includegraphics[width=\textwidth]{#1}};\end{tikzpicture}\par\nopagebreak{\sffamily\footnotesize #3}\end{center}}
 \AddToHook{shipout/background}{\begin{tikzpicture}[remember picture,overlay]\node[rotate=56,text=night!7,font=\sffamily\bfseries\fontsize{88}{88}\selectfont] at (current page.center) {STAFF ONLY};\end{tikzpicture}}
 \widowpenalty=10000 \clubpenalty=10000
@@ -30,7 +31,7 @@ Ten people share one laboratory for twenty minutes. Nok, a student, is on the fi
 \begin{tab}{P{46mm}L}
 Players & Ten, in five pairs. Six to nine also works if some people take two letters\\
 Time & 20 minutes on the clock. Allow 30 minutes for each crew, with slides, film, debrief and reset\\
-Needs & One laptop with a current Chrome, Edge, Firefox or Safari, and one projector. Speakers help, but everything that matters is also written. No network, account or server\\
+Needs & One laptop with a current Chrome, Edge, Firefox or Safari, one projector, and speakers for the film. The game itself makes no sound. No network, account or server\\
 What players need to know first & Nothing about quantum physics, coding or calculus\\
 What they take away & A full list of a quantum state doubles with every spin. Relative phase decides what a detector shows. A turning signal and a fading one can look the same in one reading. You can learn one useful thing about a state without knowing all of it\\\end{tab}
 
@@ -59,9 +60,10 @@ Print at actual size and not \emph{fit to page}. Pack one spare packet. Add five
 
 \subsection{Set up the room}
 \begin{checklist}
-\item Switch off notifications and sleep on the laptop. Connect the projector, and the speakers if you use them.
+\item Switch off notifications and sleep on the laptop. Connect the projector and the speakers.
+\item Start the film on slide 4. Does the music reach the back row? Then go back to slide 1.
 \item Open \texttt{decoherence.html} and let the first page appear. Never project the inspector.
-\item Click \emph{Host}, test the sound, and press Esc.
+\item Press \ctl{Take control} and \ctl{Skip} the call, and see that the clock runs. Then press \ctl{Pause}, and press \ctl{Reset for a new crew} twice.
 \item Seat the five pairs in a shallow arc, with a clear view of the screen.
 \item Keep this guide on paper or on a second device.
 \end{checklist}
@@ -70,9 +72,9 @@ Print at actual size and not \emph{fit to page}. Pack one spare packet. Add five
 \subsection{The order of things}
 \begin{tab}{P{28mm}L}\hrow\textbf{Clock}&\textbf{What happens}\\\midrule
 Before & Slides 1 to 3, one minute. Hand out the packets, closed\\
-Before & Slide 4, the film, one minute. It starts by itself and has no sound. Its words are in the picture\\
+Before & Slide 4, the film, one minute. It starts by itself, with music. Its words are in the picture\\
 Before & Switch to the game. One player reads Imani's letter aloud. Ask \emph{Who needs your answer, and what is she choosing?} Take a short reply\\
-0:00 & A player presses \emph{Take control}. Pair A drives. Open section~I\\
+0:00 & A player presses \ctl{Take control}. Pair A drives. Open section~I\\
 4:00 & The workstation should be done, and the forty qubits ready. Pair B drives. Open section~II\\
 10:00 & The bridge should be done. Readers and recorders swap. Pairs C and D drive. Open section~III\\
 15:00 & The fresh test should have passed. Pair E drives. Open section~IV\\
@@ -89,12 +91,12 @@ Say as little as you can. The game never tells a crew which part of an answer is
 If one person does all the talking, turn to the pair that holds the next clue and ask what they expect, before anyone tests again. If a crew finishes early, ask why turning every arrow round leaves the pair readings as they were. Do not add another puzzle.
 
 \subsection{Hints}
-Hints are free. The game offers one quietly after 75 seconds without anything new. Ask the crew whether they want it. Each step has three hints, and each is sharper than the last. If the crew has just tested a wrong answer, the first thing it hears is a word about that answer. After the third hint, the button reports how far they have come in the step.
+Hints are free. After 75 seconds without anything new, the word beside \ctl{Hint} changes from \ctl{free} to \ctl{ready}. Ask the crew whether they want one. Each step has three hints, and each is sharper than the last. If the crew has just tested a wrong answer, the first thing it hears is a word about that answer. After the third hint, the button reports how far they have come in the step.
 
 If the crew is well behind, read them the third hint yourself.
 
 \subsection{If time runs out}
-At zero the ferry docks, and Nok takes the broad survey. She asks the crew to send the data when they are ready. The game keeps everything. Choose \emph{Continue in practice} if there is time, or \emph{Close session} and go to the slides. If you close it, tell the crew the observation they were missing, so that the debrief still makes sense.
+At zero the ferry docks, and Nok takes the broad survey. She asks the crew to send the data when they are ready. The game keeps everything. If there is time, choose \ctl{Continue in practice}. The clock then counts on past zero, in ochre and with the word \ctl{Practice} before it. Otherwise choose \ctl{Close session} and go to the slides, and tell the crew the observation they were missing, so that the debrief still makes sense.
 
 \Needspace{95mm}\section{The answer strip}
 \begin{tab}{P{8mm}P{50mm}L}\hrow&\textbf{Task}&\textbf{Answer}\\\midrule
@@ -118,27 +120,26 @@ These are the words on the screen. Read them out if the crew cannot see the lapt
 \subsection{The last run}\hints{run}\hints{count}
 
 \Needspace{70mm}\section{Your controls}
-\begin{tab}{P{50mm}L}\hrow\textbf{In the game, under Host}&\textbf{What it does}\\\midrule
-Stop the clock, Resume & For a real interruption only. Nothing else stops the clock\\
-All sound, Room and machines & Sound on and off\\
-Save, or load, a checkpoint & A small file with the session in it. Loading one leaves the clock stopped\\
-Hold to reset for a new crew & Hold it for two seconds, and then confirm\\\end{tab}
+\begin{tab}{P{50mm}L}\hrow\textbf{In the game}&\textbf{What it does}\\\midrule
+\ctl{Pause} & Stops the clock and covers the page until you press \ctl{Resume}. Keep it for a real interruption. Nothing else stops the clock\\
+\ctl{Reset for a new crew} & In the pause window, and on the last page of the debrief. Press it twice\\
+\ctl{Save a checkpoint}, \ctl{Load a checkpoint} & In the pause window. A checkpoint is a small file with the whole session in it. After you load one, the clock waits for \ctl{Resume}\\\end{tab}
 
 \Needspace{85mm}\section{When something goes wrong}
 \begin{tab}{P{58mm}L}\hrow\textbf{What you see}&\textbf{What to do}\\\midrule
-The page was closed or reloaded & Open it again. The crew is where it was, and the clock has kept running\\
+The page was closed or reloaded & Open it again. The crew is where it was. The clock has kept running, unless you pressed \ctl{Pause} first\\
 The picture is a still, or moves badly & The game is the same without 3D. Add \texttt{?no3d} to the address to choose it yourself\\
 The film does not play in the slides & Open \texttt{story-film.mp4} from the folder of the slides. Or read it out, from the last page of this guide\\
 Tab skips the buttons in Safari & Hold Option and press Tab\\
-No sound & The film has none. In the game everything that matters is also written, so go on\\
-A packet is lost & Click \emph{Evidence} and then \emph{Our papers}. Every page is there\\
-The browser says it cannot save & Save a checkpoint after each stage\\
-The laptop dies & Load the last checkpoint on another one\\
+The film has no sound & Let it run. Its words are in the picture, and the game is silent\\
+A packet is lost & Click \ctl{Evidence} and then \ctl{Our papers}. Every page is there\\
+\ctl{Pause} says the browser is not saving & Save a checkpoint there after each stage\\
+The laptop dies & On another one press \ctl{Take control}, \ctl{Pause} and \ctl{Load a checkpoint}\\
 Two pairs argue & Good. Ask which reading would settle it\\\end{tab}
 
 \Needspace{110mm}\section{The debrief}
 \begin{aloud}You did not need to know everything about forty spins. You needed one pattern that you could count. The workstation ran out of memory. The quantum simulator could run the model, but you had to check it before you believed it. What would you change now, to see whether the pattern is still there?\end{aloud}
-Use slides 5 to 7, or the four pages under \emph{Debrief} in the game. They ask the same questions.
+Use slides 5 to 7, or the four pages under \ctl{Debrief} in the game. They ask the same questions.
 \begin{tab}{P{52mm}L}\hrow\textbf{Ask}&\textbf{Listen for}\\\midrule
 What changed between 30 and 31 spins? & The memory doubled, and the rack was already full\\
 Why was X alone not enough? & It also vanishes when the arrow only turns away\\
@@ -148,7 +149,7 @@ What do we know about the film? & Nothing yet. We know what a model did in five 
 
 \Needspace{42mm}\section{Reset in two minutes}
 \begin{checklist}
-\item Click \emph{Host}, hold \emph{Hold to reset for a new crew} for two seconds, and confirm.
+\item Press \ctl{Pause}, and then \ctl{Reset for a new crew} twice.
 \item Look for Imani's letter on the first page.
 \item Take the amber crystal back. Take away written pages and the log, and put out clean ones.
 \item Sort the packets from A to E. Go back to slide 1.
@@ -185,6 +186,6 @@ The whole game takes less than 13 & Before each test ask which two ports one swi
 The explanation is guessed from its words & Ask them to predict Y before pair D reads its page\\\end{tab}
 
 \clearpage\section{The film in words}
-The film on slide 4 is silent and lasts sixty seconds. Read this out if somebody in the crew cannot see the screen, or if the film will not play.
+The film on slide 4 lasts sixty seconds. It has music and no voices. Read this out if somebody in the crew cannot see the screen, or if the film will not play.
 \filmscript
 \end{document}

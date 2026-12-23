@@ -26,6 +26,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome', args=ARGS); url = (TOP / 'developer/html/decoherence.html').as_uri()
     pg = b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=4, reduced_motion='reduce'); pg.goto(url + '?no3d'); pg.evaluate(f'({REACH})("store")')
     pg.evaluate("Object.assign(GAME.S, {left: 1200, deadline: Date.now() + 1200000}); GAME.render()"); pg.wait_for_timeout(250)
-    for name, sel in {'clock': '#clock', 'hint': '.tool.hint', 'evidence': '.tool:not(.hint):not(.quiet)'}.items(): pg.locator(sel).first.screenshot(path=OUT / f'{name}.png')
+    pg.add_style_tag(content='html, body, .hud, #hud { background: none !important; box-shadow: none !important; backdrop-filter: none !important; } body > :not(#hud) { visibility: hidden; }')   # so the round corners are clear
+    for name, sel in {'clock': '#clock', 'hint': '.tool.hint', 'evidence': '.tool.evidence'}.items(): pg.locator(sel).screenshot(path=OUT / f'{name}.png', omit_background=True)
     b.close()
 print(*sorted(f.name for f in OUT.iterdir()))

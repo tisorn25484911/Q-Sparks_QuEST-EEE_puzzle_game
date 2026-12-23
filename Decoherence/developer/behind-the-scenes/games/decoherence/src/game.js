@@ -17,26 +17,34 @@ const GAME = (() => {
   function save(news) { S.rev++; if (news) { S.freshAt = Date.now(); idle(false); } try { localStorage.setItem(KEY, JSON.stringify(S)); storeOK = true; } catch (e) { storeOK = false; } }
   const note = (kind, data) => { S.log.push({kind, step: S.step, left: Math.round(left()), ...data}); };
 
-  // ---------- timers: every one of them ends when the step, the crew or the clock moves on ----------
-  let jobs = [];
-  const later = (fn, ms) => { const id = setTimeout(() => { jobs = jobs.filter(j => j !== id); fn(); }, ms); jobs.push(id); return id; };
-  const drop = () => { jobs.forEach(clearTimeout); jobs = []; };
+  // ---------- timers: every one of them ends when the step, the crew or the clock moves on, and all of them wait while the game is paused ----------
+  let jobs = [], held = false;
+  const wind = j => { j.at = Date.now(); j.id = setTimeout(() => { jobs = jobs.filter(q => q !== j); j.fn(); }, j.ms); };
+  const later = (fn, ms) => { const j = {fn, ms}; jobs.push(j); if (!held) wind(j); };
+  const drop = () => { jobs.forEach(j => clearTimeout(j.id)); jobs = []; };
+  const hold = on => { if (held === on) return; held = on; for (const j of jobs) { if (on) { clearTimeout(j.id); j.ms = Math.max(0, j.ms - Date.now() + j.at); } else wind(j); } };
 
   // ---------- the clock ----------
   const left = () => E.secondsLeft(S, Date.now()), timed = () => S.phase === 'play' && S.mode === 'scored', mmss = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-  const pause = () => { if (E.running(S)) { S.left = left(); S.deadline = null; save(); } }, resume = () => { if (timed() && !E.running(S)) { S.deadline = Date.now() + S.left * 1000; save(); } };
+  const pause = () => { if (E.running(S)) { S.left = left(); S.deadline = null; save(); } }, resume = () => { if (S.phase === 'play' && S.mode !== 'rehearsal' && !E.running(S)) { S.deadline = Date.now() + S.left * 1000; if (S.freshAt) S.freshAt = Date.now(); save(); } };
+  // The same face as in the other games of the event. Before zero it shows the time left. After zero it counts on, with a word beside it that says why.
+  const face = l => { const t = l < 0 ? Math.floor(-l) : Math.ceil(l), two = n => String(n).padStart(2, '0'), word = S.mode === 'scored' ? '' : `<span class="word">${C.hud[S.mode]}</span>`; return word + (S.mode === 'rehearsal' ? '' : [...`${two(Math.floor(t / 60))}:${two(t % 60)}`].map(c => `<span class="${c === ':' ? 'colon' : 'd'}">${c}</span>`).join('')); };
   let told = {};
   function tick(drawing) {   // drawing the page may show the clock but never ends the game: the steps of a reading would go on over the ending
     const l = left(), el = $('#clock');
-    if (el) { const t = Math.max(0, Math.ceil(l)), s = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); if (el.dataset.t !== s) { el.dataset.t = s; el.innerHTML = [...s].map(c => `<span class="${c === ':' ? 'colon' : 'd'}">${c}</span>`).join(''); } el.classList.toggle('low', timed() && l <= 60); }
-    const menu = $('.host-state span'); if (menu && timed()) menu.textContent = mmss(l);
+    if (el) { const h = face(l); if (el.shows !== h) { el.shows = h; el.innerHTML = h; } el.classList.toggle('low', timed() && l <= 60); el.classList.toggle('past', S.mode === 'practice'); }
     if (!E.running(S)) return;
-    if (l <= 0) return drawing ? undefined : timeout();
-    for (const [at, k] of [[60, 'one'], [300, 'five']]) if (l <= at && !told[k]) { if (told.ready) { toast(C.hud[k]); if (k === 'one') SOUND.cue('chime'); } told[k] = true; if (k === 'one') told.five = true; }
-    told.ready = true; idle(S.freshAt && Date.now() - S.freshAt > 75000 && !E.done(S, S.step));
+    if (timed()) {
+      if (l <= 0) return drawing ? undefined : timeout();
+      for (const [at, k] of [[60, 'one'], [300, 'five']]) if (l <= at && !told[k]) { if (told.ready) flash(C.hud[k]); told[k] = true; if (k === 'one') told.five = true; }
+      told.ready = true;
+    }
+    idle(S.freshAt && Date.now() - S.freshAt > 75000 && !E.done(S, S.step));
   }
-  function toast(t) { const o = document.createElement('p'); o.className = 'toast'; o.textContent = t; $('#hud').append(o); live(t); setTimeout(() => o.remove(), 7000); }
-  const idle = on => { const b = $('.tool.hint'); if (b && b.classList.contains('waiting') !== !!on) { b.classList.toggle('waiting', !!on); b.firstChild.textContent = on ? C.hints.ui.idle : C.hud.hint; } };
+  function flash(t) { const o = document.createElement('p'); o.className = 'flash'; o.textContent = t; $('#hud').append(o); live(t); setTimeout(() => o.remove(), 7000); }
+  // After a quiet while the word beside Hint turns from free to ready. Nothing opens by itself.
+  let offered = false;
+  const idle = on => { const b = $('.tool.hint'); on = !!on; if (b && b.classList.contains('waiting') !== on) { b.classList.toggle('waiting', on); b.lastChild.textContent = on ? C.hud.ready : C.hud.free; } if (on && !offered) live(C.hints.ui.ready); offered = on; };
   let liveT = ''; const live = t => { liveT = liveT === t ? t + '\u00a0' : t; $('#live').textContent = liveT; };
 
   // ---------- the picture ----------
@@ -73,15 +81,14 @@ const GAME = (() => {
   }
   const cue = n => { if (art3d()) DC3D.cue(n); };
 
-  // ---------- the bar ----------
+  // ---------- the bar: the rooms, then the hint with its price, the pause and the clock, as in every game of the event ----------
   function hud() {
-    const brand = `<div class="brand"><span class="badge"><img src="__LOGO__" alt="QuEST at EEE"></span><span class="brand-name">${C.title}</span></div>`, host = `<button class="tool quiet" data-act="host" data-key="host">${C.hud.host}</button>`;
-    if (S.phase !== 'play') { $('#hud').innerHTML = `${brand}<div class="tools">${host}</div>`; return; }
-    const at = E.STAGE[S.step], tag = S.mode === 'practice' ? C.hud.practice : S.mode === 'rehearsal' ? C.hud.rehearsal : E.running(S) ? '' : C.hud.paused;
-    $('#hud').innerHTML = brand + `<nav class="rooms" aria-label="Stages">${C.rooms.map((n, i) => `<button class="room${i === at ? ' on' : ''}" data-act="room" data-i="${i}" data-key="room${i}" ${i > at ? `disabled title="${C.hud.locked}"` : ''} ${i === at ? 'aria-current="step"' : ''}>${i < at ? D.icon.done : i > at ? D.icon.lock : ''}<span>${n}</span></button>`).join('')}</nav>
-      <div class="tools"><button class="tool hint" data-act="hint" data-key="hint"><span>${C.hud.hint}</span></button><button class="tool" data-act="evidence" data-key="evidence">${C.hud.evidence}</button>${host}${tag ? `<span class="mode">${tag}</span>` : ''}${S.mode === 'scored' ? '<div class="clock" id="clock" role="timer" aria-label="Time left"></div>' : ''}</div>`;
+    const U = C.hud, at = stage(), tool = (a, label) => `<button class="tool ${a}" data-act="${a}" data-key="${a}">${label}</button>`;
+    $('#hud').innerHTML = `<div class="brand"><span class="badge"><img src="__LOGO__" alt="QuEST at EEE"></span><span class="brand-name">${C.title}</span></div>` + (S.phase === 'ready' ? '' : `<nav class="rooms" aria-label="Stages">${C.rooms.map((n, i) => `<button class="room${i === at ? ' on' : ''}" data-act="room" data-i="${i}" data-key="room${i}" ${i > at ? `disabled title="${U.locked}"` : ''} ${i === at ? 'aria-current="step"' : ''}>${i < at ? D.icon.done : i > at ? D.icon.lock : ''}<span>${n}</span></button>`).join('')}</nav>
+      <div class="tools">${S.phase === 'play' ? tool('hint', `${U.hint} <span class="cost">${U.free}</span>`) : ''}${tool('evidence', U.evidence)}${tool('pause', U.pause)}<div class="clock" id="clock" role="timer" aria-label="${S.mode === 'practice' ? U.since : U.left}"></div></div>`);
     tick(true);
   }
+  const stage = () => (S.phase === 'success' ? C.rooms.length : E.STAGE[S.step]);   // once the report is signed all four are behind the crew
 
   // ---------- the pieces that every step is made of ----------
   const goal = (head, ask, extra = '') => `<div class="goal"><h1 tabindex="-1">${head}</h1><p class="ask">${ask}</p>${extra}</div>`;
@@ -158,7 +165,7 @@ const GAME = (() => {
 
   // ---------- the pages before and after the clock: a picture on the left, the words on the right ----------
   const front = (body, cls = '') => `<div class="front ${cls}">${body}</div>`, buttons = (...a) => `<div class="front-act">${a.join('')}</div>`;
-  const stats = () => { const T = C.debrief.stats, tile = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`; return `<dl class="stats">${tile(T.time, S.usedAtSign == null || S.mode !== 'scored' ? C.hud[S.mode === 'rehearsal' ? 'rehearsal' : 'practice'] : mmss(S.usedAtSign))}${tile(T.tests, tests())}${tile(T.hints, S.hintLog.length)}</dl>`; };
+  const stats = () => { const T = C.debrief.stats, tile = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`; return `<dl class="stats">${tile(T.time, S.mode === 'rehearsal' ? C.hud.rehearsal : mmss(S.usedAtSign ?? E.LIMIT - left()))}${tile(T.tests, tests())}${tile(T.hints, S.hintLog.length)}</dl>`; };
   const tests = () => S.store.tests.length + S.store.tries.length + S.bridge.tests.length + S.contrast.tries.length + (S.contrast.passed ? 1 : 0) + S.report.tries.length;
   const letter = T => `<article class="sheet letter"><header><span>${T.to}</span><time>${T.time}</time></header>${T.letter.map(p => `<p>${p}</p>`).join('')}<p class="mission">${T.goal}</p><p class="sign"><strong>${T.by}</strong><span>${T.role}</span></p></article>`;
   // what Nok writes back, with the hour that the clock in the laboratory showed
@@ -168,16 +175,16 @@ const GAME = (() => {
     ready() { const T = C.ready; return front(`<h1 class="title" tabindex="-1">${C.title}</h1><p class="subtitle">${C.subtitle}</p>${letter(T)}${buttons(act('take', T.go, {cls: 'primary big'}), `<p class="fine">${T.note}</p>`)}`, 'open'); },
     success() {
       const T = C.ending, late = S.mode === 'practice';
-      return front(`<p class="eyebrow">${T.caption}</p><h1 tabindex="-1">${S.mode === 'rehearsal' ? T.rehearsal : late ? T.late : T.head}</h1><p class="lead">${late ? T.lateText : T.text}</p><div class="slip"><p>${T.strip(E.TOTAL, E.OUT_OF, C.count.bookings.alternating).split('   ').map(s => `<span>${s}</span>`).join('')}</p></div>${message((late ? T.lateReply : T.reply).join('<br>'), S.mode === 'scored' && S.usedAtSign != null ? oclock(S.usedAtSign) : '')}${stats()}${buttons(act('debrief', T.debrief), act('evidence', T.evidence, {cls: ''}), act('printOut', T.print, {cls: ''}))}`);
+      return front(`<p class="eyebrow">${T.caption}</p><h1 tabindex="-1">${S.mode === 'rehearsal' ? T.rehearsal : late ? T.late : T.head}</h1><p class="lead">${late ? T.lateText : T.text}</p><div class="slip"><p>${T.strip(E.TOTAL, E.OUT_OF, C.count.bookings.alternating).split('   ').map(s => `<span>${s}</span>`).join('')}</p></div>${message((late ? T.lateReply : T.reply).join('<br>'), S.mode === 'scored' && S.usedAtSign != null ? oclock(S.usedAtSign) : '')}${stats()}${buttons(act('debrief', T.debrief), act('printOut', T.print, {cls: ''}))}`);
     },
     timeout() {
-      const T = C.timeout; if (S.closed) return front(`<h1 tabindex="-1">${T.closed}</h1><p class="lead">${T.closedText}</p>${buttons(act('evidence', C.ending.evidence), act('debrief', C.ending.debrief, {cls: ''}))}`);
+      const T = C.timeout; if (S.closed) return front(`<h1 tabindex="-1">${T.closed}</h1><p class="lead">${T.closedText}</p>${buttons(act('debrief', C.ending.debrief), act('clear', C.pause.reset, {cls: ''}))}`);
       return front(`<h1 tabindex="-1">${T.head}</h1><p class="lead">${T.text}</p><ul class="far" aria-label="${T.far}">${C.rooms.map((n, i) => { const at = E.STAGE[S.step], ok = i < at || (i === at && E.STEPS.filter(k => E.STAGE[k] === i).every(k => E.done(S, k))); return `<li class="${ok ? 'ok' : ''}">${ok ? D.icon.done : '<i></i>'}<span>${n}</span><span>${ok ? T.done : i === at ? T.begun : T.todo}</span></li>`; }).join('')}</ul>${buttons(act('practice', T.practice), act('closeSession', T.close, {cls: ''}))}`);
     },
     debrief() {
       const T = C.debrief, n = T.cards.length, i = Math.min(ui.card, n), last = i === n, L = E.TRACE, R = C.measure.rows;
       const pic = [() => D.receipt({job: C.store.job, spills: C.store.spills, line: C.store.line}, 620), () => D.trace([{k: 'x', old: 1, v: L.live.x}, {k: 'x', name: R.x, v: L.fresh.x}, {k: 'y', name: R.y, v: L.fresh.y}], {w: 600, h: 214, room: 40, axis: C.measure.axis}), () => `<div class="shots quiet">${E.SHOTS.map((s, k) => `<div class="shot"><strong class="who">${E.PAIRS[k]}</strong>${D.strip(s, {plain: true, label: C.count.text(s)})}<output>${E.changes(s)}</output></div>`).join('')}</div>`][i];
-      return front(`<p class="eyebrow">${T.head}${last ? '' : ` <span>${T.at(i + 1, n)}</span>`}</p><h1 tabindex="-1">${last ? T.last : T.cards[i][0]}</h1>${last ? `<p class="lead">${T.contract}</p>${stats()}<p class="fine credits">${T.credits}</p>` : `<div class="lead">${T.cards[i][1].map(p => `<p>${p}</p>`).join('')}</div><div class="pic">${pic()}</div>`}${buttons(last ? act('back', T.back) : act('card', C.next, {data: `data-i="${i + 1}"`}), i ? act('card', C.prev, {cls: '', key: 'cardb', data: `data-i="${i - 1}"`}) : act('back', T.back, {cls: ''}))}`, 'lesson');
+      return front(`<p class="eyebrow">${T.head}${last ? '' : ` <span>${T.at(i + 1, n)}</span>`}</p><h1 tabindex="-1">${last ? T.last : T.cards[i][0]}</h1>${last ? `<p class="lead">${T.contract}</p>${stats()}<p class="fine credits">${T.credits}</p>` : `<div class="lead">${T.cards[i][1].map(p => `<p>${p}</p>`).join('')}</div><div class="pic">${pic()}</div>`}${buttons(last ? act('back', T.back) : act('card', C.next, {data: `data-i="${i + 1}"`}), i ? act('card', C.prev, {cls: '', key: 'cardb', data: `data-i="${i - 1}"`}) : act('back', T.back, {cls: ''}), last ? act('clear', C.pause.reset, {cls: ''}) : '')}`, 'lesson');
     }
   };
   // what the picture shows beside each question of the debrief
@@ -235,37 +242,37 @@ const GAME = (() => {
   // ---------- what the controls do ----------
   const ACT = {
     // before the clock
-    take() { if (S.phase !== 'ready') return; SOUND.start(); S.phase = 'play'; S.startedAt = Date.now(); S.deadline = S.mode === 'scored' ? Date.now() + S.left * 1000 : null; told = {}; ui = blank(); save(true); beat('store'); },
+    take() { if (S.phase !== 'ready') return; S.phase = 'play'; S.startedAt = Date.now(); S.deadline = S.mode === 'scored' ? Date.now() + S.left * 1000 : null; told = {}; ui = blank(); save(true); beat('store'); },
     beatSkip: endBeat,
     go(d) { go(d.v); },
-    room(d) { if (+d.i < E.STAGE[S.step]) DRAWER.open('found', +d.i); },
+    room(d) { if (+d.i < stage()) DRAWER.open('found', +d.i); },
 
     // 1. storage
-    job(d) { if (S.store.passed) return; const n = +d.n; ui.sel = ui.sel === n ? null : n; SOUND.cue('touch'); render(); },
+    job(d) { if (S.store.passed) return; const n = +d.n; ui.sel = ui.sel === n ? null : n; render(); },
     stop(d) { if (ui.sel == null) return status(C.store.move); place(ui.sel, +d.g); },
     limit(d) { S.store.limit = +d.v; edited(); }, request(d) { S.store.request = +d.v; edited(); },
     testStore() {
       const s = S.store, why = E.storeProblem(s); if (why === 'open') return status(C.store.open);
-      s.tests.push({place: {...s.place}, limit: s.limit, request: s.request, why}); note('store', {why}); s.passed = !why; save(true); ui.sel = null; SOUND.cue('fill');
+      s.tests.push({place: {...s.place}, limit: s.limit, request: s.request, why}); note('store', {why}); s.passed = !why; save(true); ui.sel = null;
       if (why) return status(C.store.wrong[why]);
       ui.msg = {text: C.store.testing, good: true}; work('store', 3400, () => { ui.msg = null; glide(() => { ui.reveal = true; }); }); render();
     },
     small() { S.store.small = true; note('small', {}); save(true); render(); status(C.store.smallSaid); },
     big() { ui.reveal = false; go('recipe'); },
-    recipe(d) { S.store.recipe = d.v; SOUND.cue('touch'); edited(); },
+    recipe(d) { S.store.recipe = d.v; edited(); },
     prepare() {
       const s = S.store; if (s.prepared) return; if (!s.recipe) return status(C.recipe.open);
-      s.tries.push(s.recipe); note('recipe', {k: s.recipe}); s.prepared = s.recipe === E.STORE.recipe; save(true); SOUND.cue('relay');
+      s.tries.push(s.recipe); note('recipe', {k: s.recipe}); s.prepared = s.recipe === E.STORE.recipe; save(true);
       if (!s.prepared) return status(C.recipe.wrong[s.recipe]); glide(() => { ui.msg = null; });
     },
 
     // 2. the phase bridge
-    guess(d) { S.bridge.guess[d.l] = d.v === '1'; SOUND.cue('touch'); edited(); },
+    guess(d) { S.bridge.guess[d.l] = d.v === '1'; edited(); },
     show() { const g = S.bridge.guess; if (E.BRIDGE.ask.some(i => g[E.BRIDGE.links[i]] == null)) return status(C.predict.open); S.bridge.shown = true; note('predict', {guess: {...g}}); save(true); sweep(2, 900, () => {}); },
     replay() { if (S.bridge.replayed) return; S.bridge.replayed = true; save(); sweep(2, 900, () => {}); },
     flip(d) {
       const b = S.bridge, i = +d.i, v = +d.v; if (b.passed || ui.busy || b.flips[i] === v) return;
-      b.flips[i] = v; b.stale = b.tests.length > 0; SOUND.cue('lever'); save(); ui.msg = b.stale ? {text: C.bridge.stale} : null; render();
+      b.flips[i] = v; b.stale = b.tests.length > 0; save(); ui.msg = b.stale ? {text: C.bridge.stale} : null; render();
     },
     testBridge() {
       const b = S.bridge, why = E.bridgeProblem(b.flips); if (why === 'open') return status(C.bridge.open);
@@ -277,59 +284,59 @@ const GAME = (() => {
     seeY() { see('y'); }, seeP() { see('p'); },
     overlay() { S.contrast.overlay = !S.contrast.overlay; save(); render(); },
     part(d) { ui.open = ui.open === d.k ? '' : d.k; render(); },
-    say(d) { const c = S.contrast; c[d.k] = d.v; ui.open = ['fault', 'evidence', 'action'].find(k => !c[k]) || d.k; ui.log = false; SOUND.cue('touch'); edited(); const n = $(`[data-key="part${ui.open}"]`); if (n) n.focus({preventScroll: true}); },
+    say(d) { const c = S.contrast; c[d.k] = d.v; ui.open = ['fault', 'evidence', 'action'].find(k => !c[k]) || d.k; ui.log = false; edited(); const n = $(`[data-key="part${ui.open}"]`); if (n) n.focus({preventScroll: true}); },
     commit() {
       const c = S.contrast, T = C.explain, why = E.caseProblem(c); if (why === 'open') return status(T.open);
       const now = {fault: c.fault, evidence: c.evidence, action: c.action}, was = c.tries[c.tries.length - 1]; if (was && JSON.stringify(was) === JSON.stringify(now)) return status(T.same);
       c.tries.push(now); note('explain', now); c.isolated = !why; save(true);
-      if (!why) { SOUND.cue('relay'); ui.line = C.during.isolate; ui.msg = null; work('relay', 2600, () => { S.step = 'fresh'; save(true); glide(() => { ui = blank(); }); }); return render(); }
+      if (!why) { ui.line = C.during.isolate; ui.msg = null; work('relay', 2600, () => { S.step = 'fresh'; save(true); glide(() => { ui = blank(); }); }); return render(); }
       // The crew sees what the machine did with its repair. It is not told which part of the explanation to change.
       const did = c.action === 'retune' ? T.retune : c.action === 'cool' ? T.cool : ''; const text = `${did} ${T.wrong}`.trim(); ui.open = '-'; ui.msg = {text}; live(text); if (c.action === 'cool') glide(() => { ui.log = true; }); else { ui.log = false; render(); }
     },
-    again() { const c = S.contrast; if (c.prepared) return; c.prepared = true; note('prepare', {}); save(true); SOUND.cue('relay'); ui.msg = null; render(); },
+    again() { const c = S.contrast; if (c.prepared) return; c.prepared = true; note('prepare', {}); save(true); ui.msg = null; render(); },
     freshTest() {
       const c = S.contrast; if (!c.prepared) return status(C.fresh.open); if (!E.freshOK(c)) return;
-      c.passed = true; note('fresh', {}); save(true); ui.msg = {text: C.fresh.testing, good: true}; work('fresh', 2600, () => { SOUND.cue('paper'); glide(() => { ui.msg = null; }); }); render();
+      c.passed = true; note('fresh', {}); save(true); ui.msg = {text: C.fresh.testing, good: true}; work('fresh', 2600, () => glide(() => { ui.msg = null; })); render();
     },
 
     // 4. the last run
     runR17() {
-      if (S.report.run || !E.reach(S, 'run')) return; S.report.run = true; note('run', {}); save(true); ui.line = C.during.run; cue('montage'); for (let i = 0; i < 5; i++) later(() => SOUND.cue('shot'), i * 500);
-      work('run', 3600, () => { SOUND.cue('paper'); go('count'); }); render();
+      if (S.report.run || !E.reach(S, 'run')) return; S.report.run = true; note('run', {}); save(true); ui.line = C.during.run; cue('montage');
+      work('run', 3600, () => go('count')); render();
     },
     less(d) { count(+d.i, -1); }, more(d) { count(+d.i, 1); }, look(d) { LOOK(+d.i); },
-    booking(d) { S.report.booking = d.v; SOUND.cue('touch'); edited(); },
+    booking(d) { S.report.booking = d.v; edited(); },
     sign() {
       if (S.phase !== 'play' || S.report.signed) return; const r = S.report, why = E.reportProblem(r), now = Date.now(), l = E.secondsLeft(S, now); if (why === 'open') return status(C.count.open); if (timed() && l <= 0) return timeout();
       r.tries.push({counts: [...r.counts], booking: r.booking}); note('sign', {ok: !why}); if (why) { save(true); return status(C.count.wrong[why]); }
-      r.signed = true; if (S.mode === 'scored') { S.usedAtSign = E.LIMIT - l; S.left = l; S.deadline = null; } drop(); S.phase = 'success'; save(true); SOUND.cue('paper'); ENDING.play('success');
+      r.signed = true; if (S.mode !== 'rehearsal') { S.usedAtSign = E.LIMIT - l; S.left = l; S.deadline = null; } drop(); S.phase = 'success'; save(true); ENDING.play('success');
     },
 
     // the end
     endSkip() { ENDING.stop(); },
-    practice() { if (S.phase !== 'timeout') return; S.phase = 'play'; S.mode = 'practice'; S.deadline = null; ui = blank(); save(true); glide(() => {}); },
+    practice() { if (S.phase !== 'timeout') return; S.phase = 'play'; S.mode = 'practice'; S.left = 0; S.deadline = Date.now(); ui = blank(); save(true); glide(() => {}); },
     closeSession() { S.closed = true; save(); glide(() => {}); },
     debrief() { glide(() => { ui.page = 'debrief'; ui.card = 0; }); }, card(d) { glide(() => { ui.card = +d.i; }); }, back() { glide(() => { ui.page = ''; }); },
-    printOut() { DRAWER.print(); },
+    printOut() { DRAWER.print(); }, clear() { twice($('[data-act="clear"]')); },
     // the bar
-    hint() { HINT.open(); }, evidence() { DRAWER.open(); }, host() { HOST.open(); }
+    hint() { HINT.open(); }, evidence() { DRAWER.open(); }, pause() { PAUSE.open(); }
   };
   const edited = () => { ui.msg = null; save(); render(); };
-  function place(n, g) { const s = S.store; if (s.passed || ui.busy) return; if (g) s.place[n] = g; else delete s.place[n]; ui.sel = null; SOUND.cue('touch'); edited(); const b = $(`[data-key="job${n}"]`); if (b) b.focus({preventScroll: true}); }
-  function count(i, by) { const r = S.report, v = r.counts[i]; r.counts[i] = Math.max(0, Math.min(E.GAPS, v == null ? (by > 0 ? 1 : 0) : v + by)); SOUND.cue('touch'); edited(); }
-  function see(k) { const c = S.contrast; if (c.seen.includes(k)) return; c.seen.push(k); note('measure', {k}); save(true); ui.flash = k; SOUND.cue('port'); render(); status(C.measure.took, true); later(() => { ui.flash = ''; }, 1500); }
-  function sweep(n, ms, then) { ui.sweep = -1; ui.busy = 'sweep'; const one = i => { ui.sweep = i; SOUND.cue('port'); render(); if (i < n - 1) later(() => one(i + 1), ms); else later(() => { ui.sweep = null; ui.busy = ''; ui.msg = null; render(); then(); }, ms + 350); }; render(); later(() => one(0), 250); }
+  function place(n, g) { const s = S.store; if (s.passed || ui.busy) return; if (g) s.place[n] = g; else delete s.place[n]; ui.sel = null; edited(); const b = $(`[data-key="job${n}"]`); if (b) b.focus({preventScroll: true}); }
+  function count(i, by) { const r = S.report, v = r.counts[i]; r.counts[i] = Math.max(0, Math.min(E.GAPS, v == null ? (by > 0 ? 1 : 0) : v + by)); edited(); }
+  function see(k) { const c = S.contrast; if (c.seen.includes(k)) return; c.seen.push(k); note('measure', {k}); save(true); ui.flash = k; render(); status(C.measure.took, true); later(() => { ui.flash = ''; }, 1500); }
+  function sweep(n, ms, then) { ui.sweep = -1; ui.busy = 'sweep'; const one = i => { ui.sweep = i; render(); if (i < n - 1) later(() => one(i + 1), ms); else later(() => { ui.sweep = null; ui.busy = ''; ui.msg = null; render(); then(); }, ms + 350); }; render(); later(() => one(0), 250); }
 
   // ---------- the two endings ----------
   const REPORT = () => [`R17   ${E.TOTAL} of ${E.OUT_OF}`, `${C.count.bookings.alternating} recommended`], DAWN = () => ({place: 'end', dawn: 1, lit: 1, ferry: 0.95, strip: REPORT()});
   const ENDING = {
     play(kind) {
       const q = reduced() ? 0.7 : 1, at = (s, fn) => later(fn, s * 1000 * q), set = p => { ui.scene = p; ui.end++; paint(); };
-      if (kind === 'timeout') { const T = C.timeout; glide(() => { ui = blank(); ui.end = 1; ui.scene = boat('dock'); }); SOUND.cue('horn'); at(0.9, () => say(T.lines[0], T.who)); at(4.8, () => { set(boat('face')); say(T.lines[1], T.who); }); at(8.8, ENDING.stop); return; }
+      if (kind === 'timeout') { const T = C.timeout; glide(() => { ui = blank(); ui.end = 1; ui.scene = boat('dock'); }); at(0.9, () => say(T.lines[0], T.who)); at(4.8, () => { set(boat('face')); say(T.lines[1], T.who); }); at(8.8, ENDING.stop); return; }
       // the strip goes into the crystal, the count goes onto the label, she looks up, and the sun reaches the pencil mark
       const T = C.ending, room = {...picture(), prepared: true, recipe: 'plus', isolated: true, dawn: 0.8, ferry: 0.9, strip: REPORT()};
-      glide(() => { ui = blank(); ui.end = 1; ui.scene = {...room, place: 'reader', lit: 0}; }); at(1.7, () => { SOUND.cue('glow'); set({...room, place: 'reader', lit: 1}); });
-      at(4.8, () => { set(boat('label', {dawn: 0.9, words: `${E.TOTAL} of ${E.OUT_OF}`})); SOUND.cue('pencil'); say(T.lines[0], T.who); }); at(11, () => { set(boat('face', {smile: 1})); say(T.lines[1], T.who); });
+      glide(() => { ui = blank(); ui.end = 1; ui.scene = {...room, place: 'reader', lit: 0}; }); at(1.7, () => set({...room, place: 'reader', lit: 1}));
+      at(4.8, () => { set(boat('label', {dawn: 0.9, words: `${E.TOTAL} of ${E.OUT_OF}`})); say(T.lines[0], T.who); }); at(11, () => { set(boat('face', {smile: 1})); say(T.lines[1], T.who); });
       at(15.4, () => { set({...room, place: 'sill', lit: 1}); say(T.caption); }); at(16, () => set({...room, place: 'sill', lit: 1, dawn: 1})); at(20, ENDING.stop);
     },
     stop() { if (!ui.end) return; drop(); glide(() => { ui = blank(); ending(); }); }
@@ -346,7 +353,7 @@ const GAME = (() => {
   const HINT = {
     warning(w) { const W = C.hints.warn; switch (w.w) { case 'sizes': return W.sizes(w.n, w.given); case 'recipe': return W.recipe[w.k]; case 'link': return W.link(E.BRIDGE.links[w.i], w.n); case 'case': return W.case[w.v]; case 'row': return W.row(E.PAIRS[w.i], w.way); default: return W[w.w](); } },
     entry(h, def) {
-      const U = C.hints.ui, when = `<p class="fine">${h.left == null ? U.late : U.when(mmss(h.left))}</p>`;
+      const U = C.hints.ui, when = `<p class="fine">${U.when(mmss(Math.abs(h.left)), h.left < 0)}</p>`;
       if (h.kind === 'tier') return `<li>${def.tiers[h.tier]}</li>`;
       if (h.kind === 'warn') return `<li class="hint-warn"><p class="warn-line">${h.text}</p><p>${h.clue}</p>${when}</li>`;
       return `<li class="hint-progress"><p class="progress-head">${U.progressHead}</p><p>${h.text}</p>${when}</li>`;
@@ -354,13 +361,13 @@ const GAME = (() => {
     open() {
       const st = E.hintStep(S), U = C.hints.ui, def = C.hints.steps[st], d = $('#modal'); let body, button = ''; idle(false); if (S.freshAt) S.freshAt = Date.now();
       if (!def) body = `<p>${st === 'next' ? U.next : U.over}</p>`;
-      else { const seen = S.hintLog.filter(h => h.type === st), n = S.hints[st] || 0, spent = n >= def.tiers.length; body = (seen.length ? `<ol class="hint-list">${seen.map(h => HINT.entry(h, def)).join('')}</ol>` : `<p>${U.intro}</p>`) + (spent ? `<p class="fine hint-spent">${U.spent}</p>` : ''); button = `<button class="btn primary" data-x="take">${spent ? U.whereNow : seen.length ? U.another : U.take}</button>`; }
+      else { const seen = S.hintLog.filter(h => h.type === st), n = S.hints[st] || 0, spent = n >= def.tiers.length; body = (seen.length ? `<ol class="hint-list">${seen.map(h => HINT.entry(h, def)).join('')}</ol>` : `<p>${U.intro}</p>`) + (spent ? `<p class="fine hint-spent">${U.spent}</p>` : '') + `<p class="cost-line">${U.free}</p>`; button = `<button class="btn primary" data-x="take">${spent ? U.whereNow : seen.length ? U.another : U.take}</button>`; }
       d.innerHTML = `<div class="panel glass hint-panel"><h2>${U.title}</h2>${def ? `<p class="hint-step"><span class="fine">${U.step}</span><strong>${def.name}</strong></p>` : ''}${body}<div class="front-act">${button}<button class="btn" data-x="close">${U.back}</button></div></div>`;
       d.onclick = e => { const b = e.target.closest('[data-x]'); if (b) { if (b.dataset.x === 'take') HINT.take(); else d.close(); } }; d.onclose = null; if (!d.open) d.showModal(); const l = d.querySelector('.hint-list > li:last-child'); if (l) l.scrollIntoView({block: 'nearest'}); const b = d.querySelector('.btn'); if (b) b.focus({preventScroll: true});
     },
     // First a wrong answer that the crew has tested and left standing. Then the next hint for the step. Then the report.
     take() {
-      const st = E.hintStep(S), def = C.hints.steps[st]; if (!def) return; const w = E.firstWrong(S), n = S.hints[st] || 0, h = {type: st, left: S.mode === 'scored' ? Math.round(left()) : null}, [text, clue] = w ? HINT.warning(w) : [], last = S.hintLog.filter(x => x.kind === 'warn').pop(), said = last && last.type === st && last.text === text;
+      const st = E.hintStep(S), def = C.hints.steps[st]; if (!def) return; const w = E.firstWrong(S), n = S.hints[st] || 0, h = {type: st, left: Math.round(left())}, [text, clue] = w ? HINT.warning(w) : [], last = S.hintLog.filter(x => x.kind === 'warn').pop(), said = last && last.type === st && last.text === text;
       if (w && !said) Object.assign(h, {kind: 'warn', text, clue}); else if (n < def.tiers.length) { Object.assign(h, {kind: 'tier', tier: n}); S.hints[st] = n + 1; } else Object.assign(h, {kind: 'progress', text: C.hints.progress[st](E.progress(S)).filter(Boolean).join(' ')});
       S.hintLog.push(h); save(); HINT.open();
     }
@@ -389,32 +396,30 @@ const GAME = (() => {
       return `<p class="fine">${T.papersNote}</p><div class="tabs-row">${E.PAIRS.map((q, i) => `<button class="tab${i === DRAWER.pair ? ' on' : ''}" data-x="pair" data-v="${i}">${T.pair(q)}</button>`).join('')}</div><div class="tabs-row">${F.map((q, i) => `<button class="tab${q === f ? ' on' : ''}" data-x="fold" data-v="${q}" ${i > top ? 'disabled' : ''}>${T.fold(q)}</button>`).join('')}</div><article class="sheet leaf"><h2>${P.folds[f].title}</h2>${body}</article>`;
     },
     said() { const line = (w, t) => `<p><b>${C.PEOPLE[w].name}</b> ${t}</p>`; return letter(C.ready) + E.STEPS.filter(k => S.beats.includes(k)).map(k => C.beats[k].map(q => line(q.who, q.line)).join('')).join('') + (S.report.signed ? C.ending.lines.map(l => line('nok', l)).join('') : ''); },
-    print() { const r = S.report; $('#print').innerHTML = `<h1>${C.title}</h1><p>${C.subtitle}</p>${r.signed ? `<h2>${C.ending.strip(E.TOTAL, E.OUT_OF, C.count.bookings.alternating)}</h2>` : ''}<p>${S.mode === 'scored' && S.usedAtSign != null ? `${C.debrief.stats.time} ${mmss(S.usedAtSign)}` : C.hud[S.mode === 'rehearsal' ? 'rehearsal' : 'practice']}</p>${DRAWER.found()}<p>${C.debrief.contract}</p>`; window.print(); }
+    print() { const r = S.report; $('#print').innerHTML = `<h1>${C.title}</h1><p>${C.subtitle}</p>${r.signed ? `<h2>${C.ending.strip(E.TOTAL, E.OUT_OF, C.count.bookings.alternating)}</h2>` : ''}<p>${S.mode === 'rehearsal' ? C.hud.rehearsal : `${C.debrief.stats.time} ${mmss(S.usedAtSign ?? E.LIMIT - left())}${S.mode === 'practice' ? `. ${C.ending.late}.` : ''}`}</p>${DRAWER.found()}<p>${C.debrief.contract}</p>`; window.print(); }
   };
 
-  // ---------- the facilitator's menu ----------
-  const HOST = {
-    open() {
-      const T = C.host, d = $('#modal'), P = SOUND.pref, tog = (k, n) => `<button class="switch-row" data-x="pref" data-k="${k}" aria-pressed="${P[k]}"><span>${n}</span><strong>${P[k] ? T.on : T.off}</strong></button>`, on = E.running(S), clock = timed();
-      d.innerHTML = `<div class="panel glass host"><h2>${T.title}</h2><p class="host-state"><strong>${!clock ? T.idle : on ? T.running : T.paused}</strong>${clock ? `<span>${mmss(left())}</span>` : ''}</p>${clock && !on ? `<p class="fine">${T.pausedText}</p>` : ''}${storeOK ? '' : `<p class="warn-line">${T.noStore}</p>`}
-        <div class="toggles">${tog('master', T.master)}${tog('room', T.room)}</div>
-        <div class="front-act"><button class="btn" data-x="save">${T.save}</button><button class="btn" data-x="load">${T.load}</button></div><p class="status" id="hstat"></p>
-        <div class="front-act">${clock ? `<button class="btn primary" data-x="${on ? 'pause' : 'resume'}">${on ? T.pause : T.resume}</button>` : ''}<button class="btn ${clock ? '' : 'primary'}" data-x="close">${T.back}</button><button class="btn hold" data-x="hold"><i></i><span>${T.reset}</span></button></div></div>`;
-      d.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x; if (x === 'close') d.close(); if (x === 'pref') { SOUND.set(b.dataset.k, !P[b.dataset.k]); HOST.open(); d.querySelector(`[data-k="${b.dataset.k}"]`).focus(); } if (x === 'pause') { pause(); hud(); HOST.open(); } if (x === 'resume') { resume(); hud(); d.close(); } if (x === 'save') HOST.save(); if (x === 'load') HOST.load(); };
-      const h = d.querySelector('.hold'); let id = 0; const go = e => { if (e.type === 'keydown' && (e.repeat || (e.key !== ' ' && e.key !== 'Enter'))) return; h.style.width = `${h.offsetWidth}px`; h.classList.add('on'); h.lastChild.textContent = T.keep; clearTimeout(id); id = setTimeout(HOST.sure, 2000); }, off = () => { clearTimeout(id); h.classList.remove('on'); h.lastChild.textContent = T.reset; }; for (const n of ['pointerdown', 'keydown']) h.addEventListener(n, go); for (const n of ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur']) h.addEventListener(n, off);
-      d.onclose = null; if (!d.open) d.showModal();
+  // ---------- the pause window, with the reset in it, as in every game of the event. While it is open nothing moves on ----------
+  // Reset asks twice, here and on the last page: the first press changes the words on the button, the second one clears everything.
+  const twice = b => { if (b.dataset.armed) return reset(); b.dataset.armed = '1'; b.textContent = C.pause.sure; };
+  const PAUSE = {
+    open(news = '') {
+      const P = C.pause, T = S.phase === 'play' ? P : P.over, d = $('#modal'); pause(); hold(true);
+      d.innerHTML = `<div class="panel glass"><h2>${T.title}</h2><p>${T.text}</p>${storeOK ? '' : `<p class="warn-line">${P.noStore}</p>`}<div class="front-act"><button class="btn primary" data-p="go">${T.go}</button><button class="btn" data-p="reset">${P.reset}</button></div>
+        <div class="extras"><button class="link" data-p="save">${P.save}</button><button class="link" data-p="load">${P.load}</button><p class="fine" id="news" role="status">${news}</p></div></div>`;
+      d.onclick = e => { const b = e.target.closest('[data-p]'), p = b && b.dataset.p; if (p === 'go') d.close(); if (p === 'reset') twice(b); if (p === 'save') PAUSE.save(); if (p === 'load') PAUSE.load(); };
+      d.onclose = () => { d.onclose = null; hold(false); resume(); tick(); }; if (!d.open) d.showModal();
     },
-    sure() { const T = C.host, d = $('#modal'); d.innerHTML = `<div class="panel glass"><h2>${T.sure}</h2><div class="front-act"><button class="btn primary" data-x="no">${T.sureNo}</button><button class="btn" data-x="yes">${T.sureYes}</button></div></div>`; d.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; d.close(); if (b.dataset.x === 'yes') reset(); }; d.querySelector('.btn').focus(); },
     save() { const o = JSON.stringify({game: 'decoherence', state: {...S, left: left(), deadline: null}}), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([o], {type: 'application/json'})); a.download = 'decoherence-checkpoint.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); },
-    load() { const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.onchange = async () => { const t = await f.files[0].text(); if (restore(t)) { HOST.open(); $('#hstat').textContent = C.host.loaded; } else $('#hstat').textContent = C.host.badFile; }; f.click(); }
+    load() { const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.onchange = async () => { if (!restore(await f.files[0].text())) $('#news').textContent = C.pause.badFile; }; f.click(); }
   };
-  // A checkpoint always opens with the clock stopped, so nobody loses time while the room settles.
-  function restore(text) { let o; try { o = JSON.parse(text); } catch (e) { return false; } const n = o && o.game === 'decoherence' && E.revive(o.state); if (!n) return false; drop(); n.deadline = null; S = n; settle(); save(); render(); return true; }
+  // A checkpoint opens paused, so nobody loses time while the room settles.
+  function restore(text) { let o; try { o = JSON.parse(text); } catch (e) { return false; } const n = o && o.game === 'decoherence' && E.revive(o.state); if (!n) return false; drop(); closeAll(); hold(false); n.deadline = null; S = n; settle(); save(); render(); if (S.phase !== 'ready') PAUSE.open(C.pause.loaded); return true; }
   function settle() { ui = blank(); told = {}; ending(); if (S.phase === 'play') { if (S.step === 'store' && S.store.passed) ui.reveal = true; if (S.step === 'explain' && S.contrast.isolated) S.step = 'fresh'; if (S.step === 'run' && S.report.run) S.step = 'count'; } }
-  function reset() { drop(); closeAll(); SOUND.hush(); S = E.fresh(); ui = blank(); told = {}; $('#print').innerHTML = ''; DRAWER.tab = 'found'; DRAWER.pair = 0; if (art3d() && DC3D.active) DC3D.detach(); save(); render(); window.scrollTo(0, 0); }
+  function reset() { drop(); closeAll(); hold(false); S = E.fresh(); ui = blank(); told = {}; $('#print').innerHTML = ''; DRAWER.tab = 'found'; DRAWER.pair = 0; if (art3d() && DC3D.active) DC3D.detach(); save(); render(); window.scrollTo(0, 0); }
 
   // ---------- pointer and keys ----------
-  document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled || (dragged && Date.now() - dragged < 250)) return; const f = ACT[b.dataset.act]; if (!f || (ui.busy && !['hint', 'evidence', 'host', 'endSkip', 'beatSkip', 'room'].includes(b.dataset.act))) return; SOUND.start(); f(b.dataset); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled || (dragged && Date.now() - dragged < 250)) return; const f = ACT[b.dataset.act]; if (!f || (ui.busy && !['hint', 'evidence', 'pause', 'endSkip', 'beatSkip', 'room'].includes(b.dataset.act))) return; f(b.dataset); });
   // a job tab may be dragged to its size, with a mouse or a finger
   let drag = null, dragged = 0;
   document.addEventListener('pointerdown', e => { const b = e.target.closest('.job'); if (b && !ui.busy && !S.store.passed && e.button === 0) drag = {n: +b.dataset.n, b, x: e.clientX, y: e.clientY, on: false, id: e.pointerId}; });
@@ -435,7 +440,7 @@ const GAME = (() => {
   window.addEventListener('resize', () => { fit(); if (window.DC3D && DC3D.active) paint(); }); if (document.fonts) document.fonts.ready.then(fit);
 
   // ---------- open the page where the crew left it ----------
-  S = load() || E.fresh(); settle(); if (E.running(S) && left() <= 0) { S.left = 0; S.deadline = null; S.phase = 'timeout'; settle(); } save(); render(); setInterval(() => tick(), 250);
+  S = load() || E.fresh(); settle(); if (timed() && E.running(S) && left() <= 0) { S.left = 0; S.deadline = null; S.phase = 'timeout'; settle(); } save(); render(); setInterval(() => tick(), 250); if (S.phase === 'play' && S.mode !== 'rehearsal' && !E.running(S)) PAUSE.open();
   const wake = () => { awake = true; window.addEventListener('dc3d-loaded', () => setTimeout(() => DC3D.warm('ferry'), 400), {once: true}); paint(); }; const soon = () => requestAnimationFrame(() => setTimeout(wake, 60)); if (document.readyState === 'complete') soon(); else window.addEventListener('load', soon);
-  return {get S() { return S; }, set S(v) { S = v; settle(); save(); render(); }, get ui() { return ui; }, E, C, ACT, HINT, DRAWER, HOST, ENDING, render, glide, save, go, beat, reset, restore, pause, resume, tick, left, mmss, timeout, drop, blank, set clock(v) { S.left = v; if (E.running(S)) S.deadline = Date.now() + v * 1000; told = {}; save(); tick(); }};
+  return {get S() { return S; }, set S(v) { S = v; settle(); save(); render(); }, get ui() { return ui; }, E, C, ACT, HINT, DRAWER, PAUSE, ENDING, render, glide, save, go, beat, reset, restore, pause, resume, tick, left, mmss, timeout, drop, blank, set clock(v) { S.left = v; if (E.running(S)) S.deadline = Date.now() + v * 1000; told = {}; save(); tick(); }};
 })();

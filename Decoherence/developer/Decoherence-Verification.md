@@ -12,14 +12,14 @@ A Mac with an Apple M3 Pro and 18 GB of memory, macOS 27.2.1, Google Chrome 159.
 
 | Suite | What it plays | Result |
 |---|---|---|
-| `tests/check.cjs` | Rules, numbers, hints and words, without a browser | 2182 of 2182 |
-| `tests/e2e.py` in Chrome | The whole game, wrong answers, the clock, accidents, and the keyboard alone | 84 of 84 |
-| `tests/e2e.py` in Firefox and in WebKit | The same, without the 3D room | 84 of 84 in each |
-| `tests/art3d.py` | The 3D room, the movement between places, and what happens when graphics fail | 28 of 28 |
-| `tests/inspector.py` | The director's desk and the messages to an event hub | 25 of 25 |
-| `tools/check_repo.mjs` | Settings, files and links agree, the film is silent and only in the slides, every downloaded model has its source, the books quote the game word for word, and `players/` has no answers | 247 of 247 |
+| `tests/check.cjs` | Rules, numbers, hints, words and the names of the controls, without a browser | 2242 of 2242 |
+| `tests/e2e.py` in Chrome | The whole game, wrong answers, the clock, pause and reset, accidents, and the keyboard alone | 103 of 103 |
+| `tests/e2e.py` in Firefox and in WebKit | The same, without the 3D room | 103 of 103 in each |
+| `tests/art3d.py` | The 3D room, the movement between places, and what happens when graphics fail | 29 of 29 |
+| `tests/inspector.py` | The director's desk and the messages to an event hub | 28 of 28 |
+| `tools/check_repo.mjs` | Settings, files and links agree, the film has sound and is only in the slides, the game makes none, every downloaded model and recording has its source, the books quote the game word for word, the guide names only controls that are on the screen, and `players/` has no answers | 323 of 323 |
 
-Every suite ran on the final build of this edition. The counts differ from edition 1.0 because checks were added, changed and dropped with the game: the film left the page, for one, and its checks with it.
+Every suite ran on the final build of this edition. The counts differ from edition 1.0 because checks were added, changed and dropped with the game: the film left the page, for one, and its checks with it. Every browser test also listens for a try to make a sound, and there was none.
 
 ## The plan's own checks
 
@@ -34,10 +34,12 @@ Every suite ran on the final build of this edition. The counts differ from editi
 | A total of 29 from two errors that cancel | Refused, without saying where |
 | The recommendation never shows before the report is signed | Yes |
 | Signing in the last second, time running out during a movement, a hidden tab, a reload after a repair, quick double clicks, a reset during a call from the ferry, finishing in practice, a call cut short | Each one tested, and each behaves |
-| No sound, no 3D, no network | Yes. The game asks the network for nothing |
+| No sound, no 3D, no network | Yes. The game makes no sound at all, and asks the network for nothing |
+| The guide's steps for the first try, the pause, the reset and a checkpoint on another laptop | Followed as they are written, in the offline copy with the network off. The other laptop was a second browser |
+| The bar, the pause window and the hint window beside The Lost City's | The same order, places and sizes at 1440 by 900 |
 | No printed papers | Every section can be read on the screen under *Evidence*. Read by eye, not played through |
 | Captions, keyboard and reduced motion | Yes. The game can be won with the keyboard alone |
-| Magnified page | Every step fits a window of 960 by 600, which is a full HD laptop at about double size |
+| Magnified page | Every step fits a window of 960 by 600, which is a full HD laptop at about double size. An upright window gets one column that scrolls, and nothing in it is cut |
 | Contrast | Ordinary text is at least 4.5 to 1 |
 | Grey print | Looked at on the screen in grey. **Not printed** |
 | Projection at the real distance | **Not done** |
@@ -52,11 +54,14 @@ Every suite ran on the final build of this edition. The counts differ from editi
 - Every page was one pixel too tall, which would have put a scroll bar on Windows.
 - The first page was 43 pixels too tall with reduced motion.
 - The picture flared up for a moment whenever one page gave way to the next, because its dark side belonged to the words and left with them.
+- In a small window two readings ran into each other, and *Take control* lay below the edge.
+- The new reset button had the same name inside the program as *Prepare the qubit again*, so preparing the qubit would have asked for a reset. Every control has a name of its own now, and a check looks for twins.
 - Seen from close by: a fingertip came through the phone, the pencil through the glove, daylight through Nok's head, and the corners of the mouth opened when she smiled.
 
 ## Known limits
 
-- **No voices.** The film is silent by choice, and the game speaks in captions. The plan asked for two actors.
+- **No voices.** The film has music, and its words are captions. The game is silent, so that no noise is taken for a clue. The plan asked for two actors.
+- **The film's sound was measured, not judged by ear.** It is as loud as the film of The Lost City, about 21 LUFS below full scale. Each small sound starts within a tenth of a second of the picture it belongs to, and a sound recogniser names the water and the pencil for what they are. Listen to it once in the room.
 - **Not tried** on Windows, on a tablet, in the real Safari, or with the 3D room in Firefox or Safari.
 - **Speed.** The 3D room draws about 30 pictures a second on the computer above. Nothing slower has been measured. `?no3d` is the way out.
 - **The slides** pass a check of the file format and were looked at as PDF. They have **not been opened in PowerPoint or Keynote**, so play them once from start to end before the day, with the film.
@@ -77,4 +82,4 @@ Watch at least three crews of ten beginners. The plan hopes for a median of 16 t
 | Edition | Date | What changed |
 |---|---|---|
 | 1.0 | 23 December 2026 | First complete build |
-| 1.1 | 23 December 2026 | New room, harbour, ferry and faces, with downloaded CC0 models. People are seen only as hands and close faces. The film is silent and lives in the slides. One name for each thing, and the story and the papers rewritten to match |
+| 1.1 | 23 December 2026 | New room, harbour, ferry and faces, with downloaded CC0 models. People are seen only as hands and close faces. The film lives in the slides and has CC0 music and a few recorded sounds. The game is silent. One name for each thing, and the story and the papers rewritten to match. The bar, the clock, the pause, the reset and the hint window are now those of The Lost City |

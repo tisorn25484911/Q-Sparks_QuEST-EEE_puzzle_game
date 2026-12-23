@@ -39,6 +39,7 @@ same(E.changes('UUDU'), 2, 'the practice row has two changes');
 
 // ---- 5. the clock, the end and a saved game
 const S = E.fresh(); S.deadline = 1e6 + 1200e3; ok(E.secondsLeft(S, 1e6) === 1200 && E.secondsLeft(S, 1e6 + 1199500) === 0.5 && E.secondsLeft(S, 9e9) === 0, 'time left follows the deadline'); S.deadline = null; S.left = 77; ok(E.secondsLeft(S, 9e9) === 77, 'a stopped clock stands still');
+S.mode = 'practice'; S.deadline = 1e6; ok(E.secondsLeft(S, 1e6 + 77e3) === -77, 'in practice the clock counts on past zero'); S.deadline = null; S.left = -77; ok(E.secondsLeft(S, 9e9) === -77 && E.revive(JSON.parse(JSON.stringify({...S, phase: 'play'}))).left === -77, 'and stands still there too, also in a saved game');
 const won = E.fresh(); Object.assign(won.store, {passed: true, prepared: true}); won.bridge.shown = won.bridge.passed = true; Object.assign(won.contrast, {seen: ['x', 'y', 'p'], isolated: true, prepared: true, passed: true}); Object.assign(won.report, {run: true, signed: true});
 won.usedAtSign = 1199.9; ok(E.win(won), 'signed just before zero wins'); won.usedAtSign = 1200; ok(!E.win(won), 'signed at zero does not'); won.usedAtSign = 900; won.mode = 'practice'; ok(!E.win(won), 'practice is never scored as a win'); won.mode = 'scored'; won.contrast.passed = false; ok(!E.win(won), 'a report without a passed test does not win');
 ok(E.revive(null) === null && E.revive({v: 0}) === null, 'a foreign or empty save is refused'); const cheat = E.fresh(); cheat.phase = 'play'; cheat.step = 'count'; ok(E.revive(JSON.parse(JSON.stringify(cheat))).step === 'store', 'a save cannot open a later step than the crew has earned');
@@ -46,7 +47,7 @@ ok(E.revive(null) === null && E.revive({v: 0}) === null, 'a foreign or empty sav
 // ---- 6. hints: a warning, three hints and a report, and never an answer nobody has tested
 const H = C.hints; for (const s of E.STEPS) { const h = H.steps[s]; ok(h && h.name, `hints for ${s}`); ok(s === 'run' ? h.tiers.length === 1 : h.tiers.length === 3, `${s} has its hints`); ok(H.progress[s](E.progress({...E.fresh(), step: s, phase: 'play'})).join(' ').trim().length > 20, `${s} can say where the crew stands`); }
 const p = E.fresh(); p.phase = 'play'; p.step = 'bridge'; Object.assign(p.bridge, {flips: [0, 0, 0, 0, 0]}); ok(E.firstWrong(p) === null, 'an untested answer gets no warning'); p.bridge.tests.push({flips: [0, 0, 0, 0, 0]}); ok(E.firstWrong(p).w === 'link', 'a tested one does'); p.bridge.flips = [1, 0, 0, 0, 0]; ok(E.firstWrong(p) === null, 'and the warning goes when the answer changes');
-same(G.stages.flatMap(s => s.hintSteps), E.STEPS, 'game.json lists every step once and in order'); ok(G.stages.reduce((t, s) => t + s.plannedMinutes, 0) === 18 && G.clockMinutes * 60 === E.LIMIT, 'planned minutes and clock');
+same(G.stages.flatMap(s => s.hintSteps), E.STEPS, 'game.json lists every step once and in order'); ok(G.hintCostSeconds === 0 && C.hud.free === 'free' && /no time/.test(H.ui.free), 'the price beside Hint is the one in game.json'); ok(G.stages.reduce((t, s) => t + s.plannedMinutes, 0) === 18 && G.clockMinutes * 60 === E.LIMIT, 'planned minutes and clock');
 
 // ---- 7. the words
 const words = []; (function walk(v, k) { if (typeof v === 'string') words.push([k, v]); else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${k}[${i}]`)); else if (v && typeof v === 'object') for (const q in v) walk(v[q], `${k}.${q}`); })(C, 'CONTENT');
@@ -55,5 +56,9 @@ for (const [k, v] of words) { ok(!/[\u2013\u2014;]|\.\.\.|\u2026/.test(v), `${k}
 const F = require(at('art3d/film/words.json')).cues; ok(F.every((c, i, a) => c.to > c.from && (!i || c.from >= a[i - 1].to)), 'captions of the film never overlap'); ok(F.every(c => c.text.split(/\s+/).length / (c.to - c.from) <= 3.2), 'and leave time to read'); ok(F.at(-1).to <= 60, 'and end with it');
 for (const c of F) ok(!/[\u2013\u2014;\u00b7\u2022\u2026]|\.\.\./.test(c.text), `the film has a dash, a semicolon or dots: ${c.text}`);
 for (const [k, B] of Object.entries(C.beats)) for (const q of B) { ok(q.line.split(/\s+/).length <= 22, `${k}: a spoken line stays short`); ok(C.PEOPLE[q.who] && (!q.see || C.alt[q.see]), `${k}: somebody says it, and the picture has a description`); }
-ok(!C.film && !/\bP1\b|\bshot/i.test(words.map(w => w[1]).join(' ')), 'one name for one thing: no old names are left');
+ok(!C.film && !/\bP1\b|\bshot|\bhost\b/i.test(words.map(w => w[1]).join(' ')), 'one name for one thing: no old names are left');
+// ---- 8. the controls: every action has a name of its own, and every button on the page has an action
+const page = require('fs').readFileSync(at('src/game.js'), 'utf8'), acts = page.slice(page.indexOf('  const ACT = {'), page.indexOf('  const edited = ')), names = [...acts.matchAll(/(?:[,{]\s*|\n\s+)(\w+)(?:\(d?\) \{|: \w+,)/g)].map(m => m[1]);
+ok(names.length > 40, 'the actions were found'); for (const k of names) ok(names.indexOf(k) === names.lastIndexOf(k), `two actions are called ${k}`);
+for (const [, k] of page.matchAll(/(?:data-act="|\bact\('|\btool\('|\bchoice\('|\bask\(')(\w+)['"]/g)) ok(names.includes(k), `a button asks for ${k}, and nothing answers`);
 console.log(`${n} checks of the rules and the words passed`);

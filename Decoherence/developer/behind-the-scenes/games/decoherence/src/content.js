@@ -136,7 +136,7 @@ const CONTENT = (() => {
       text: 'She will scan for the alternating pattern as soon as the beamline opens. You gave her a reason to choose it, and you checked the machine before you believed it.',
       lateText: 'Nok had already chosen the broad survey. Your report still tells her what to look for in the data.', rehearsal: 'Rehearsal. This run was not scored.',
       reply: ['I can see your window from the pier.', 'The sun is on it. Thank you.'], lateReply: ['It is in my notebook now.', 'I know what to look for. Thank you.'],
-      evidence: 'View evidence', debrief: 'Debrief', print: 'Print the report', again: 'New crew'
+      debrief: 'Debrief', print: 'Print the report'
     },
     timeout: {
       who: 'nok', lines: ['We\u2019ve docked. I\u2019ll take the broad survey.', 'Send the data when you\u2019re ready.'], head: 'The ferry has docked', text: 'Nok had to choose without you. Her film is safe, and so is everything you found. Would you like to finish the report for her?',
@@ -168,8 +168,8 @@ const CONTENT = (() => {
     // Tier 1 is another way to look. Tier 2 is a true story. Tier 3 is a sharper nudge.
     hints: {
       ui: {
-        title: 'Crew hint', step: 'You are here', intro: 'Hints are free, and they do not count against you. Each one is a little sharper than the last.', take: 'Take a hint', another: 'Take another hint', whereNow: 'Where do we stand?', back: 'Back to the lab',
-        progressHead: 'Where you stand', spent: 'Those are all the hints for this step. The button now tells you how far you have come in it.', when: s => `Checked with ${s} left.`, late: 'Checked in practice.', next: 'You have finished this step. Read the result together, then go on.', over: 'There is nothing left to solve. Well done.', idle: 'A hint is ready'
+        title: 'Crew hint', step: 'Your current step', intro: 'Each hint is about the step you are on now. If the answer you tested last is wrong, the hint says so first and gives you a clue.', free: 'A hint costs no time here.', take: 'Take a hint', another: 'Take another hint', whereNow: 'Where do we stand?', back: 'Back to the lab',
+        progressHead: 'Where you stand', spent: 'You have read every hint for this step. Ask again and the hint will tell you where you stand, as often as you need.', when: (t, late) => (late ? `Checked ${t} into practice.` : `Checked with ${t} left.`), next: 'You have finished this step. Read the result together, then go on.', over: 'There is nothing left to solve. Well done.', ready: 'A hint is ready.'
       },
       steps: {
         store: {name: 'Where the workstation stops', tiers: [
@@ -244,12 +244,12 @@ const CONTENT = (() => {
       }
     },
 
-    // ---------- the bar, the clock and the facilitator's menu ----------
-    hud: {hint: 'Hint', evidence: 'Evidence', host: 'Host', practice: 'Practice', rehearsal: 'Rehearsal', paused: 'Paused', locked: 'not open yet', five: 'Five minutes left. Maintenance is on its way.', one: 'One minute left. Sign what you can support.'},
-    host: {
-      title: 'For the facilitator', paused: 'The clock is stopped', pausedText: 'Nothing changes until you resume.', running: 'The clock is running', idle: 'The clock has not started', pause: 'Stop the clock', resume: 'Resume', back: 'Back to the lab',
-      sound: 'Sound', master: 'All sound', room: 'Room and machines', on: 'on', off: 'off', reset: 'Hold to reset for a new crew', keep: 'Keep holding', sure: 'All evidence of this crew will be cleared.', sureYes: 'Clear it and start again', sureNo: 'Keep this session',
-      save: 'Save a checkpoint', load: 'Load a checkpoint', loaded: 'The checkpoint is open. The clock is stopped.', badFile: 'That file is not a checkpoint of this game.', noStore: 'This browser is not saving progress. If the page closes, the session is lost. Save a checkpoint now and then.'
+    // ---------- the bar, the clock and the pause window, which are the same in every game of the event ----------
+    hud: {hint: 'Hint', free: 'free', ready: 'ready', evidence: 'Evidence', pause: 'Pause', left: 'Time left', since: 'Time in practice', practice: 'Practice', rehearsal: 'Rehearsal', locked: 'not open yet', five: 'Five minutes left. Maintenance is on its way.', one: 'One minute left. Sign what you can support.'},
+    pause: {
+      title: 'The clock is paused', text: 'The ferry waits where it is until you come back.', go: 'Resume', reset: 'Reset for a new crew', sure: 'Press again and all progress is lost',
+      over: {title: 'The clock has stopped', text: 'Everything you found stays here until the next crew begins.', go: 'Close'},
+      save: 'Save a checkpoint', load: 'Load a checkpoint', loaded: 'The checkpoint is open. Resume when everybody is ready.', badFile: 'That file is not a checkpoint of this game.', noStore: 'This browser is not saving progress. If the page closes, the session is lost. Save a checkpoint now and then.'
     },
     alt: {
       desk: 'A harbour laboratory before dawn. A workstation on the left, a closed refrigerator in the middle, a rack of microwave channels on the right, and the first ferry in the window.',
