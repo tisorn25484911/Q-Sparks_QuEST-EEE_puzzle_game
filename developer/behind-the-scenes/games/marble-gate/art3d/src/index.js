@@ -6,7 +6,7 @@ import { makePost } from './core.js';
 import { LabScene } from './lab.js';
 import { FinaleScene } from './finale.js';
 import { OrbitScene } from './orbit.js';
-import { HallScene, PIECES } from './hall.js';
+import { HallScene, PIECES, PICKS } from './hall.js';
 import { HoloPass } from './holopass.js';
 import { renderThumbs } from './thumbs.js';
 import { SCROLL } from './scroll.js';
@@ -17,8 +17,8 @@ const R = {renderer: null, canvas: null, failed: false, kind: null, host: null, 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function init() {
-  if (R.renderer) return true;
   if (R.failed || P.has('no3d')) { if (!R.why) R.why = P.has('no3d') ? 'turned off with ?no3d' : 'unavailable'; return false; }
+  if (R.renderer) return true;
   try {
     const canvas = document.createElement('canvas');
     canvas.className = 'mg3d-canvas'; canvas.setAttribute('aria-hidden', 'true');
@@ -51,9 +51,11 @@ function safeDraw(t, dt) {
 function sceneFor(kind) {
   if (R.scenes[kind]) return R.scenes[kind];
   const sc = kind === 'lab' ? new LabScene(R.renderer, R.data) : kind === 'orbit' ? new OrbitScene(R.renderer, R.media || {}) : kind === 'hall' ? new HallScene(R.renderer, R.data, R.hall) : new FinaleScene(R.renderer, R.data);
-  const extra = kind === 'finale' ? [sc.holoPass = new HoloPass(sc.scene, sc.camera, 1, 0.5)] : [];
+  const extra = kind === 'finale' || kind === 'hall' ? [sc.holoPass = new HoloPass(sc.scene, sc.camera, 1, 0.5)] : [];
+  // the salvage workers in the hall keep their own colours, and the layer costs nothing while no one is standing there
+  if (kind === 'hall') { sc.holoPass.uniforms.uHue.value = 1; sc.holoPass.enabled = false; }
   const look = {lab: {bloom: 0.3, radius: 0.42, threshold: 1.55, vignette: 0.5}, orbit: {bloom: 0.62, radius: 0.55, threshold: 0.7, vignette: 0.45, grain: 0.022},
-    finale: {bloom: 0.7, radius: 0.65, threshold: 0.95, vignette: 0.6, extra}, hall: {bloom: 0.26, radius: 0.45, threshold: 1.45, vignette: 0.36, grain: 0.025}}[kind];
+    finale: {bloom: 0.7, radius: 0.65, threshold: 0.95, vignette: 0.6, extra}, hall: {bloom: 0.26, radius: 0.45, threshold: 1.45, vignette: 0.36, grain: 0.025, extra}}[kind];
   R.posts[kind] = makePost(R.renderer, sc.scene, sc.camera, look);
   // the hall paints its walls and papers once the page's marble and fonts are in; redraw then if nothing is running
   if (kind === 'hall') sc.onReady = () => { if (R.scene === sc && !R.raf && !R.failed) safeDraw(R.still ?? sc.stillTime, 1 / 30); };
@@ -76,16 +78,25 @@ function coverInset() {
   return Math.round(Math.min(0.6, Math.max(0, (r.right + 24 - c.left) / c.width)) * 1000) / 1000;
 }
 
+// The share of the canvas height that cards marked data-mg3d-foot cover, from below.
+function coverFoot() {
+  const el = R.host && R.host.querySelector('[data-mg3d-foot]');
+  if (!el) return 0;
+  const c = R.canvas.getBoundingClientRect(), r = el.getBoundingClientRect();
+  if (!c.height || !r.height || r.top >= c.bottom - 1) return 0;
+  return Math.round(Math.min(0.62, Math.max(0, (c.bottom - r.top) / c.height)) * 1000) / 1000;
+}
+
 function size() {
   if (!R.host || !R.scene) return;
   const cw = R.canvas.clientWidth, ch = R.canvas.clientHeight;
   if (!cw || !ch) return;
-  const w = Math.max(2, cw), h = Math.max(2, ch), inset = coverInset();
-  if (R.w === w && R.h === h && R.inset === inset && R.sizedKind === R.kind) return;
-  R.w = w; R.h = h; R.inset = inset; R.sizedKind = R.kind;
+  const w = Math.max(2, cw), h = Math.max(2, ch), inset = coverInset(), foot = coverFoot();
+  if (R.w === w && R.h === h && R.inset === inset && R.foot === foot && R.sizedKind === R.kind) return;
+  R.w = w; R.h = h; R.inset = inset; R.foot = foot; R.sizedKind = R.kind;
   R.renderer.setPixelRatio(R.ratio);
   R.renderer.setSize(w, h, false);
-  R.scene.resize(w, h, inset);
+  R.scene.resize(w, h, inset, foot);
   R.posts[R.kind].setSize(w, h);
 }
 
@@ -96,7 +107,8 @@ function draw(t, dt, skipUpdate) {
   const post = R.posts[R.kind];
   if (post.bloomBase == null) post.bloomBase = post.bloom.strength;
   post.bloom.strength = post.bloomBase * (sc.bloomScale ?? 1);
-  if (sc.holoPass) { sc.holoPass.uniforms.uTime.value = t; sc.holoPass.uniforms.uGlitch.value = sc.glitch || 0; sc.holoPass.uniforms.uK.value = sc.holoK ?? 1; }
+  if (sc.holoPass && R.kind === 'hall') sc.holoPass.enabled = (sc.shift.holoK || 0) > 0;
+  if (sc.holoPass) { sc.holoPass.uniforms.uTime.value = t; sc.holoPass.uniforms.uGlitch.value = (R.kind === 'hall' ? sc.shift.glitch : sc.glitch) || 0; sc.holoPass.uniforms.uK.value = sc.holoK ?? 1; }
   R.posts[R.kind].render(t);
   if (sc.anchor && R.host) place(sc);
   if (sc.anchors && R.host) pin(sc);
@@ -146,7 +158,8 @@ function start() { if (!R.raf && !R.frozen) { R.last = performance.now(); R.raf 
 function stop() { if (R.raf) cancelAnimationFrame(R.raf); R.raf = 0; }
 
 function observe(host) {
-  if (!R.ro) R.ro = new ResizeObserver(() => { size(); if (!R.raf && R.scene) draw(R.still ?? 0, 0); });
+  // a new size clears the canvas, so it is drawn again at once, also while the loop runs and the page animates the size
+  if (!R.ro) R.ro = new ResizeObserver(() => { const w = R.w, h = R.h; size(); if (!R.scene) return; if (!R.raf) draw(R.still ?? 0, 0); else if (w && (R.w !== w || R.h !== h)) draw((performance.now() - R.t0) / 1000, 0); });
   if (!R.io) R.io = new IntersectionObserver(es => { for (const e of es) R.seen = e.isIntersecting; });
   R.ro.disconnect(); R.io.disconnect(); R.ro.observe(host); R.io.observe(host);
 }
@@ -211,7 +224,7 @@ function wirePointer(canvas) {
     if (!press || !live() || !hall()) { press = null; return; }
     const moved = Math.abs(e.clientX - press.x) + Math.abs(e.clientY - press.y), j = press.j; press = null;
     if (moved > 8 || R.scene.introT != null) return;
-    if (j >= 0) window.dispatchEvent(new CustomEvent('mg3d-piece', {detail: PIECES[j]}));
+    if (j >= 0) window.dispatchEvent(new CustomEvent('mg3d-piece', {detail: PICKS[j]}));
     else if (R.scene.state.focus) window.dispatchEvent(new CustomEvent('mg3d-piece', {detail: null}));
   });
   const end = () => {
@@ -231,7 +244,9 @@ window.MG3D = {
   attach, detach,
   // the archive's scroll under the terminal, drawn by its own small renderer
   scroll: SCROLL,
-  cue(name) { if (R.scene && R.scene.cue) R.scene.cue(name); start(); },
+  cue(name) { if (R.scene && R.scene.cue) { R.scene.cue(name); if (R.scene.anchors && R.host && R.w) pin(R.scene); } start(); },
+  // values the page animates itself, so its numbers and the picture never disagree: the dial's needle and the chance
+  feed(o) { if (R.scene && R.scene.feed) R.scene.feed(o); if (!R.raf && R.scene && !R.failed) safeDraw(R.still ?? R.scene.stillTime ?? 0, 0); },
   debug: {
     freeze() { R.frozen = true; stop(); },
     renderAt(t, dt = 1 / 30, steps = 1) { if (!R.scene) return false; for (let i = steps - 1; i >= 1; i--) R.scene.update(t - i * dt, dt); R.scene.forceCube = true; draw(t, dt); return true; },

@@ -280,7 +280,7 @@ const ENGINE = (() => {
     }
     return {keys, words, log, rows};
   }
-  // ---------------- The Lost Archive ----------------
+  // ---------------- The city archive ----------------
   // 2^40 unindexed records. The founders' record is the only one that meets all four conditions; a wrong condition
   // leaves nothing to find, and each condition left out multiplies the records that fit by its factor.
   const ARC = ENC.archive, HALL = 2 ** ARC.bits, ADDRESS = parseInt(ARC.address, 16);
@@ -301,12 +301,38 @@ const ENGINE = (() => {
   const lean = (m, k) => (2 * k + 1) * m.theta;
   const chance = (m, k) => (m.theta ? Math.sin(lean(m, k)) ** 2 : 0);
   const bestTurns = m => (m.theta ? Math.max(0, Math.round(Math.PI / (4 * m.theta) - 0.5)) : 0);
-  // One measured record: 'found' (the founders' record), 'decoy' (fits the conditions set, but no seal) or 'miss'.
-  function groverOutcome(q, reg, k, u) {
-    const m = groverModel(q, reg), p = chance(m, k), pTrue = m.reach && m.M ? p / m.M : 0;
-    return u < pTrue ? 'found' : u < p ? 'decoy' : 'miss';
+  // Time as a resource. A test on the simulator costs the same for every new pair of register and turns. The machine itself is
+  // prepared once for a run and then searches again from the start for every sample, so a run costs its preparation, something
+  // for each qubit beyond the archive's size, a second for each sample, and its share of the turns they all repeat. The turns
+  // are rounded up once for the whole run. A register that cannot reach every shelf has no price, because it cannot be run.
+  // This is the one place that works out what a run costs. Everything that shows, takes or records a price asks here.
+  const SAMPLES = []; for (let n = ARC.samples.min; n <= ARC.samples.max; n *= 2) SAMPLES.push(n);
+  const simCost = () => ARC.simulator;
+  function runCost(reg, turns, n) {
+    if (reg < ARC.bits) return null;
+    const P = ARC.machine, prepare = P.prepare, register = P.qubit * Math.max(0, reg - ARC.bits), samples = P.sample * n + Math.ceil(n * turns / P.work);
+    return {prepare, register, samples, total: prepare + register + samples};
   }
-  const groverCost = k => ARC.overhead + k * ARC.turn;
+  // The shelves stand in sixteen aisles, numbered from 1 in the order of their addresses. The maker's record is in one of them.
+  const aisleOf = address => Math.floor(address / (HALL / ARC.aisles)) + 1, AISLE = aisleOf(ADDRESS);
+  // One run of the machine: n samples, each the address of one shelf, counted by aisle. A sample reads the maker's record with
+  // the chance the turns have given it, and otherwise any other address in the register, all equally likely. Addresses past
+  // the end of the archive (a register with more places than there are shelves) name no shelf at all.
+  // Returns {counts: [16], none, hits}, where hits says how often the maker's record itself was read.
+  function sampleRun(q, reg, k, n, rand) {
+    const m = groverModel(q, reg), p = m.reach && m.M ? chance(m, k) / m.M : 0, counts = Array(ARC.aisles).fill(0);
+    let none = 0, hits = 0;
+    for (let i = 0; i < n; i++) {
+      if (rand() < p) { hits++; counts[AISLE - 1]++; continue; }
+      const at = Math.floor(rand() * m.N); if (at >= HALL) none++; else counts[aisleOf(at) - 1]++;
+    }
+    return {counts, none, hits};
+  }
+  // Checking an aisle opens the shelf that came up most often there. Read twice or more, the maker's record is that shelf, since
+  // no other of a trillion shelves comes up twice. Read once, it is one of the aisle's shelves that all came up once, and the
+  // terminal opens the first of them; u, drawn once for the whole run, says whether that is the maker's.
+  const runOpen = run => !!run && run.wrong.length < ARC.checks && run.counts.some((k, i) => k && !run.wrong.includes(i + 1));
+  const aisleHolds = (run, aisle, u) => aisle === AISLE && (run.hits > 1 || (run.hits === 1 && u < 1 / run.counts[AISLE - 1]));
   // The classical pass checks records one at a time for a fixed stretch of the mission, then forecasts the full search.
   const passChance = () => ARC.pass * ARC.rate / HALL;
   const forecast = remaining => ({N: HALL, rate: ARC.rate, expected: HALL / (2 * ARC.rate), remaining, chance: Math.min(1, Math.max(0, remaining) * ARC.rate / HALL)});
@@ -338,6 +364,8 @@ const ENGINE = (() => {
     const signs = (r, k, key) => !filled(r).length ? 'out' : r.join('') === T[k].join('') ? ARC.conditions[key] : 'x';
     return {a: word(inp.a, 'a'), b: word(inp.b, 'b'), mirror: signs(inp.c, 'c', 'mirror'), repeat: signs(inp.d, 'd', 'repeat')};
   }
+  // What the machine has been told, in one word: a test belongs to one set of four rows, one register and one number of turns.
+  const queryKey = inp => { const q = archiveQuery(inp); return CONDITIONS.map(k => q[k]).join('.'); };
   // A line that cannot be searched: a word with the wrong number of letters for its wall, or a copy half filled.
   function archiveProblem(inp) {
     for (const [k, i] of [['a', 0], ['b', 1]]) { const n = [...greekWord(inp[k])].length; if (n && n !== A.rows[i].length) return {kind: 'length', line: 'AB'[i], n: A.rows[i].length}; }
@@ -359,6 +387,37 @@ const ENGINE = (() => {
     }));
     const a = segs(false), b = segs(true);
     return a.size !== b.size || [...a].some(x => !b.has(x));
+  }
+
+  // ---------------- The last shift ----------------
+  // Three salvage workers scanned stones III and IV in 2097; the plaster copies C and D are their casts. Arun and Mira each
+  // marked one sign at the left edge of IV, and the two signs differ, so one of their scanners reversed left and right.
+  // Sol caught a sign on each stone in one sweep, at the same end: that stays true in a mirror, so Sol's marks carry no side.
+  const SURVEY = {
+    crew: ['arun', 'mira', 'sol'],
+    marks: {arun: [{stone: 'D', sign: 'k', edge: 'left'}], mira: [{stone: 'D', sign: 'l', edge: 'left'}], sol: [{stone: 'C', sign: 'j'}, {stone: 'D', sign: 'k'}]}
+  };
+  // Two scans disagree when they put different signs in the same place on the same stone.
+  const scansClash = (x, y) => SURVEY.marks[x].some(p => SURVEY.marks[y].some(q => p.edge && p.edge === q.edge && p.stone === q.stone && p.sign !== q.sign));
+  // The two scans that disagree: the crew has to say which of them came from the reversed scanner.
+  const suspects = () => SURVEY.crew.filter(x => SURVEY.crew.some(y => y !== x && scansClash(x, y)));
+  // A copy's signs as they stand on the trestle, left to right, in the form the archive request takes (a sign that shows
+  // its reversed face is followed by '~'). Flipping a copy turns its order round and turns every sign back.
+  function castRow(k, flipped) {
+    const i = 'ABCD'.indexOf(k), back = (ARC.conditions.mirror === k) !== !!flipped, row = [...A.rows[i]];
+    return (flipped ? row.reverse() : row).map(s => (back && mirrorShows(s) ? s + '~' : s));
+  }
+  const endOf = (row, s) => (row[0][0] === s ? 'left' : row[row.length - 1][0] === s ? 'right' : null);
+  // The first relationship the crew's reconstruction breaks, in the order the screen gives the evidence, or null when all hold:
+  // the notebook (III ends as II ends), Sol's sweep (torch and fork at the same end), then the scanner said to be at fault,
+  // whose mark must disagree with the stone as it now stands.
+  function surveyProblem({flip = {}, fault = ''}) {
+    const c = castRow('C', flip.c), d = castRow('D', flip.d), rows = {C: c, D: d}, sol = SURVEY.marks.sol;
+    if (c[c.length - 1][0] !== A.rows[1][A.rows[1].length - 1]) return 'ending';
+    if (endOf(rows[sol[0].stone], sol[0].sign) !== endOf(rows[sol[1].stone], sol[1].sign)) return 'sweep';
+    if (!fault) return 'nobody';
+    const m = SURVEY.marks[fault][0], at = m.edge === 'left' ? 0 : rows[m.stone].length - 1;
+    return rows[m.stone][at][0] === m.sign ? 'scanner' : null;
   }
 
   // The door: the lintel lights when every distinct lintel sign carries its true letter.
@@ -400,9 +459,27 @@ const ENGINE = (() => {
     const used = new Set(wordCells().flat());
     return [...SEAL.board.join('')].filter((ch, i) => !used.has(i)).join('');
   }
-  // Where a crew stands within a step, for the hint that follows its progress once the step's hints are read.
-  function progress(S, type) {
-    const n = SEAL.board.length;
+  // Where a crew stands within a step, for the hint that follows its progress once the step's hints are read. Every step
+  // has a report. It is asked for only when nothing entered so far is wrong (firstWrong comes first), so whatever is filled
+  // in counts as right here. i is the sample, for the laboratory's steps.
+  const scanRead = (S, i) => !!S.fw[i] && S.cpl[i].every(v => v !== null);
+  function progress(S, type, i) {
+    const n = SEAL.board.length, shift = S.shift || {};
+    if (type === 'scan') return {fw: !!S.fw[i], open: S.cpl[i].map((v, k) => (v === null ? k + 1 : 0)).filter(Boolean)};
+    if (type === 'gate') return {read: M.filter((f, j) => scanRead(S, j)).map(f => f.id), open: M.filter((f, j) => !scanRead(S, j)).map(f => f.id)};
+    if (type === 'prep') return {runs: S.optLog[i].length};
+    if (type === 'cert') return {svc: S.svc[i], t: S.qubits[i], width: 1024 / 2 ** S.qubits[i]};
+    if (type === 'dials') return {set: M.filter((f, j) => S.dials[j]).map(f => f.id), open: M.filter((f, j) => !S.dials[j]).map(f => f.id)};
+    if (type === 'walls') return {a: !!greekWord(S.arch.in.a), b: !!greekWord(S.arch.in.b), letters: [A.rows[0].length, A.rows[1].length]};
+    if (type === 'compare') return {fits: (shift.fits || []).map(p => p.split('+')), pairs: 3};
+    if (type === 'restore') { const w = surveyProblem({flip: shift.flip}); return {ending: w !== 'ending', sweep: w !== 'ending' && w !== 'sweep'}; }
+    if (type === 'register') return {reg: S.arch.reg, places: 2 ** S.arch.reg, records: HALL};
+    // for the machine's settings and its samples, only what the crew has paid for and can see on the screen
+    if (type === 'turns' || type === 'samples') { const here = testAt(S), last = here || testsWith(S).pop() || null, any = tests(S).pop(); return {turns: S.arch.turns, n: S.arch.samples, here: !!here, last: last && {turns: last.turns, angle: last.angle}, moved: !last && !!any}; }
+    if (type === 'bars') {
+      const run = shift.run, open = run.counts.filter((k, a) => k && !run.wrong.includes(a + 1)).sort((x, y) => y - x);
+      return {n: run.n, top: open[0], same: open.filter(k => k === open[0]).length, next: open.find(k => k < open[0]) || 0, left: ARC.checks - run.wrong.length};
+    }
     if (type === 'tiles') {
       const struck = new Set(S.seal.strike), cells = wordCells(), used = new Set(cells.flat());
       const done = [], part = [], todo = [];
@@ -427,13 +504,24 @@ const ENGINE = (() => {
       const signs = [...new Set(A.target)], missing = signs.filter(x => !S.notebook[x]);
       return {total: signs.length, set: signs.length - missing.length, missing: missing.map(x => ({name: glyphName(x).toLowerCase(), rows: signRows(x), back: signRows(x).includes(ARC.conditions.mirror)}))};
     }
-    return null;
+    return {};
   }
+  // The tests the crew has paid for: all of them for what the machine now looks for, those with the register now set, and the
+  // one that belongs to a register and a number of turns. The samples play no part in a test.
+  const tests = S => { const q = queryKey(S.arch.in); return ((S.shift || {}).trials || []).filter(t => t.kind === 'test' && (t.q == null || t.q === q)); };
+  const testsWith = (S, reg = S.arch.reg) => tests(S).filter(t => t.reg === reg);
+  const testAt = (S, reg = S.arch.reg, turns = S.arch.turns) => testsWith(S, reg).filter(t => t.turns === turns).pop() || null;
+  const runsWith = (S, reg = S.arch.reg) => ((S.shift || {}).trials || []).filter(t => t.kind === 'run' && t.reg === reg);
+  // How far to turn is still the question while the crew has no evidence for this register, or while the needle it can see
+  // stands more than halfway from upright. For turns nobody has tested, the hint window must not say whether they are right.
+  const stillTurning = S => { const t = testAt(S); return t ? Math.abs(t.angle - 90) > 45 : !testsWith(S).length && !runsWith(S).length; };
+  // Would the record stand out in the samples of a run, with the register and the turns now set? Only a warning about a run the
+  // crew has already paid for and lost may use this.
+  function leansEnough(S) { const p = chance(groverModel(archiveQuery(S.arch.in), S.arch.reg), S.arch.turns); return p >= 0.5 || p * S.arch.samples >= 6; }
   function hintStep(S) {
     if (S.done) return {type: 'done', key: 'done'};
     if (!S.gate) {
-      const scanned = i => !!S.fw[i] && S.cpl[i].every(v => v !== null);
-      const stepOf = i => (!scanned(i) ? 'scan' : !S.qpe ? 'gate' : S.prep[i] == null ? 'prep' : !S.certs[i] ? 'cert' : null);
+      const stepOf = i => (!scanRead(S, i) ? 'scan' : !S.qpe ? 'gate' : S.prep[i] == null ? 'prep' : !S.certs[i] ? 'cert' : null);
       let i = S.tray, t = stepOf(i);
       if (!t) { i = M.findIndex((f, j) => stepOf(j)); t = i < 0 ? null : stepOf(i); }
       if (!t) return {type: 'dials', key: 'dials'};
@@ -442,13 +530,18 @@ const ENGINE = (() => {
     }
     if (!(S.slip && S.slip.ok)) {
       // the hall runs in the order of its story: the walls wake the terminal, trying the locked machine opens the
-      // keeper's lock box, his square and roll give the seal that unlocks Grover's machine, then its two sample words, the archive's size and the search itself
-      const seal = S.seal || {}, IN = S.arch.in, full = r => filled(r).length === r.length;
+      // keeper's lock box, his square and roll give the seal that unlocks Grover's machine; then, in the last shift, the
+      // three recordings, the two plaster copies, the reversed scanner, the archive's size, and Grover's machine setting by
+      // setting. A run whose samples still wait to be read comes before the settings of the next one.
+      const seal = S.seal || {}, shift = S.shift || {};
       if (!S.arch.woke) return {type: 'walls', key: 'walls'};
       if (!seal.broken) return !seal.box ? {type: 'lock', key: 'lock'} : (seal.looks || []).length ? {type: 'roll', key: 'roll'} : {type: 'tiles', key: 'tiles'};
-      if (!full(IN.c) || !full(IN.d)) return {type: 'copies', key: 'copies'};
+      if (!shift.conflict) return {type: 'compare', key: 'compare'};
+      if (!shift.rows) return {type: 'restore', key: 'restore'};
+      if (!shift.restored) return {type: 'fault', key: 'fault'};
       if (!S.arch.sized) return {type: 'pass', key: 'pass'};
-      return {type: 'search', key: 'search'};
+      const t = runOpen(shift.run) ? 'bars' : S.arch.reg < ARC.bits ? 'register' : stillTurning(S) ? 'turns' : 'samples';
+      return {type: t, key: t};
     }
     return S.lit ? {type: 'keypad', key: 'keypad'} : {type: 'alphabet', key: 'alphabet'};
   }
@@ -463,8 +556,7 @@ const ENGINE = (() => {
   }
   const parseEnergy = raw => parseFloat(String(raw == null ? '' : raw).trim().replace(/[\u2212\u2013]/g, '-').replace(',', '.'));
   // The first wrong entry in the order of play, or null. Empty entries are never wrong. In the laboratory a sample
-  // whose filed certificate already holds its dial is left alone; in the hall the register and turns count only once
-  // the crew has changed them or run a quantum search; at the door only the four lintel signs matter.
+  // whose filed certificate already holds its dial is left alone; at the door only the four lintel signs matter.
   function firstWrong(S) {
     if (S.done) return null;
     if (!S.gate) {
@@ -500,7 +592,7 @@ const ENGINE = (() => {
       return null;
     }
     if (!(S.slip && S.slip.ok)) {
-      const IN = S.arch.in, T = archiveTruth(), flipK = 'cd'['CD'.indexOf(ARC.conditions.mirror)], woke = !!S.arch.woke;
+      const IN = S.arch.in, T = archiveTruth(), woke = !!S.arch.woke;
       for (const [k, i] of [['a', 0], ['b', 1]]) {
         const w = greekWord(IN[k]); if (!w || woke) continue;
         const n = A.rows[i].length, m = [...w].length;
@@ -510,25 +602,16 @@ const ENGINE = (() => {
       const seal = S.seal || {};
       if (woke && seal.box && !seal.broken) { const st = progress(S, 'tiles').stray[0]; if (st) return {type: 'tiles', w: 'stray', r: st.r, c: st.c}; }
       if (woke && !seal.broken && seal.tried && !sealOk(seal.tried)) return {type: 'roll', w: 'seal'};
-      for (const [k, i] of [['c', 2], ['d', 3]]) {
-        const r = IN[k], f = filled(r).length; if (!f || !seal.broken) continue;
-        if (f !== r.length) return {type: 'copies', w: 'partial', k, n: r.length, m: f};
-        const is = x => r.join('|') === x.join('|');
-        if (is(T[k])) continue;
-        let why = 'other';
-        if (k === flipK) {
-          const shown = [...A.rows[i]].map(s => (mirrorShows(s) ? s + '~' : s));
-          why = is(shown) ? 'shown' : is([...A.rows[i]]) ? 'order' : is(shown.slice().reverse()) ? 'flip' : 'other';
-        }
-        return {type: 'copies', w: why, k};
-      }
-      if (S.arch.sized) {
-        const ed = S.arch.edit || {}, reg = S.arch.reg, k = S.arch.turns;
-        if (ed.reg && reg < ARC.bits) return {type: 'search', w: 'reg', r: reg};
-        if (ed.turns && Number.isInteger(k) && !archiveProblem(IN)) {
-          const m = groverModel(archiveQuery(IN), reg);
-          if (m.reach && m.M && chance(m, k) < 0.5) return {type: 'search', w: lean(m, k) < Math.PI / 2 ? 'few' : 'many', k};
-        }
+      // in the last shift, a pair of scans counts once it has been compared, and an answer once the machine has been given it
+      const shift = S.shift || {}, pick = shift.pick || [];
+      if (seal.broken && !shift.conflict && shift.tried && pick.length === 2 && shift.tried === pick.slice().sort().join('+') && !scansClash(...pick)) return {type: 'compare', w: 'pair'};
+      if (seal.broken && shift.conflict && !shift.rows && shift.tries) { const w = surveyProblem({flip: shift.flip}); if (w !== 'nobody') return {type: 'restore', w}; }
+      if (seal.broken && shift.rows && !shift.restored && shift.fault && surveyProblem(shift)) return {type: 'fault', w: 'scanner'};
+      if (shift.restored && S.arch.sized) {
+        // turns count once the machine itself has run on them. A test on the simulator is an experiment, and no experiment is a
+        // wrong entry. A register that falls short needs no warning, because the screen says so for nothing
+        const reg = S.arch.reg, k = S.arch.turns, ran = runsWith(S).some(t => t.turns === k);
+        if (ran && !runOpen(shift.run) && !leansEnough(S)) return {type: 'turns', w: lean(groverModel(archiveQuery(IN), reg), k) < Math.PI / 2 ? 'few' : 'many', k};
       }
       return null;
     }
@@ -544,8 +627,9 @@ const ENGINE = (() => {
   return {GREEK, GRID, QMIN, QMAX, eigSym, spectrum, floorEnergy, lead, dpFor, fix, strainOf, branches, readings, qpeCost, optimise, runValue, average, prepOK, TOL,
     bondBits, bondSum, gateCode, certDigit, certSound, registerLaw, startState, toGrid, gridBin, weights, maskKey,
     rowsFor, reverse, search, checkKey, trueKey, lintelLit, glyphName,
-    ARC, HALL, ADDRESS, CONDITIONS, fits, groverModel, lean, chance, bestTurns, groverOutcome, groverCost, passChance, forecast, trueWords,
-    latexToGreek, greekWord, archiveTruth, archiveQuery, archiveProblem, wallLetters, repeatsSign, mirrorShows,
+    ARC, HALL, ADDRESS, AISLE, SAMPLES, CONDITIONS, fits, groverModel, lean, chance, bestTurns, simCost, runCost, aisleOf, sampleRun, aisleHolds, runOpen, passChance, forecast, trueWords,
+    latexToGreek, greekWord, archiveTruth, archiveQuery, queryKey, testAt, testsWith, archiveProblem, wallLetters, repeatsSign, mirrorShows,
+    SURVEY, scansClash, suspects, castRow, surveyProblem,
     hintStep, firstWrong, lampSlips, signRows, parseEnergy, SEAL, sealShown, wallsRight, rollEntry, sealOk, rollBefore, tilesLeft, wordCells, progress};
 })();
 if (typeof module !== 'undefined') module.exports = ENGINE;

@@ -12,18 +12,18 @@ function frame(n) {
   const t = n / FPS; g.globalAlpha = 1; g.fillStyle = '#22313F'; g.fillRect(0, 0, W, H);
   const runs = [{at: 1.6, s: 10, n: 'A small run'}, {at: 4.4, s: 120, n: 'A larger run'}, {at: 7.2, s: 960, n: 'A very large run'}];
   let used = t; for (const r of runs) used += r.s * ease((t - r.at - .5) / .9);
-  const left = Math.max(0, 2700 - used), m = Math.floor(left / 60), s = Math.floor(left % 60);
+  const left = Math.max(0, 3600 - used), m = Math.floor(left / 60), s = Math.floor(left % 60);
   text('Mission clock', 90, 120, 30, {col: '#B7C3CC'});
   g.font = '650 150px Commissioner'; try { g.fontVariantNumeric = 'tabular-nums'; } catch (e) { /* older browsers */ }
   text(`${m}:${String(s).padStart(2, '0')}`, 84, 262, 150, {w: 650});
-  g.fillStyle = '#2B3C4C'; g.fillRect(90, 310, 1100, 40); g.fillStyle = '#9CCBBE'; g.fillRect(90, 310, 1100 * left / 2700, 40);
+  g.fillStyle = '#2B3C4C'; g.fillRect(90, 310, 1100, 40); g.fillStyle = '#9CCBBE'; g.fillRect(90, 310, 1100 * left / 3600, 40);
   runs.forEach((r, i) => {
     const x = 90 + i * 380, on = ease((t - r.at) / .3), press = t > r.at && t < r.at + .25;
     g.fillStyle = press ? '#4D6477' : '#2B3C4C'; g.strokeStyle = on ? '#D2A04A' : '#4D6477'; g.lineWidth = 3; g.beginPath(); g.roundRect(x, 430, 340, 96, 8); g.fill(); g.stroke();
     text(r.n, x + 170, 490, 32, {w: 600, al: 'center'});
     const c = r.s < 60 ? `${r.s} seconds` : `${r.s / 60} minutes`; text(`Uses ${c}`, x + 170, 584, 30, {a: on, al: 'center', col: '#F28B82'});
   });
-  text('Example prices. The screen shows the real price in red before every run.', 90, 668, 26, {col: '#B7C3CC'});
+  text('Example prices. The screen shows the real price before every run.', 90, 668, 26, {col: '#B7C3CC'});
   return c.toDataURL('image/jpeg', .92);
 }
 Promise.all(['400', '500', '600', '650'].map(w => document.fonts.load(`${w} 40px Commissioner`))).then(() => { window.done = true; });

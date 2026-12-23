@@ -1,5 +1,5 @@
 // Painted surfaces for the hall of signs, drawn on canvases so that every word and sign matches the page below the
-// picture: the two carved walls, the two plaster copies, the conservator's notebook page, the torn manual page and the
+// picture: the two carved walls, the two plaster copies, the conservator's notebook page and the
 // archive terminal's screen. Each painter returns a colour canvas and, where the surface has relief, a height canvas
 // that becomes its normal map. Nothing here gives more away than the page does.
 export const FONTS = ['700 64px Cardo', 'italic 400 40px Cardo', '600 40px Caveat', '400 40px Caveat', '600 40px Commissioner', '400 40px Commissioner'];
@@ -168,29 +168,28 @@ export function paintNotebook({title, poem}, wm, hm) {
   return {col};
 }
 
-// The page torn from a quantum engineering manual: printed in Cardo italic, its folio at the foot, torn at the binding.
-export function paintManual({title, poem, folio}, wm, hm) {
-  const W = 1240, H = Math.round(W * hm / wm), col = canvas(W, H), c = col.getContext('2d'), r = mulberry(13);
-  c.save();
-  c.beginPath(); c.moveTo(W, 0); c.lineTo(W, H); c.lineTo(14, H);
-  for (let y = H; y > 0; y -= 8) c.lineTo(4 + r() * 12, y);
-  c.closePath(); c.clip();
-  c.fillStyle = '#F6F5EF'; c.fillRect(0, 0, W, H);
-  const sh = c.createLinearGradient(0, 0, 90, 0); sh.addColorStop(0, 'rgba(0,0,0,0.09)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = sh; c.fillRect(0, 0, 90, H);
-  c.fillStyle = '#5A646C'; c.font = '600 40px Commissioner, "Gill Sans", sans-serif'; c.textBaseline = 'alphabetic';
-  c.fillText(title, 96, 110);
-  c.fillStyle = '#CACDC5'; c.fillRect(96, 138, W - 170, 3);
-  // printed ink: filled and lightly stroked, so the thin italic survives being read at an angle
-  c.fillStyle = c.strokeStyle = '#161C21'; c.lineWidth = 1.6; c.font = 'italic 400 52px Cardo, "Iowan Old Style", Palatino, serif';
-  let y = 240; for (const line of poem) for (const [i, l] of wrap(c, line, W - 190).entries()) { const x = i ? 136 : 96; c.fillText(l, x, y); c.strokeText(l, x, y); y += 80; }
-  c.fillStyle = '#7B848B'; c.font = '600 36px Commissioner, "Gill Sans", sans-serif'; c.textAlign = 'right'; c.fillText(String(folio), W - 66, H - 52);
-  c.restore();
-  return {col};
+// The five signs carved over the inner door, and the mask that lets them glow once the crew can read them.
+export function paintLintel({glyphs, row, img}, wm, hm) {
+  const W = 1360, H = Math.round(W * hm / wm), col = canvas(W, H), hgt = canvas(W >> 1, H >> 1), glow = canvas(W, H), c = ctx2d(col), g = ctx2d(hgt, true), l = glow.getContext('2d');
+  marbleFill(c, W, H, img, 0.3, 0.4, 1.7); c.fillStyle = 'rgba(236, 238, 234, 0.25)'; c.fillRect(0, 0, W, H);
+  g.fillStyle = '#9a9a9a'; g.fillRect(0, 0, W >> 1, H >> 1); l.fillStyle = '#000'; l.fillRect(0, 0, W, H);
+  const k = (0.23 / 26) * (W / wm), gap = 0.075 * (W / wm), n = row.length, rowW = n * 20 * k + (n - 1) * gap, y0 = (H - 26 * k) / 2;
+  [...row].forEach((sid, i) => {
+    const paths = glyphPaths(glyphs, sid), x0 = (W - rowW) / 2 + i * (20 * k + gap);
+    for (const x of [c, g, l]) x.lineCap = x.lineJoin = 'round';
+    c.strokeStyle = 'rgba(255, 255, 255, 0.55)'; c.lineWidth = 2.4 * k; c.save(); c.translate(k * 0.35, k * 0.45); strokeGlyph(c, paths, x0, y0, k); c.restore();
+    c.strokeStyle = 'rgba(40, 46, 60, 0.92)'; c.lineWidth = 2 * k; strokeGlyph(c, paths, x0, y0, k);
+    g.strokeStyle = '#000'; g.lineWidth = k; strokeGlyph(g, paths, x0 / 2, y0 / 2, k / 2);
+    l.strokeStyle = '#fff'; l.lineWidth = 1.7 * k; strokeGlyph(l, paths, x0, y0, k);
+  });
+  c.strokeStyle = 'rgba(60, 66, 72, 0.4)'; c.lineWidth = 8; c.strokeRect(14, 14, W - 28, H - 28);
+  blurHeight(hgt, 2);
+  return {col, nrm: normalFromHeight(hgt, 7), glow};
 }
 
 // The archive terminal's screen: its name, its plate and the request it waits for, drawn as the page draws it.
 // The terminal's screen in each state of the hall's story: asleep it asks for the walls' two words; awake it shows its
-// two ways to search, with Grover's machine locked; open, Grover's machine reads ready.
+// two ways to search, with Grover's machine locked; unlocked, it lists the inscriptions Grover's machine has and lacks.
 export function paintScreen(spec, mode = 'asleep') {
   const W = 1280, H = 800, col = canvas(W, H), c = col.getContext('2d'), F = '"Commissioner", "Gill Sans", sans-serif';
   const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#24384A'); bg.addColorStop(1, '#172532');
@@ -204,19 +203,34 @@ export function paintScreen(spec, mode = 'asleep') {
     c.fillStyle = '#A6D8CB'; c.font = `500 40px ${F}`;
     wrap(c, spec.prompt, W - 140).forEach((l, i) => c.fillText(l, 70, 208 + i * 52));
     c.font = `600 38px ${F}`;
-    [[spec.walls[0], 70], [spec.walls[1], 690]].forEach(([t, x]) => { c.fillStyle = '#C9D3DA'; c.fillText(t, x, 372); box(x, 392, 520, 104, 'rgba(201, 211, 218, 0.8)'); });
+    [[spec.walls[0], 70], [spec.walls[1], 690]].forEach(([t, x]) => { c.fillStyle = '#C9D3DA'; c.fillText(t, x, 372); box(x, 396, 520, 104, 'rgba(201, 211, 218, 0.45)'); });
     c.fillStyle = '#7F95A3'; c.font = `500 34px ${F}`; c.fillText(spec.asleep, 70, 640);
     c.fillStyle = '#7F95A3'; c.beginPath(); c.arc(W - 96, 630, 12, 0, Math.PI * 2); c.fill();
+    return {col};
+  }
+  if (mode === 'needs' || mode === 'full') {
+    // Grover's machine, unlocked, and the four inscriptions it works from, one to a line: a missing one is a line left open
+    c.fillStyle = '#C9D3DA'; c.font = `500 40px ${F}`; c.fillText(spec.needs, 70, 206);
+    spec.rows.forEach((name, i) => {
+      const y = 262 + i * 122, held = i < 2 || mode === 'full', signs = spec.signs[i], k = 2.5, x0 = 380, mid = y + 61;
+      c.fillStyle = 'rgba(201, 211, 218, 0.16)'; c.fillRect(70, y, W - 140, 2);
+      c.textBaseline = 'middle';
+      c.fillStyle = held ? '#EEF0EC' : '#B4C0C8'; c.font = `600 44px ${F}`; c.fillText(name, 70, mid + 2);
+      c.lineCap = c.lineJoin = 'round';
+      if (held) { c.strokeStyle = '#D9E9E3'; c.lineWidth = 2 * k; [...signs].forEach((sid, j) => strokeGlyph(c, glyphPaths(spec.glyphs, sid), x0 + j * 84, mid - 13 * k, k)); }
+      else { c.strokeStyle = 'rgba(180, 192, 200, 0.55)'; c.lineWidth = 4; for (let j = 0; j < signs.length; j++) { c.beginPath(); c.moveTo(x0 + j * 84, mid + 26); c.lineTo(x0 + j * 84 + 48, mid + 26); c.stroke(); } }
+      c.textAlign = 'right'; c.fillStyle = held ? '#9CCFC0' : '#D9B878'; c.font = `500 38px ${F}`; c.fillText(held ? spec.held : spec.missing, W - 70, mid + 2);
+      c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    });
     return {col};
   }
   c.fillStyle = '#A6D8CB'; c.font = `500 40px ${F}`; c.fillText(spec.awake, 70, 208);
   c.fillStyle = '#7FE0C4'; c.beginPath(); c.arc(W - 96, 196, 12, 0, Math.PI * 2); c.fill();
   // the two ways to search, as two large panels
-  const panel = (x, title, sub, fill, edge) => { c.fillStyle = fill; c.fillRect(x, 290, 540, 330); c.strokeStyle = edge; c.lineWidth = 4; c.strokeRect(x + 2, 292, 536, 326);
+  const panel = (x, title, sub, fill, edge) => { c.fillStyle = fill; c.fillRect(x, 290, 540, 330); c.strokeStyle = edge; c.lineWidth = 3; c.strokeRect(x + 2, 292, 536, 326);
     c.fillStyle = '#EEF0EC'; c.font = `600 44px ${F}`; wrap(c, title, 480).forEach((l, i) => c.fillText(l, x + 34, 372 + i * 54)); c.fillStyle = '#C9D3DA'; c.font = `500 34px ${F}`; c.fillText(sub, x + 34, 580); };
-  panel(70, spec.pass, '', '#34495C', 'rgba(201, 211, 218, 0.5)');
-  if (mode === 'open') { panel(670, spec.grover, spec.ready, '#2F7D6D', 'rgba(127, 224, 196, 0.8)'); }
-  else { panel(670, spec.grover, spec.locked, '#3A3F44', 'rgba(227, 181, 102, 0.8)'); lock(1140, 560, 1.4, '#E3B566'); }
+  panel(70, spec.pass, '', '#34495C', 'rgba(201, 211, 218, 0.28)');
+  panel(670, spec.grover, spec.locked, '#33393F', 'rgba(201, 211, 218, 0.28)'); lock(1140, 560, 1.4, '#D9B878');
   return {col};
 }
 

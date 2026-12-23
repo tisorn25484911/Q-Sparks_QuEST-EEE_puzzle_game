@@ -24,7 +24,8 @@ function sunBump(side) {
 }
 
 // x: the doorway's centre; z: the face of the wall it is set in; y: the floor it stands on.
-export function buildDoorway(scene, env, {x: DOOR_X, z: WALL_Z, y: Y0 = 0, marble, meander}) {
+// dials: the bronze plate with the laboratory's four dials; the inner door has none.
+export function buildDoorway(scene, env, {x: DOOR_X, z: WALL_Z, y: Y0 = 0, marble, meander, dials = true}) {
   const mMat = (rep, off) => new THREE.MeshStandardMaterial({map: cloneTex(marble, rep, off), color: 0xE4E6E2, roughness: 0.38, bumpMap: cloneTex(marble, rep, off), bumpScale: 0.4, envMap: env, envMapIntensity: 0.7});
   const postL = new THREE.Mesh(new THREE.BoxGeometry(0.17, DOOR_H + 0.05, 0.24), mMat([0.15, 0.9], [0.1, 0]));
   const postR = postL.clone(); postR.material = mMat([0.15, 0.9], [0.6, 0.1]);
@@ -50,9 +51,9 @@ export function buildDoorway(scene, env, {x: DOOR_X, z: WALL_Z, y: Y0 = 0, marbl
   }
   // the four dials sit in the doorway's frame, on a bronze plate in the right-hand post
   const postFront = WALL_Z + 0.06 + 0.12, postX = DOOR_X + DOOR_W / 2 + 0.085;
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.46, 0.008), bronze); plate.position.set(postX, Y0 + 1.1, postFront + 0.004); plate.castShadow = true; scene.add(plate);
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.46, 0.008), bronze); plate.position.set(postX, Y0 + 1.1, postFront + 0.004); plate.castShadow = true; if (dials) scene.add(plate);
   const notchMat = new THREE.MeshStandardMaterial({color: 0x3a2a18, roughness: 0.6});
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; dials && k < 4; k++) {
     const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.036, 0.024, 36), bronze);
     dial.rotation.x = Math.PI / 2; dial.position.set(postX, Y0 + 1.29 - k * 0.125, postFront + 0.02);
     const notch = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.028, 0.006), notchMat);

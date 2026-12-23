@@ -90,12 +90,32 @@
   "note": "Bond codes: intact 1, weakened 0, coupling 1 on the left. The estimator opens with the last six binary digits of the sum of the four codes."
  },
  "archive": {
-  "note": "The Lost Archive. 2^40 unindexed records; one founders record satisfies all four conditions. Leaving a condition out multiplies the matching records by its factor.",
+  "note": "The city archive. 2^40 unindexed records in 16 aisles; one founders record satisfies all four conditions. Leaving a condition out multiplies the matching records by its factor. Prices are in mission seconds and are there to make planning worth while; they say nothing about real quantum hardware. A test on the simulator costs the simulator seconds for each new pair of register and turns. A run of the machine costs machine.prepare, machine.qubit for every register qubit beyond bits, machine.sample for every sample, and one second for every machine.work turns of all its samples together, rounded up once. register, turns and samples say where each control starts (min) and ends (max); samples double. A run allows this many wrong aisles (checks) before its samples are spent.",
   "bits": 40,
   "rate": 10000000,
-  "turn": 0.0001,
-  "overhead": 15,
   "pass": 30,
+  "simulator": 30,
+  "machine": {
+   "prepare": 30,
+   "qubit": 15,
+   "sample": 1,
+   "work": 200000
+  },
+  "register": {
+   "min": 5,
+   "max": 44
+  },
+  "turns": {
+   "min": 10000,
+   "max": 1800000,
+   "step": 10000
+  },
+  "samples": {
+   "min": 4,
+   "max": 128
+  },
+  "aisles": 16,
+  "checks": 2,
   "address": "B7E151628A",
   "conditions": {
    "a": 1,

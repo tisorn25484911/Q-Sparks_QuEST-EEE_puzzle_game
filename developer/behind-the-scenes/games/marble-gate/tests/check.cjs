@@ -166,7 +166,7 @@ ok(E.lintelLit(nb), 'lintel lights with the true letters');
 ok(!E.lintelLit({...nb, j: 'Ρ'}), 'lintel stays dark if C is read forwards (torch as Ρ)');
 ok(!E.lintelLit({l: 'Α', e: 'Σ', c: 'Ι'}), 'lintel needs the torch');
 
-// 8. The Lost Archive: conditions, register size, Grover's ideal law, costs and the classical forecast.
+// 8. The city archive: conditions, register size, Grover's ideal law, costs and the classical forecast.
 const Q = {a: 1, b: 2, mirror: 'C', repeat: '24'};
 ok(E.HALL === 1099511627776 && E.ADDRESS >= 2 ** 39 && E.ADDRESS < 2 ** 40, 'hall of 2^40 records; the founders’ record has the top address bit set');
 ok(E.fits(Q) === 1, 'all four true conditions fit one record');
@@ -181,10 +181,45 @@ ok(Math.abs(E.lean(g40, 100000) * 180 / Math.PI - 10.93) < 0.01, 'a 100,000-turn
 const g39 = E.groverModel(Q, 39), g41 = E.groverModel(Q, 41);
 ok(g39.M === 0 && E.chance(g39, 582338) === 0, '39 qubits cannot reach the founders’ record');
 ok(Math.abs(E.chance(g41, 823549) - 0.8028) < 0.001 && Math.abs(E.chance(E.groverModel(Q, 42), 823549) - 0.5) < 0.001, 'one spare qubit at the 40-qubit count gives about 80%, two give 50%');
-ok(E.groverOutcome(Q, 40, 823549, 0.5) === 'found' && E.groverOutcome({...Q, repeat: '13'}, 40, 823549, 0.0) === 'miss', 'best run finds the record; a wrong condition never does');
-const loose = {...Q, mirror: 'out'}, gl = E.groverModel(loose, 40);
-ok(E.bestTurns(gl) === 582337 && E.groverOutcome(loose, 40, 582337, 0.4) === 'found' && E.groverOutcome(loose, 40, 582337, 0.6) === 'decoy', 'leaving the mirror out finds a fitting record sooner, half of them without the seal');
-ok(Math.abs(E.groverCost(823549) - 97.3549) < 1e-9 && E.groverCost(0) === 15, 'a run costs 15 s plus 0.1 ms per turn');
+ok(E.bestTurns(E.groverModel({...Q, mirror: 'out'}, 40)) === 582337 && E.groverModel({...Q, repeat: '13'}, 40).M === 0, 'leaving a condition out would let the machine stop sooner; a wrong condition leaves nothing to find');
+ok(E.queryKey(E.archiveTruth()) === '1.2.C.24', 'a test belongs to the four rows the machine was told');
+// What a run costs. One function works out every price, in whole seconds, and nothing else does.
+const price = (q, k, n) => { const c = E.runCost(q, k, n); return c && c.total; };
+[[5, 10000, 4, null], [39, 100000, 4, null], [40, 10000, 4, 35], [40, 100000, 4, 36], [40, 100000, 128, 222], [40, 400000, 8, 54], [40, 800000, 4, 50], [40, 800000, 8, 70], [40, 800000, 64, 350], [41, 800000, 4, 65], [44, 1800000, 128, 1370]]
+  .forEach(([q, k, n, s]) => ok(price(q, k, n) === s, `${q} qubits, ${k} turns and ${n} samples ${s === null ? 'cannot be bought' : `cost ${C.mmss(s)}`}`));
+{ const A = E.ARC, c = E.runCost(40, 800000, 64);
+  ok(c.prepare === 30 && c.register === 0 && c.samples === 320 && E.runCost(43, 800000, 64).register === 45, 'the price comes apart into preparation, extra register time and samples, as the console shows it');
+  ok(E.simCost() === 30 && A.pass === 30 && A.register.min === 5 && A.register.max === 44 && A.turns.min === 10000 && A.turns.max === 1800000 && A.turns.step === 10000 && E.SAMPLES.join() === '4,8,16,32,64,128' && A.aisles === 16 && A.checks === 2, 'a scan and a test cost 30 s each; the register runs from 5 to 44, the turns from 10,000 to 1,800,000 and the samples double from 4 to 128');
+  ok(A.pass + E.simCost() + price(40, 800000, 4) === 110 && A.pass + 3 * E.simCost() + price(40, 800000, 64) === 470, 'a careful crew pays 1:50 in all, and one that overspends pays 7:50');
+  ok(price(40, 800000, 64) - price(40, 800000, 8) === 280, 'with the turns set, eight samples instead of 64 save 4:40');
+  let whole = true, sums = true, rises = true, once = true;
+  for (let q = 5; q <= 44; q++) for (let k = A.turns.min; k <= A.turns.max; k += A.turns.step) for (const n of E.SAMPLES) {
+    const r = E.runCost(q, k, n); if (q < 40) { if (r !== null) whole = false; continue; }
+    if (!Number.isInteger(r.total) || r.total <= 0) whole = false;
+    if (r.prepare + r.register + r.samples !== r.total) sums = false;
+    if (r.samples !== n + Math.ceil(n * k / 200000)) once = false;
+    if ((q > 40 && r.total - price(q - 1, k, n) !== 15) || (n > 4 && r.total <= price(q, k, n / 2)) || (k > A.turns.min && r.total < price(q, k - A.turns.step, n))) rises = false;
+  }
+  ok(whole && sums && once && rises, 'at every setting the price is a whole number of seconds, its parts add up, the turns are rounded up once for the whole run, and more of anything is never cheaper'); }
+// The samples: sixteen aisles in a fixed order, and what falls outside the archive is counted as well.
+const rng = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+{ let sum = true, spill = 0, inside = true; const rand = rng(41);
+  for (const q of [40, 41, 42, 44]) for (const k of [10000, 400000, 800000, 1600000]) for (const n of E.SAMPLES) for (let r = 0; r < 25; r++) {
+    const s = E.sampleRun(Q, q, k, n, rand); if (s.counts.length !== 16 || s.counts.reduce((a, b) => a + b, 0) + s.none !== n || s.hits > s.counts[E.AISLE - 1]) sum = false;
+    if (q === 40 && s.none) inside = false; if (q === 44) spill += s.none;
+  }
+  ok(sum, 'every run’s sixteen bars and its samples that reached no shelf add up to the samples it paid for');
+  ok(inside && spill > 0, 'with 40 qubits every sample names a shelf; with 44 many of them reach none');
+  ok(E.sampleRun({...Q, a: 0}, 40, 820000, 128, rng(5)).hits === 0, 'told the wrong inscriptions, the machine never reads the record');
+  const run = (hits, at, wrong = []) => ({hits, counts: Array.from({length: 16}, (_, i) => (i + 1 === E.AISLE ? at : i < 3 ? 1 : 0)), wrong});
+  ok(E.AISLE === 12 && E.aisleHolds(run(2, 3), 12, 0.99) && E.aisleHolds(run(1, 4), 12, 0.2) && !E.aisleHolds(run(1, 4), 12, 0.3) && !E.aisleHolds(run(0, 4), 12, 0) && !E.aisleHolds(run(4, 4), 3, 0), 'checking an aisle opens the shelf that came up most often there; read once among others, the record has its fair share of the tie');
+  ok(E.runOpen(run(0, 1)) && E.runOpen(run(0, 1, [1])) && !E.runOpen(run(0, 1, [1, 2])) && !E.runOpen({hits: 0, counts: Array(16).fill(0), wrong: []}) && !E.runOpen({hits: 0, counts: [4, ...Array(15).fill(0)], wrong: [1]}) && !E.runOpen(null), 'a run can be read until two checks are used up or no other aisle came up'); }
+// Balance. A simulated crew checks the two tallest bars, the tallest first, and breaks equal heights by chance. These are the
+// numbers the organisers' papers quote. They describe that strategy and nobody's real play.
+{ const RUNS = 20000, found = (k, n, seed) => { const rand = rng(seed); let won = 0;
+    for (let r = 0; r < RUNS; r++) { const s = E.sampleRun(Q, 40, k, n, rand), u = rand(), order = s.counts.map((c, i) => [c, rand(), i + 1]).filter(x => x[0]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 2); if (order.some(x => E.aisleHolds(s, x[2], u))) won++; }
+    return 100 * won / RUNS; };
+  for (const [k, n, want] of [[100000, 64, 38.2], [400000, 4, 78.8], [400000, 8, 96], [600000, 4, 99], [800000, 4, 100], [1600000, 4, 1.6]]) { const got = found(k, n, k + n); console.log(`${k} turns, ${n} samples, ${C.mmss(price(40, k, n))}: found within two checks in ${got.toFixed(1)}% of ${RUNS} simulated runs`); ok(Math.abs(got - want) < 1.3, `${k} turns with ${n} samples: about ${want}% within two checks (got ${got.toFixed(1)}%)`); } }
 const fc = E.forecast(720);
 ok(Math.round(fc.expected) === 54976 && Math.abs(100 * fc.chance - 0.65) < 0.01, 'classical forecast: 15 h 16 min expected, 0.65% in 12 minutes');
 ok(Math.abs(E.passChance() - 2.7285e-4) < 1e-7, 'a 30-second pass reaches the record about 0.03% of the time');
@@ -207,19 +242,21 @@ ok(!/greek|english|translat|tongue|tablet/i.test(beforeEnd), 'outside the hall�
 ok(/Greek/.test(src(HS.tiles.tiers[1])) && !/Greek/.test(src([HS.tiles.tiers[0], HS.tiles.tiers[2]])), 'the keeper’s tiles name Greek only in their second hint, and the tiles show only once the walls hold Greek words');
 ok(/Greek/.test(src(HS.walls.tiers[1])) && !/Greek/.test(src([HS.walls.tiers[0], HS.walls.tiers[2]])), 'only the second hint on the wall words names Greek');
 ok(/Apollo/.test(src(HS.walls.tiers[1])) && /ΓΝΩΘΙ ΣΕΑΥΤΟΝ<\/span>, know yourself/.test(src(HS.walls.tiers[1])) && /ΜΗΔΕΝ ΑΓΑΝ<\/span>, nothing in excess/.test(src(HS.walls.tiers[1])), 'that hint is a story of Apollo at Delphi, with ancient Greek and its English');
-ok(!/shield|aspis|ΑΣΠΙΣ/i.test(src(H)) && HS.keypad.tiers.length === 0, 'no hint translates the lintel, and the keypad has no hints');
+ok(!/shield|aspis|ΑΣΠΙΣ|buckler|armou?r|744|\blambda\b/i.test(src(H)) && HS.keypad.tiers.length === 3, 'no hint translates the lintel or says its word, though the keypad has three hints of its own');
 ok(!/greek|language|translat/i.test(src([HS.alphabet, HS.keypad, HW.sign, HW.signClue])), 'nothing at the door names the lintel’s language');
 ok(!/mirror|\bcast\b|copied/i.test(JSON.stringify([C.chamber.intro, C.chamber.notebook, C.chamber.walls, (({mirrored, ...rest}) => rest)(C.chamber.archive)])), 'nothing in the hall says a copy is mirrored or how the copies were made (only screen readers hear “mirrored”)');
-ok(/mirror/.test(src(HS.copies.tiers[1])) && /mirror/.test(src(HS.copies.tiers[2])) && !/mirror/.test(src(HS.copies.tiers[0])), 'the mirror comes only in the later hints on the copies');
+ok(!/greek|3725|\b40\b|823,?549/i.test(src([HS.compare, HS.restore])) && !/Mira|Arun/.test(src([HS.compare, HS.restore, HW.pair, HW.pairClue, HW.sweep, HW.sweepClue, HW.scanner, HW.scannerClue])), 'no hint or warning in the last shift says whose scan is wrong');
 // The hall in 3D: the field scanner's tabs say what each piece is and what is on it, never what it means.
 const SC = C.chamber.scan, SP = SC.pieces, AR = DATA.archive;
-ok(Object.keys(SP).join() === 'wallA,wallB,copyC,copyD,notebook,manual,terminal' && Object.values(SP).every(p => p.code && p.name && p.kind && p.read.length === 2 && p.say), 'every piece in the hall has a scanner tab: a code, a name, what it is, two readings and a line for the close look');
+ok(Object.keys(SP).join() === 'wallA,wallB,copyC,copyD,notebook,terminal,door' && Object.values(SP).every(p => p.code && p.name && p.kind && p.read.length === 2 && p.say), 'every piece in the hall has a scanner tab: a code, a name, what it is, two readings and a line for the close look');
 ok(new Set(Object.values(SP).map(p => p.code)).size === 7, 'each tab has its own code');
-ok(['wallA', 'wallB', 'copyC', 'copyD'].every((k, i) => SP[k].read[0][1] === `${AR.rows[i].length} signs`) && SP.notebook.read[0][1] === `${C.chamber.notebook.poem.length} handwritten lines` && SP.manual.read[0][1] === `${C.chamber.manual.poem.length} lines`, 'the scanner counts the signs on each wall and copy and the lines on each paper as the page shows them');
-ok(!/mirror|\bcast\b|copied|revers|backward|flip|right to left|from the right/i.test(src(SC)), 'no scanner tab says a copy is mirrored or how the copies were made');
-ok(!/greek|english|translat|alphabet|letter/i.test(src(SC)), 'no scanner tab names the language');
+ok(['wallA', 'wallB', 'copyC', 'copyD'].every((k, i) => SP[k].read[0][1] === `${AR.rows[i].length} signs`) && SP.notebook.read[0][1] === `${C.chamber.notebook.poem.length} handwritten lines` && SP.door.read[0][1] === `${AR.target.length} signs`, 'the scanner counts the signs on each wall, each copy and the door, and the lines in the notebook, as the room shows them');
+ok(!/mirror|revers|backward|back to front|flip|right to left|from the right/i.test(src(SC)), 'no scanner tab says that a copy may be back to front');
+ok(!/greek|english|translat|alphabet/i.test(src(SC)), 'no scanner tab names the language');
 ok(!/001001|3725|744353|ΗΛΙΟΣ|ΥΔΩΡ|ΠΥΡ|ΓΑΙΑ|ΑΣΠΙΣ|shield|aspis|823,?549|\b40\b|\b(sun|water|fire|earth)\b/i.test(src(SC)), 'no scanner tab gives an answer');
-ok(/panel below/.test(SP.terminal.say) && SC.full && SC.back && SC.skip, 'the terminal’s close look points to its panel below, and the stage has full view, back and skip');
+ok(/asks for two words/.test(SP.terminal.say) && SC.use && SC.back && SC.skip, 'the terminal’s close look says what its screen asks for, and the stage has back and skip');
+ok(/word above it will open it/.test(SP.door.say) && /three of its five signs on the walls/.test(SP.door.say) && /The eye and the torch are on neither/.test(SP.door.say) && /sets every sign beside its letter/.test(SP.door.goal) && /city archive/.test(SP.door.goal), 'at the inner door the crew learns its goal: the word above it, two signs no wall carries, and the page in the archive that gives their letters');
+ok(!('manual' in SP) && !src(SC).includes('manual'), 'the manual page is not in the hall; the crew meets it at Grover’s machine');
 // The keeper's seal: a board searched by hand, then a roll searched by halving.
 const SE = E.SEAL, ORDER = 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ';
 ok(SE.board.length === 6 && SE.board.every(r => [...r].length === 6) && SE.words.length === 7 && SE.words.every(w => /^[a-i]+$/.test(w)), 'the board is 6 by 6, and the plate’s seven words use only the nine signs the walls teach');
@@ -247,22 +284,23 @@ ok(E.wallsRight({a: 'ΗΛΙΟΣ', b: 'ΥΔΩΡ'}).a && E.wallsRight({a: '\\Eta �
 const AA = C.chamber.archive, KN = AA.seal.note.join(' ');
 ok(/two walls/.test(AA.prompt) && /wakes/.test(AA.woke) && /knows neither/.test(AA.wakeNo.both) && /wall A/.test(AA.wakeNo.a) && /wall B/.test(AA.wakeNo.b), 'asleep, the terminal asks for the two walls’ words and says which word it does not know');
 { const SH = AA.shelves, all = [SH.title, SH.note, SH.alt, SH.reading, SH.notIt, SH.read('8')].join(' ');
-  ok(/one at a time/.test(SH.note) && /no order/.test(SH.note) && !/[0-9]{4}/.test(all.replace('8', '')) && !/[\u0370-\u03FF]/.test(all) && !/copy|mirror|Greek/i.test(all), 'the archive scroll pictures a record-by-record search, with no size, no Greek and nothing about the copies'); }
-ok(/locked/i.test(AA.grover.locked) && /Try to open/.test(AA.grover.tryOpen) && /lock box/.test(AA.grover.lockedOpen) && /notebook/.test(AA.grover.lockedOpen) && /seal/.test(KN) && /roll/.test(KN) && /square of letters/.test(KN) && /left over/.test(KN) && /spell my name/.test(KN) && /no index/.test(KN), 'awake, Grover’s machine is locked; trying it opens the lock box, and the keeper’s note tells the crew what to do: cross out his words, read his name, find his seal in the roll');
+  ok(/record by record/.test(SH.note) && /sets it aside/.test(SH.note) && !/[0-9]{4}/.test(all.replace('8', '')) && !/[\u0370-\u03FF]/.test(all) && !/copy|mirror|Greek/i.test(all), 'the archive scroll pictures a record-by-record search, with no size, no Greek and nothing about the copies'); }
+ok(/locked/i.test(AA.grover.locked) && /Try to open/.test(AA.grover.tryOpen) && /lock box/.test(AA.grover.lockedOpen) && /notebook/.test(AA.grover.lockedOpen) && /seal/.test(KN) && /roll/.test(KN) && /square of letters/.test(KN) && /belong to no word/.test(KN) && /spell my name/.test(KN) && /no index/.test(KN), 'awake, Grover’s machine is locked; trying it opens the lock box, and the keeper’s note tells the crew what to do: cross out his words, read his name, find his seal in the roll');
 { const SL = AA.seal;
-  ok(SL.steps.length === 3 && /Grover’s machine/.test(SL.kicker) && /not to the search above/.test(SL.boxFor) && /drawer/.test(SL.steps[1].sub) && /step 2/.test(SL.steps[0].next) && /step 3/.test(SL.steps[1].next) && /Entry 7, closed/.test(SL.folder(7, null)) && /seal 3436/.test(SL.folder(289, {name: 'X', seal: 3436})), 'the lock box belongs to Grover’s machine and sets out his seal in three steps, the roll as a drawer of folders'); }
-ok(/straight line/.test(KN) && /forwards or backwards/.test(KN) && /share a letter/.test(KN) && /belong to no word/.test(KN) && /row by row/.test(KN) && /once/.test(AA.seal.boardHelp) && /eight letters are left over/.test(AA.seal.leftCount(20, 36)) && /crossed out that belongs to none/.test(AA.seal.leftCount(7, 36)), 'the note and the square say how words run, that crossing words share a letter, what is left over and how to read it');
-ok(AA.grover.name === 'Grover’s machine' && /sample words/.test(AA.grover.open) && /fit every condition/.test(AA.grover.open) && !/cop(y|ies)|plaster|mirror/i.test(src([AA.grover, AA.slot(1, 1), AA.problem.partial(1, 3)])), 'open, Grover’s machine asks for two sample words, explains that it finds the record that fits, and never names the copies');
-ok(!/seal/i.test(src(AA.record)) && /his mark/.test(AA.record.found) && /maker’s mark/.test(AA.record.decoy), 'the maker’s record carries a mark, so the keeper’s seal is the only seal in the hall');
-{ const CH = C.chamber.intro, DI = C.door.intro, GO = AA.grover.open, FD = AA.record.found, all = [CH, DI, GO, FD, AA.awake, AA.asleep].join(' ');
-  ok(/torch/.test(CH) && /eye/.test(CH) && /neither wall/.test(CH) && /plaster copies/.test(CH) && /terminal/.test(CH), 'the hall’s introduction says why the record matters: the door’s torch and eye are on no wall, only on the copies');
-  ok(/index/.test(AA.awake) && /catalogue/.test(AA.awake) && /no order/.test(AA.awake), 'the awake terminal says what the lost index was');
-  ok(/torch and the eye/.test(GO) && !/cop(y|ies)|plaster|mirror/i.test(GO), 'Grover’s machine points at the words with the torch and the eye, without naming the copies');
-  ok(/torch and the eye/.test(DI) && /torch and the eye/.test(FD), 'the record and the door name the same two signs, so the crew sees why it searched');
+  ok(SL.steps.length === 3 && /Grover’s machine/.test(SL.kicker) && /three steps/.test(SL.boxFor) && /drawer/.test(SL.steps[1].sub) && /step 2/.test(SL.steps[0].next) && /step 3/.test(SL.steps[1].next) && /Entry 7, closed/.test(SL.folder(7, null)) && /seal 3436/.test(SL.folder(289, {name: 'X', seal: 3436})), 'the lock box belongs to Grover’s machine and sets out his seal in three steps, the roll as a drawer of folders'); }
+ok(/straight line/.test(KN) && /sometimes backwards/.test(KN) && /share a letter/.test(KN) && /belong to no word/.test(KN) && /row by row/.test(KN) && /once/.test(AA.seal.boardHelp) && /eight are left over/.test(AA.seal.leftCount(20, 36)) && /crossed out a letter that belongs to none/.test(AA.seal.leftCount(7, 36)), 'the note and the square say how words run, that crossing words share a letter, what is left over and how to read it');
+ok(AA.grover.name === 'Grover’s machine' && /recordings of three people/.test(AA.grover.open) && /last two stones/.test(AA.grover.open) && /trestle/.test(AA.grover.open) && !/cop(y|ies)|plaster|mirror/i.test(src(AA.grover)), 'open, Grover’s machine sends the crew to the three figures behind the trestle, without saying anything about the copies');
+ok(!/seal/i.test(src(C.shift.record)) && C.shift.record.mark === 'The maker’s mark', 'the maker’s record carries a mark, so the keeper’s seal is the only seal in the hall');
+{ const CH = C.chamber.intro, DI = C.door.intro, ST = C.shift.story, RT = C.shift.record.text, TT = C.shift.tune.text, all = [CH, DI, ...ST, ...C.shift.opening, RT, TT, AA.awake, AA.asleep].join(' ');
+  ok(/walls are carved/.test(CH) && /plaster copies/.test(CH) && /notebook/.test(CH) && /terminal/.test(CH) && /Click anything in the room/.test(CH), 'the hall’s introduction names what lies in the room and says to click it');
+  ok(/maker’s record, the page that sets every sign beside its letter/.test(AA.awake) && /lost its index/.test(AA.awake) && /no order/.test(AA.awake), 'the awake terminal says what the crew is looking for and why it is hard to find');
+  ok(/exactly what was carved/.test(ST[0]) && /four inscriptions/.test(ST[0]) && /plaster copies C and D/.test(ST[0]) && /back to front/.test(ST[1]) && /scanned the real stones/.test(ST[1]) && ST.length === 2, 'the last shift opens with its reason: the machine needs all four inscriptions, two are left only as copies, and a copy can be back to front');
+  ok(/inner door is still locked/.test(TT) && /Each sample sends the machine through the search again/.test(TT) && /How much time can we spend/.test(TT), 'the goal above the machine’s settings is the question the crew has to settle');
+  ok([DI, RT].every(x => /torch and the eye/i.test(x)), 'the record and the door name the same two signs, so the crew sees why it searched');
   ok(!/greek|aspis|shield|ΑΣΠΙΣ|[\u0370-\u03FF]/i.test(all), 'none of these story lines names the language or the word on the lintel'); }
 ok(HS.tiles.tiers.length === 3 && HS.roll.tiers.length === 3 && !/ΔΙΟΔΩΡΟΣ|Diodor|289|3436/.test(src([HS.tiles, HS.roll, HW.seal, HW.sealClue, AA.seal])), 'the seal’s hints and texts never give the keeper, his place or his seal');
-ok(/asleep/.test(SP.terminal.read[1][1]) && /locked/.test(SP.terminal.readAwake[1][1]) && /unlocked/.test(SP.terminal.readOpen[1][1]) && /notebook/.test(SP.terminal.sayAwake), 'the terminal’s tab follows the story: asleep, then Grover’s machine locked, then unlocked');
-ok(/forty-five minutes/.test(C.dispatch.body[2]), 'the dispatch gives the crew forty-five minutes, five more for the seal');
+ok(/asleep/.test(SP.terminal.read[1][1]) && /locked/.test(SP.terminal.readAwake[1][1]) && /unlocked/.test(SP.terminal.readOpen[1][1]) && /maker’s record/.test(SP.terminal.sayAwake), 'the terminal’s tab follows the story: asleep, then Grover’s machine locked, then unlocked');
+ok(/sixty minutes/.test(C.dispatch.body[2]) && /Six to ten players/.test(C.dispatch.crew), 'the dispatch gives the crew sixty minutes, and is written for six to ten players');
 
 // 10. The archive request: words for the walls, signs for the copies.
 const T = E.archiveTruth();
@@ -280,22 +318,24 @@ ok(T.c.map(x => WL[x] || '?').join('') === '?ΥΡ' && T.d.map(x => WL[x] || '?')
 ok(E.repeatsSign(T.d) && !E.repeatsSign(T.c) && !E.repeatsSign(['k', 'l', '', 'l']), 'copy D’s repeated sign is noticed once the copy is full');
 ok([...'abcdefghijkl'].filter(x => E.mirrorShows(x)).join('') === 'fgi', 'only the waves, the stair and the hook look different in a mirror');
 ok(/Greek/.test(C.dawn.speech.join(' ')) && /aspis/.test(C.dawn.speech.join(' ')), 'the maker explains the Greek only in the ending');
-ok(!/\bshift\b|New Meridian|dust front|night crew|founders|barrier arch/i.test(allText), 'no trace of the old harbour story in player copy');
+ok(!/New Meridian|dust front|night crew|founders|barrier arch/i.test(allText), 'no trace of the old harbour story in player copy');
 ok(!/[·•–—]/.test(allText), 'no middle dots, bullets, en or em dashes in player copy');
 ok(!/\bactually\b/i.test(allText), 'house style: no "actually"');
 const plates = C.lab.services.classical.plate + ' ' + C.lab.services.quantum.plate;
 ok(!/trust|precise|accura|exact|floor|rough|fine/i.test(plates), 'service plates stay neutral');
-ok(/out of reach is never marked: with no phase to amplify/.test(C.chamber.manual.poem.join(' ')) && /does not lean at all/.test(C.chamber.manual.poem.join(' ')), 'the manual page says a record out of reach has no phase to amplify, so the archive does not lean');
-ok(['scan', 'gate', 'prep', 'cert', 'dials', 'walls', 'lock', 'tiles', 'roll', 'copies', 'pass', 'search', 'alphabet'].every(k => HS[k].tiers.length === 3), 'three hints for every step up to the lintel');
-ok(['tiles', 'roll', 'alphabet'].every(k => typeof HS[k].progress === 'function' && /\w/.test(HS[k].progressAbout)) && Object.keys(HS).filter(k => HS[k].progress).length === 3, 'the keeper’s square, the roll and the lintel each end with a hint that follows the crew’s progress');
-ok(HS.keypad.tiers.length === 0 && /no hints/.test(H.ui.none), 'the keypad has no hints, and says so');
+{ const MP = C.chamber.manual.poem.join(' ');
+  ok(/A shelf without a place can never answer/.test(MP) && /same small angle/.test(MP) && /At a quarter of a circle the record stands upright/.test(MP) && /it begins to lean away/.test(MP) && /Every sample repeats the turns/.test(MP) && /Take several and count/.test(MP), 'the manual page gives the four rules the machine is set by: a place for every shelf, one small angle for every turn, a quarter of a circle, and samples that repeat the turns');
+  ok(!/[0-9]/.test(MP) && !/qubit|chance of|percent|probab/i.test(MP), 'and it gives no number of qubits, turns or samples and no odds'); }
+const STEPS = ['scan', 'gate', 'prep', 'cert', 'dials', 'walls', 'lock', 'tiles', 'roll', 'compare', 'restore', 'fault', 'pass', 'register', 'turns', 'samples', 'bars', 'alphabet', 'keypad'];
+ok(Object.keys(HS).join() === STEPS.join() && STEPS.every(k => HS[k].tiers.length === 3), 'three hints for every one of the nineteen steps, the reversed scanner, the machine’s settings and the keypad included');
+ok(STEPS.every(k => typeof HS[k].progress === 'function' && /\w/.test(HS[k].progressAbout)), 'and after them, at every step, a hint that says where the crew stands');
 { // the hints that follow progress, and the warning for a letter crossed out that belongs to no word
   const cells = E.wordCells(), used = new Set(cells.flat()), stray = [...Array(36).keys()].find(i => !used.has(i));
   ok(cells.length === 7 && cells.every(c => c.length >= 4) && E.tilesLeft() === E.SEAL.keeper, 'each of the keeper’s words lies once in his square, and the rest spell his name');
   const T = {gate: true, arch: {woke: true, in: {a: 'ΗΛΙΟΣ', b: 'ΥΔΩΡ', c: ['', '', ''], d: ['', '', '', '']}}, seal: {box: true, broken: false, strike: [...cells[0], stray], looks: [], tried: ''}, notebook: {}};
   const w = E.firstWrong(T), P = E.progress(T, 'tiles'), tx = HS.tiles.progress(P);
   ok(w && w.type === 'tiles' && w.w === 'stray' && w.r === Math.floor(stray / 6) + 1 && w.c === stray % 6 + 1 && /belongs to none of his seven words/.test(HW.stray(w.r, w.c)), 'a letter crossed out that belongs to none of his words is caught, by row and place');
-  ok(P.done.length === 1 && P.todo.length === 6 && P.stray.length === 1 && /one is crossed out in full/.test(tx) && /Not yet touched/.test(tx) && !tx.includes(E.SEAL.keeper), 'the square’s progress hint counts his words and names the rest by their signs, never his name');
+  ok(P.done.length === 1 && P.todo.length === 6 && P.stray.length === 1 && /one is crossed out in full/.test(tx) && /You have not touched/.test(tx) && !tx.includes(E.SEAL.keeper), 'the square’s progress hint counts his words and names the rest by their signs, never his name');
   T.seal.strike = [...used]; ok(/All seven of his words are crossed out/.test(HS.tiles.progress(E.progress(T, 'tiles'))) && E.firstWrong(T) === null, 'with every word crossed out, the progress hint sends the crew to the roll');
   T.seal.looks = [500, 250, 375, 312, 281, 296, 288, 292, 290]; let R = E.progress(T, 'roll');
   ok(R.lo.n === 288 && R.hi.n === 290 && R.remain === 1 && R.wasted === 0 && /after entry 288/.test(HS.roll.progress(R)) && !HS.roll.progress(R).includes(E.SEAL.keeper) && !HS.roll.progress(R).includes(E.SEAL.seal), 'the roll’s progress hint brackets the name between the entries opened, never naming him or his seal');
@@ -306,10 +346,23 @@ ok(HS.keypad.tiers.length === 0 && /no hints/.test(H.ui.none), 'the keypad has n
   ok(L.total === 4 && L.set === 0 && L.missing.some(m => m.name === 'torch' && m.back) && !/[\u0370-\u03FF]/.test(HS.alphabet.progress(L)), 'the lintel’s progress hint names its signs still without a letter and their rubbings, and gives no letter');
   for (const x of new Set(E.ARC ? DATA.archive.target : [])) T.notebook[x] = key[x];
   ok(E.progress(T, 'alphabet').missing.length === 0 && /All 4 of the lintel’s different signs carry a letter/.test(HS.alphabet.progress(E.progress(T, 'alphabet'))), 'with every lintel sign lettered, the hint says so'); }
+{ // the report for every other step says what is done and what is open, and no more
+  const T = {tray: 0, fw: ['A', '', '', ''], cpl: M.map(() => Array(6).fill(null)), lamps: [0, 0, 0, 0, 0, 0], optLog: [[], [-288.4, -290.2], [], []], svc: ['', 'classical', 'quantum', ''], qubits: [8, 8, 20, 8], dials: ['3', '', '', ''], certs: {}, prep: [null, null, null, null], trial: ['', '', '', ''],
+    arch: {in: {a: '', b: 'ΥΔΩΡ', c: ['', '', ''], d: ['', '', '', '']}, reg: 5, turns: 10000, samples: 4}, shift: {fits: ['arun+sol'], flip: {c: true, d: true}, trials: []}, seal: {strike: [], looks: []}, notebook: {}};
+  T.cpl[0] = [0, 0, 0, null, 1, null]; const say = (k, i) => HS[k].progress(E.progress(T, k, i), i === undefined ? undefined : M[i].id, C.shift.crew);
+  ok(/You have named the framework of sample A/.test(say('scan', 0)) && /Numbers 4 and 6 are still open/.test(say('scan', 0)) && /not named the framework of sample B/.test(say('scan', 1)), 'a survey’s report names the couplings still open');
+  ok(/have not read any of the four/.test(say('gate')), 'the lamps’ report counts the surveys read');
+  ok(/not run the optimiser on sample A/.test(say('prep', 0)) && /two runs on sample B/.test(say('prep', 1)) && !/28\d/.test(say('prep', 1)), 'the start state’s report counts the runs and gives no energy');
+  ok(/not chosen a service for sample A/.test(say('cert', 0)) && /optimiser chosen for sample B/.test(say('cert', 1)) && /With 20 phase qubits/.test(say('cert', 2)) && /0\.00098 GU apart/.test(say('cert', 2)), 'a certificate’s report reads back the service and how far apart its readings stand');
+  ok(/Dial A is set/.test(say('dials')) && /Dials B, C and D are still empty/.test(say('dials')), 'the dials’ report says which are set');
+  ok(/word for wall B is right/.test(say('walls')) && /five letters/.test(say('walls')) && !/[\u0370-\u03FF]/.test(say('walls')), 'the walls’ report says which word is right and how long the other is');
+  ok(/nobody has tried the lock/.test(say('lock')) && /Arun’s scan with Sol’s/.test(say('compare')) && /two pairs to compare/.test(say('compare')), 'the lock’s and the recordings’ reports say what is left to try');
+  ok(/torch and the fork still stand at opposite ends/.test(say('restore')), 'the copies’ report says which of the two clues they agree with');
+  T.shift.flip.d = false; ok(/Give the machine all four/.test(say('restore')) && /last question before the search/.test(say('fault')) && /have not run the scan yet/.test(say('pass')) && /complete/.test(say('keypad')) && !/shield/i.test(say('keypad')), 'and so do those for the scanner, the scan and the keypad'); }
 // No hint gives an answer: no code, digit set, word, sign reading, energy, qubit count or turn count.
 const hintText = src(H) + Object.values(HS).map(d => d.tiers.map(t => (typeof t === 'function' ? t('A') : String(t))).join(' ')).join(' ');
 ok(!/001001|10001001|3725|744353|ΗΛΙΟΣ|ΥΔΩΡ|ΠΥΡ|ΓΑΙΑ|823,?549|582,?337|\b40 (register )?qubits|−?28[1-9]\.\d|\b(25|26|28|29) (phase )?qubits/.test(hintText), 'no hint or warning gives an answer');
-ok(!/torch|waves|hook|fork|spindle|lyre|\beye\b/.test(src([HS, HW.copyShownClue, HW.copyOrderClue, HW.copyFlipClue, HW.copyOtherClue])), 'no hint names the signs a copy holds');
+ok(!/torch|waves|hook|fork|spindle|lyre|\beye\b/.test(src([Object.assign({}, HS, {restore: null}), HW.pairClue, HW.endingClue, HW.scannerClue])) && !/waves|hook|spindle|lyre|\beye\b/.test(src([HS.restore, HW.sweepClue])), 'no hint names the signs on a copy, except the torch and the fork that Sol names aloud');
 ok(/2 minutes/.test(C.time.hint(120, 600)) && /Checked with 9:59 left/.test(H.ui.when(599)) && /into overtime/.test(H.ui.when(-30)), 'a hint costs 2 minutes; warnings are stamped with the time');
 ok(/final report/.test(C.time.over(60, 30)) && /final report/.test(C.time.over(60, -30)) && /overtime/.test(C.time.over(60, -30)), 'the warning for a run past zero says the final report will note it');
 ok(!/leaves/.test(C.time.run(97, 40)) && /leaves 1:03 on the clock/.test(C.time.run(97, 160)), 'a run that passes zero says nothing about what it leaves');
@@ -317,7 +370,9 @@ ok(!/leaves/.test(C.time.run(97, 40)) && /leaves 1:03 on the clock/.test(C.time.
 // 11. Hints follow progress. A fresh crew state, built the way the game builds one.
 const S0 = () => ({done: false, gate: false, qpe: false, tray: 0, fw: ['', '', '', ''], cpl: M.map(() => Array(6).fill(null)), prep: [null, null, null, null],
   trial: ['', '', '', ''], certs: {}, lamps: [0, 0, 0, 0, 0, 0], dials: ['', '', '', ''], optLog: [[], [], [], []], notebook: {}, lit: false, slip: null,
-  arch: {in: {a: '', b: '', c: ['', '', ''], d: ['', '', '', '']}, woke: false, sized: false, reg: 20, turns: 1000, edit: {reg: false, turns: false}},
+  arch: {in: {a: '', b: '', c: ['', '', ''], d: ['', '', '', '']}, woke: false, sized: false, reg: E.ARC.register.min, turns: E.ARC.turns.min, samples: E.ARC.samples.min},
+  svc: ['', '', '', ''], qubits: [8, 8, 8, 8],
+  shift: {pick: [], tried: '', fits: [], conflict: false, flip: {c: false, d: false}, rows: false, fault: '', tries: 0, restored: false, trials: [], run: null},
   seal: {looks: [], tried: '', broken: false, strike: []}});
 const scanAll = S => { M.forEach((f, i) => { S.fw[i] = f.id; S.cpl[i] = f.mask.slice(); }); return S; };
 const sound = i => ({E: E.floorEnergy(i), dp: 9, svc: 'quantum', qubits: 32, fw: M[i].id, mask: M[i].mask.slice()});
@@ -351,22 +406,66 @@ S.arch.woke = true; ok(E.hintStep(S).key === 'lock' && E.firstWrong(S) === null,
 S.seal.box = true; ok(E.hintStep(S).key === 'tiles' && E.firstWrong(S) === null, 'once the lock box is open, the step is the keeper’s square of letters');
 S.seal.looks = [500]; ok(E.hintStep(S).key === 'roll', 'once the crew opens the keepers’ roll, the step is the roll');
 S.seal.tried = '1234'; ok(JSON.stringify(E.firstWrong(S)) === '{"type":"roll","w":"seal"}', 'a wrong seal is caught');
-S.seal.tried = ''; S.arch.in.c = ['i~', 'f~', 'j']; ok(E.firstWrong(S) === null, 'sample words count only once the seal is broken');
-S.arch.in.c = ['', '', '']; S.seal.broken = true; ok(E.hintStep(S).key === 'copies' && E.firstWrong(S) === null, 'with the seal broken, the step is the two sample words');
-ok(hallWrong({c: ['i~', 'f~', 'j']}, true).w === 'shown' && hallWrong({c: ['i', 'f', 'j']}, true).w === 'order' && hallWrong({c: ['j', 'f~', 'i~']}, true).w === 'flip' && hallWrong({c: ['j', 'f', '']}, true).w === 'partial' && hallWrong({d: ['k', 'l', 'c', 'k']}, true).w === 'other', 'sample word 1 as shown, forwards, still flipped or half filled, and a wrong sample word 2, are each caught');
-ok(/Sample word 1/.test(HW.copyShown('C')) && /Sample word 2/.test(HW.copyOther('D')) && !/Copy/.test(src([HW.copyShown('C'), HW.copyOrder('C'), HW.copyFlip('C'), HW.copyOther('D'), HW.copyPartial('C', 3, 2)])), 'warnings name the sample words by number, never as copies');
-S.arch.in.c = ['j', 'f', 'i']; S.arch.in.d = ['k', 'l', 'c', 'l']; ok(E.hintStep(S).key === 'pass' && E.firstWrong(S) === null, 'with both sample words in, the step is the pass that sizes the archive');
-S.arch.sized = true; ok(E.hintStep(S).key === 'search' && E.firstWrong(S) === null, 'with the archive sized, the step is Grover’s machine, and untouched register and turns are not wrong');
-S.arch.edit.reg = true; ok(E.firstWrong(S).w === 'reg', 'a register left at 20 qubits is caught once the crew has changed it');
-S.arch.reg = 40; S.arch.edit.turns = true; S.arch.turns = 400000; ok(E.firstWrong(S).w === 'few', 'too few turns are caught');
-S.arch.turns = 1647099; ok(E.firstWrong(S).w === 'many', 'too many turns are caught');
-S.arch.turns = 1000000; ok(E.firstWrong(S) === null, '1,000,000 turns, with an 89% chance, is not wrong');
-S.arch.in.c = ['', '', '']; S.arch.turns = 582337; ok(E.firstWrong(S) === null, 'with copy C left out, the turns are judged for the larger set of records');
+S.seal.tried = ''; S.shift.pick = ['arun', 'sol']; S.shift.tried = 'arun+sol'; ok(E.firstWrong(S) === null, 'the recordings count only once the seal is broken');
+S.seal.broken = true; ok(E.hintStep(S).key === 'compare' && JSON.stringify(E.firstWrong(S)) === '{"type":"compare","w":"pair"}', 'with the seal broken, the step is the three recordings, and a pair compared that does not clash is caught');
+S.shift.pick = ['arun', 'mira']; ok(E.firstWrong(S) === null, 'a pair selected and not yet compared is not wrong');
+S.shift.tried = 'arun+mira'; S.shift.conflict = true; ok(E.hintStep(S).key === 'restore' && E.firstWrong(S) === null, 'with the clash found, the step is the two copies, and nothing is wrong before the machine has been given them');
+S.shift.tries = 1; ok(E.firstWrong(S).w === 'ending', 'copy C as found is caught by the notebook');
+S.shift.flip.c = true; S.shift.flip.d = true; ok(E.firstWrong(S).w === 'sweep', 'copy D turned over is caught by Sol’s sweep');
+S.shift.flip.d = false; ok(E.firstWrong(S) === null, 'the right rows are not wrong');
+S.shift.rows = true; ok(E.hintStep(S).key === 'fault' && E.firstWrong(S) === null, 'once the machine has accepted all four, the step is the reversed scanner, and a scanner not yet named is not wrong');
+S.shift.fault = 'arun'; ok(JSON.stringify(E.firstWrong(S)) === '{"type":"fault","w":"scanner"}', 'the wrong scanner is caught');
+S.shift.fault = 'mira'; S.shift.restored = true; S.arch.in.c = ['j', 'f', 'i']; S.arch.in.d = ['k', 'l', 'c', 'l']; ok(E.hintStep(S).key === 'pass' && E.firstWrong(S) === null, 'with the scanner named, the step is the scan that sizes the archive');
+// Grover's machine, setting by setting. Experiments are never wrong entries: only a run that was paid for and lost can bring a warning.
+{ const A = S.arch, sh = S.shift, q = E.queryKey(A.in), say = k => HS[k].progress(E.progress(S, k)), deg = k => E.lean(E.groverModel(E.archiveQuery(A.in), A.reg), k) * 180 / Math.PI;
+  const test = (reg, turns) => { const was = A.reg; A.reg = reg; const angle = deg(turns); A.reg = was; sh.trials.push({id: sh.trials.length + 1, kind: 'test', q, reg, turns, angle, fee: 30}); };
+  A.sized = true; ok(A.reg === 5 && A.turns === 10000 && A.samples === 4 && E.hintStep(S).key === 'register' && E.firstWrong(S) === null, 'with the archive counted, the step is the register, and its starting size of 5 is not a wrong entry');
+  ok(/stands at 5 qubits/.test(say('register')) && /32 places/.test(say('register')) && /1,099,511,627,776 records/.test(say('register')) && !/\b(enough|short|too)\b/.test(say('register')), 'the register’s progress hint sets the two numbers side by side and draws no conclusion');
+  A.reg = 39; ok(E.hintStep(S).key === 'register' && E.firstWrong(S) === null, 'with 39 qubits the step is still the register, without a warning');
+  A.reg = 40; ok(E.hintStep(S).key === 'turns' && E.firstWrong(S) === null && /not tested any turns yet/.test(say('turns')), 'with a place for every shelf, the step is the turns');
+  test(40, 10000); ok(E.hintStep(S).key === 'turns' && /took 10,000 turns/.test(say('turns')) && /1\.09 degrees/.test(say('turns')) && /Upright is 90 degrees/.test(say('turns')), 'after one test near the start, the turns stay the step, and the hint reads back what the crew paid for');
+  A.turns = 800000; ok(E.hintStep(S).key === 'samples' && E.firstWrong(S) === null, 'turns set from that one test, and not tested again, move the hints on to the samples');
+  ok(/You have not tested these turns/.test(say('samples')) && !/87|\b(near|enough|right|good)\b/.test(say('samples')), 'and the samples’ hint does not say where an untested needle would stand or whether the turns are right');
+  A.turns = 1600000; ok(E.hintStep(S).key === 'samples' && E.firstWrong(S) === null && !/\b(past|far|too)\b/.test(say('samples')), 'untested turns that run far past upright bring no warning and no telling hint');
+  test(40, 1600000); ok(E.hintStep(S).key === 'turns' && E.firstWrong(S) === null && /You have turned past it/.test(say('turns')), 'once the crew has paid to see that needle, the step is the turns again');
+  A.reg = 41; ok(E.hintStep(S).key === 'turns' && /changed the register since your last test/.test(say('turns')), 'another register asks for a new test, because a turn moves the needle by another angle there');
+  A.reg = 40; A.turns = 400000; const counts = Array(16).fill(0); counts[11] = 2; counts[2] = 1; counts[6] = 1;
+  sh.run = {id: 9, reg: 40, turns: 400000, n: 4, fee: 42, u: 0.4, wrong: [], counts, none: 0, hits: 2}; sh.trials.push({id: 9, kind: 'run', q, reg: 40, turns: 400000, n: 4, fee: 42, none: 0, miss: [], found: 0});
+  ok(E.hintStep(S).key === 'bars' && E.firstWrong(S) === null && /tallest bar holds 2 of the 4 samples/.test(say('bars')) && /two checks left/.test(say('bars')) && !/aisle 1?\d|1[0-6]/.test(say('bars')), 'while a run waits to be read, the step is its bars, and the hint counts them without naming an aisle');
+  sh.run.wrong = [3]; ok(E.hintStep(S).key === 'bars' && /one check left/.test(say('bars')), 'after one wrong check the bars are still the step');
+  sh.run.wrong = [3, 7]; ok(E.hintStep(S).key === 'samples' && JSON.stringify(E.firstWrong(S)) === '{"type":"turns","w":"few","k":400000}' && /400,000 turns/.test(HW.few(400000)), 'only then, with the run paid for and lost, does a warning speak of too few turns');
+  sh.trials.push({id: 10, kind: 'run', q, reg: 40, turns: 1600000, n: 4, fee: 66, none: 0, miss: [], found: 0}); A.turns = 1600000; ok(E.firstWrong(S).w === 'many', 'and a lost run far past upright is said to be past it');
+  A.turns = 800000; sh.trials.push({id: 11, kind: 'run', q, reg: 40, turns: 800000, n: 4, fee: 50, none: 0, miss: [], found: 0}); ok(E.firstWrong(S) === null, 'a run with good turns that lost by bad luck is never called wrong'); }
 S.slip = {ok: true}; ok(E.hintStep(S).key === 'alphabet', 'with the record found, the step is the lintel');
 S.notebook = {l: 'Σ'}; ok(JSON.stringify(E.firstWrong(S)) === '{"type":"alphabet","w":"sign","s":"l"}', 'a wrong letter on a lintel sign is caught');
 S.notebook = {a: 'Ω'}; ok(E.firstWrong(S) === null, 'a sign that is not on the lintel is not checked');
 S.lit = true; ok(E.hintStep(S).key === 'keypad' && E.firstWrong(S) === null, 'once the lintel glows, the step is the keypad');
 S.done = true; ok(E.hintStep(S).key === 'done', 'after the door, no step');
+
+// 12. The last shift: which scans clash, which reconstruction holds, and what the machine then predicts.
+{ const T = C.shift, crew = E.SURVEY.crew, pairs = [['arun', 'mira'], ['arun', 'sol'], ['mira', 'sol']];
+  ok(pairs.map(p => E.scansClash(...p)).join() === 'true,false,false' && pairs.every(([x, y]) => E.scansClash(x, y) === E.scansClash(y, x)) && E.suspects().join() === 'arun,mira', 'only Arun’s and Mira’s scans disagree, whichever is picked first');
+  const all = []; for (const c of [false, true]) for (const d of [false, true]) for (const fault of ['arun', 'mira']) all.push([c, d, fault, E.surveyProblem({flip: {c, d}, fault})]);
+  ok(all.length === 8 && all.filter(x => x[3] === null).length === 1 && JSON.stringify(all.find(x => x[3] === null).slice(0, 3)) === '[true,false,"mira"]', 'one of the eight reconstructions holds: copy C turned over, copy D as found, Mira’s scanner reversed');
+  ok(all.filter(x => !x[0]).every(x => x[3] === 'ending') && all.filter(x => x[0] && x[1]).every(x => x[3] === 'sweep') && E.surveyProblem({flip: {c: true, d: false}, fault: 'arun'}) === 'scanner' && E.surveyProblem({flip: {c: true, d: false}}) === 'nobody', 'a wrong one is answered by the first evidence it breaks: the notebook, the sweep, then the scanner');
+  ok(E.castRow('C', false).join() === 'i~,f~,j' && E.castRow('C', true).join('') === E.archiveTruth().c.join('') && E.castRow('D', false).join('') === E.archiveTruth().d.join(''), 'turned over, copy C shows the true third row; copy D shows the true fourth as found');
+  ok(Object.keys(T.restore.no).sort().join() === 'ending,sweep' && /just as you have set it/.test(T.restore.scanner) && ['ending', 'sweep', 'scanner', 'pair', 'few', 'many'].every(k => HW[k] && HW[`${k}Clue`]), 'every wrong answer in the last shift has a reply on the page and a warning in the hints');
+  ok(crew.every(k => T.crew[k].name && T.crew[k].role && T.crew[k].words) && /fork/.test(T.crew.arun.words) && /eyes/.test(T.crew.mira.words) && /same end/.test(T.crew.sol.words), 'each worker has a name, a trade and words that hold the clue without sound');
+  ok(!/revers|backward|mirror|wrong/i.test(src(T.crew)) && /told the truth/.test(T.restore.foundText('Mira')), 'no worker says which scan is reversed, and the answer clears all three of lying');
+  const deg = k => E.lean(g40, k) * 180 / Math.PI, pc = k => 100 * E.chance(g40, k);
+  [[10000, 1.09, 0.036], [100000, 10.93, 3.594], [400000, 43.71, 47.755], [600000, 65.57, 82.895], [800000, 87.43, 99.798], [820000, 89.61, 99.995], [1600000, 174.85, 0.805]].forEach(([k, a, c]) => ok(Math.abs(deg(k) - a) < 0.005 && Math.abs(pc(k) - c) < 0.001, `${k} turns take the needle to ${a} degrees and ${c}%`));
+  const U = T.tune; ok(/never opens a shelf/.test(U.sim.about) && /watch it again for nothing/.test(U.sim.paid) && /cannot reach every shelf/.test(U.short) && /test costs nothing/.test(U.sim.free), 'the console says what a test is, that it can be watched again for nothing, and why a small register cannot run');
+  ok(/bars count visits to each aisle/.test(U.job.how(2)) && /opens the shelf it saw most often there/.test(U.job.how(2)) && /two checks/.test(U.job.how(2)) && /one check/.test(U.job.how(1)) && /will replace its samples/.test(U.machine.replace(1)) && U.job.check(7) === 'Check aisle 7', 'the window of samples says what a bar is, what a check opens and how many are left');
+  ok([U.share.part, U.share.quarter, U.share.half, U.share.all].join() === 'Uses part of the window,Uses at least a quarter,Uses at least half,Uses all remaining time', 'the bar beside a price says in words how much of the time it takes');
+  // the odds belong to the director’s desk: no text a player can meet at the machine speaks of them, or points to an aisle
+  ok(!/%|per cent|percent|probab|likely|odds|expected|ready to run|best/i.test(src(U)) && !/%|per cent|percent|probab|odds/i.test(src([HS.register, HS.turns, HS.samples, HS.bars, HW.few, HW.fewClue, HW.many, HW.manyClue])) && !/aisle 12|\btwelve\b/i.test(src(T) + src(H)), 'nothing at the machine and no hint gives a chance, praises a setting or names the aisle');
+  ok(!/greek|language|translat|aspis|shield|[\u0370-\u03FF]/i.test(src(T)), 'nothing in the last shift names the lintel’s language, its word or a letter');
+  ok(!/3436|3725|744353|823,?549|820,?000|800,?000|\b40\b/.test(src(T)), 'nothing in the last shift gives a code, the qubits or the turns'); }
+
 ok(E.signRows('c').join('') === 'AD' && E.signRows('j').join('') === 'C', 'the spindle appears in rubbings A and D, the torch only in C');
+
+// The house style for everything a player can read: sentences a person would say, so no semicolon and no colon in them.
+{ const bad = []; (function walk(o, at) { if (typeof o === 'string') { if (/[;:]/.test(o.replace(/&[a-z]+;/g, ''))) bad.push(at); } else if (o && typeof o === 'object') for (const k in o) walk(o[k], `${at}.${k}`); })(C, 'C');
+  ok(!bad.length, `player copy has no semicolon and no colon${bad.length ? ': ' + bad.join(', ') : ''}`); }
 
 console.log(`${checks} checks passed`);

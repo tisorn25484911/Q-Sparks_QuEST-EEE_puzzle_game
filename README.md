@@ -1,6 +1,6 @@
 # Q-Sparks: Quantum City Recovery
 
-A story told through puzzle games about quantum technology, by QuEST@EEE. Teams of six to eight play around one shared screen. One game is ready, **The Marble Gate**. One or two more will follow it in the same story.
+A story told through puzzle games about quantum technology, by QuEST@EEE. Teams of six to ten play around one shared screen. One game is ready, **The Marble Gate**. One or two more will follow it in the same story.
 
 ## Which folder is mine?
 

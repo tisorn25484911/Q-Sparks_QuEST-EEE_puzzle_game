@@ -72,6 +72,10 @@ def media():
     if (M / 'hall-pins.json').exists():
         pins = json.loads((M / 'hall-pins.json').read_text())
         out['hallFrame'], out['hallPins'] = pins['frame'], pins['pins']
+    # the last shift and the inner door: a still of each view, and where the dial stands in its picture
+    out['shiftShots'] = {p.stem[6:]: data_uri(p, 'image/jpeg') for p in sorted(M.glob('shift-*.jpg'))}
+    if (M / 'shift-pins.json').exists():
+        out['shiftPins'] = json.loads((M / 'shift-pins.json').read_text())
     # imagery for the dispatch's Earth, cropped to what the camera sees (Solar System Scope, CC BY 4.0)
     E = ASSETS / 'earth'
     if E.exists():
@@ -85,7 +89,7 @@ def build(inspect):
     css = (SRC / 'style.css').read_text(encoding='utf-8')
     data = json.loads((SRC / 'fixture-data.json').read_text(encoding='utf-8'))
     data['encoding'] = json.loads((SRC / 'encoding.json').read_text(encoding='utf-8'))
-    names = ['content.js', 'engine.js', 'charts.js', 'art3d.js', 'game.js'] + (['director.js'] if inspect else [])
+    names = ['content.js', 'engine.js', 'charts.js', 'art3d.js', 'shift.js', 'game.js'] + (['director.js'] if inspect else [])
     files = [SRC / n for n in names]
     if not inspect:   # the player build reports its progress when the event hub embeds it
         files += [BRIDGE, SRC / 'bridge.js']

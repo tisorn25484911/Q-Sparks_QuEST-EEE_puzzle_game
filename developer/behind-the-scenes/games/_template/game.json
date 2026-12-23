@@ -6,7 +6,7 @@
   "bridge": 1,
   "players": {
     "min": 6,
-    "max": 8,
+    "max": 10,
     "screens": 1
   },
   "clockMinutes": 30,

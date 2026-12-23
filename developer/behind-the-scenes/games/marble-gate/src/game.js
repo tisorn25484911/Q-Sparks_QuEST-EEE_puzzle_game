@@ -4,7 +4,7 @@ const GAME = (() => {
   const FL = window.FLAGS || {inspect: false};
   const C = CONTENT, E = ENGINE, D = DRAW, M = DATA.molecules, AR = DATA.archive;
   const SLOT = 'marble-gate-31-' + (FL.inspect ? 'inspector' : 'player');
-  const SHIFT = 2700, OPT_COST = 5, HINT_COST = 120, PULL_COST = 15, PIN_COST = 15, GATE_COST = 15, PREP_COST = 15, LOOK_COST = 5, SEAL_COST = 10, CONFIRM_AT = 120;
+  const SHIFT = 3600, OPT_COST = 5, HINT_COST = 120, PULL_COST = 15, PIN_COST = 15, GATE_COST = 15, PREP_COST = 15, LOOK_COST = 5, SEAL_COST = 10, CONFIRM_AT = 120;
   const rand = () => (typeof window.__rng === 'function' ? window.__rng() : Math.random());
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -13,17 +13,38 @@ const GAME = (() => {
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function fresh() {
-    return {v: 7, scene: 'dispatch', started: false, done: false, remaining: SHIFT, last: Date.now(), paused: false,
+    return {v: 7, clock: SHIFT, scene: 'dispatch', started: false, done: false, remaining: SHIFT, last: Date.now(), paused: false,
       penalty: 0, hints: {}, hintCount: 0, hintLog: [], overruns: [], tray: 0, fw: ['', '', '', ''], cpl: M.map(() => Array(6).fill(null)),
       svc: ['', '', '', ''], qubits: [8, 8, 8, 8], runs: [0, 0, 0, 0], optLog: [[], [], [], []], certs: {}, dials: ['', '', '', ''], pulls: 0, gate: false,
       qpe: false, lamps: [0, 0, 0, 0, 0, 0], gateTries: 0, prep: [null, null, null, null], trial: ['', '', '', ''], prepTries: 0,
-      arch: {in: {a: '', b: '', c: ['', '', ''], d: ['', '', '', '']}, woke: false, sized: false, reg: 20, turns: 1000, edit: {reg: false, turns: false}}, searches: 0, slip: null,
-      notebook: {}, lit: false, pin: '', presses: 0, finished: null, hall: {seen: false, focus: null},
+      arch: {in: {a: '', b: '', c: ['', '', ''], d: ['', '', '', '']}, woke: false, sized: false, reg: E.ARC.register.min, turns: E.ARC.turns.min, samples: E.ARC.samples.min}, searches: 0, slip: null,
+      shift: {seen: false, view: '', pick: [], tried: '', fits: [], pairs: 0, conflict: false, flip: {c: false, d: false}, tries: 0, rows: false, fault: '', restored: false, trials: [], run: null, farewell: false, time: 0},
+      notebook: {}, lit: false, pin: '', presses: 0, finished: null, hall: {seen: false, focus: null, survey: false},
       seal: {looks: [], tried: '', broken: false, strike: [], box: false},
       assist: params.has('assist'), answers: false, frozen: false};
   }
+  // A mission saved by an earlier build opens in this one. Fields it did not have take their starting values, and the clock
+  // gains, once, the minutes the mission has gained. At Grover's machine a crew keeps what it had set and the tests it had paid
+  // for; settings nobody had touched start where they start now. A run that was paid for keeps its samples, however many.
+  function revive(v) {
+    const n = fresh(), was = v.arch || {};
+    if (!v.shift && was.in) Object.assign(was.in, n.arch.in, {a: was.in.a, b: was.in.b});
+    if (was.samples === undefined) {
+      const old = (v.shift && v.shift.trials) || [], e = was.edit || {};
+      if (!old.length && !e.reg && !e.turns) Object.assign(was, {reg: n.arch.reg, turns: n.arch.turns});
+      if (v.shift) Object.assign(v.shift, {trials: old.filter(t => t.kind === 'test').map((t, i) => ({id: i + 1, kind: 'test', reg: t.reg, turns: t.turns, angle: t.angle})), rows: !!v.shift.restored});
+    }
+    was.samples = Math.min(was.samples || n.arch.samples, E.ARC.samples.max); delete was.edit;
+    if (v.clock !== SHIFT) { if (!v.done) v.remaining += SHIFT - (v.clock || 2700); v.clock = SHIFT; }
+    for (const k of ['arch', 'shift', 'hall', 'seal']) v[k] = Object.assign(n[k], v[k]);
+    if (v.slip && !v.slip.ok) v.slip = null;
+    if (v.seal.box || v.seal.broken) v.hall.survey = true;
+    if (v.hall.focus && !(v.hall.focus in C.chamber.scan.pieces)) v.hall.focus = null;
+    v.hintLog = (v.hintLog || []).filter(h => h.kind !== 'clear' && (h.kind === 'warn' || C.hints.steps[h.type]));
+    return Object.assign(n, v);
+  }
   let S = fresh();
-  try { const v = JSON.parse(localStorage.getItem(SLOT)); if (v && v.v === 7) S = Object.assign(fresh(), v); } catch (e) { /* storage unavailable */ }
+  try { const v = JSON.parse(localStorage.getItem(SLOT)); if (v && v.v === 7) S = revive(v); } catch (e) { /* storage unavailable */ }
   let lastSave = 0;
   function save(force) { const t = Date.now(); if (!force && t - lastSave < 2000) return; lastSave = t; try { localStorage.setItem(SLOT, JSON.stringify(S)); } catch (e) { /* ignore */ } }
 
@@ -32,6 +53,8 @@ const GAME = (() => {
     cross: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     lock: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
     check: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.1a.6.6 0 0 1 .9-.5l7.4 4.9a.6.6 0 0 1 0 1l-7.4 4.9a.6.6 0 0 1-.9-.5z" fill="currentColor"/></svg>',
+    turn: '<svg viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 8.8A5.5 5.5 0 0 1 12 4.3l1.3 1.3"/><path d="M13.6 2.4v3.3h-3.3"/><path d="M13.4 7.2A5.5 5.5 0 0 1 4 11.7l-1.3-1.3"/><path d="M2.4 13.6v-3.3h3.3"/></g></svg>',
     solid: '<svg viewBox="0 0 34 8" aria-hidden="true"><path d="M2 4H32" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>',
     broken: '<svg viewBox="0 0 34 8" aria-hidden="true"><path d="M2 4H32" stroke="currentColor" stroke-width="3.2" stroke-dasharray="4.5 4"/></svg>'
   };
@@ -74,14 +97,23 @@ const GAME = (() => {
   function noteOverrun(what, sec) { if (sec >= 1 && S.remaining - sec < 0) S.overruns.push({what, cost: Math.round(sec), left: Math.round(S.remaining)}); }
   // Long runs, and any run that would carry the clock past zero, ask first; the crew can still go ahead.
   function confirmRun(what, sec, go) { if (sec >= CONFIRM_AT || (sec >= 1 && S.remaining - sec < 0)) CONFIRM.ask(what, sec, go); else go(); }
+  // What a price would take from the time that is left, in the whole seconds the clock shows. key is the size of the bite.
+  const onClock = () => (S.remaining >= 0 ? Math.ceil(S.remaining) : -Math.ceil(-S.remaining));
+  function stake(sec) {
+    const l = onClock(), after = l - sec, share = l > 0 ? sec / l : 1;
+    return {left: l, after, share: Math.min(1, share), key: l <= 0 || after < 0 ? 'over' : !after ? 'all' : share >= 0.5 ? 'half' : share >= 0.25 ? 'quarter' : share >= 0.1 ? 'part' : 'low'};
+  }
+  // Grover's machine and its simulator also ask before a crew spends half of what it has left. also is a second thing the
+  // crew should know before it goes ahead; it stands in the same window.
+  function confirmStake(what, sec, go, also) { if (also || sec >= CONFIRM_AT || ['half', 'all', 'over'].includes(stake(sec).key)) CONFIRM.ask(what, sec, go, {live: true, also}); else go(); }
   // The door opens only once the archive has returned the maker's record.
-  const open = scene => FL.inspect || scene === 'dispatch' || (scene === 'lab' && S.started) || (scene === 'chamber' && S.gate) || (scene === 'door' && S.gate && !!(S.slip && S.slip.ok)) || (scene === 'dawn' && S.done);
+  const open = scene => FL.inspect || scene === 'dispatch' || (scene === 'lab' && S.started) || (scene === 'chamber' && S.gate) || (scene === 'shift' && S.gate && S.seal.broken) || (scene === 'door' && S.gate && !!(S.slip && S.slip.ok)) || (scene === 'dawn' && S.done);
 
   // ---------- HUD ----------
   function hud() {
     const brand = `<div class="brand"><span class="badge"><img src="__LOGO__" alt="QuEST at EEE"></span><span class="brand-name">${C.title}</span></div>`;
     if (!S.started && !FL.inspect) return brand;
-    const rooms = [['lab', 'Laboratory'], ['chamber', 'Hall of signs'], ['door', 'Inner door']];
+    const rooms = [['lab', 'Laboratory'], ['chamber', 'Hall of signs'], ['shift', C.shift.title], ['door', 'Inner door']];
     return brand + `<nav class="rooms" aria-label="Rooms">${rooms.map(([id, name]) => `<button class="room${S.scene === id ? ' on' : ''}" data-go="${id}" ${open(id) ? '' : 'disabled'} ${S.scene === id ? 'aria-current="page"' : ''}>${open(id) ? '' : icon.lock}<span>${name}</span></button>`).join('')}</nav>` +
       `<div class="tools"><button class="tool" data-act="hint" data-key="hint">Hint<span class="cost">+${HINT_COST / 60} min</span></button><button class="tool" data-act="pause" data-key="pause">Pause</button><div class="clock" id="clock" role="timer" aria-label="Mission time remaining"></div></div>`;
   }
@@ -119,7 +151,7 @@ const GAME = (() => {
     let current = null;
     const blob = key => {
       if (urls[key]) return urls[key];
-      const src = key.startsWith('cap-') ? M0.caps[key.slice(4)] : key.startsWith('hallShot-') ? (M0.hallShots || {})[key.slice(9)] : M0[key];
+      const src = key.startsWith('cap-') ? M0.caps[key.slice(4)] : key.startsWith('hallShot-') ? (M0.hallShots || {})[key.slice(9)] : key.startsWith('shiftShot-') ? (M0.shiftShots || {})[key.slice(10)] : M0[key];
       if (!src) return '';
       try {
         const [head, b64] = src.split(','), bin = atob(b64), u = new Uint8Array(bin.length);
@@ -171,13 +203,14 @@ const GAME = (() => {
   // filmed way in plays once, then a still of the room; a close look swaps in that piece's still. The stills' pin
   // points are fractions of the filmed frame, carried through the same cover crop as the picture.
   const HALL = (() => {
-    const PIECES = ['wallA', 'wallB', 'copyC', 'copyD', 'notebook', 'manual', 'terminal'];
-    const SIDES = {wallA: 'ne', wallB: 'nw', copyC: 'w', copyD: 'e', notebook: 'w', manual: 'e', terminal: 'n'};
+    const PIECES = ['wallA', 'wallB', 'copyC', 'copyD', 'notebook', 'terminal', 'door'];
+    const SIDES = {wallA: 'ne', wallB: 'nw', copyC: 'w', copyD: 'e', notebook: 'e', terminal: 'n', door: 'nw'};
     const A = C.chamber.archive, M0 = typeof ART_MEDIA !== 'undefined' ? ART_MEDIA : {};
-    const ART = {walls: C.chamber.walls.slice(0, 2).map(w => ({verse: w.verse})), notebook: C.chamber.notebook, manual: Object.assign({folio: 214}, C.chamber.manual),
-      screen: {title: A.title, prompt: A.prompt, walls: [A.walls.a, A.walls.b], pass: A.pass.name, grover: A.grover.name, ...A.screen}, mirror: E.ARC.conditions.mirror};
-    // the 3D screen follows the story: asleep until the walls' words wake it, then Grover's machine locked, then open
-    const screenMode = () => (!S.arch.woke ? 'asleep' : S.seal.broken ? 'open' : 'awake');
+    const ART = {walls: C.chamber.walls.slice(0, 2).map(w => ({verse: w.verse})), notebook: C.chamber.notebook,
+      screen: {title: A.title, prompt: A.prompt, walls: [A.walls.a, A.walls.b], pass: A.pass.name, grover: A.grover.name, ...A.screen, rows: C.shift.restore.names, signs: E.rowsFor(E.ARC.conditions.mirror).map(r => [...r].join(''))}, mirror: E.ARC.conditions.mirror};
+    // the 3D screen follows the story: asleep until the walls' words wake it, then Grover's machine locked, then open with
+    // two of its four inscriptions missing, then with all four in place
+    const screenMode = () => (!S.arch.woke ? 'asleep' : !S.seal.broken ? 'awake' : S.shift.rows || (S.slip && S.slip.ok) ? 'full' : 'needs');
     let vid = null, still = null, host = null;
     const frameSize = () => M0.hallFrame || [1280, 600];
     function repin() {
@@ -192,10 +225,12 @@ const GAME = (() => {
         el.style.setProperty('--x', `${(ox + p[0] * fw * k).toFixed(1)}px`); el.style.setProperty('--y', `${(oy + p[1] * fh * k).toFixed(1)}px`); el.dataset.off = '0';
       }
     }
+    // one still over the other: the page is drawn again for each look, so the last picture comes along and fades under the next
     function showStill(src) {
-      if (!still) { still = document.createElement('img'); still.className = 'art-still'; still.alt = ''; still.setAttribute('aria-hidden', 'true'); still.decoding = 'async'; }
-      if (src && still.getAttribute('src') !== src) still.src = src;
-      if (still.parentNode !== host) host.prepend(still);
+      const was = still && still.isConnected !== undefined ? still : null, same = was && was.getAttribute('src') === src;
+      if (same) { if (was.parentNode !== host) host.prepend(was); return; }
+      const im = document.createElement('img'); im.className = 'art-still' + (was ? ' fade' : ''); im.alt = ''; im.setAttribute('aria-hidden', 'true'); im.decoding = 'async'; if (src) im.src = src;
+      host.prepend(im); still = im; if (was) { host.prepend(was); setTimeout(() => was.remove(), 800); }
     }
     function film(h) {
       if (!h) { if (vid) vid.pause(); host = null; return; }
@@ -217,7 +252,9 @@ const GAME = (() => {
         return;
       }
       if (vid) { vid.pause(); if (vid.parentNode) vid.remove(); }
-      showStill(f && M0.hallShots && M0.hallShots[f] ? MEDIA.blob('hallShot-' + f) : MEDIA.blob('hallPoster'));
+      // the terminal's screen and the light in the passage follow the story, as they do in 3D
+      const shot = f === 'terminal' ? {asleep: 'terminal', awake: 'awake'}[screenMode()] || 'open' : f || (S.hall.survey ? 'lit' : '');
+      showStill(M0.hallShots && M0.hallShots[shot] ? MEDIA.blob('hallShot-' + shot) : MEDIA.blob('hallPoster'));
       h.dataset.phase = f ? 'focus' : 'rest';
       repin();
       if (!h.dataset.ro) { h.dataset.ro = '1'; new ResizeObserver(() => { if (h === host) repin(); }).observe(h); }
@@ -232,7 +269,7 @@ const GAME = (() => {
   function dispatch() {
     const L = C.dispatch;
     return `<section class="dispatch">
-      <div class="dispatch-art orbit-art" role="img" aria-label="The night side of Earth from orbit. Almost every city is dark; one signal pulses from a ruined city on the coast, and the scout ship comes in above the horizon."></div>
+      <div class="dispatch-art orbit-art" role="img" aria-label="The night side of Earth from orbit. Almost every city is dark, and one signal pulses from a ruined city on the coast. The scout ship comes in above the horizon."></div>
       <div class="dispatch-copy">
         <h1 class="title">${C.title}</h1>
         <p class="subtitle">${C.subtitle}</p>
@@ -247,7 +284,7 @@ const GAME = (() => {
   function lab() {
     const i = S.tray;
     return `<section class="scene lab">
-      <div class="lab-banner"><header class="scene-head lab-head"><div data-mg3d-cover><h1 class="room-title">${C.lab.title}</h1><p class="room-intro">${C.lab.intro}</p></div><p class="lab-tip">${C.lab.tip}</p></header></div>
+      <div class="lab-banner${JUST.arrive ? ' arrive' : ''}"><header class="scene-head lab-head"><div data-mg3d-cover><h1 class="room-title">${C.lab.title}</h1><p class="room-intro">${C.lab.intro}</p></div><p class="lab-tip">${C.lab.tip}</p></header></div>
       <div class="trays" role="tablist" aria-label="Samples">${M.map((g, j) => `<button role="tab" aria-selected="${S.tray === j}" class="tray${S.tray === j ? ' on' : ''}${S.certs[j] ? ' filed' : ''}" data-act="tray" data-i="${j}" data-key="tray${j}"><span class="capsule" aria-hidden="true"><img src="${MEDIA.icon(j, !!S.certs[j])}" alt="" width="32" height="62"></span><span class="tray-letter">${g.id}</span><span class="tray-name">${C.lab.trays[j]}</span><span class="tray-meta">${S.certs[j] ? icon.check + 'Certificate filed' : 'Not certified'}</span></button>`).join('')}</div>
       <div class="bench">${film(i)}${instrument(i)}</div>
       <div class="desk">${catalogue()}${nightlog()}${lockplate()}</div>
@@ -256,7 +293,7 @@ const GAME = (() => {
   function film(i) {
     const f = M[i];
     const detail = f.id === 'B' ? `<div class="scan detail">${D.scan(i, {crop: D.probeBox(i)})}</div><p class="fine">Enlarged centre of the same ribbon, with the same six couplings.</p>` : '';
-    const assist = S.assist ? `<ul class="assist">${f.mask.map((w, k) => `<li>Coupling ${k + 1}: ${w ? 'a broken, dashed line' : 'an unbroken line'}</li>`).join('')}</ul>` : '';
+    const assist = S.assist ? `<ul class="assist">${f.mask.map((w, k) => `<li>Coupling ${k + 1} is ${w ? 'a broken, dashed line' : 'an unbroken line'}</li>`).join('')}</ul>` : '';
     return `<figure class="film paper"><figcaption class="film-head"><h2>Survey ${f.id}</h2><span class="film-sites">${f.n} carbon sites</span></figcaption>
       <p class="film-note">${C.lab.surveys[i]}</p><div class="scan${f.id === 'B' ? ' wide' : ''}">${D.scan(i)}</div>${detail}${assist}<p class="verse-line">${C.lab.verses[i]}</p></figure>`;
   }
@@ -311,35 +348,38 @@ const GAME = (() => {
   }
 
   // ---------- Chamber ----------
+  // The hall is one picture and the archive's terminal under it. Everything carved, cast or written in the room is read by
+  // looking closer in the picture itself.
   function chamber() {
-    const W = C.chamber.walls, N = C.chamber.notebook, MN = C.chamber.manual;
-    const wall = k => `<figure class="wall marble" id="piece-wall${'AB'[k]}"><figcaption>${W[k].title}</figcaption>${D.signs(AR.rows[k], 'carved', MIRRORED(k))}<blockquote class="verse">${W[k].verse.map(l => `<span>${l}</span>`).join('')}</blockquote></figure>`;
-    const copy = k => `<figure class="copy plaster" id="piece-copy${'ABCD'[k]}"><figcaption>${W[k].title}</figcaption>${D.signs(AR.rows[k], 'cast', MIRRORED(k))}</figure>`;
-    const page = (cls, P, edge, folio) => `<div class="sheet-wrap ${cls}-wrap" id="piece-${cls === 'conservator' ? 'notebook' : 'manual'}"><aside class="${cls} sheet" style="clip-path:${edge}"><h2>${P.title}</h2><p class="poem">${P.poem.map(l => `<span>${l}</span>`).join('')}</p>${folio ? `<span class="folio" aria-hidden="true">${folio}</span>` : ''}</aside></div>`;
-    return `<section class="scene chamber"><header class="scene-head"><h1 class="room-title">${C.chamber.title}</h1><p class="room-intro">${C.chamber.intro}</p></header>
-      ${hallStage()}<div class="frieze">${wall(0)}${wall(1)}</div><div class="trestle"><div class="copies">${copy(2)}${copy(3)}</div><div class="papers">${page('conservator', N, TORN.left)}${page('manual', MN, TORN.binding, 214)}</div></div>${archive()}</section>`;
+    if (QUIET) return `<section class="scene chamber quiet">${hallStage()}</section>`;   // on the way to the last shift the room has the page to itself
+    return `<section class="scene chamber"><header class="scene-head"><h1 class="room-title">${C.chamber.title}</h1><p class="room-intro">${C.chamber.intro}</p></header>${hallStage()}${archive()}</section>`;
   }
   // The hall in 3D, under the title: the room drawn live by art3d's hall scene, or its filmed way in and still views.
   // Each piece carries a square tab from the crew's field scanner (C.chamber.scan), pinned where the scene or the still
-  // says the piece is. Picking a piece or its tab flies in for a close look with a reading panel; Full view scrolls to
-  // the piece's panel on the page, and Back or Esc steps out again. The tabs say what a piece is, never what it means.
+  // says the piece is. Picking a piece or its tab flies in for a close look with a reading panel, and Back or Esc steps out
+  // again. The tabs say what a piece is, never what it means. The inner door joins them once the crew has seen it.
   function hallStage() {
-    const Sc = C.chamber.scan, P = Sc.pieces, f = S.hall.focus;
+    const Sc = C.chamber.scan, P = Sc.pieces, W = C.chamber.walls, f = S.hall.focus;
     const phase = f ? 'focus' : !S.hall.seen && !reduced() ? 'intro' : 'rest';
     const read = r => r.map(([a, b]) => `<span class="scan-row"><span class="scan-key">${a}</span><span class="scan-val">${b}</span></span>`).join('');
-    const mode = HALL.screenMode(), reads = k => (k !== 'terminal' || mode === 'asleep' ? P[k].read : mode === 'open' ? P[k].readOpen : P[k].readAwake);
-    const says = k => (k !== 'terminal' || mode === 'asleep' ? P[k].say : mode === 'open' ? P[k].sayOpen : P[k].sayAwake);
+    const mode = HALL.screenMode(), reads = k => (k !== 'terminal' || mode === 'asleep' ? P[k].read : mode === 'awake' ? P[k].readAwake : P[k].readOpen);
+    const says = k => (k !== 'terminal' || mode === 'asleep' ? P[k].say : mode === 'awake' ? P[k].sayAwake : P[k].sayOpen);
+    // what the close look shows, in words: always there for a screen reader, and in sight where the picture is too small to read.
+    // Only a screen reader is told that a sign is mirrored, because everyone else can see which way it faces
+    const signs = k => Sc.signs([...AR.rows[k]].map(s => E.glyphName(s).toLowerCase() + (MIRRORED(k) && E.mirrorShows(s) ? '<span class="visually-hidden">, mirrored</span>' : '')).join(', ').replace(/, ([^,]*)$/, ' and $1'));
+    const words = {wallA: [signs(0), ...W[0].verse], wallB: [signs(1), ...W[1].verse], copyC: [signs(2)], copyD: [signs(3)], notebook: C.chamber.notebook.poem, door: [Sc.signs([...AR.target].map(s => E.glyphName(s).toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1'))]};
     const tab = (k, i) => `<button class="scan-tab" data-anchor="${k}" data-side="${HALL.SIDES[k]}" data-act="piece" data-k="${k}" data-key="scan-${k}" style="--i:${i}" aria-label="${esc(P[k].name)}, ${esc(P[k].kind)}. ${Sc.look}"><span class="scan-pin" aria-hidden="true"></span><span class="scan-card" aria-hidden="true"><span class="scan-top"><span class="scan-code">${P[k].code}</span><span class="scan-name">${P[k].name}</span></span><span class="scan-kind">${P[k].kind}</span><span class="scan-read">${read(reads(k))}</span></span></button>`;
-    const panel = f && P[f] ? `<section class="scan-panel" aria-label="${esc(P[f].name)}"><p class="scan-device"><span class="scan-lock" aria-hidden="true"></span>${Sc.device}</p><div class="scan-top"><span class="scan-code">${P[f].code}</span><h2 class="scan-name">${P[f].name}</h2></div><p class="scan-kind">${P[f].kind}</p><div class="scan-read">${read(reads(f))}</div><p class="scan-say">${says(f)}</p><div class="scan-actions"><button class="btn small primary" data-act="hallFull" data-k="${f}" data-key="hallFull">${Sc.full}</button><button class="btn small" data-act="hallBack" data-key="hallBack">${Sc.back}</button></div></section>` : '';
-    return `<div class="hall-stage" role="group" aria-label="${Sc.label}" data-phase="${phase}" data-focus="${f || ''}"><div class="scan-layer"><div class="scan-sweep" aria-hidden="true"></div>${HALL.PIECES.map(tab).join('')}${panel}<button class="btn small scan-skip" data-act="hallSkip" data-key="hallSkip">${Sc.skip}</button><p class="scan-note">${Sc.note}</p></div></div>`;
+    const use = {terminal: Sc.use, door: Sc.toArchive}[f];
+    const panel = f && P[f] && !QUIET ? `<section class="scan-panel" data-k="${f}" aria-label="${esc(P[f].name)}"><p class="scan-device"><span class="scan-lock" aria-hidden="true"></span>${Sc.device}</p><div class="scan-top"><span class="scan-code">${P[f].code}</span><h2 class="scan-name">${P[f].name}</h2></div><p class="scan-kind">${P[f].kind}</p><div class="scan-read">${read(reads(f))}</div><p class="scan-say">${says(f)}</p>${P[f].goal ? `<p class="scan-say scan-goal">${P[f].goal}</p>` : ''}${words[f] ? `<div class="scan-words">${words[f].map(l => `<p>${l}</p>`).join('')}</div>` : ''}<div class="scan-actions">${use ? `<button class="btn small primary" data-act="hallUse" data-key="hallUse">${use}</button>` : ''}<button class="btn small" data-act="hallBack" data-key="hallBack">${Sc.back}</button></div></section>` : '';
+    return `<div class="hall-stage" role="group" aria-label="${Sc.label}" data-phase="${phase}" data-focus="${f || ''}"><div class="scan-layer"><div class="scan-sweep" aria-hidden="true"></div>${HALL.PIECES.filter(k => k !== 'door' || S.hall.survey).map(tab).join('')}${panel}<button class="btn small scan-skip" data-act="hallSkip" data-key="hallSkip">${Sc.skip}</button><p class="scan-note">${Sc.note}</p></div></div>`;
   }
   const groupBits = (n, bits) => n.toString(2).padStart(bits, '0').replace(/(.{8})(?=.)/g, '$1 ');
   // The archive terminal tells its story in order. Asleep, it asks only for the two walls' words. Awake, its search
   // machine offers a record-by-record pass and Grover's machine, which the archive's last keeper locked; his notebook
-  // page and his seal box sit below until the seal breaks. Open, Grover's machine asks for two sample words (the plaster
-  // copies, never named as such), then a register and a number of turns.
+  // page and his seal box sit below until the seal breaks. What happens then is the last shift (shift.js); here the panel
+  // only points to it.
   function archive() {
-    const A = C.chamber.archive, G = A.grover, IN = S.arch.in, T = E.archiveTruth(), known = E.wallLetters(IN), woke = S.arch.woke, open = S.seal.broken;
+    const A = C.chamber.archive, G = A.grover, IN = S.arch.in, T = E.archiveTruth(), woke = S.arch.woke, open = S.seal.broken;
     // Walls A and B: the crew keys in each word; its letters line up under the wall's signs as it types.
     const wall = (k, i) => { const w = [...E.greekWord(IN[k])];
       return `<div class="word-field"><div class="wf-head"><label class="wf-label" for="word-${k}">${A.walls[k]}</label>${ans(T[k])}</div>
@@ -353,26 +393,13 @@ const GAME = (() => {
         <div class="request"><p class="fine arch-help">${A.help}</p>${wall('a', 0)}${wall('b', 1)}
         <div class="run-row"><button class="btn primary" data-act="wake" data-key="wake">${A.wake}</button><p class="status" id="arch-status" role="status"></p></div></div></section>`;
     }
-    // Sample words 1 and 2 (copies C and D): the crew picks each sign; letters its own wall words give appear beneath.
-    const SN = {c: 1, d: 2};
-    const sample = k => { const r = IN[k];
-      return `<div class="copy-field"><div class="wf-head"><span class="wf-label">${G.samples[k]}</span>${ans(`copy ${k.toUpperCase()}: ` + T[k].map(x => E.glyphName(x).toLowerCase()).join(', '))}</div>
-        <div class="slot-row"><div class="slots">${r.map((x, j) => `<button class="slot${x ? ' set' : ''}" data-act="slot" data-c="${k}" data-i="${j}" data-key="slot${k}${j}" aria-label="${A.slot(SN[k], j + 1)}${x ? ': ' + signName(x) : ''}">${x ? sig(x) : '<span class="slot-empty"></span>'}<span class="greek let">${x ? esc(known[x] || '?') : ''}</span></button>`).join('')}</div>
-        <button class="btn small" data-act="clearcopy" data-c="${k}" data-key="clear${k}" ${r.some(Boolean) ? '' : 'disabled'}>${A.clear}</button></div>
-        ${E.repeatsSign(r) ? `<p class="note repeat" role="status">${A.repeated}</p>` : ''}</div>`; };
-    const sized = S.arch.sized, k = S.arch.turns, full = ['c', 'd'].every(x => IN[x].every(Boolean));
     const pass = `<div class="mode"><h3>${A.pass.name}</h3><p class="fine">${A.pass.note}</p>${costLine('pass', E.ARC.pass)}<button class="btn" data-act="pass" data-key="pass">${A.pass.run}</button></div>`;
     const box = !!S.seal.box, tried = JUST.box ? ' tried' : '';
     const lockedPanel = `<div class="mode grover-mode locked${box ? ' has-box' : ''}${tried}"><h3><span class="gv-lock" aria-hidden="true">${icon.lock}</span>${G.name}</h3><p class="fine">${G.note}</p><p class="sealed-note">${box ? G.lockedOpen : G.locked}</p>${box ? '' : `<button class="btn lock-try" data-act="tryGrover" data-key="tryGrover">${icon.lock}<span>${G.tryOpen}</span></button>`}</div>`;
-    const openPanel = `<div class="mode grover-mode open${JUST.unlocked ? ' just-unlocked' : ''}"><h3>${JUST.unlocked ? `<span class="gv-lock gv-open" aria-hidden="true">${icon.lock}</span>` : ''}${G.name}</h3><p class="arch-story">${G.open}</p><p class="fine samples-help">${G.samplesHelp}</p>${sample('c')}${sample('d')}
-      ${sized ? `<p class="hall">${A.size(E.HALL.toLocaleString('en-GB'))}</p>` : `<p class="fine">${G.unsized}</p>`}
-      <div class="gv-fields"><label><span class="fine">${G.reg} ${ans('40')}</span><input class="regcount" type="number" inputmode="numeric" min="1" max="60" step="1" data-key="reg" value="${S.arch.reg}"></label>
-      <label><span class="fine">${G.turns} ${ans('823,549')}</span><input class="turns" type="text" inputmode="numeric" autocomplete="off" data-key="turns" value="${k.toLocaleString('en-GB')}"></label></div>
-      ${Number.isInteger(k) ? costLine('run', E.groverCost(k), 'gv-cost') : `<div class="cost-line" id="gv-cost" data-kind="run" data-cost=""><span class="fine">${G.badTurns}</span></div>`}
-      ${full ? '' : `<p class="fine need-samples">${G.needSamples}</p>`}<button class="btn primary" data-act="grover" data-key="grover" ${sized && full ? '' : 'disabled'}>${G.run}</button></div>`;
+    const openPanel = `<div class="mode grover-mode open"><h3>${G.name}</h3><p class="arch-story">${G.open}</p><button class="btn primary" data-act="toShift" data-key="toShift">${G.toShift}</button></div>`;
     return `<section class="archive enamel awake${open ? ' unlocked' : ''}" id="piece-terminal">${head}<p class="arch-story">${A.woke} ${A.awake}</p>${SHELVES.html()}
       <div class="words-kept"><span class="wf-label">${A.wordsIn}</span>${kept('a', 0)}${kept('b', 1)}</div>
-      <div class="arch-grid machine${!open && box ? ' boxed' : ''}">${pass}${open ? openPanel : lockedPanel}</div>${open || !box ? '' : sealBox()}<p class="status" id="arch-status" role="status"></p>${S.slip ? record() : ''}</section>`;
+      <div class="arch-grid machine${!open && box ? ' boxed' : ''}">${pass}${open ? openPanel : lockedPanel}</div>${open || !box ? '' : sealBox()}<p class="status" id="arch-status" role="status"></p>${S.slip && S.slip.ok ? record() : ''}</section>`;
   }
   // The archive as the crew pictures it once the terminal wakes: a scroll of records unrolled from the terminal and
   // read one at a time by a bar that never meets the maker's record. It only illustrates a record-by-record search,
@@ -489,12 +516,12 @@ const GAME = (() => {
     return {mount, show(n) { focus = n; }};
   })();
   // one-off flags for the animations that play on the render after an action
-  const JUST = {box: false, unlocked: false};
+  const JUST = {box: false, arrive: false, door: false};
+  let QUIET = false;   // the camera is moving in on the terminal on its way to the last shift, so no reading panel opens
   function record() {
     const A = C.chamber.archive, R = A.record, r = S.slip;
     const addr = `<p class="addr"><span class="fine">${R.address}</span><span class="addr-bits">${groupBits(r.address, E.ARC.bits)}</span></p>`;
-    if (r.ok) return `<div class="slip printout hit" role="status"><p>${R.found}</p>${addr}<ol class="slip-words">${r.words.map((w, i) => `<li><span class="row-id">${'ABCD'[i]}</span><span class="greek">${w}</span>${i === 2 ? '<span class="fine">read from the right</span>' : ''}</li>`).join('')}</ol><button class="btn" data-go="door" data-key="toDoor">${R.toDoor}</button></div>`;
-    return `<div class="slip printout miss" role="status"><p>${r.kind === 'decoy' ? R.decoy : R.miss(r.title)}</p>${addr}</div>`;
+    return `<div class="slip printout hit" role="status"><p>${R.found}</p>${addr}<ol class="slip-words">${r.words.map((w, i) => `<li><span class="row-id">${'ABCD'[i]}</span><span class="greek">${w}</span>${i === 2 ? '<span class="fine">read from the right</span>' : ''}</li>`).join('')}</ol><button class="btn" data-go="door" data-key="toDoor">${R.toDoor}</button></div>`;
   }
 
   // ---------- Door ----------
@@ -504,7 +531,7 @@ const GAME = (() => {
     const tiles = [...'abcdefghijkl'].map(s => { const l = S.notebook[s] || ''; const dup = l && Object.entries(S.notebook).some(([t, x]) => t !== s && x === l); return `<button class="tile${l ? ' set' : ''}${dup ? ' clash' : ''}" data-act="tile" data-s="${s}" data-key="tile${s}" aria-label="${E.glyphName(s)}, ${l ? 'letter ' + l : 'no letter yet'}">${D.sign(s)}<span class="tile-letter greek">${l}</span><span class="tile-name">${E.glyphName(s)}</span>${ans(key[s])}</button>`; }).join('');
     const lintel = [...AR.target].map(s => `<span class="lt">${D.sign(s)}<span class="greek">${S.notebook[s] || ''}</span></span>`).join('');
     const rub = ['A', 'B', 'C', 'D'].map((k, i) => `<li><span class="row-id">${k}</span>${D.signs(AR.rows[i], 'ink', MIRRORED(i))}${S.slip && S.slip.ok ? `<span class="greek slipword">${S.slip.words[i]}</span>` : ''}</li>`).join('');
-    return `<section class="scene door"><header class="scene-head"><h1 class="room-title">${C.door.title}</h1><p class="room-intro">${C.door.intro}</p></header>
+    return `<section class="scene door${JUST.door ? ' arrive' : ''}"><header class="scene-head door-head"><div data-mg3d-cover><h1 class="room-title">${C.door.title}</h1><p class="room-intro">${C.door.intro}</p></div></header>
       <div class="door-grid">
         <figure class="lintel marble framed${S.lit ? ' lit' : ''}"><figcaption>${C.door.lintel}</figcaption><div class="lintel-signs">${lintel}</div>${S.lit ? `<p class="lit-note">${C.door.lit}</p>` : ''}</figure>
         <div class="door-left">
@@ -529,7 +556,7 @@ const GAME = (() => {
   // ---------- Dawn ----------
   function dawn() {
     const used = S.finished ? S.finished.used : SHIFT - S.remaining, over = used - SHIFT, R = C.dawn.report;
-    const stats = [['Mission time used', mmss(used)], ['Hints taken', S.hintCount], ['Time added', mmss(S.penalty)], ['Archive searches', S.searches], ['Lever pulls', S.pulls]];
+    const stats = [['Mission time used', mmss(used)], ['Hints taken', S.hintCount], ['Time added', mmss(S.penalty)], ['Runs of Grover’s machine', S.searches], ['Lever pulls', S.pulls]];
     if (over >= 1) stats.push([R.over, '+' + mmss(over), 'over']);
     // The final report notes any overtime, and every run or hint that carried the clock past zero.
     const late = (over >= 1 ? `<p class="overrun-note">${R.overNote(mmss(over))}</p>` : '') +
@@ -545,13 +572,16 @@ const GAME = (() => {
     const digits = Math.floor(k * Math.LOG10E * Math.log(2)) + 1;
     return k <= 59 ? D.words(2 ** k) : `a number with ${digits} digits`;
   }
-  const scaling = () => `<div class="scale"><label for="orbitals">Interacting orbitals: <span id="k-out">40</span></label><input id="orbitals" type="range" min="10" max="300" value="40" data-key="orbitals"><dl><div><dt>Numbers a classical computer stores</dt><dd id="k-classical">${scaleText(40)}</dd></div><div><dt>Qubits a quantum computer uses</dt><dd id="k-qubits">40</dd></div></dl></div>`;
+  const scaling = () => `<div class="scale"><label for="orbitals">Interacting orbitals <span id="k-out">40</span></label><input id="orbitals" type="range" min="10" max="300" value="40" data-key="orbitals"><dl><div><dt>Numbers a classical computer stores</dt><dd id="k-classical">${scaleText(40)}</dd></div><div><dt>Qubits a quantum computer uses</dt><dd id="k-qubits">40</dd></div></dl></div>`;
 
   // ---------- render ----------
-  const SCENES = {dispatch, lab, chamber, door, dawn};
+  const SCENES = {dispatch, lab, chamber, shift: () => LS.scene(), door, dawn};
+  let shown = '';
   function render() {
     const fk = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null;
     if (!open(S.scene)) S.scene = S.started ? 'lab' : 'dispatch';
+    if (shown && shown !== S.scene) { LS.leave(); LS.dropPassage(); }
+    shown = S.scene;
     $('#hud').innerHTML = hud();
     $('#app').innerHTML = SCENES[S.scene]();
     $('#app').dataset.scene = S.scene;
@@ -560,28 +590,34 @@ const GAME = (() => {
     if (fk) { const el = $(`[data-key="${fk}"]`); if (el) el.focus({preventScroll: true}); }
     tick(); save(true);
     if (typeof DIRECTOR !== 'undefined') DIRECTOR.refresh();
-    art3d(); SHELVES.start(); ROLLVIEW.mount();
-    if (JUST.box || JUST.unlocked) setTimeout(() => { JUST.box = JUST.unlocked = false; }, 0);
+    art3d(); SHELVES.start(); ROLLVIEW.mount(); if (S.scene === 'shift') LS.mount();
+    if (JUST.box || JUST.arrive || JUST.door) setTimeout(() => { JUST.box = JUST.arrive = JUST.door = false; }, 0);
   }
   // ---------- 3D art ----------
-  // The dispatch, the laboratory and the ending are drawn live in 3D when the browser has WebGL 2; otherwise films of the same scenes play.
+  // Every room is drawn live in 3D when the browser has WebGL 2; otherwise films and stills of the same scenes take its
+  // place. The hall, the last shift and the inner door are one 3D scene: the camera only moves on.
   function art3d() {
-    const kind = S.scene === 'lab' ? 'lab' : S.scene === 'dawn' ? 'finale' : S.scene === 'dispatch' ? 'orbit' : S.scene === 'chamber' ? 'hall' : null;
-    const host = kind && $({lab: '.lab-head', finale: '.finale', orbit: '.dispatch-art', hall: '.hall-stage'}[kind]);
+    const kind = {lab: 'lab', dawn: 'finale', dispatch: 'orbit', chamber: 'hall', shift: 'hall', door: 'hall'}[S.scene];
+    const host = kind && $({lab: '.lab-head', dawn: '.finale', dispatch: '.dispatch-art', chamber: '.hall-stage', shift: '.shift-stage', door: '.door-head'}[S.scene]);
+    const hall = S.scene === 'chamber';
     let live = false;
     if (typeof MG3D !== 'undefined') {
       const state = kind === 'lab' ? {data: DATA, filed: M.map((g, j) => !!S.certs[j]), sel: S.tray, gate: !!S.gate} : kind === 'orbit' ? {data: DATA, media: MEDIA.earth()}
-        : kind === 'hall' ? {data: DATA, hall: HALL.ART, focus: S.hall.focus, intro: !S.hall.seen && !reduced(), screen: HALL.screenMode()} : {data: DATA};
+        : kind === 'hall' ? {data: DATA, hall: HALL.ART, focus: hall ? S.hall.focus : null, door: !!S.hall.survey, quiet: QUIET, intro: hall && !S.hall.seen && !reduced(), screen: HALL.screenMode(), shift: hall ? null : S.scene === 'shift' ? LS.state() : {view: 'door', lit: !!S.lit}} : {data: DATA};
       if (host && !params.has('no3d')) { try { live = MG3D.attach(kind, host, state); } catch (e) { console.warn('3D art skipped:', e); } }
       if (!live) MG3D.detach();
     }
     // the laboratory film has a second loop with the doorway open, for after the dials have caught
-    if (host && !live && kind === 'hall') { MEDIA.hide(); HALL.film(host); } else if (host && !live) { HALL.film(null); MEDIA.show(kind === 'lab' && S.gate ? 'labOpen' : kind, host); } else { MEDIA.hide(); HALL.film(null); }
-    if (kind === 'hall' && !S.hall.seen && reduced()) { S.hall.seen = true; save(true); }
+    if (host && !live && hall) { MEDIA.hide(); HALL.film(host); } else if (host && !live && kind === 'hall') { MEDIA.hide(); HALL.film(null); LS.still(host, S.scene === 'door' ? 'door' : LS.view()); } else if (host && !live) { HALL.film(null); MEDIA.show(kind === 'lab' && S.gate ? 'labOpen' : kind, host); } else { MEDIA.hide(); HALL.film(null); }
+    if (hall && !S.hall.seen && reduced()) { S.hall.seen = true; save(true); }
   }
   // The hall's scene says when its way in has finished, and which piece a click picked.
-  window.addEventListener('mg3d-phase', e => { const d = e.detail || {}; if (d.kind === 'hall' && d.was === 'intro') { if (!S.hall.seen) { S.hall.seen = true; save(true); } HALL.fresh(); } });
-  window.addEventListener('mg3d-piece', e => { if (S.scene === 'chamber') ACT.piece({k: e.detail || ''}); });
+  window.addEventListener('mg3d-phase', e => {
+    const d = e.detail || {}; if (d.kind !== 'hall') return;
+    if (d.was === 'intro') { if (!S.hall.seen) { S.hall.seen = true; save(true); } HALL.fresh(); }
+    if (d.was === 'travel' && d.phase === 'focus' && document.activeElement === document.body) toPanel();   // the walk to the door has ended
+  });
+  window.addEventListener('mg3d-piece', e => { if (S.scene === 'chamber') ACT.piece({k: e.detail || ''}); else if (S.scene === 'shift') LS.piece(e.detail || ''); });
   // If live 3D stops (for example the graphics context is lost), the films take over.
   window.addEventListener('mg3d-failed', () => art3d());
   // Clicking a capsule in the 3D laboratory picks that sample, as its tray button does.
@@ -596,12 +632,48 @@ const GAME = (() => {
     if (!open(scene)) return;
     S.scene = scene; render(); window.scrollTo({top: 0, behavior: 'auto'});
   }
+  // From one page of the hall to the next without a cut: the picture is one 3D scene, so its frame slides and resizes from
+  // where it stands to where the next page has it, while the words around it change over, and the camera moves on once the
+  // frame has settled. A picture that has scrolled out of sight does not travel. The next one fades in where it belongs.
+  // Browsers without view transitions, and players who ask for less motion, simply get the next page.
+  function change(how) {
+    if (!document.startViewTransition || reduced() || params.has('still3d') || document.hidden) return how();
+    const st = $('.hall-stage, .door-head'), r = st && st.getBoundingClientRect(), bar = $('#hud').getBoundingClientRect().bottom;
+    if (st && Math.min(r.bottom, innerHeight) - Math.max(r.top, bar) < r.height / 2) st.style.viewTransitionName = 'none';
+    const t = document.startViewTransition(() => { if (st) st.style.viewTransitionName = ''; if (typeof MG3D !== 'undefined' && MG3D.active === 'hall') MG3D.cue('hold'); how(); });
+    t.finished.catch(() => {}); t.ready.catch(() => {});
+  }
+  function glide(scene) { JUST.door = scene === 'door' && S.scene === 'shift'; change(() => go(scene)); }
+  const toStage = (block = 'center') => { const st = $('.hall-stage'); if (st) st.scrollIntoView({block, behavior: reduced() ? 'auto' : 'smooth'}); };
+  const toPanel = () => { const b = $('.scan-actions button'); if (b) b.focus({preventScroll: true}); };
+  // Both words are in and the terminal is awake. Before anything is searched, the crew sees what the search is for: the
+  // camera leaves the hall by the arch, walks up to the inner door and stops under its five signs, and the panel there says
+  // what is missing. Skip or Esc goes straight to the door; players who ask for less motion are taken there at once.
+  const SURVEY_MS = 9200;
+  function survey() {
+    if (S.hall.survey) return;
+    S.hall.survey = true; S.hall.seen = true; S.hall.focus = 'door'; save(true); render(); toStage();
+    if (reduced()) return toPanel();
+    if (typeof MG3D !== 'undefined' && MG3D.active === 'hall') MG3D.cue('survey');
+    const host = $('.hall-stage'); if (host) host.classList.add('walking');
+    LS.passage(host, C.passage.survey, SURVEY_MS, () => { if (host) host.classList.remove('walking'); if (typeof MG3D !== 'undefined' && MG3D.active === 'hall') MG3D.cue('skip'); toPanel(); });
+  }
+  // The seal has given way: the lock box fades, the room takes the whole page, the camera moves in on the terminal, and the last
+  // shift opens on that same picture, in the same place and at the same size. A crew that has seen the opening goes straight over.
+  function toShift() {
+    if (S.shift.seen || reduced() || !$('.hall-stage') || params.has('still3d')) return glide('shift');
+    QUIET = true; S.hall.focus = 'terminal';
+    change(() => { render(); window.scrollTo({top: 0, behavior: 'auto'}); });
+    setTimeout(() => { QUIET = false; S.hall.focus = null; if (S.scene === 'chamber') go('shift'); }, 2700);
+  }
   function tick() {
     const now = Date.now();
-    if (S.started && !S.done && !S.paused && !S.frozen) S.remaining -= (now - S.last) / 1000;
+    const dt = (now - S.last) / 1000, on = S.started && !S.done && !S.paused;
+    if (on && !S.frozen) S.remaining -= dt;
+    if (on && S.scene === 'shift') S.shift.time += dt;   // the inspector's stopwatch for this room, which a frozen clock does not stop
     S.last = now;
     const el = $('#clock'); if (el) { el.innerHTML = clockHTML(S.remaining); el.classList.toggle('over', S.remaining < 0); }
-    refreshCosts();
+    refreshCosts(); if (S.scene === 'shift') LS.tick(); if (CONFIRM.live) CONFIRM.live();
     save();
   }
 
@@ -619,7 +691,14 @@ const GAME = (() => {
   }
   const ACT = {
     shelfPause() { SHELVES.toggle(); },
-    begin() { if (!S.started) { S.started = true; S.last = Date.now(); } go('lab'); },
+    // the lander goes down through the cloud before the laboratory; the clock starts when it has arrived
+    begin() {
+      if (S.started) return go('lab');
+      const land = () => { S.started = true; S.last = Date.now(); JUST.arrive = true; go('lab'); }, art = $('.dispatch-art');
+      if (typeof MG3D !== 'undefined' && MG3D.active === 'orbit') MG3D.cue('descend');
+      if (art && !reduced()) { $('.dispatch').classList.add('descending'); art.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+      LS.passage(art, C.passage.descent, 5200, land);
+    },
     tray(d) { S.tray = +d.i; render(); },
     fw(d) { S.fw[S.tray] = d.v; render(); },
     cpl(d) { S.cpl[S.tray][+d.j] = +d.v; render(); },
@@ -667,8 +746,6 @@ const GAME = (() => {
       penalise(PULL_COST);
       status('lock-status', right ? L.some(right) : L.none);
     },
-    slot(d) { SIGNS.open(d.c, +d.i); },
-    clearcopy(d) { S.arch.in[d.c] = S.arch.in[d.c].map(() => ''); save(); render(); },
     // The terminal wakes only for both walls' true words, and says which word it does not know.
     wake() {
       const A = C.chamber.archive, IN = S.arch.in;
@@ -676,25 +753,13 @@ const GAME = (() => {
       const bad = requestProblem(); if (bad) return status('arch-status', bad);
       const r = E.wallsRight(IN);
       if (!r.a || !r.b) return status('arch-status', !r.a && !r.b ? A.wakeNo.both : !r.a ? A.wakeNo.a : A.wakeNo.b);
-      S.arch.woke = true; save(true); render(); status('arch-status', A.woke, true);
+      S.arch.woke = true; save(true); render(); status('arch-status', A.woke, true); survey();
     },
     pass() {
       if (!S.arch.woke) return;
       const bad = requestProblem(), what = C.time.what.pass;
       if (bad) return status('arch-status', bad);
-      confirmRun(what, E.ARC.pass, () => { noteOverrun(what, E.ARC.pass); penalise(E.ARC.pass); S.searches++; save(true); JOB.pass(); });
-    },
-    grover() {
-      const A = C.chamber.archive, G = A.grover;
-      if (!S.arch.woke || !S.seal.broken) return status('arch-status', G.locked);
-      if (!['c', 'd'].every(x => S.arch.in[x].every(Boolean))) return status('arch-status', G.needSamples);
-      const bad = requestProblem(); if (bad) return status('arch-status', bad);
-      readArch();
-      const k = S.arch.turns, reg = S.arch.reg;
-      if (!Number.isInteger(k) || k < 0) return status('arch-status', G.badTurns);
-      const cost = E.groverCost(k), what = C.time.what.grover(reg, k);
-      // Once a search has run, its register and turns count as the crew's own entries for the hints.
-      confirmRun(what, cost, () => { noteOverrun(what, cost); penalise(cost); S.searches++; S.arch.edit = {reg: true, turns: true}; save(true); JOB.grover(reg, k); });
+      confirmRun(what, E.ARC.pass, () => { noteOverrun(what, E.ARC.pass); penalise(E.ARC.pass); save(true); JOB.pass(); });
     },
     tile(d) { PICK.open(d.s); },
     key(d) {
@@ -704,14 +769,21 @@ const GAME = (() => {
     },
     restore() {
       if (!padLive()) return status('pad-status', C.door.dead);
-      if (S.pin === DATA.codes[1]) { S.done = true; S.finished = {used: SHIFT - S.remaining, at: Date.now()}; save(true); go('dawn'); return; }
+      if (S.pin === DATA.codes[1]) {
+        // the word holds: the mission is over from this moment, and the door opens on the round chamber
+        S.done = true; S.finished = {used: SHIFT - S.remaining, at: Date.now()}; save(true); tick();
+        const live3d = typeof MG3D !== 'undefined' && MG3D.active === 'hall' && !reduced(), head = $('.door-head');
+        if (reduced() || !head) return go('dawn');
+        window.scrollTo({top: 0, behavior: 'smooth'}); $('.scene.door').classList.add('opening');
+        if (live3d) MG3D.cue('open'); else doorwayOpens();
+        LS.passage(head, C.passage.opens, live3d ? 3000 : 2300, () => go('dawn')); return;
+      }
       penalise(PIN_COST); S.pin = ''; const o = $('#pin'); if (o) o.innerHTML = '&nbsp;'; status('pad-status', C.door.wrong);
     },
     piece(d) {
-      const k = HALL.PIECES.includes(d.k) ? d.k : null;
-      if (S.hall.focus === k) return;
-      S.hall.focus = k; S.hall.seen = true; render();
-      const b = $(k ? '[data-key="hallFull"]' : '.hall-stage'); if (b && k) b.focus({preventScroll: true});
+      const k = HALL.PIECES.includes(d.k) && (d.k !== 'door' || S.hall.survey) ? d.k : null;
+      if (S.hall.focus === k || QUIET) return;
+      S.hall.focus = k; S.hall.seen = true; render(); if (k) { toPanel(); toStage('nearest'); }
     },
     // The keeper's seal: strike tiles as an aid, open roll entries at a cost, and try a seal.
     strike(d) { const i = +d.i, a = S.seal.strike, j = a.indexOf(i); if (j < 0) a.push(i); else a.splice(j, 1); save(); render(); },
@@ -730,8 +802,8 @@ const GAME = (() => {
       const L = C.chamber.archive.seal, v = String(($('#seal-in') || {}).value || '').trim();
       if (!v) return;
       if (E.sealOk(v)) {
-        // the lock box turns its lock before Grover's machine wakes
-        const done = () => { S.seal.broken = true; S.seal.tried = ''; S.seal.sealDraft = ''; JUST.unlocked = true; save(true); render(); status('arch-status', L.broken, true); const g = $('.grover-mode'); if (g) g.scrollIntoView({block: 'center', behavior: reduced() ? 'auto' : 'smooth'}); };
+        // the lock box turns its lock, and the last shift begins where the light goes
+        const done = () => { S.seal.broken = true; S.seal.tried = ''; S.seal.sealDraft = ''; save(true); if (S.scene === 'chamber') toShift(); };
         const box = $('.lockbox');
         if (box && !reduced()) { box.classList.add('unlocking'); status('seal-status', L.unlocking, true); setTimeout(done, 1100); } else done();
         return;
@@ -740,11 +812,15 @@ const GAME = (() => {
       const d = $('.seal-dial'); if (d && !reduced()) { d.classList.remove('wrong'); void d.offsetWidth; d.classList.add('wrong'); }
     },
     hallBack() { const was = S.hall.focus; S.hall.focus = null; render(); const t = was && $(`[data-key="scan-${was}"]`); if (t) t.focus({preventScroll: true}); },
-    hallFull(d) {
-      const el = $('#piece-' + d.k); if (!el) return;
+    // from the terminal's or the door's reading panel down to the terminal itself
+    hallUse() {
+      S.hall.focus = null; render();
+      const el = $('#piece-terminal'); if (!el) return;
       el.scrollIntoView({behavior: reduced() ? 'auto' : 'smooth', block: 'start'});
-      el.classList.remove('scan-target'); void el.offsetWidth; el.classList.add('scan-target'); setTimeout(() => el.classList.remove('scan-target'), 1900);
+      el.classList.add('scan-target'); setTimeout(() => el.classList.remove('scan-target'), 1900);
+      const b = el.querySelector('input, button'); if (b) b.focus({preventScroll: true});
     },
+    toShift() { toShift(); },
     hallSkip() { if (typeof MG3D !== 'undefined' && MG3D.active === 'hall') MG3D.cue('skip'); HALL.skip(); S.hall.seen = true; save(true); render(); },
     hint() { HINT.open(); },
     pause() { PAUSE.open(); },
@@ -754,7 +830,7 @@ const GAME = (() => {
     const b = e.target.closest('[data-act],[data-go]');
     if (!b || b.disabled || b.closest('#job')) return;
     if (b.dataset.go) { go(b.dataset.go); return; }
-    const fn = ACT[b.dataset.act]; if (fn) fn(b.dataset, b, e);
+    const fn = ACT[b.dataset.act] || LS.ACT[b.dataset.act]; if (fn) fn(b.dataset, b, e);
   });
   document.addEventListener('input', e => {
     const t = e.target;
@@ -766,6 +842,7 @@ const GAME = (() => {
     }
   });
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('dialog[open]') && (LS.skipPassage() || (S.scene === 'shift' && LS.opening() && (LS.ACT.shiftSkip(), true)))) { e.preventDefault(); return; }
     if (e.key === 'Escape' && S.scene === 'chamber' && !$('dialog[open]')) {
       if (S.hall.focus) { e.preventDefault(); ACT.hallBack(); } else if ($('.hall-stage[data-phase="intro"]')) { e.preventDefault(); ACT.hallSkip(); }
     }
@@ -796,14 +873,12 @@ const GAME = (() => {
         case 'length': return [W.wallLength(K, wr.n, wr.m), W.wallLengthClue];
         case 'latin': return [W.wallLatin(K), W.wallLatinClue];
         case 'word': return [W.wallWord(K), W.wallWordClue[wr.k]];
-        case 'partial': return [W.copyPartial(K, wr.n, wr.m), W.copyPartialClue];
-        case 'shown': return [W.copyShown(K), W.copyShownClue];
-        case 'order': return [W.copyOrder(K), W.copyOrderClue];
-        case 'flip': return [W.copyFlip(K), W.copyFlipClue];
-        case 'other': return [W.copyOther(K), W.copyOtherClue];
+        case 'pair': return [W.pair, W.pairClue];
+        case 'ending': return [W.ending, W.endingClue];
+        case 'sweep': return [W.sweep, W.sweepClue];
+        case 'scanner': return [W.scanner, W.scannerClue];
         case 'stray': return [W.stray(wr.r, wr.c), W.strayClue];
         case 'seal': return [W.seal, W.sealClue];
-        case 'reg': return [W.reg(wr.r), W.regClue];
         case 'few': return [W.few(wr.k), W.fewClue];
         case 'many': return [W.many(wr.k), W.manyClue];
         case 'sign': {
@@ -816,7 +891,6 @@ const GAME = (() => {
     entryHTML(h, tiers, id) {
       const U = C.hints.ui;
       if (h.kind === 'tier') return `<li class="hint-tier">${HINT.tierHTML(tiers[h.tier], id)}</li>`;
-      if (h.kind === 'clear') return `<li class="hint-clear"><p>${U.clear}</p><p class="fine">${U.when(h.left)}</p></li>`;
       if (h.kind === 'progress') return `<li class="hint-progress"><p class="progress-head">${U.progressHead}</p><p>${h.text}</p><p class="fine">${U.when(h.left)}</p></li>`;
       return `<li class="hint-warn"><p class="warn-line">${h.text}</p><p>${h.clue}</p><p class="fine">${U.when(h.left)}</p></li>`;
     },
@@ -825,13 +899,12 @@ const GAME = (() => {
       const id = HINT.idOf(st), tiers = def ? def.tiers : [];
       let body = '', button = '';
       if (!def) body = `<p>${U.over}</p>`;
-      else if (!tiers.length) body = `<p>${U.none}</p>`;
       else {
         const seen = S.hintLog.filter(h => (h.kind === 'tier' ? h.type === st.type : h.key === st.key)), n = S.hints[st.type] || 0;
         body = seen.length ? `<ol class="hint-list">${seen.map(h => HINT.entryHTML(h, tiers, id)).join('')}</ol>` : `<p>${U.intro}</p>`;
-        if (n >= tiers.length) body += `<p class="fine hint-spent">${def.progress ? U.spentProgress : U.spent}</p>`;
+        if (n >= tiers.length) body += `<p class="fine hint-spent">${U.spent}</p>`;
         body += costLine('hint', HINT_COST);
-        button = `<button class="btn primary" data-h="take">${n >= tiers.length ? (def.progress ? U.whereNow : U.check) : seen.length ? U.another : U.take}</button>`;
+        button = `<button class="btn primary" data-h="take">${n >= tiers.length ? U.whereNow : seen.length ? U.another : U.take}</button>`;
       }
       const head = def ? `<p class="hint-step"><span class="fine">${U.step}</span><span class="hint-step-name">${HINT.stepName(st)}</span></p>` : '';
       dlg.innerHTML = `<div class="panel glass hint-panel"><h2>${U.title}</h2>${head}${body}<div class="actions">${button}<button class="btn" data-h="close">${U.back}</button></div></div>`;
@@ -839,18 +912,17 @@ const GAME = (() => {
       if (!dlg.open) dlg.showModal();
       const last = dlg.querySelector('.hint-list > li:last-child'); if (last) last.scrollIntoView({block: 'nearest'});
     },
-    // A hint: the first wrong entry if there is one, else the next hint for this step, else a check that finds nothing wrong.
+    // A hint: the first wrong entry if there is one, else the next hint for this step, else where the crew stands in it.
     take() {
       const st = E.hintStep(S), def = C.hints.steps[st.type];
-      if (!def || !def.tiers.length) return;
-      const wr = E.firstWrong(S), entry = {key: st.key, left: Math.round(S.remaining - HINT_COST)};
-      if (wr) { const [text, clue] = HINT.warning(wr); Object.assign(entry, {kind: 'warn', type: wr.type, w: wr.w, text, clue}); }
+      if (!def) return;
+      const wr = E.firstWrong(S), entry = {key: st.key, left: Math.round(S.remaining - HINT_COST)}, n = S.hints[st.type] || 0;
+      // The same warning is not sold twice while the step still has hints nobody has read. It stands above them in the list.
+      const [text, clue] = wr ? HINT.warning(wr) : [], last = S.hintLog.filter(h => h.kind === 'warn').pop(), said = last && last.text === text && n < def.tiers.length;
+      if (wr && !said) Object.assign(entry, {kind: 'warn', type: wr.type, w: wr.w, text, clue});
       else {
-        const n = S.hints[st.type] || 0;
         if (n < def.tiers.length) { Object.assign(entry, {kind: 'tier', type: st.type, tier: n}); S.hints[st.type] = n + 1; }
-        // once a step's hints are read, a step that follows progress says where the crew stands in it, as often as asked
-        else if (def.progress) Object.assign(entry, {kind: 'progress', type: st.type, text: def.progress(E.progress(S, st.type))});
-        else entry.kind = 'clear';
+        else Object.assign(entry, {kind: 'progress', type: st.type, text: def.progress(E.progress(S, st.type, st.i), HINT.idOf(st), C.shift.crew)});
       }
       S.hintLog.push(entry); S.hintCount++;
       noteOverrun(C.time.what.hint, HINT_COST); penalise(HINT_COST); save(true); HINT.open();
@@ -859,19 +931,36 @@ const GAME = (() => {
   const PAUSE = {
     open() {
       S.paused = true; tick(); const dlg = $('#modal');
-      dlg.innerHTML = `<div class="panel glass"><h2>Mission paused</h2><p>The clock is stopped. Nothing on the bench will change until you resume.</p><div class="actions"><button class="btn primary" data-p="resume">Resume the mission</button><button class="btn" data-p="reset">Reset for a new team</button></div></div>`;
+      dlg.innerHTML = `<div class="panel glass"><h2>Mission paused</h2><p>The clock has stopped, and nothing will change until you come back.</p><div class="actions"><button class="btn primary" data-p="resume">Resume the mission</button><button class="btn" data-p="reset">Reset for a new team</button></div></div>`;
       dlg.onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return;
         if (b.dataset.p === 'resume') { dlg.close(); }
-        else if (b.dataset.p === 'reset') { if (b.dataset.armed) { S = fresh(); dlg.close(); save(true); render(); window.scrollTo(0, 0); } else { b.dataset.armed = '1'; b.textContent = 'Confirm reset, all progress is lost'; } } };
+        else if (b.dataset.p === 'reset') { if (b.dataset.armed) { S = fresh(); dlg.close(); save(true); render(); window.scrollTo(0, 0); } else { b.dataset.armed = '1'; b.textContent = 'Press again and all progress is lost'; } } };
       dlg.onclose = () => { S.paused = false; S.last = Date.now(); dlg.onclose = null; tick(); };
       if (!dlg.open) dlg.showModal();
     }
   };
   const CONFIRM = {
-    ask(what, sec, yes) {
-      const T = C.time, l = S.remaining, over = l - sec < 0, dlg = $('#modal'); dlg.onclose = null;
-      dlg.innerHTML = `<div class="panel enamel${over ? ' past' : ''}"><h2${over ? ' class="warn-head"' : ''}>${over ? T.overTitle : T.confirmTitle}</h2><p class="cost-warn">${T.confirm(what, sec, l)}</p>${over ? `<p class="overrun"><span class="overrun-text">${T.over(sec, l)}</span></p>` : ''}<div class="actions"><button class="btn primary" data-c="yes">Run it</button><button class="btn" data-c="no">Not now</button></div></div>`;
-      dlg.onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; dlg.close(); if (b.dataset.c === 'yes') yes(); };
+    live: null,
+    // opt.live: the balance in the window follows the clock while it is open. A press that comes while the window is still
+    // opening does not count, so a double tap on the button behind it buys nothing; and if the clock has run so low meanwhile
+    // that the run would now end in overtime, the first press shows that warning and the next one accepts it.
+    ask(what, sec, yes, opt = {}) {
+      const T = C.time, dlg = $('#modal'); let over = false, seen = '', from = performance.now(), used = false;
+      const text = () => {
+        const k = stake(sec).key, l = opt.live ? onClock() : S.remaining; over = l - sec < 0;
+        return `<h2${over ? ' class="warn-head"' : ''}>${over ? T.overTitle : !opt.live || (sec >= CONFIRM_AT && !opt.also) ? T.confirmTitle : opt.also && k !== 'half' && k !== 'all' && sec < CONFIRM_AT ? T.againTitle : T.worthTitle}</h2>${opt.also ? `<p>${opt.also}</p>` : ''}<p class="cost-warn">${T.confirm(what, sec, l)}${opt.live && !over && T.much[k] ? ` ${T.much[k]}` : ''}</p>${over ? `<p class="overrun"><span class="overrun-text">${T.over(sec, l)}</span></p>` : ''}`;
+      };
+      const draw = () => { const h = text(); if (h === seen) return; seen = h; $('#ask').innerHTML = h; $('#ask').parentNode.classList.toggle('past', over); };
+      dlg.innerHTML = `<div class="panel enamel"><div id="ask"></div><div class="actions"><button class="btn primary" data-c="yes">Run it</button><button class="btn" data-c="no">Not now</button></div></div>`; draw();
+      CONFIRM.live = opt.live ? draw : null; dlg.onclose = () => { if (!dlg.open) { CONFIRM.live = null; dlg.onclose = null; } };
+      dlg.onclick = e => {
+        const b = e.target.closest('[data-c]'); if (!b || used) return;
+        if (b.dataset.c === 'yes' && opt.live) {
+          const was = over, now = performance.now(); if (now - from < 350) return;
+          draw(); if (over && !was) { from = now; return; }
+        }
+        used = true; CONFIRM.live = null; dlg.close(); if (b.dataset.c === 'yes') yes();
+      };
       if (!dlg.open) dlg.showModal();
     }
   };
@@ -885,33 +974,14 @@ const GAME = (() => {
     }
   };
 
-  // The archive request: signs as the hall shows them, copy C's flipped signs included, and the checks before a search.
-  const sig = (id, cls = '') => D.sign(id[0], cls, id.length > 1);
-  const signName = id => E.glyphName(id[0]) + (id.length > 1 ? ', ' + C.chamber.archive.mirrored : '');
-  const SEEN = (() => { const out = []; AR.rows.forEach((r, k) => [...r].forEach(x => { const id = MIRRORED(k) && E.mirrorShows(x) ? x + '~' : x; if (!out.includes(id)) out.push(id); })); return out; })();
+  // A wall word with the wrong number of letters cannot be given to the archive.
   function requestProblem() {
-    const p = E.archiveProblem(S.arch.in), P = C.chamber.archive.problem;
-    return p ? (p.kind === 'length' ? P.length(p.line, p.n) : P.partial({C: 1, D: 2}[p.line], p.n)) : '';
+    const p = E.archiveProblem(S.arch.in);
+    return p && p.kind === 'length' ? C.chamber.archive.problem.length(p.line, p.n) : '';
   }
   function refreshLetters() {
-    const IN = S.arch.in, known = E.wallLetters(IN);
+    const IN = S.arch.in;
     ['a', 'b'].forEach(k => { const w = [...E.greekWord(IN[k])]; $$(`[data-pairs="${k}"] .let`).forEach((el, j) => { el.textContent = w[j] || ''; }); });
-    $$('.slot').forEach(b => { const x = IN[b.dataset.c][+b.dataset.i], l = b.querySelector('.let'); if (l) l.textContent = x ? (known[x] || '?') : ''; });
-  }
-  const SIGNS = {
-    open(c, i) {
-      const A = C.chamber.archive, dlg = $('#modal'), cur = S.arch.in[c][i];
-      dlg.innerHTML = `<div class="picker glass"><h2>${A.pick({c: 1, d: 2}[c], i + 1)}</h2><div class="sign-grid">${SEEN.map(id => `<button class="${cur === id ? 'on' : ''}" data-s="${id}" aria-label="${signName(id)}">${sig(id)}</button>`).join('')}</div><div class="actions" style="display:flex;gap:10px;margin-top:14px"><button class="btn" data-s="">${A.noSign}</button><button class="btn" data-s="close">${A.close}</button></div></div>`;
-      dlg.onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; const x = b.dataset.s; if (x !== 'close') { S.arch.in[c][i] = x; save(); } dlg.close(); render(); };
-      dlg.onclose = null; if (!dlg.open) dlg.showModal();
-      const on = dlg.querySelector('.sign-grid .on') || dlg.querySelector('.sign-grid button'); if (on) on.focus();
-    }
-  };
-
-  function readArch() {
-    const r = $('.regcount'), t = $('.turns');
-    if (r) { const v = Math.round(+r.value); if (Number.isFinite(v)) S.arch.reg = Math.max(1, Math.min(60, v)); }
-    if (t) { const d = String(t.value).replace(/[^0-9]/g, ''); S.arch.turns = d ? Math.min(99999999, parseInt(d, 10)) : NaN; }
   }
 
   // The mirrored copy (copy C, the archive's true condition) is drawn as a true mirror image: its signs run right to left and each is flipped.
@@ -944,7 +1014,8 @@ const GAME = (() => {
     },
     end() { const st = JOB.run; if (!st || st.done) return; st.done = true; st.draw(1); const t = $('#job-transport'); if (t) t.hidden = true; st.finish(); },
     stop() { JOB.run = null; const d = $('#job'); if (d.open) d.close(); },
-    close() { JOB.run = null; const d = $('#job'); if (d.open) d.close(); render(); },
+    // the run window that has found the record leads on to the maker's page; every other one gives the page back as it was
+    close() { JOB.run = null; const d = $('#job'), on = S.scene === 'shift' && S.shift.view === 'record'; if (d.open) d.close(); if (on) glide('shift'); else render(); },
 
     optimise(i, mask) {
       const f = M[i], run = S.runs[i]++, o = E.optimise(i, mask, run), frames = o.frames;
@@ -1014,9 +1085,10 @@ const GAME = (() => {
         $('#job-actions').innerHTML = `<span id="job-file"></span><div class="job-qubits"><span class="fine">${Q.label}</span>${stepper(S.qubits[i], 'job')}<button class="btn small" data-j="again">${Q.again}</button>${costLine('run', E.qpeCost(S.qubits[i]), 'job-qcost')}</div><button class="btn" data-j="cancel">Discard</button>`;
       });
     },
-    // The classical pass: records checked one at a time for a fixed stretch of the mission, then a forecast.
-    pass() {
-      const A = C.chamber.archive, P = A.pass, f = E.forecast(S.remaining), found = rand() < E.passChance(), total = E.ARC.pass * E.ARC.rate;
+    // The classical pass: records checked one at a time for a fixed stretch of the mission, then a forecast. Watching it
+    // again costs nothing and finds nothing new.
+    pass(again) {
+      const A = C.chamber.archive, P = A.pass, f = E.forecast(S.remaining), found = !again && rand() < E.passChance(), total = E.ARC.pass * E.ARC.rate;
       S.arch.sized = true; save(true);
       JOB.shell(P.title, A.size(E.HALL.toLocaleString('en-GB')), false);
       const titles = A.record.titles, addrOf = n => (n * 2654435761 + 97) % E.HALL;
@@ -1032,27 +1104,69 @@ const GAME = (() => {
         $('#job-plot').innerHTML = `<table class="forecast"><tbody>${A.forecast.map((l, j) => `<tr><th>${l}</th><td>${vals[j]}</td></tr>`).join('')}</tbody></table>`;
         if (found) { S.slip = {ok: true, kind: 'found', via: 'pass', address: E.ADDRESS, words: E.trueWords()}; save(true); }
         $('#job-cap').textContent = found ? A.foundByPass : '';
-        $('#job-actions').innerHTML = `<button class="btn primary" data-j="close">Back to the terminal</button>`;
+        $('#job-actions').innerHTML = `<button class="btn primary" data-j="close">${S.scene === 'shift' ? 'Back to the search' : 'Back to the terminal'}</button>`;
       });
     },
-    // Grover search: the circuit, the lean of the register and the chance of a fitting record, then one measurement.
-    grover(reg, k) {
-      const A = C.chamber.archive, G = A.grover, q = E.archiveQuery(S.arch.in), model = E.groverModel(q, reg), u = rand(), outcome = E.groverOutcome(q, reg, k, u);
-      JOB.shell(G.title, `${reg} register qubits, ${k.toLocaleString('en-GB')} turns`, false);
-      const draw = p => {
-        const frac = Math.min(1, Math.max(0, (p - D.GV[0]) / (D.GV[1] - D.GV[0])));
-        $('#job-plot').innerHTML = `<div class="gv">${D.groverCircuit(reg, p, k)}<div class="gv-panels"><div>${D.leanDial(E.lean(model, k * frac))}</div><div>${D.chanceCurve(model, k, frac)}</div></div></div>`;
-        $('#job-cap').textContent = '';
+    // One run of Grover's machine. The samples were drawn and paid for before this window opened (shift.js), and they wait in
+    // S.shift.run until the crew has found the record or used its checks, so closing the window or reloading the page loses
+    // nothing. The circuit turns, the samples pile up by aisle, and then the crew chooses which aisle to check. All bars look
+    // alike until one is chosen, and the window never says which. seen: the samples have been watched already, so the bars
+    // stand at once. The settings in its heading are those of the run, whatever the page behind it shows by now.
+    grover(seen) {
+      const T = C.shift.tune, L = T.job, run = S.shift.run, row = S.shift.trials.find(t => t.id === run.id), titles = C.chamber.archive.record.titles;
+      // what stands on a wrong shelf: always the same page for one aisle of one run, and never the same page twice in a run
+      const titleOf = a => { const at = x => (x * 7 + run.id * 3) % titles.length, was = run.wrong[0]; return titles[was && was !== a && at(was) === at(a) ? (at(a) + 1) % titles.length : at(a)]; };
+      const text = {alt: L.alt, axis: L.axis, count: L.count, nowhere: n => L.nowhere(n, run.n), bar: L.bar}, CP = 0.5, empty = run.counts.every(k => !k);
+      // the order in which the samples came in, for the piling up: the counts are fixed, only their order is drawn here
+      const seq = []; run.counts.forEach((n, i) => { for (let k = 0; k < n; k++) seq.push(i); }); for (let k = 0; k < run.none; k++) seq.push(-1);
+      for (let k = seq.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [seq[k], seq[j]] = [seq[j], seq[k]]; }
+      let sel = 0, crossed = run.wrong.slice();
+      const left = () => E.ARC.checks - run.wrong.length;
+      const plot = (shown, found) => { $('#job-plot').innerHTML = D.aisles(run, {shown, sel, wrong: crossed, text, found}); };
+      const cap = (t, good) => { const c = $('#job-cap'); c.innerHTML = t; c.classList.toggle('good', !!good); };
+      const acts = list => { $('#job-actions').innerHTML = list.map(([kind, label, main]) => `<button class="btn${main ? ' primary' : ''}" data-j="${kind}">${label}</button>`).join(''); };
+      const bars = off => {
+        const old = $('#job-list'); if (old) old.remove();
+        $('#job-plot').insertAdjacentHTML('afterend', `<div class="reading-list" id="job-list" role="group" aria-label="${L.list}">${run.counts.map((n, i) => { const out = crossed.includes(i + 1); return n ? `<button data-bin="${i + 1}" class="${sel === i + 1 ? 'on' : ''}${out ? ' out' : ''}" ${out || off ? 'disabled' : ''}>${out ? icon.cross : ''}${L.bar(i + 1, n)}</button>` : ''; }).join('')}</div>`);
       };
-      JOB.animate(9, draw, () => {
-        const span = 2 ** Math.min(reg, E.ARC.bits), titles = A.record.titles;
-        if (outcome === 'found') S.slip = {ok: true, kind: 'found', via: 'grover', address: E.ADDRESS, words: E.trueWords(), reg, turns: k};
-        else { const addr = Math.floor(rand() * span); S.slip = {ok: false, kind: outcome, address: addr === E.ADDRESS ? addr ^ 1 : addr, title: titles[addr % titles.length], reg, turns: k}; }
-        save(true);
-        const R = A.record;
-        $('#job-cap').textContent = outcome === 'found' ? R.found : outcome === 'decoy' ? R.decoy : R.miss(S.slip.title);
-        $('#job-actions').innerHTML = `<button class="btn primary" data-j="close">Back to the terminal</button>`;
-      });
+      const choose = () => {
+        JOB.pick = a => {
+          if (!run.counts[a - 1] || run.wrong.includes(a)) return;
+          sel = a; plot(); $$('#job-list button').forEach(b => b.classList.toggle('on', +b.dataset.bin === a));
+          cap(L.chosen(a, run.counts[a - 1], run.n)); acts([['do', L.check(a), true], ['cancel', L.later]]); JOB.onDo = () => check(a);
+        };
+      };
+      // A check is settled and saved the moment it is made. The window takes a second to open the shelf and show what is there.
+      const check = a => {
+        if (S.shift.run !== run || !run.counts[a - 1] || run.wrong.includes(a)) return;
+        const right = E.aisleHolds(run, a, run.u), title = titleOf(a), me = JOB.run;
+        if (right) {
+          S.slip = {ok: true, kind: 'found', via: 'grover', address: E.ADDRESS, words: E.trueWords(), reg: run.reg, turns: run.turns, samples: run.n};
+          S.shift.run = null; if (row) row.found = a; LS.found();
+        } else { run.wrong.push(a); if (row) row.miss = run.wrong.slice(); if (!E.runOpen(run)) S.shift.run = null; }
+        save(true); if (typeof DIRECTOR !== 'undefined') DIRECTOR.refresh();
+        JOB.pick = null; acts([]); bars(true); cap(L.checking(a)); $('#job-plot').classList.add('checking');
+        setTimeout(() => {
+          if (JOB.run !== me || !$('#job').open) return;   // the window was closed meanwhile, and the page behind it already knows
+          $('#job-plot').classList.remove('checking'); crossed = run.wrong.slice(); if (!right) sel = 0; plot(null, right); bars(right || !S.shift.run);
+          if (right) { cap(L.found(a), true); acts([['close', L.read, true]]); }
+          else if (S.shift.run) { cap(L.wrong(a, title)); acts([['cancel', L.later]]); choose(); }
+          else { cap(left() ? L.only(a, title) : L.spent(a, title)); acts([['close', L.rerun, true]]); }
+        }, reduced() ? 0 : 1000);
+      };
+      JOB.shell(T.machine.name, L.sub(run.reg, run.turns, run.n), false); JOB.pick = null; JOB.onDo = null;
+      $('#job-transport [data-j="cancel"]').textContent = L.later;   // the samples are kept, so leaving cancels nothing
+      const draw = p => {
+        if (p < CP) { $('#job-plot').innerHTML = D.groverCircuit(run.reg, p / CP, run.turns); cap(''); return; }
+        const m = Math.round(run.n * Math.min(1, (p - CP) / 0.42)), shown = {counts: Array(run.counts.length).fill(0), none: 0};
+        for (let k = 0; k < m; k++) { const i = seq[k]; if (i < 0) shown.none++; else shown.counts[i]++; }
+        plot(shown); cap(L.sampling(m, run.n));
+      };
+      const ready = () => {
+        plot(); if (empty) { S.shift.run = null; save(true); cap(L.none); acts([['close', L.rerun, true]]); return; }
+        bars(); cap(`<strong>${L.ask}</strong> ${L.how(left())}`); acts([['cancel', L.later]]); choose();
+      };
+      if (seen) { JOB.run = {done: true, draw}; $('#job-transport').hidden = true; ready(); } else JOB.animate(11, draw, ready);
     }
   };
   document.addEventListener('click', e => {
@@ -1065,6 +1179,7 @@ const GAME = (() => {
     if (k === 'hold' && st) { st.hold = !st.hold; st.prev = performance.now(); b.textContent = st.hold ? 'Play' : 'Pause'; }
     else if (k === 'speed' && st) { st.speed = +b.dataset.v; $$('.speeds button').forEach(x => x.classList.toggle('on', x === b)); }
     else if (k === 'cancel') { JOB.pick = null; JOB.again = null; JOB.stop(); render(); }
+    else if (k === 'do' && JOB.onDo) { const f = JOB.onDo; JOB.onDo = null; f(); }
     else if (k === 'file' && JOB.onFile) { const f = JOB.onFile; JOB.onFile = null; JOB.pick = null; f(); }
     else if (k === 'close') { JOB.pick = null; JOB.close(); }
     else if (k === 'qubits' && JOB.again) { const i = JOB.again.i; S.qubits[i] = clampQ(S.qubits[i] + +b.dataset.step); const inp = b.parentNode.querySelector('.qcount'); if (inp) inp.value = S.qubits[i]; syncStepper(b.parentNode, S.qubits[i]); setCost($('#job-qcost'), E.qpeCost(S.qubits[i])); save(); }
@@ -1104,22 +1219,11 @@ const GAME = (() => {
     }
     if (t.id === 'roll-n') { S.seal.draft = t.value; return; }
     if (t.id === 'seal-in') { S.seal.sealDraft = t.value; return; }
-    if (t.classList && (t.classList.contains('regcount') || t.classList.contains('turns'))) {
-      readArch(); (S.arch.edit = S.arch.edit || {})[t.classList.contains('turns') ? 'turns' : 'reg'] = true; save();
-      const k = S.arch.turns;
-      if (Number.isInteger(k)) setCost($('#gv-cost'), E.groverCost(k)); else setCost($('#gv-cost'), 0, C.chamber.archive.grover.badTurns);
-    }
-  });
-  document.addEventListener('change', e => {
-    const t = e.target;
-    if (t.classList && t.classList.contains('turns') && Number.isInteger(S.arch.turns)) t.value = S.arch.turns.toLocaleString('en-GB');
-    if (t.classList && t.classList.contains('regcount')) t.value = S.arch.reg;
   });
   document.addEventListener('keydown', e => {
     const t = e.target;
     if (e.key !== 'Enter' || !t.classList) return;
     if (t.classList.contains('trial')) { e.preventDefault(); ACT.prep(); }
-    else if (t.classList.contains('turns') || t.classList.contains('regcount')) { e.preventDefault(); t.blur(); }
   });
   document.addEventListener('input', e => {
     if (e.target.id !== 'job-scrub' || !JOB.run || JOB.run.done) return;
@@ -1128,8 +1232,9 @@ const GAME = (() => {
     e.target.value = String(Math.round(v * 1000)); st.pos = v; st.hold = true; st.draw(st.pos); const h = $('[data-j="hold"]'); if (h) h.textContent = 'Play';
   });
 
+  const LS = LAST_SHIFT({get S() { return S; }, $, $$, esc, reduced, save, render, go, status, icon, ans, costLine, confirmStake, stake, noteOverrun, penalise, mmss, groupBits, TORN, MIRRORED, rand, params, MEDIA, JOB, change, glide, art: art3d});
   setInterval(tick, 500);
   window.addEventListener('beforeunload', () => save(true));
-  return {get S() { return S; }, set S(v) { S = v; }, fresh, render, go, save, JOB, ACT, E, M, AR, SHIFT, HINT_COST, penalise, status, CONFIRM, HINT, doorwayOpens};
+  return {get S() { return S; }, set S(v) { S = v; }, fresh, render, go, save, survey, JOB, ACT, E, M, AR, SHIFT, HINT_COST, penalise, status, CONFIRM, HINT, LS, doorwayOpens};
 })();
 GAME.render();

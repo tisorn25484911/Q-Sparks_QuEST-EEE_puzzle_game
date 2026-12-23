@@ -10,14 +10,14 @@ const tier = (t, id) => (Array.isArray(t) ? t.join(' / ') : typeof t === 'functi
 const when = {
   scan: 'A framework or coupling on the tray unset', gate: 'Surveys read, estimator locked', prep: 'Estimator open, the sample not prepared',
   cert: 'Sample prepared, no certificate filed', dials: 'Four certificates filed, doorway shut', walls: 'Terminal asleep',
-  lock: 'Terminal awake, lock box shut', tiles: 'Lock box open, no entry opened', roll: 'An entry opened, seal whole', copies: 'Seal broken, a sample word not filled',
-  pass: 'Sample words filled, no pass yet', search: 'Archive sized', alphabet: 'Record found, lintel dark', keypad: 'Lintel lit'
+  lock: 'Terminal awake, lock box shut', tiles: 'Lock box open, no entry opened', roll: 'An entry opened, seal whole', compare: 'Seal broken, the clash not found',
+  restore: 'Clash found, the four rows not accepted', fault: 'Rows accepted, the scanner not named', pass: 'Scanner named, archive not counted', register: 'Archive counted, too few qubits set',
+  turns: 'Enough qubits, no test of these turns, or a test that ran past upright', samples: 'Turns set away from the start, no run waiting', bars: 'A run waits to be read', alphabet: 'Record found, lintel dark', keypad: 'Lintel lit'
 };
 const rows = [];
 for (const [k, d] of Object.entries(S)) {
   const name = typeof d.name === 'function' ? d.name('A') : d.name;
-  const body = (d.tiers.length ? d.tiers.map((t, i) => `${i + 1}. ${tex(tier(t, 'A'))}`).join('\\newline ') : `No hints. The window says \\emph{${H.ui.none}} and adds no time.`)
-    + (d.progress ? `\\newline Then, as often as asked: \\emph{${H.ui.progressHead}}. ${tex(d.progressAbout)}` : '');
+  const body = d.tiers.map((t, i) => `${i + 1}. ${tex(tier(t, 'A'))}`).join('\\newline ') + `\\newline \\emph{${H.ui.progressHead}.} ${tex(d.progressAbout)}`;
   rows.push(`\\textbf{${name}}\\newline\\footnotesize ${when[k]} & ${body}\\\\`);
 }
 const warn = [
@@ -42,14 +42,12 @@ const warn = [
   ['Wrong Greek word, wall B', W.wallWord('B'), W.wallWordClue.b],
   ['A letter crossed out that belongs to no word', W.stray(1, 6), W.strayClue],
   ['A wrong seal', W.seal, W.sealClue],
-  ['Sample word half filled', W.copyPartial('C', 3, 2), W.copyPartialClue],
-  ['Sample word 1 (copy C) keyed in as the plaster shows it', W.copyShown('C'), W.copyShownClue],
-  ['Sample word 1 turned back, plaster order', W.copyOrder('C'), W.copyOrderClue],
-  ['Sample word 1 in order, signs still flipped', W.copyFlip('C'), W.copyFlipClue],
-  ['Any other wrong sample word', W.copyOther('D'), W.copyOtherClue],
-  ['Register below 40 qubits', W.reg(20), W.regClue],
-  ['Too few turns', W.few(400000), W.fewClue],
-  ['Too many turns', W.many(1647099), W.manyClue],
+  ['Two scans compared that do not clash', W.pair, W.pairClue],
+  ['Rows refused, copy C still as found', W.ending, W.endingClue],
+  ['Rows refused, copy D turned over', W.sweep, W.sweepClue],
+  ['The wrong scanner chosen', W.scanner, W.scannerClue],
+  ['A run lost with too few turns', W.few(400000), W.fewClue],
+  ['A run lost with too many turns', W.many(1600000), W.manyClue],
   ['A lintel sign', W.sign('eye'), W.signClue('eye', 'rubbing D', false)],
   ['The torch', W.sign('torch'), W.signClue('torch', 'rubbing C', true)]
 ].map(([a, b, c]) => `${a} & \\emph{${tex(b)}} & ${tex(c)}\\\\`);

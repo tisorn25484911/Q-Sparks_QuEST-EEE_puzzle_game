@@ -18,7 +18,7 @@ When it is finished:
 
 | Piece | State |
 |---|---|
-| The Marble Gate, edition 3.1 | Playable and tested by script. Not yet timed with new players |
+| The Marble Gate, edition 3.1 | Playable and tested by script. No crew has played this version yet |
 | Progress reports from the game | Working. The game posts its state to any page that embeds it |
 | The contract, stage list and hint times | Written, in `event-hub/` and `game.json` |
 | Player papers, manual, solution book, briefing | Written for The Marble Gate |
@@ -29,18 +29,18 @@ When it is finished:
 
 In 2078 a war begins with the Engineered, artificial beings, on a colony world. In 2100 a coded signal repeats from ruined Earth. In 2102 the scouts of the *Wayfarer* follow it to a buried laboratory.
 
-**The Marble Gate** has three rooms, six stages and a 45-minute clock.
+**The Marble Gate** has four rooms, six stages and a 60-minute clock, for six to ten players around one screen.
 
 | Stage | What the crew does | What it opens |
 |---|---|---|
 | 1 The laboratory | Reads four molecule surveys and works out a lamp code | The quantum estimator |
 | 2 The marble doorway | Measures four energies finely enough to see a hidden drift | The hall |
-| 3 The hall of signs | Reads two riddles carved in unknown signs | The archive terminal |
+| 3 The hall of signs | Reads two riddles carved in unknown signs | The archive terminal, and a first look at the last door |
 | 4 The keeper's lock box | Finds a hidden name, then finds it again in an ordered list | Grover's machine |
-| 5 The lost archive | Searches a list that has no order | The maker's record |
+| 5 The last shift | Meets the last three people who stood in the hall, works out why their scans disagree, then decides how much time to spend on a search it can trust | The maker's record |
 | 6 The inner door | Reads the last word and understands it | The ending |
 
-Time is the currency. The clock always runs, and machine runs, hints and mistakes also cost time. A finer answer costs more, so the crew must decide how much precision it needs.
+Time is the currency. The clock always runs, and machine runs, hints and mistakes also cost time. A finer answer costs more, so the crew must decide how much precision it needs. At the last machine it must also decide how sure it needs to be, and what that is worth in minutes it could use at the door.
 
 The next games start where the ending leaves off. Read the last part of `organiser/manual/` before you write one.
 
@@ -78,19 +78,24 @@ The full guide is `developer/behind-the-scenes/design-guide/SKILL.md`. Read it b
 
 - **The promise.** Quantum technology is ordinary infrastructure in this world. The players make a decision that matters, discover a relationship by trying things, and hear its scientific name only after they can explain it themselves.
 - **Teach through a decision.** Give classical computing a useful first job. Let the crew meet its limit. Then offer a quantum method that answers that limit and has a cost of its own.
+- **Turn the story, and turn it late.** Doors that open in a straight line lose people. Each game needs one moment that changes what the crew thinks it is looking at, and the hardest thinking belongs after it, near the end. Show the turn in the scene, then give the new goal in one sentence.
+- **Show the locked door before the key.** A search means something only after the crew has seen what it is for.
+- **One thing at a time.** Bring out a page or a rule when the crew needs it, and not before.
+- **Exploring is cheap and committing is dear.** Changing a setting costs nothing, and the price of a run stands on the screen before anyone presses the button. The crew should have something to argue about.
+- **Join the rooms.** A few seconds of movement and one line of story carry the crew from each room to the next. A Skip button, or Esc, always goes straight on.
 - **Clues are found, not explained.** Put evidence in an object. State the goal and never the method. For an unfamiliar rule, give a small worked example with other values.
-- **Three hints for a step.** Point to an object, name a relationship, then sharpen it. Never give the answer.
+- **Three hints for a step, then a report.** Offer another way to look at it, then a true story or a verse, then a sharper nudge. After that, say how far the crew has come. Never give the answer.
 - **Keep the science honest.** Say what is a game price and what is real. Never let an animation imply a speed-up.
 - **A believable world.** Semi-realistic materials, one main light, motion with weight. Every object looks like it comes from its place in the story.
 - **Type.** Commissioner for interface and instructions, Cardo for story, Caveat for handwriting.
 - **No decorative dots.** No round bullets, dot separators or dot leaders. Use space, numbers and thin rules.
 - **Everyone can play.** Keyboard and touch both work, every sound has a visible form, state is never shown by colour alone, and reduced motion is respected.
 
-Rules that belong to The Marble Gate: never tell players which machine to trust or how many qubits or turns they need, and never name the language of the signs until the crew has.
+Rules that belong to The Marble Gate: never tell players which machine to trust or how many qubits, turns or samples they need, and never name the language of the signs until the crew has.
 
 ## What to do next
 
-1. **Time the game with new players.** Correct `plannedMinutes` in `game.json` and the hint times in `event-hub/event.json`. The present split inside each room is an estimate.
+1. **Time the game with new players.** The coordinator manual says what to watch for and has a sheet to fill in. Then correct `plannedMinutes` in `game.json` and the hint times in `event-hub/event.json`. The planned minutes add to 50 of the clock's 60, which leaves ten for hints, tests, runs and mistakes. Every one of them is an estimate.
 2. **Answer the open questions** in `event-hub/CONTRACT.md`, above all how the screens will reach the organiser.
 3. **Build the hub**, starting with the organiser screen. It is useful even before the games are linked.
 4. **Add scheduled hints** to the team screen. Until then, facilitators can follow the table in the manual by hand.

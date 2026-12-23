@@ -4,7 +4,7 @@
 'use strict';
 const DRAW = (() => {
   const M = DATA.molecules, A = DATA.archive;
-  const INK = '#222A31', INK2 = '#56626C', RULE = '#C9D0CC', FILM = '#ECEEE8', VERD = '#2F7D6D', MUTE = '#B7C0C4';
+  const INK = '#222A31', INK2 = '#56626C', RULE = '#C9D0CC', FILM = '#ECEEE8', VERD = '#2F7D6D', BRONZE = '#9C6A2E', MUTE = '#B7C0C4';
   const minus = x => (x < 0 ? '−' : '') + Math.abs(x);
   const gu = (x, d = 4) => (x < 0 ? '−' : '') + Math.abs(x).toFixed(d);
   const f1 = x => x.toFixed(1);
@@ -31,7 +31,7 @@ const DRAW = (() => {
   // The survey film: the true couplings drawn as solid or dashed strokes. opts.rho: density weights.
   function scan(i, opts = {}) {
     const f = M[i], [w, h] = sizeOf(f), p = layout(f, w, h, padOf(f));
-    let s = `<svg class="scan-svg" viewBox="${opts.crop || `0 0 ${w} ${h}`}" role="img" aria-label="Survey ${f.id}: ${f.n} carbon sites with six numbered couplings">`;
+    let s = `<svg class="scan-svg" viewBox="${opts.crop || `0 0 ${w} ${h}`}" role="img" aria-label="Survey ${f.id}, ${f.n} carbon sites with six numbered couplings">`;
     if (opts.rho) {
       const max = Math.max(...opts.rho);
       p.forEach(([x, y], k) => { const t = opts.rho[k] / max; if (t > 0.02) s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1((f.id === 'B' ? 15 : 21) * Math.sqrt(t) + 2)}" fill="${VERD}" fill-opacity="${(0.12 + 0.55 * t).toFixed(3)}"/>`; });
@@ -93,7 +93,7 @@ const DRAW = (() => {
     if (shown.length) {
       s += `<polyline clip-path="url(#${id})" fill="none" stroke="${INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${shown.map(f => f1(X(f.k)) + ',' + f1(Y(Math.min(f.E, y1 + 400)))).join(' ')}"/>`;
       const cur = shown[shown.length - 1], cy = Math.max(T, Y(cur.E)), off = Y(cur.E) < T;
-      s += `<circle cx="${f1(X(cur.k))}" cy="${f1(cy)}" r="5" fill="${off ? FILM : INK}" stroke="${INK}" stroke-width="2"><title>Step ${cur.k}: ${gu(cur.E, 1)} GU</title></circle>`;
+      s += `<circle cx="${f1(X(cur.k))}" cy="${f1(cy)}" r="5" fill="${off ? FILM : INK}" stroke="${INK}" stroke-width="2"><title>Step ${cur.k}, ${gu(cur.E, 1)} GU</title></circle>`;
       const right = X(cur.k) > L + pw - 60;
       s += `<text class="val" x="${f1(X(cur.k) + (right ? -12 : 12))}" y="${f1(off ? T + 22 : cy - 12)}" text-anchor="${right ? 'end' : 'start'}">${gu(cur.E, 1)}</text>`;
     }
@@ -220,9 +220,9 @@ const DRAW = (() => {
   // The register is a band of thin wires. Superposition (hatched) lights first, then the loop of oracle (striped) and
   // reflection (chequered) turns for the run, then the measurement (dotted). No words in the circuit.
   const GV = [0.08, 0.9];
-  function groverCircuit(reg, p, turns) {
+  function groverCircuit(reg, p, turns, rest) {
     const W = 760, H = 166, y0 = 44, bandH = 84, x0 = 16, xEnd = 744, pitch = bandH / Math.max(1, reg);
-    const st = (a, b) => (p < a ? 0 : p < b ? 1 : 2);
+    const st = (a, b) => (rest ? 2 : p < a ? 0 : p < b ? 1 : 2);   // at rest the whole circuit is drawn in ink
     let s = `<svg viewBox="0 0 ${W} ${H}" class="chart grover-circuit" role="img" aria-label="Grover search circuit on ${reg} qubits"><defs>${patterns()}</defs>`;
     for (let j = 0; j < reg; j++) s += `<path d="M${x0} ${f1(y0 + pitch * (j + 0.5))}H${xEnd}" stroke="${RULE}" stroke-width="${reg > 30 ? 0.7 : 1}"/>`;
     s += gate(44, y0, 36, bandH, 'ph', st(0, GV[0]), 'Superposition');
@@ -237,43 +237,36 @@ const DRAW = (() => {
     s += `<path d="M${xR} ${yT - 4}V${yA + r}Q${xR} ${yA} ${xR - r} ${yA}H${xL + r}Q${xL} ${yA} ${xL} ${yA + r}V${yT - 11}" fill="none" stroke="${loopCol}" stroke-width="1.6" stroke-linecap="round"/>`;
     s += `<path d="M${xL - 4.5} ${yT - 11}L${xL} ${yT - 3}L${xL + 4.5} ${yT - 11}Z" fill="${loopCol}" stroke="${loopCol}" stroke-width="1" stroke-linejoin="round"/>`;
     const done = Math.round(turns * Math.min(1, Math.max(0, (p - GV[0]) / (GV[1] - GV[0]))));
-    s += `<text class="val small" x="${fx + fw / 2}" y="${y0 + bandH + 32}" text-anchor="middle">${done.toLocaleString('en-GB')} of ${turns.toLocaleString('en-GB')}</text>`;
+    s += `<text class="val small" x="${fx + fw / 2}" y="${y0 + bandH + 32}" text-anchor="middle">${rest ? `${turns.toLocaleString('en-GB')} turns` : `${done.toLocaleString('en-GB')} of ${turns.toLocaleString('en-GB')}`}</text>`;
     s += gate(600, y0, 36, bandH, 'pm', st(GV[1], 0.999), 'Measurement');
-    const head = p < GV[0] ? 62 : p < GV[1] ? null : p < 1 ? 618 : null;
+    const head = rest ? null : p < GV[0] ? 62 : p < GV[1] ? null : p < 1 ? 618 : null;
     if (head != null) s += `<path d="M${head} 6V${H - 6}" stroke="${VERD}" stroke-width="1.5" stroke-opacity=".35"/>`;
     return s + '</svg>';
   }
-  // The lean of the register in the plane of "records that fit" (up) and "every other record" (across).
-  function leanDial(phi) {
-    const W = 360, H = 300, cx = 180, cy = 236, R = 170, a = ((phi % Math.PI) + Math.PI) % Math.PI;
-    const P = (r, t) => [cx + r * Math.cos(t), cy - r * Math.sin(t)];
-    let s = `<svg viewBox="0 0 ${W} ${H}" class="chart lean" role="img" aria-label="Lean of the register, ${(a * 180 / Math.PI).toFixed(1)} degrees">`;
-    s += `<path d="M${cx - R} ${cy}A${R} ${R} 0 0 1 ${cx + R} ${cy}" fill="none" stroke="${RULE}" stroke-width="1.2"/>`;
-    s += `<path d="M${cx - R - 6} ${cy}H${cx + R + 6}M${cx} ${cy}V${cy - R - 6}" stroke="${INK2}" stroke-width="1.2"/>`;
-    s += `<text class="ax" x="${cx + R + 4}" y="${cy + 22}" text-anchor="end">Every other record</text><text class="ax" x="${cx + 8}" y="${cy - R - 2}">Records that fit</text>`;
-    if (a > 1e-4) { const [x1, y1] = P(46, a); s += `<path d="M${cx + 46} ${cy}A46 46 0 0 0 ${f1(x1)} ${f1(y1)}" fill="none" stroke="${VERD}" stroke-width="2"/>`; }
-    const [x, y] = P(R - 8, a);
-    s += `<path d="M${cx} ${cy}L${f1(x)} ${f1(y)}" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><circle cx="${f1(x)}" cy="${f1(y)}" r="6" fill="${INK}" stroke="${FILM}" stroke-width="2"/>`;
-    s += `<text class="val" x="${cx - R}" y="${H - 18}">Lean ${(a * 180 / Math.PI).toFixed(a < 0.01 ? 4 : 1)}°</text>`;
-    return s + '</svg>';
-  }
-  // Chance of reading a record that fits after each turn, drawn only as far as the run has gone.
-  function chanceCurve(model, turns, frac) {
-    const W = 400, H = 300, L = 58, R = 80, T = 34, B = 52, pw = W - L - R, ph = H - T - B, kmax = Math.max(1, turns);
-    const X = k => L + pw * k / kmax, Y = q => T + ph * (1 - q), Pk = k => (model.theta ? Math.sin((2 * k + 1) * model.theta) ** 2 : 0);
-    let s = `<svg viewBox="0 0 ${W} ${H}" class="chart chance" role="img" aria-label="Chance of reading a record that fits">`;
-    [0, 0.5, 1].forEach(t => { s += `<path d="M${L} ${f1(Y(t))}H${L + pw}" stroke="${RULE}" stroke-width="1"/><text class="ax" x="${L - 8}" y="${f1(Y(t) + 5)}" text-anchor="end">${t * 100}%</text>`; });
-    [0, kmax / 2, kmax].forEach(k => { s += `<text class="ax" x="${f1(X(k))}" y="${T + ph + 24}" text-anchor="middle">${Math.round(k).toLocaleString('en-GB')}</text>`; });
-    s += `<text class="ax" x="${L}" y="${T - 14}">Chance of reading a record that fits</text><text class="ax" x="${L + pw}" y="${H - 6}" text-anchor="end">Turns</text>`;
-    const upto = kmax * frac, pts = [];
-    for (let j = 0; j <= 200; j++) { const k = upto * j / 200; pts.push(f1(X(k)) + ',' + f1(Y(Pk(k)))); }
-    s += `<polyline fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" points="${pts.join(' ')}"/>`;
-    // The value rides just right of the dot, where no curve is ever drawn; the right margin leaves room for it at the end.
-    const q = Pk(upto), x = X(upto), y = Y(q);
-    s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="5.5" fill="${VERD}" stroke="${FILM}" stroke-width="2"/><text class="val small" x="${f1(x + 10)}" y="${f1(Math.max(T + 12, y - 10))}">${(100 * q).toFixed(q < 0.001 ? 4 : 1)}%</text>`;
-    return s + '</svg>';
+
+  // The samples of one run, counted by the aisle of the shelf each of them named, in the style of the estimator's readings:
+  // thin ink bars from a common floor. All of them look alike until the crew chooses one, which turns bronze and shows its
+  // count; a checked one is struck through, and the one that held the record turns verdigris once it has been found.
+  // run: {counts, none}; opts: shown (the counts so far, while the samples still pile up), sel (aisle), wrong (aisles), found, text.
+  function aisles(run, opts = {}) {
+    const W = 760, H = 350, L = 64, R = 20, T = 50, B = 64, pw = W - L - R, ph = H - T - B, K = run.counts.length, X = opts.text || {}, wrong = opts.wrong || [];
+    const most = Math.max(1, ...run.counts), raw = most / 4, mag = 10 ** Math.floor(Math.log10(raw)), step = Math.max(1, [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => k >= raw && (k >= 10 || Number.isInteger(k))) || Math.ceil(raw)), top = Math.max(step * 2, Math.ceil(most * 1.04 / step) * step);
+    const now = opts.shown || run, slot = pw / K, bw = Math.min(26, slot * 0.6), Y = n => T + ph * (1 - n / top), cx = i => L + slot * (i + 0.5);
+    let s = `<svg viewBox="0 0 ${W} ${H}" class="chart readout aisles" role="img" aria-label="${X.alt || ''}">`;
+    for (let t = 0; t <= top + 1e-9; t += step) s += `<path d="M${L} ${f1(Y(t))}H${L + pw}" stroke="${RULE}" stroke-width="1"/><text class="ax" x="${L - 10}" y="${f1(Y(t) + 5)}" text-anchor="end">${t.toLocaleString('en-GB')}</text>`;
+    s += `<text class="ax" x="${L}" y="${T - 24}">${X.count || ''}</text><text class="ax" x="${L + pw}" y="${H - 8}" text-anchor="end">${X.axis || ''}</text>`;
+    if (now.none) s += `<text class="ax" x="${L + pw}" y="${T - 24}" text-anchor="end">${X.nowhere(now.none)}</text>`;
+    now.counts.forEach((n, i) => {
+      const a = i + 1, on = opts.sel === a, out = wrong.includes(a), y = Y(n), h = Math.max(0, Y(0) - y), r = Math.min(3, h, bw / 2), x = cx(i) - bw / 2;
+      s += `<g class="stem${on ? ' on' : ''}${out ? ' out' : ''}" data-bin="${a}"><title>${X.bar ? X.bar(a, n) : ''}</title><rect x="${f1(cx(i) - slot / 2)}" y="${T}" width="${f1(slot)}" height="${ph + 30}" fill="transparent"/>`;
+      if (h > 0) s += `<path class="bar" d="M${f1(x)} ${f1(Y(0))}V${f1(y + r)}Q${f1(x)} ${f1(y)} ${f1(x + r)} ${f1(y)}H${f1(x + bw - r)}Q${f1(x + bw)} ${f1(y)} ${f1(x + bw)} ${f1(y + r)}V${f1(Y(0))}Z" fill="${out || !on ? INK : opts.found ? VERD : BRONZE}" fill-opacity="${out ? 0.28 : on ? 1 : 0.86}"/>`;
+      if (out) s += `<path d="M${f1(cx(i) - 6)} ${f1(y - 18)}l12 12m0 -12l-12 12" stroke="${INK2}" stroke-width="2.2" stroke-linecap="round" fill="none"/>`;
+      else if (on) s += `<text class="val small" x="${f1(cx(i))}" y="${f1(y - 9)}" text-anchor="middle">${n.toLocaleString('en-GB')}</text>`;
+      s += `<text class="ax${on ? ' sel' : ''}" x="${f1(cx(i))}" y="${T + ph + 24}" text-anchor="middle">${a}</text></g>`;
+    });
+    return s + `<path d="M${L} ${Y(0)}H${L + pw}" stroke="${INK2}" stroke-width="1.2"/></svg>`;
   }
 
-  return {scan, probeBox, silhouette, sign, signs, optimiser, circuit, SAMPLE, readout, closeup, fix, groverCircuit, leanDial, chanceCurve, GV, words, gu, layout};
+  return {scan, probeBox, silhouette, sign, signs, optimiser, circuit, SAMPLE, readout, closeup, fix, groverCircuit, GV, aisles, words, gu, layout};
 })();
 if (typeof module !== 'undefined') module.exports = DRAW;

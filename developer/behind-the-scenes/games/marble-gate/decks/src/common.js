@@ -3,18 +3,22 @@
 const path = require('path');
 const fs = require('fs');
 
-const IMG = path.join(__dirname, 'img');
-const DIMS = JSON.parse(fs.readFileSync(path.join(IMG, 'dims.json'), 'utf8'));
+const IMG = path.join(__dirname, 'img');   // shots.py takes these pictures, and boxes.json says where their parts are
+const FIG = path.join(__dirname, '..', '..', 'docs', 'manual', 'fig');   // the coordinator manual's own, which the decks use as they are
 const BOX = JSON.parse(fs.readFileSync(path.join(IMG, 'boxes.json'), 'utf8'));
 const SW = 13.333, SH = 7.5;
+const img = name => [IMG, FIG].map(d => path.join(d, name)).find(f => fs.existsSync(f)) || path.join(IMG, name);
 
-// The capture scripts save large captures as JPEG and small ones as PNG, so a name may arrive with either ending.
-const resolve = name => fs.existsSync(path.join(IMG, name)) ? name : [name.replace(/\.png$/, '.jpg'), name.replace(/\.jpg$/, '.png')].find(n => fs.existsSync(path.join(IMG, n))) || name;
-const img = name => path.join(IMG, resolve(name));
+// Width and height of a JPEG, from its header.
+function pixels(name) {
+  const b = fs.readFileSync(img(name));
+  for (let i = 2; i < b.length; i += 2 + b.readUInt16BE(i + 2)) if (b[i + 1] >= 0xC0 && b[i + 1] <= 0xCF && ![0xC4, 0xC8, 0xCC].includes(b[i + 1])) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+  throw Error(`${name} is not a JPEG`);
+}
 
 // Fit an image inside maxW x maxH, keeping its aspect ratio.
 function fit(name, maxW, maxH) {
-  const [pw, ph] = DIMS[resolve(name)];
+  const [pw, ph] = pixels(name);
   const r = pw / ph;
   let w = maxW, h = maxW / r;
   if (h > maxH) { h = maxH; w = maxH * r; }
@@ -24,13 +28,12 @@ function fit(name, maxW, maxH) {
 // Place a screen capture with a soft shadow. Returns the placement and a mapper from CSS px to slide inches.
 function shot(slide, name, x, y, maxW, maxH, opts = {}) {
   const {w, h} = fit(name, maxW, maxH);
-  const box = BOX[name.replace(/\.(png|jpg)$/, '')];
+  const box = BOX[name.replace(/\.jpg$/, '')];
   slide.addImage({
     path: img(name), x, y, w, h, altText: opts.alt || '', objectName: opts.objectName || name,
     shadow: {type: 'outer', color: '0B1218', blur: 10, offset: 4, angle: 90, opacity: 0.45}
   });
-  const cssW = box ? box.W : DIMS[resolve(name)][0] / 2, cssH = box ? box.H : DIMS[resolve(name)][1] / 2;
-  const at = (cx, cy) => ({x: x + cx * (w / cssW), y: y + cy * (h / cssH)});
+  const at = (cx, cy) => ({x: x + cx * (w / box.W), y: y + cy * (h / box.H)});
   return {x, y, w, h, box, at};
 }
 
@@ -60,4 +63,4 @@ function legend(pres, slide, items, x, y, w, C, colours, opts = {}) {
   });
 }
 
-module.exports = {SW, SH, IMG, DIMS, BOX, img, fit, shot, marker, legend};
+module.exports = {SW, SH, img, shot, marker, legend};

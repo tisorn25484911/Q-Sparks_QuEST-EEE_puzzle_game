@@ -5,7 +5,7 @@ import { HEAD, HEAD_POS, HEAD_NRM, HEAD_IDX } from './head.js';
 
 const dec = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
 
-function scanArrays() {
+export function scanArrays() {
   const q = new Int16Array(dec(HEAD_POS)), nq = new Int8Array(dec(HEAD_NRM)), idx = new Uint16Array(dec(HEAD_IDX));
   const pos = new Float32Array(q.length), nrm = new Float32Array(nq.length);
   for (let i = 0; i < q.length; i++) { const k = i % 3; pos[i] = HEAD.min[k] + ((q[i] + 32767) / 65534) * (HEAD.max[k] - HEAD.min[k]); }
@@ -14,7 +14,7 @@ function scanArrays() {
 }
 
 // Front depth of the scan on a grid, so clothing can be laid on its surface.
-function frontDepth(pos, idx) {
+export function frontDepth(pos, idx) {
   const W = 192, H = 192, x0 = -4.4, x1 = 4.4, y0 = -4.1, y1 = 4.1, zb = new Float32Array(W * H).fill(-99);
   const sx = (W - 1) / (x1 - x0), sy = (H - 1) / (y1 - y0);
   for (let t = 0; t < idx.length; t += 3) {
@@ -41,7 +41,7 @@ function frontDepth(pos, idx) {
 }
 
 // A strip laid on the front surface between two curves; aEdge runs 0..1 across it so its edges can glow.
-function surfaceStrip(depth, inner, outer, lift, n = 28) {
+export function surfaceStrip(depth, inner, outer, lift, n = 28) {
   const P = [], N = [], E = [], I = [];
   for (let i = 0; i <= n; i++) {
     const u = i / n, a = inner(u), b = outer(u);
@@ -58,7 +58,7 @@ function surfaceStrip(depth, inner, outer, lift, n = 28) {
 }
 
 const lerp2 = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
-function polyline(pts) { // piecewise linear in u over the given points
+export function polyline(pts) { // piecewise linear in u over the given points
   return u => { const s = u * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(s)); return lerp2(pts[i], pts[i + 1], s - i); };
 }
 
@@ -99,6 +99,21 @@ export function holoMaterial(o = {}) {
         vec3 c = mix(uCol, vec3(0.92, 0.98, 1.0), clamp(rim * 0.6 + edge * 0.5, 0.0, 1.0));
         gl_FragColor = vec4(c * a, 1.0);
       }`
+  });
+}
+
+// The cone of light a floor or tripod projector throws up, with fine streaks climbing in it.
+export function beamMaterial(color = '#8FD3EE') {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: {uTime: {value: 0}, uCol: {value: new THREE.Color(color)}, uK: {value: 0}},
+    vertexShader: 'varying vec3 vN; varying vec3 vV; varying vec2 vUv; void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - wp.xyz); vUv = uv; gl_Position = projectionMatrix * viewMatrix * wp; }',
+    fragmentShader: `uniform float uTime, uK; uniform vec3 uCol; varying vec3 vN; varying vec3 vV; varying vec2 vUv;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+        void main(){ float f = pow(abs(dot(normalize(vN), normalize(vV))), 1.8);
+          float streak = 0.8 + 0.2 * sin(vUv.x * 160.0 + sin(vUv.x * 23.0) * 3.0) * sin(vUv.y * 9.0 - uTime * 2.5);
+          float a = f * pow(clamp(1.0 - vUv.y, 0.0, 1.0), 1.35) * streak * uK * (0.9 + 0.1 * h(vec2(floor(uTime * 30.0), 1.0)));
+          gl_FragColor = vec4(uCol * a, 1.0); }`
   });
 }
 

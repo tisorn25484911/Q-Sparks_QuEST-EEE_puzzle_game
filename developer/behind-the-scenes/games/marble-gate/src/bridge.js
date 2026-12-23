@@ -6,7 +6,7 @@ QuestBridge.connect({
   read: () => {
     const S = GAME.S, found = !!(S.slip && S.slip.ok);
     // A lucky record-by-record pass can find the record before the seal is broken, so stages are tested from the last back.
-    const stage = S.done ? 'complete' : S.gate && found ? 'inner-door' : S.seal.broken ? 'lost-archive' : S.arch.woke ? 'keepers-lock'
+    const stage = S.done ? 'complete' : S.gate && found ? 'inner-door' : S.seal.broken ? 'last-shift' : S.arch.woke ? 'keepers-lock'
       : S.gate ? 'hall-of-signs' : S.qpe ? 'marble-doorway' : 'laboratory';
     const used = S.finished ? S.finished.used : GAME.SHIFT - S.remaining;
     return {stage, step: ENGINE.hintStep(S).key, started: S.started, done: S.done, paused: S.paused,

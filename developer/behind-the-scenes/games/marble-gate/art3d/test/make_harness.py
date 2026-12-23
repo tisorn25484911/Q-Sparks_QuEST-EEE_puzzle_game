@@ -8,9 +8,9 @@ uri = lambda p, m: f'data:{m};base64,' + base64.b64encode((KIT / 'assets' / p).r
 data = json.loads((KIT / 'src' / 'fixture-data.json').read_text())
 # the hall's words come from the game's own content.js, as the game passes them
 hall = json.loads(subprocess.run(['node', '-e', (KIT / 'src' / 'content.js').read_text() + """
-const C = CONTENT.chamber, A = C.archive;
-console.log(JSON.stringify({walls: C.walls.slice(0, 2).map(w => ({verse: w.verse})), notebook: C.notebook, manual: Object.assign({folio: 214}, C.manual),
-  screen: Object.assign({title: A.title, prompt: A.prompt, walls: [A.walls.a, A.walls.b], pass: A.pass.name, grover: A.grover.name}, A.screen), mirror: 'C'}));"""], capture_output=True, text=True, check=True).stdout)
+const C = CONTENT.chamber, A = C.archive, mirror = 'C', rows = """ + json.dumps(data['archive']['rows']) + """;
+console.log(JSON.stringify({walls: C.walls.slice(0, 2).map(w => ({verse: w.verse})), notebook: C.notebook,
+  screen: Object.assign({title: A.title, prompt: A.prompt, walls: [A.walls.a, A.walls.b], pass: A.pass.name, grover: A.grover.name, rows: CONTENT.shift.restore.names, signs: rows.map((r, k) => 'ABCD'[k] === mirror ? [...r].reverse().join('') : r)}, A.screen), mirror}));"""], capture_output=True, text=True, check=True).stdout)
 # the game's fonts, so the painted walls and papers use the same letters as the page
 F = KIT / 'fonts'
 face = lambda fam, f, w, st: f'@font-face{{font-family:"{fam}";src:url(data:font/woff2;base64,{base64.b64encode((F / f).read_bytes()).decode()}) format("woff2");font-weight:{w};font-style:{st}}}'
@@ -38,7 +38,7 @@ canvas.mg3d-canvas{{position:absolute;inset:0;width:100%;height:100%;display:blo
 <script>
 const q = new URLSearchParams(location.search), kind = q.get('k') || 'lab', host = document.getElementById('h');
 if (q.get('w')) host.style.width = q.get('w') + 'px'; if (q.get('h')) host.style.height = q.get('h') + 'px'; else if (kind === 'finale') host.style.height = '500px'; else if (kind === 'hall') {{ host.style.width = '1280px'; host.style.height = '600px'; }} else if (kind === 'orbit') {{ host.style.width = '1120px'; host.style.height = '1080px'; }}
-window.__ok = MG3D.attach(kind, host, {{data: DATA, media: ART_EARTH, hall: HALL, intro: q.has('intro'), focus: q.get('focus') || null, filed: [false, true, false, false], sel: +(q.get('sel') || 1), gate: q.has('gate'), screen: q.get('screen') || 'asleep'}});
+window.__ok = MG3D.attach(kind, host, {{data: DATA, media: ART_EARTH, hall: HALL, intro: q.has('intro'), focus: q.get('focus') || null, door: q.has('door'), filed: [false, true, false, false], sel: +(q.get('sel') || 1), gate: q.has('gate'), screen: q.get('screen') || 'asleep'}});
 if (q.get('shift')) MG3D.debug.frameShift(+q.get('shift'));
 if (q.has('nomoon') && MG3D.debug.scene().moon) MG3D.debug.scene().moon.visible = false;
 </script></body></html>'''

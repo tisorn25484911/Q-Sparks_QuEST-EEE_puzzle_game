@@ -1,12 +1,14 @@
 # Films the hall of signs for browsers without live 3D: the way in (frames for hall-intro.mp4), its first frame, the
-# resting view, a close look at each piece, and where each scanner tab is pinned on the resting view.
+# resting view before and after the light comes on in the passage, a close look at each piece, the terminal's screen as the
+# story goes on, the inner door, and where each scanner tab is pinned on the resting view.
 #   python3 hallfilm.py <outdir> [fps] [w] [h]      then encode the frames with ffmpeg (see HANDOFF.md)
-import asyncio, sys, base64, json, pathlib
+import asyncio, os, sys, base64, json, pathlib, shutil
 from playwright.async_api import async_playwright
 HARNESS = (pathlib.Path(__file__).resolve().parent / 'harness.html').as_uri()
 out = pathlib.Path(sys.argv[1]); fps = int(sys.argv[2]) if len(sys.argv) > 2 else 24
 w = int(sys.argv[3]) if len(sys.argv) > 3 else 1280; h = int(sys.argv[4]) if len(sys.argv) > 4 else 600
-PIECES = ['wallA', 'wallB', 'copyC', 'copyD', 'notebook', 'manual', 'terminal']
+LOOKS = {k: f'&focus={k}' for k in ['wallA', 'wallB', 'copyC', 'copyD', 'notebook', 'terminal']}
+LOOKS.update({'awake': '&focus=terminal&door&screen=awake', 'open': '&focus=terminal&door&screen=needs', 'door': '&focus=door&door&screen=awake', 'lit': '&door&screen=awake'})
 (out / 'frames').mkdir(parents=True, exist_ok=True)
 async def page(b, extra):
     pg = await b.new_page(viewport={'width': w + 100, 'height': h + 100}); pg.set_default_timeout(300000)
@@ -19,15 +21,16 @@ async def shot(pg, t, steps, path, q=0.9):
     path.write_bytes(base64.b64decode(uri.split(',', 1)[1]))
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(args=['--no-sandbox', '--use-angle=vulkan', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+        chrome = os.environ.get('CHROME')
+        b = await (p.chromium.launch(executable_path=chrome, args=['--use-angle=metal']) if chrome else p.chromium.launch(args=['--no-sandbox', '--use-angle=vulkan', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']))
         # the resting view, its pins, and the close looks
         pg = await page(b, '')
         await shot(pg, 3.0, 90, out / 'hall-poster.jpg')
         pins = await pg.evaluate('MG3D.debug.hallPins()')
         (out / 'hall-pins.json').write_text(json.dumps({'frame': [w, h], 'pins': pins}))
         await pg.close()
-        for k in PIECES:
-            pg = await page(b, f'&focus={k}')
+        for k, look in LOOKS.items():
+            pg = await page(b, look)
             await shot(pg, 3.0, 90, out / f'hall-{k}.jpg', 0.88)
             await pg.close()
         # the way in, frame by frame
@@ -37,5 +40,6 @@ async def main():
         for i in range(n):
             await shot(pg, i / fps, 1, out / 'frames' / f'f{i:04d}.jpg', 0.93)
             if i % 48 == 0: print('intro', i, '/', n, flush=True)
+        shutil.copy(out / 'frames' / 'f0000.jpg', out / 'hall-start.jpg')
         await pg.close(); await b.close()
 asyncio.run(main())

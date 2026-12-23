@@ -3,7 +3,7 @@
 // A few last lights survive in the old cities, the signal pulses from the ruined city on the coast, and the scout
 // ship comes in above the limb. Thin atmosphere and airglow are ray-marched; the stars are generated.
 import * as THREE from 'three';
-import { envFromPanels, softSprite, clamp01, rng } from './core.js';
+import { envFromPanels, softSprite, clamp01, rng, smooth } from './core.js';
 
 const DEG = Math.PI / 180;
 const dirLL = (lat, lon) => new THREE.Vector3(Math.cos(lat * DEG) * Math.sin(lon * DEG), Math.sin(lat * DEG), Math.cos(lat * DEG) * Math.cos(lon * DEG));
@@ -14,6 +14,7 @@ const CAM = {lat: -15.2, lon: 89.8, alt: 0.3, heading: 40.5};
 // The Sun is below the far eastern horizon, so dawn is only a thin arc on the limb.
 const SUN = dirLL(9.5, 213.0);
 const PERIOD = 3.0; // seconds between pulses of the signal
+const FALL = 5.2; // seconds the scout takes to go down through the cloud (the page's first passage lasts as long)
 
 const EarthShader = {
   uniforms: {
@@ -277,13 +278,41 @@ export class OrbitScene {
     this.layout = null;
   }
 
-  enter() { this.t0 = null; }
+  enter() { this.fall = null; if (this.sky) this.sky.visible = false; this.camera.position.copy(this.frame0.up).multiplyScalar(1 + CAM.alt); }
   setState() {}
+
+  // The way down: the scout dives for the signal, the camera goes after it, and the cloud closes over both.
+  cue(name) {
+    if (name !== 'descend' || this.fall != null) return;
+    if (!this.sky) this.buildCloud();
+    this.from = {pos: this.camera.position.clone(), q: this.camera.quaternion.clone(), ship: this.shipBase.pos.clone()}; this.fall = 0; this.sky.visible = true;
+  }
+  buildCloud() {
+    const g = this.sky = new THREE.Group(), r = rng(7), map = softSprite(0.4);
+    this.puffs = Array.from({length: 44}, () => {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({map, color: new THREE.Color('#8FA6B6'), transparent: true, depthTest: false, depthWrite: false, opacity: 0})), a = r() * 6.283, d = 0.02 + 0.1 * r();
+      s.userData = {x: Math.cos(a) * d, y: Math.sin(a) * d * 0.8, z: r(), v: 0.55 + 0.5 * r()}; s.scale.set(0.16 + 0.14 * r(), 0.07 + 0.06 * r(), 1); s.renderOrder = 10; g.add(s); return s;
+    });
+    this.veil = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, depthTest: false, depthWrite: false, opacity: 0, toneMapped: false})); this.veil.position.z = -0.1; this.veil.renderOrder = 11; g.add(this.veil);
+    this.camera.add(g); this.scene.add(this.camera);
+  }
+  descend(dt) {
+    const F = this.from, cam = this.camera, u = Math.min(1, (this.fall += dt) / FALL), go = smooth(0.05, 1, u) ** 1.25;
+    const n0 = F.pos.clone().normalize(), n1 = BEACON.clone().lerp(n0, 0.06).normalize(), n = n0.lerp(n1, go).normalize();
+    cam.position.copy(n).multiplyScalar(1 + CAM.alt + (0.012 - CAM.alt) * go); cam.up.copy(n);
+    const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(cam.position, BEACON, n)); cam.quaternion.copy(F.q).slerp(q, smooth(0, 0.55, u)); cam.updateMatrixWorld();
+    // the scout keeps ahead of the camera and dwindles into the cloud
+    const ship = this.ship.group, lead = smooth(0, 0.6, u); ship.position.copy(F.ship).lerp(BEACON.clone().multiplyScalar(1.02), lead * 0.86); ship.lookAt(BEACON);
+    const haze = smooth(0.4, 0.72, u), dark = smooth(0.78, 0.98, u), hgt = 0.1 * 2 * Math.tan(cam.fov * DEG / 2) * 1.1;
+    this.veil.scale.set(hgt * cam.aspect, hgt, 1); this.veil.material.color.set('#40525F').lerp(new THREE.Color('#05090C'), dark); this.veil.material.opacity = Math.min(1, 0.72 * haze + 0.28 * smooth(0.66, 0.84, u));
+    for (const s of this.puffs) { const d = s.userData, z = ((d.z + this.fall * d.v) % 1); s.position.set(d.x * (1 + z), d.y * (1 + z), -0.24 + 0.21 * z); s.material.opacity = haze * (1 - dark) * 0.34 * Math.sin(Math.PI * Math.min(1, z * 1.05)); }
+  }
 
   // Frame the planet for the canvas shape: the limb a little above the middle, the signal below it, the ship
   // high on the right and the Moon high on the left.
   resize(w, h) {
     const a = w / h, cam = this.camera, {up, north, east} = this.frame0;
+    if (this.fall != null) { cam.aspect = a; cam.updateProjectionMatrix(); this.size = [w, h]; return; }
     const hFov = 56 * DEG;
     const vFov = Math.max(14 * DEG, Math.min(54 * DEG, 2 * Math.atan(Math.tan(hFov / 2) / a)));
     const dip = Math.acos(1 / (1 + CAM.alt));
@@ -334,13 +363,14 @@ export class OrbitScene {
     this.fade = f;
     this.earthU.uTime.value = t; this.earthU.uFade.value = f; this.moonU.uFade.value = f;
     this.stars.material.uniforms.uTime.value = t; this.stars.material.uniforms.uDpr.value = this.renderer.getPixelRatio();
+    if (this.fall != null) this.descend(dt);
     this.stars.position.copy(this.camera.position);
     // the signal's light flares as each pulse leaves the city
     const ph = (t / PERIOD) % 1;
     const s = 0.010 + 0.008 * Math.exp(-ph * 6);
     this.beacon.scale.set(s, s, 1); this.beacon.material.opacity = f;
     // ship lights: steady navigation lights that blink once a second, a short strobe every two seconds
-    this.placeShip(t);
+    if (this.fall == null) this.placeShip(t);
     const blink = (t % 1) < 0.55 ? 1 : 0.25;
     this.ship.red.material.opacity = blink; this.ship.green.material.opacity = blink;
     this.ship.white.material.opacity = (t % 2) < 0.12 ? 1 : 0;

@@ -21,7 +21,7 @@ async def main():
         await dc('[data-d="jump"][data-v="door"]', 400)
         check(await pg.evaluate('GAME.S.scene') == 'door', 'the door opens in the inspector without a record')
         for k in '744353': await dc(f'[data-act="key"][data-v="{k}"]', 30)
-        await dc('[data-act="restore"]', 500)
+        await dc('[data-act="restore"]', 500); await dc('[data-act="passageSkip"]', 300)
         check(await pg.evaluate('GAME.S.scene') == 'dawn', 'the inspector keypad opens the inner door with the lintel dark')
         await pg.evaluate('GAME.S = GAME.fresh(); GAME.S.answers = true; GAME.render()'); await pg.wait_for_timeout(200)
         # the lab: answers, the desk's estimator run on B at 29 qubits, the optimiser
@@ -64,31 +64,68 @@ async def main():
         await dc('[data-d="openBox"]', 300)
         check('lock box open' in await pg.locator('#director').inner_text() and await pg.locator('.lockbox .lock-step').count() == 3, 'the desk opens the keeper’s lock box')
         check(await pg.evaluate("(document.querySelector('.seal-box .answer') || {}).textContent") == 'ΔΙΟΔΩΡΟΣ, entry 289, seal 3436', 'the inspector’s answers give the keeper, his entry and his seal beside the seal box')
-        await dc('[data-d="breakSeal"]', 300)
-        check(await pg.evaluate('GAME.S.seal.broken') and await pg.locator('.grover-mode.open').count() == 1 and 'unlocked' in await pg.locator('#director').inner_text(), 'Break the seal unlocks Grover’s machine from the desk')
-        await dc('[data-d="fillConds"]', 300)
-        check(await pg.locator('[data-act="grover"]').is_enabled(), 'Fill the walls and samples fills both sample words, and Grover’s machine can run')
-        await pg.evaluate('GAME.S.seal.broken = false; GAME.render()'); await pg.wait_for_timeout(150)
-        await dc('[data-d="grover"][data-turns="1647099"]', 300)
-        if await pg.locator('#modal[open] [data-c="yes"]').count(): await dc('#modal [data-c="yes"]', 300)
-        await finish(400)
-        await pg.screenshot(path=OUT + 'run_grover_overshoot.png')
-        check(await pg.evaluate('GAME.S.slip.ok') is False, 'twice too many turns misses the record')
-        await dc('#job [data-j="close"]', 300)
-        await dc('[data-d="grover"][data-reg="39"]', 300); await finish(400)
-        check(await pg.evaluate('GAME.S.slip.ok') is False, '39 qubits cannot reach the record')
-        await dc('#job [data-j="close"]', 300)
-        await dc('[data-d="grover"][data-turns="823549"]', 300); await finish(400)
-        check(await pg.evaluate('GAME.S.slip.ok') is True, 'the best run returns the record')
+        await dc('[data-d="breakSeal"]', 400)
+        check(await pg.evaluate('GAME.S.seal.broken && GAME.S.scene === "shift"') and await pg.locator('.shift[data-beat]').count() == 1, 'Break the seal goes to the last shift and plays its opening')
+        # the last shift from the desk: every step, set up so that everything before it is done
+        desk = lambda: pg.evaluate("document.querySelector('#director .dstate').innerText.replace(/\\s+/g, ' ')")
+        want = {'opening': ('compare', 'compare', 'opening not yet seen'), 'compare': ('compare', 'compare', '0 pairs compared, clash not found'), 'restore': ('restore', 'restore', '1 pair compared (Arun and Mira), clash found'),
+                'fault': ('restore', 'fault', 'copy C flipped, copy D as found, all four accepted, scanner not named'), 'scan': ('scan', 'pass', 'all four accepted, scanner Mira'), 'tune': ('tune', 'register', '5 qubits, 10,000 turns, 4 samples, 0 tests and 0 runs in the log'), 'record': ('record', 'alphabet', 'record found')}
+        for v, (view, hint, line) in want.items():
+            await dc(f'[data-d="shift"][data-v="{v}"]', 250); ds = await desk()
+            got = await pg.evaluate('[GAME.S.scene, GAME.LS.view(), GAME.E.hintStep(GAME.S).type, !!GAME.LS.opening()]')
+            check(got == ['shift', view, hint, v == 'opening'] and line in ds, f'the desk sets up the last shift at “{v}”, with its hint step and state (got {got})')
+        check(await pg.evaluate('GAME.S.shift.time') < 5 and 'in this room' in await desk(), 'the desk times this room on its own stopwatch')
+        answers = lambda: pg.evaluate("[...document.querySelectorAll('.shift .answer')].map(a => a.textContent).join()")
+        for v, says in ('compare', 'Arun and Mira'), ('restore', 'Turn Copy C over'), ('fault', 'Mira'):
+            await dc(f'[data-d="shift"][data-v="{v}"]', 250); check(await answers() == says, f'at “{v}” the inspector’s answer reads {says} (got {await answers()})')
+        # Grover's machine from the desk: tests, runs, the odds only the desk may show, and the prices beside every shortcut
+        await dc('[data-d="shift"][data-v="tune"]', 250); check(await answers() == '40,820,000,A few, then aisle 12' and 'register out of reach, no run can be bought' in await desk(), f'at the machine the answers give a register, turns and samples that work (got {await answers()})')
+        pen = lambda: pg.evaluate('GAME.S.penalty'); angle = lambda: pg.locator('#t-angle').inner_text()
+        for turns, deg in (10000, '1.09°'), (100000, '10.93°'), (1800000, '196.71°\npast the end of the dial'):
+            p0 = await pen(); await dc(f'[data-d="grover"][data-turns="{turns}"]', 1900); check(await angle() == deg and await pen() - p0 == 30, f'a test of {turns:,} turns costs 30 s and reads {deg.split()[0]}, also where the dial ends (got {await angle()!r})')
+        await pg.screenshot(path=OUT + 'run_grover_overshoot.png'); labels = await pg.evaluate("[...document.querySelectorAll('[data-d=\"search\"]')].map(b => b.textContent)")
+        check([x.split(', ')[-1] for x in labels] == ['0:50', '0:42', '2:06', '5:50', '1:06', '1:35'], f'every run on the desk is priced as the console prices it (got {labels})')
+        # the mission clock, frozen at the balances the rules turn on
+        ask = lambda: pg.evaluate("(document.querySelector('#modal[open] #ask') || {}).innerText || ''"); left = lambda: pg.evaluate('Math.round(GAME.S.remaining)')
+        await dc('[data-d="shift"][data-v="tune"]', 250); await dc('[data-d="freeze"]', 150); await pg.evaluate('GAME.S.arch.reg = 40; GAME.S.arch.turns = 800000; GAME.render()')
+        await dc('[data-d="clock"][data-s="480"]', 200); await pg.evaluate('GAME.S.arch.samples = 64; GAME.render()'); await pg.wait_for_timeout(150)
+        table = await pg.evaluate("[...document.querySelectorAll('#run-block tr')].map(r => r.innerText.replace(/\\s+/g, ' ').trim())"); share = lambda: pg.locator('#run-block .price-share').inner_text()
+        check(table == ['Mission time left 08:00', 'Preparation 00:30', 'Extra register time 00:00', '64 samples 05:20', 'Run Grover’s machine 05:50', 'Left after this run 02:10'] and await share() == 'Uses at least half', f'with 8:00 left, 64 samples read as the console should put them (got {table})')
+        await pg.evaluate('GAME.S.arch.samples = 8; GAME.render()'); await pg.wait_for_timeout(150); check(await pg.locator('[data-price="total"]').inner_text() == '01:10' and await pg.locator('#run-block [data-price="after"]').inner_text() == '06:50' and await share() == 'Uses part of the window', 'eight samples cost 01:10 and leave 06:50')
+        await pg.screenshot(path=OUT + 'desk_settings.png', full_page=False)
+        await pg.evaluate('GAME.S.arch.samples = 4; GAME.render()'); await dc('[data-d="clock"][data-s="100"]', 200); check(await share() == 'Uses at least half', 'a run of 0:50 with 1:40 left takes exactly half')
+        await dc('#run-go', 400); q = await ask(); check('Is it worth the time?' in q and '50 seconds' in q and 'at least half of what you have left' in q, 'so it asks first: ' + q.replace('\n', ' ')); await dc('#modal [data-c="no"]', 200)
+        check(await left() == 100 and await pg.evaluate('GAME.S.shift.trials.length') == 0, 'Not now leaves 1:40 and buys nothing')
+        await dc('#run-go', 450); await dc('#modal [data-c="yes"]', 300); check(await left() == 50 and await pg.evaluate('GAME.S.shift.run.fee') == 50, 'Run it leaves 0:50'); await finish(300); await dc('#job [data-j="cancel"]', 200)
+        ds = await desk(); check('waiting run' in ds and 'aisle 12 holds' in ds and 'chance 99.80% a sample' in ds, 'only the desk shows the odds and what the waiting run holds')
+        check(await share() == 'Uses all remaining time' and await pg.locator('#run-block [data-price="after"]').inner_text() == '00:00', 'a price that takes the last second says so')
+        await dc('[data-d="clock"][data-s="20"]', 200); check(await pg.locator('#run-block [data-price="after"]').inner_text() == '−00:30' and 'past the landing window' in (await share()).lower(), 'with 0:20 left the console projects 0:30 of overtime')
+        await dc('#run-go', 450); q = await ask(); check(q.lower().count('past the landing window') == 1 and '0:30 into overtime' in q and 'will replace its samples' in q, 'one window warns of the overtime and of the samples that would be replaced: ' + q.replace('\n', ' ')); await dc('#modal [data-c="no"]', 200)
+        check(await left() == 20 and await pg.evaluate('!!GAME.S.shift.run'), 'and Not now keeps both the time and the samples'); await dc('[data-d="freeze"]', 100); await dc('[data-d="clock"][data-s="3600"]', 150)
+        # a run from the desk, read to the end
+        await dc('[data-d="search"][data-turns="800000"][data-n="4"]', 400); await finish(300); await dc('#job-list [data-bin="12"]', 150); await dc('[data-j="do"]', 1300); await dc('[data-j="close"]', 400)
+        await pg.wait_for_function('GAME.LS.view() === "record"', timeout=7000)
+        check(await pg.evaluate('GAME.S.slip.ok') is True, 'a run from the desk, checked in aisle 12, returns the record')
         req = await pg.evaluate('[GAME.S.arch.in.a, GAME.S.arch.in.b, GAME.S.arch.in.c.join(""), GAME.S.arch.in.d.join("")]')
         check(req == ['ΗΛΙΟΣ', 'ΥΔΩΡ', 'jfi', 'klcl'], f'the desk fills the request with the true words and signs (got {req})')
-        await dc('#job [data-j="close"]', 300)
         await pg.screenshot(path=OUT + 'desk_chamber.png', full_page=False)
         await dc('[data-d="jump"][data-v="dawn"]', 400)
         await pg.screenshot(path=OUT + 'dawn.png', full_page=False)
         # print the props to PDF
         await pg.evaluate('DIRECTOR.buildPrint()')
         await pg.emulate_media(media='print')
+        props = await pg.evaluate("[...document.querySelectorAll('.pp')].map(p => p.innerText)")
+        check(len(props) == 11 and all(w in props[9] for w in ('Arun', 'Mira', 'Sol', 'Same end')) and 'quarter of a circle' in props[10] and 'What you have tried' in props[10] and not any('quarter of a circle' in p for p in props[:10]), 'the props have eleven pages, the recordings on the tenth and the manual page, with room for the crew’s trials, last')
+        check(not any(a in ' '.join(props) for a in ('3725', '3436', '744353', 'ΔΙΟΔΩΡΟΣ', 'ΑΣΠΙΣ', 'SHIELD', '800,000', '820,000', '823,549', '40 qubits', 'aisle 12')), 'no page of the props gives an answer')
+        # at the width of an A4 page: nothing on a printed page may run into its neighbour, over the edge of its box or fade into the paper
+        await pg.set_viewport_size({'width': 703, 'height': 1000}); await pg.wait_for_timeout(150)
+        clash = await pg.evaluate('''() => { const bad = [], R = e => e.getBoundingClientRect(), name = e => (e.textContent || e.className.baseVal || e.className || e.tagName).trim().slice(0, 30);
+          for (const box of document.querySelectorAll('.pp-scan, .pp-grid, .pp-rows p, .pp-words, .pp-key, .mark.joined')) { const k = [...box.children];
+            k.forEach((a, i) => k.slice(i + 1).forEach(b => { const x = R(a), y = R(b); if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 1) bad.push(`${name(a)} over ${name(b)}`); })); }
+          for (const e of document.querySelectorAll('.pp-scan > *, .pp-scan .mark *')) { const box = R(e.closest('.pp-scan > *')), r = R(e); if (r.right > box.right + 1 || e.scrollWidth > e.clientWidth + 1 && e.clientWidth) bad.push(`${name(e)} runs out of its column`); }
+          for (const e of document.querySelectorAll('.pp *')) if (e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) { const c = getComputedStyle(e).color.match(/[\\d.]+/g).map(Number); if (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] > 120) bad.push(`${name(e)} is too pale to print`); }
+          return bad; }''')
+        check(not clash, f'on the printed pages nothing overlaps, runs out of its box or prints too pale (got {clash[:6]})')
         await pg.pdf(path=PROPS, format='A4', print_background=True, margin={'top': '12mm', 'bottom': '12mm', 'left': '12mm', 'right': '12mm'})
         check(not logs, 'no console errors or warnings: ' + '; '.join(logs[:5]))
         await b.close()

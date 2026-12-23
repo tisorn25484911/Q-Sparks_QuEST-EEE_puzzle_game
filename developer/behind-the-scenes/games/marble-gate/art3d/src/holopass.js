@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
 const frag = /* glsl */`
-  uniform sampler2D tScene, tHolo; uniform float uTime, uGlitch, uK; uniform vec2 uRes; varying vec2 vUv;
+  uniform sampler2D tScene, tHolo; uniform float uTime, uGlitch, uK, uHue; uniform vec2 uRes; varying vec2 vUv;
   float hash(vec2 p){ p = fract(p * vec2(234.34, 435.345)); p += dot(p, p + 34.23); return fract(p.x * p.y); }
   float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
     return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y); }
@@ -37,9 +37,13 @@ const frag = /* glsl */`
     float lum = clamp(L(mix(g0, soft, 0.5)) * 1.6, 0.0, 1.0);
     float dotm = 1.0 - smoothstep(-0.06, 0.06, length(f) - 0.62 * sqrt(lum));
     vec3 tint = vec3(0.62, 0.9, 1.0);
+    // with uHue the figure keeps the colour it was drawn in, pale enough to stay a hologram
+    vec3 src = mix(g0, soft, 0.6); float top = max(src.r, max(src.g, src.b));
+    vec3 hue = mix(vec3(1.0), src / max(top, 1e-4), 0.85) * step(1e-4, top);
+    tint = mix(tint, hue, uHue); plates = mix(plates, plates * hue * 1.12, uHue);
     vec3 col = plates * 0.62 + soft * tint * 0.55 + tint * dotm * lum * 0.55;
     // a faint echo above, as if the frame were printed twice
-    col += vec3(0.55, 0.85, 1.0) * L(H(uv + vec2(-2.0, 7.0) * px)) * 0.22;
+    col += mix(vec3(0.55, 0.85, 1.0), hue * 0.9, uHue) * L(H(uv + vec2(-2.0, 7.0) * px)) * 0.22;
     // fine screen lines
     col *= 0.82 + 0.18 * step(0.5, fract(gl_FragCoord.y / 3.0));
     col *= uK;
@@ -51,7 +55,7 @@ export class HoloPass extends Pass {
     super();
     this.scene = scene; this.camera = camera; this.layer = layer; this.scale = scale;
     this.rt = new THREE.WebGLRenderTarget(2, 2, {type: THREE.HalfFloatType});
-    this.uniforms = {tScene: {value: null}, tHolo: {value: null}, uTime: {value: 0}, uGlitch: {value: 0}, uK: {value: 1}, uRes: {value: new THREE.Vector2(2, 2)}};
+    this.uniforms = {tScene: {value: null}, tHolo: {value: null}, uTime: {value: 0}, uGlitch: {value: 0}, uK: {value: 1}, uHue: {value: 0}, uRes: {value: new THREE.Vector2(2, 2)}};
     this.quad = new FullScreenQuad(new THREE.ShaderMaterial({uniforms: this.uniforms, fragmentShader: frag,
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', depthTest: false, depthWrite: false}));
     this.needsSwap = true;

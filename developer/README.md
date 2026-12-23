@@ -13,7 +13,7 @@ These files are built. Change the source and rebuild instead of editing them. Ne
 
 | Folder | What is in it |
 |---|---|
-| `games/marble-gate/` | Source, art, fonts, tests and older slide decks for The Marble Gate. **Read its `HANDOFF.md` first** |
+| `games/marble-gate/` | Source, art, fonts, tests and the two longer slide decks for The Marble Gate. **Read its `HANDOFF.md` first** |
 | `games/_template/` | How to add the next game |
 | `event-hub/` | The future interface that links the games: its settings, what games report to it, and what it must show |
 | `shared/` | Used by every game and paper: the progress bridge, the logo, fonts and the LaTeX style |
@@ -27,6 +27,8 @@ Run from the top of the repository.
 ```sh
 python3 developer/behind-the-scenes/games/marble-gate/build.py     # the two HTML files
 python3 developer/behind-the-scenes/tools/solution_screens.py      # the solution book's screenshots (Playwright, Pillow)
+python3 developer/behind-the-scenes/games/marble-gate/docs/manual/figures.py   # the coordinator manual's pictures (Playwright, Pillow)
+python3 developer/behind-the-scenes/games/marble-gate/decks/src/shots.py       # the two longer decks' own pictures (Playwright, Pillow)
 sh developer/behind-the-scenes/tools/build_papers.sh               # every PDF (XeLaTeX, latexmk, Node)
 python3 developer/behind-the-scenes/tools/briefing/make_media.py   # the two briefing films (Playwright, ffmpeg, esbuild)
 python3 developer/behind-the-scenes/tools/briefing/make_deck.py    # the briefing slides (python-pptx)
@@ -44,10 +46,12 @@ The props PDF is printed by the game itself, when `tests/inspector.py` runs. The
 node developer/behind-the-scenes/tools/check_repo.mjs    # stages, settings, files and links agree
 ```
 
-The game has seven test suites of its own, listed in its `HANDOFF.md`. Run `tests/e2e.py` when the computer is otherwise idle. It times an animation, and a busy machine makes that one check fail.
+The game has eight test suites of its own, listed in its `HANDOFF.md`. The long ones run in parts, side by side. Leave the computer idle meanwhile: `tests/e2e.py` times an animation, and a busy machine makes that one check fail.
+
+To change what a test or a run of Grover's machine costs, read *How much certainty can we afford?* in the same file.
 
 ## `original-kit-local-only/`
 
 The files as they were before this repository was made. Git ignores the folder, so it is only on the computer where the repository was set up.
 
-**Back it up before you delete it.** Ten of its files have been changed since, and this is the only copy of how they were: the player's `marble-gate.html`, the coordinator manual and its source, `HANDOFF.md`, `build.py`, three test scripts and two screenshot scripts.
+**Back it up before you delete it.** It has the only untouched copies of the kit's zip, `HANDOFF.md`, the coordinator manual and the player build. The Marble Gate as it was just before the last shift was added is also in the repository's first commits.

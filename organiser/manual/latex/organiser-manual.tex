@@ -22,10 +22,10 @@
 Q-Sparks is a story told through games. Teams play them in order, and each game moves the same story forward. One game is ready, \emph{The Marble Gate}. One or two more will follow.
 
 \begin{tab}{P{42mm}L}
-Players & Teams of six to eight around one screen\\
-Length & A 45-minute mission clock. Allow about an hour for each team, with briefing and debrief\\
+Players & Teams of six to ten around one screen\\
+Length & A 60-minute mission clock, which runs on past zero. Allow about 80 minutes for each team, with briefing, debrief and reset\\
 Needs & One computer with a current desktop browser for each team. No network, account or server\\
-What players learn & Why precision costs qubits, why quantum methods need a classical start, and what quantum search can and cannot do\\
+What players learn & Why precision costs qubits, why quantum methods need a classical start, how to settle two honest records that disagree, what quantum search can and cannot do, and how much certainty is worth paying for\\
 What players need to know first & Nothing about quantum computing\\\end{tab}
 
 \subsection{Which paper is for what}
@@ -34,34 +34,35 @@ This manual & Understanding the game, setting up, running the session\\
 Solution book & Answers, which words of each clue lead where, and what to say when asked\\
 Briefing slides & The five minutes before the clock starts\\
 Stage sheets, Greek letter sheet & Handing to players\\
-Coordinator manual, beside this one & A 39-page reference for The Marble Gate with every hint, warning and screen message\\\end{tab}
+Coordinator manual, beside this one & A longer reference for The Marble Gate with every hint, warning and screen message\\\end{tab}
 
 \section{The story, to its end}
 \begin{tab}{P{24mm}L}\hrow\textbf{When}&\textbf{What happens}\\\midrule
 2055 & Quantum technology comes of age. The laboratory's machines are built.\\
 2077 & The scientist who made the Engineered records a last message and hides two codes.\\
 2078 & War begins between humanity and the Engineered, on a colony world far from the Sun.\\
+2097 & Three salvage workers, Arun, Mira and Sol, scan the last two carved stones in the hall as its roof begins to fall. One of their scanners has left and right the wrong way round. All three get out.\\
 2100 & Listening posts pick up a coded signal repeating from Earth.\\
 2102 & The scouts of the \emph{Wayfarer} follow the signal to a buried laboratory. The game begins.\\
 The ending & The scientist's hologram speaks. A capsule of liquid metal holds the part that would make the Engineered kind. The Engineered learn from machines and records and ignore anything ancient, so the codes were hidden in four molecules and in ancient Greek.\\\end{tab}
-Do not tell players anything from the 2077 row or the ending. Do not name the language of the signs until the crew has.
+Do not tell players anything from the 2077 or 2097 rows, or the ending. Do not name the language of the signs until the crew has.
 
 \section{The game, stage by stage}
-Three rooms hold six stages, and each opens the next. The planned minutes add to 42. Room totals come from the design. The split within a room is an estimate, to correct after a timed run.
+Four rooms hold six stages, and each opens the next. The planned minutes add to 50. The other ten minutes on the clock are for what runs, tests, hints and mistakes cost, so an average crew should finish close to zero. All of these are estimates, to correct after a timed run.
 
 \begin{tab}{P{8mm}P{36mm}P{18mm}P{42mm}L}\hrow&\textbf{Stage}&\textbf{Minutes}&\textbf{It ends when}&\textbf{The idea in it}\\\midrule
 1&The laboratory&8&The estimator opens&Binary numbers\\
 2&The marble doorway&10&The marble doors open&Precision and phase estimation\\
 3&The hall of signs&4&The terminal wakes&Letters and signs\\
 4&The keeper's lock box&7&Grover's machine unlocks&Searching a list that has an order\\
-5&The lost archive&6&The record is found&Grover's search, with no order\\
+5&The last shift&14&The maker's record is found&Evidence that disagrees, Grover's search, and what certainty costs\\
 6&The inner door&7&The door opens&Reading, not calculating\\\end{tab}
 
 \subsection{Stage 1: the laboratory}
 \pic{lab3d}{The laboratory: machines from 2055, four capsules, and the marble doorway on the right.}
 Four capsules each hold one molecule, built slightly wrong on purpose. Four printed surveys show how. For each one the crew finds the matching framework in the catalogue and marks six numbered couplings as intact or weakened.
 
-The quantum estimator is locked behind six lamps. A verse split across the four surveys says how to turn the couplings into a lamp code. No pair can solve it alone, so this stage makes the team talk.
+The quantum estimator is locked behind six lamps. A verse split across the four surveys says how to turn the couplings into a lamp code. No group can solve it alone, so this stage makes the team talk.
 
 \subsection{Stage 2: the marble doorway}
 The crew now has two machines. The \textbf{classical optimiser} is cheap and rough: each run lands somewhere different. The \textbf{quantum estimator} is precise, but it needs a sensible starting energy, which only the optimiser's average can supply. Each extra phase qubit halves the gap between readings. Past a certain size each extra qubit also doubles the cost in mission time.
@@ -69,19 +70,34 @@ The crew now has two machines. The \textbf{classical optimiser} is cheap and rou
 The molecule's energy matches the catalogue for four or five decimal places and then drifts. That drift is the code, one digit for each molecule. The night log shows the last crew working three examples. A dial holds only if its certificate is fine enough to prove the digit, so a lucky guess does not open the door.
 
 \subsection{Stage 3: the hall of signs}
-\pic{hall3d}{The hall of signs. Each piece can be tapped for a closer look.}
+\pic{hall3d}{The hall of signs. Players click anything in the room to look at it closely.}
 Two walls carry carved signs with a riddle under each. The archive's terminal is asleep and asks what the two walls name. The answers are short, but they must be keyed in the right language, one letter for each sign. A wrong word costs nothing.
 
+When both words are right, the view leaves the hall through the arch and walks to the inner door. The crew sees the five signs above it, and learns that this is where the quest ends. The eye and the torch are on neither wall. That is why they need the archive: somewhere in it is the maker's page, which sets every sign beside its letter.
+
 \subsection{Stage 4: the keeper's lock box}
-The awake terminal offers two searches. One reads record by record and is hopelessly slow. The other, Grover's machine, is locked. Trying it opens a lock box with a page from the archive's last keeper: seven words, a square of letters to cross them out of, and a roll of a thousand names in alphabetical order.
+Back at the terminal there are two ways to look for that page. One reads record by record and is hopelessly slow. The other, Grover's machine, is locked. Trying it opens a lock box with a page from the archive's last keeper: seven words, a square of letters to cross them out of, and a roll of a thousand names in alphabetical order.
 
 The roll is the point. Because it has an order, halving finds any name in ten looks. The archive in the next stage has no order, and that is when quantum search is worth having.
 
-\subsection{Stage 5: the lost archive}
-The crew describes the record it wants with two more words in signs, runs one slow pass to learn the archive's size, then sets a register size and a number of turns. Too small a register finds nothing. Too few turns is unreliable. Too many turns is also wrong, because the search leans past its best point and away again. A torn page from an engineering manual gives both rules in verse.
+\subsection{Stage 5: the last shift}
+\pic{crew3d}{The twist. Three workers recorded in 2097 stand up in the hall when Grover's machine wakes.}
+The machine can find the maker's page only if it is told all four inscriptions of the hall. The walls give two. The stones of the other two are gone, and the plaster copies of them may be back to front. Its power also reaches three old projectors, and the last people who scanned those stones appear. Their scans disagree.
+
+The crew finds the two scans that cannot both be true. Then it turns the two copies until they fit the notebook and Sol's scan, which no reversed scanner could spoil. That shows whose scanner was the wrong way round. Nobody lied, and a wrong try costs nothing.
+
+One slow scan then shows that reading the archive record by record would take 15 hours. So the crew turns to Grover's machine, and this is the climax of the game. It chooses three things.
+\begin{itemize}
+\item \textbf{The register.} It needs a place for every shelf. The machine starts at five qubits, and the crew works out how many it needs. This is free.
+\item \textbf{The turns.} Each turn moves a needle by the same small angle, and the record stands upright at a quarter of a circle. Too few turns is unreliable. Too many carry it past. A test on the simulator shows where the needle stops, for 30 seconds.
+\item \textbf{The samples.} Each sample repeats every turn and names one shelf. More samples make the answer surer, and every one takes time.
+\end{itemize}
+The samples come back as sixteen bars, one for each aisle of the archive. The crew chooses which bars to check. After two wrong checks it has to run the machine again.
+
+\begin{notebox}\textbf{Listen for the argument.} With eight minutes left, a well aimed run costs 1:10 with eight samples and 5:50 with sixty-four. The best moment is when somebody away from the keyboard says \emph{Look at the needle. Do we really need that many samples?} Do not settle it for them.\end{notebox}
 
 \subsection{Stage 6: the inner door}
-The record gives letters for every sign. The crew reads the word above the door, works out what it means, and spells the meaning on a bronze keypad. There are no hints for the last step. Then the ending plays.
+The record gives letters for every sign, and its page is there to look back at. The crew reads the word above the door, works out what it means, and spells the meaning on a bronze keypad. Then the ending plays.
 
 \section{Before the day}
 \subsection{Decide these, and tell every team the same}
@@ -92,15 +108,16 @@ The record gives letters for every sign. The crew reads the word above the door,
 \end{checklist}
 \subsection{Print, for each team}
 \begin{tab}{P{48mm}P{14mm}L}\hrow\textbf{Paper}&\textbf{Sides}&\textbf{Where}\\\midrule
-Stage sheets, 17 pages&Single&\texttt{\small players/stage-sheets}\\
+Stage sheets, 18 pages&Single&\texttt{\small players/stage-sheets}\\
 Greek letter sheet, one or two&Double&\texttt{\small players/greek-letters}\\
 Session record, last page here&Single&This manual\\\end{tab}
 The stage sheets hold every prop, so you do not need \texttt{players/props} as well. Print from it only for spare copies. Black and white is enough. Add pencils, an eraser and scrap paper.
 \subsection{Rehearse}
 \begin{checklist}
+\item Let one crew that has never seen the game play it, and time every stage. The prices and minutes here are planned, not measured. Section~\ref{sec:watch} says what to write down.
 \item Play the player build once, cold, without the solution book.
 \item Open the inspector build, \texttt{developer/html/marble-gate-inspector.html}. Its desk jumps to any moment and shows answers beside the controls.
-\item On the machine and projector you will use, open the laboratory, the hall and the ending. Check that the 3D runs smoothly. If it does not, add \texttt{?no3d} to the address to play films instead.
+\item On the machine and projector you will use, open the laboratory, the hall, the last shift and the ending. Check that the 3D runs smoothly. If it does not, add \texttt{?no3d} to the address to play films instead.
 \item Play the story film from the slides on the same machine. Check that it starts by itself and that the music reaches the back row.
 \item Read the night log on screen from the back of the room.
 \end{checklist}
@@ -108,7 +125,7 @@ The stage sheets hold every prop, so you do not need \texttt{players/props} as w
 \begin{checklist}
 \item One screen for each team. The game saves on the device it runs on, so a team stays on one device.
 \item Open \texttt{developer/html/marble-gate.html} and leave it on the first screen. Turn off sleep and screen savers.
-\item Sort the stage sheets into the sets in section~\ref{sec:hand}. Keep pages 7 to 17 and the Greek sheet with you.
+\item Sort the stage sheets into the sets in section~\ref{sec:hand}. Keep pages 7 to 18 and the Greek sheet with you.
 \item Open the inspector on your own device and freeze its clock.
 \end{checklist}
 
@@ -123,48 +140,60 @@ Technician&Looks after screens, resets games between teams\\\end{tab}
 0 to 5&Briefing slides. Say how hints, the clock and machine runs work. Give no method.\\
 5 to 7&Give out pages 1 to 6 of the stage sheets. Read the dispatch on screen aloud.\\
 7&All teams press \emph{Start the mission} together.\\
-7 to 52&Play. Hand over papers as stages open.\\
-52 to 62&Debrief, then the scoreboard.\\\end{tab}
+7 to 67&Play. Hand over papers as stages open. The clock reaches zero at 67 and runs on.\\
+67 to 77&Debrief, then the scoreboard.\\
+77 to 80&Reset for the next team.\\\end{tab}
 \subsection{What to hand over, and when}\label{sec:hand}
 \begin{tab}{P{52mm}L}\hrow\textbf{When you see}&\textbf{Hand over, from the stage sheets}\\\midrule
-The briefing ends&Pages 1 and 2 to share. Pages 3 to 6 are the four surveys: split them between pairs\\
+The briefing ends&Pages 1 and 2 to share. Pages 3 to 6 are the four surveys. Give each to a small group\\
 The estimator wakes&Pages 7 and 8\\
 The marble doors open&Pages 9 and 10\\
 The terminal wakes&Page 11\\
 The lock box opens&Pages 12 and 13, with the Greek letter sheet\\
-Grover's machine unlocks&Pages 14 and 15\\
-The maker's record appears&Pages 16 and 17\\\end{tab}
+Three figures stand up in the hall&Pages 14 and 15\\
+Grover's machine asks for its settings&Page 16\\
+The maker's record appears&Pages 17 and 18\\\end{tab}
 \begin{notebox}\textbf{The Greek letter sheet names the language of the hall.} Handed out early, it solves half of stage 3. The default is to give it with pages 12 and 13, when the crew has already worked the language out. A team that has read the Hint button's second hint in stage 3 already knows, and may have it then.\end{notebox}
+Hold page 16 back until the crew reaches the machine. It carries the page from the engineering manual, and nobody can use it before then.
 
 \clearpage\section{The clock}
-The clock starts at 45:00 and runs all the time. Some actions also take a fixed amount off it at once. This is the main trade-off of the game: a bigger run gives a better answer and costs more.
+The clock starts at 60:00 and runs all the time. Some actions also take a fixed amount off it at once. This is the main trade-off of the game: a finer answer costs more.
 \begin{tab}{LP{78mm}}\hrow\textbf{Action}&\textbf{Mission time}\\\midrule
 A hint&2 minutes\\
 An optimiser run&5 seconds\\
 An estimator run&Free below 26 phase qubits, 1 second at 26, then doubling with each qubit: 8 seconds at 29, 64 at 32\\
-A record-by-record pass&30 seconds\\
+A record-by-record scan of the archive&30 seconds, once\\
 An entry opened in the keepers' roll&5 seconds\\
-A run of Grover's machine&15 seconds, and 1 second more for every 10,000 turns\\
+A test on the simulator&30 seconds for each new pair of register and turns. Free to watch again\\
+A run of Grover's machine&30 seconds, plus 15 for each qubit beyond 40, 1 for each sample, and 1 for every 200,000 turns of all the samples together\\
 Wrong lamps, trial energy, lever or keypad code&15 seconds each\\
 A wrong seal&10 seconds\\
-A wrong word at the terminal&Free\\\end{tab}
-Costs appear in red before a run starts, and a run of two minutes or more asks first. Nothing is ever refused for lack of time. At zero the clock runs on as overtime, and the final report lists what carried it past.
+A wrong word at the terminal&Free\\
+Comparing scans, turning the copies, or checking an aisle&Free\\\end{tab}
+The game says what a run costs, and what it would leave, before it starts. A run of two minutes or more asks first, and so does Grover's machine whenever it would take half of the time left. Nothing is ever refused for lack of time. At zero the clock runs on as overtime, and the final report lists what carried it past.
 
 \section{Hints}
 \subsection{Today: the Hint button}
-The button speaks only about the step the crew is on. It checks their entries first, and if one is wrong it says which, in red. Otherwise it gives the next of three hints: a nudge, a story or verse, then something sharper. No hint gives an answer. Suggest it when a team has made no progress for about four minutes.
+The button speaks only about the step the crew is on. It checks their entries first, and if one is wrong it says which, in red. Otherwise it gives the next of three hints. The first is another way to look at the problem, the second a true story or a verse, and the third something sharper. After those it tells the crew how far they have come in the step, as often as they ask. No hint gives an answer. Every step has its hints, from the first survey to the last word. Suggest the button when a team has made no progress for about four minutes.
 \subsection{Planned: scheduled hints}
-The future event screen will send hints to every team at once, by schedule, according to where each team is. This is the proposed rule: when a team has been in a stage for its planned minutes, it gets the next unread hint for its current step, and again three and six minutes later. Scheduled hints would be free.
+The future event screen will send hints to every team at once, by schedule, according to where each team is. This is the proposed rule: when a team has been in a stage for its planned minutes, it gets the next unread hint for its current step, and again three and six minutes later. The last shift is longer and has eight short steps, so its hints start halfway through. Scheduled hints would be free.
 
 \needspace{70mm}You can run the same schedule by hand until then. Watch the minutes each team spends in a stage:
 \begin{tab}{LP{28mm}P{28mm}P{28mm}}\hrow\textbf{Stage}&\textbf{First hint}&\textbf{Second}&\textbf{Third}\\\midrule
-1\quad The laboratory&8 min&11 min&14 min\\ 2\quad The marble doorway&10 min&13 min&16 min\\ 3\quad The hall of signs&4 min&7 min&10 min\\ 4\quad The keeper's lock box&7 min&10 min&13 min\\ 5\quad The lost archive&6 min&9 min&12 min\\ 6\quad The inner door&7 min&10 min&13 min\\\end{tab}
-By hand, ask a question from the solution book rather than reading a hint aloud. At the keypad in stage 6, say nothing.
+1\quad The laboratory&8 min&11 min&14 min\\ 2\quad The marble doorway&10 min&13 min&16 min\\ 3\quad The hall of signs&4 min&7 min&10 min\\ 4\quad The keeper's lock box&7 min&10 min&13 min\\ 5\quad The last shift&7 min&11 min&15 min\\ 6\quad The inner door&7 min&10 min&13 min\\\end{tab}
+By hand, ask a question from the solution book rather than reading a hint aloud. At the keypad in stage 6, never name the language. Seeing it is the last discovery of the game.
 
 \section{Progress and the scoreboard}
-Write down the clock each time a team finishes a stage, on the record at the end of this manual. Rank teams by stages finished, then by mission time used. The final screen shows mission time used, hints, time added, searches and lever pulls. Penalties are already inside the mission time, so do not count them twice.
+Write down the clock each time a team finishes a stage, on the record at the end of this manual. Rank teams by stages finished, then by mission time used. The final screen shows mission time used, hints, time added, runs of Grover's machine and lever pulls. Penalties are already inside the mission time, so do not count them twice.
 
 The game already reports the same facts to any page that embeds it, so the future event screen can fill in the record and the scoreboard by itself.
+
+\needspace{70mm}\section{Watching a playtest}\label{sec:watch}
+No crew has played this version yet, so watch the first ones closely. For the last shift, write down the first settings they choose, how many different tests they pay for, the samples and price of each run, and the clock when they enter and leave. Note above all whether someone away from the keyboard talked the operator into changing a setting. The coordinator manual ends with a sheet for this.
+\begin{tab}{P{66mm}L}\hrow\textbf{If you see}&\textbf{Change this first}\\\midrule
+Minutes lost clicking up from five qubits&The buttons and the number box, not the puzzle\\
+Every crew buys the largest number of samples&Whether they saw the price and the time left\\
+Nobody pays for a test&The wording and price of the first test, before anything gets harder\\\end{tab}
 
 \section{When something goes wrong}
 \begin{tab}{P{58mm}L}\hrow\textbf{Problem}&\textbf{What to do}\\\midrule
@@ -173,6 +202,7 @@ The 3D stutters or stays black&Add \texttt{?no3d} to the address. Progress is ke
 A right average is refused&Check the minus sign\\
 The wrong certificate was filed&File again. The newest one counts\\
 The keypad does nothing&It is dead until the lintel glows. This is normal\\
+The page was reloaded at Grover's machine&Nothing is lost, and nothing is charged twice\\
 Teams finish far apart&Give the early team the debrief questions, away from the others\\\end{tab}
 
 \section{Between teams}
@@ -186,20 +216,21 @@ Ask these before the crew reads the cards on the last screen.
 \begin{tab}{P{70mm}L}\hrow\textbf{Ask}&\textbf{Listen for}\\\midrule
 How did you know a difference was real?&It stopped changing when they looked more finely\\
 Why did the estimator need the optimiser first?&It needs a start close to the answer\\
-Why did the keeper's name take ten looks, when no pass could find the record?&The roll has an order. The archive has none\\
-What did Grover's machine take for granted?&That the whole archive can be asked at once. On real hardware that is a hard open problem\\\end{tab}
-Keep the science honest. The game's times are prices in a game, not measured speeds. An ordinary computer can solve these four molecules exactly. Grover's search saves checks by a square root, not exponentially.
+When two honest scans disagreed, what settled it?&Evidence that the fault could not spoil: the walls, the notebook, and two marks caught in one sweep\\
+Why did the keeper's name take ten looks, when no scan could find the record?&The roll has an order. The archive has none\\
+What told you how many samples were enough?&The needle. Near upright a handful agree. Far from upright even many scatter\\\end{tab}
+Keep the science honest. Grover's machine takes for granted that the whole archive can be asked at once, which is a hard open problem on real hardware. The game's times are prices in a game, not measured speeds. An ordinary computer can solve these four molecules exactly. Grover's search saves checks by a square root, not exponentially.
 
 \section{Adding the next game}
 Each new game brings one HTML file, a set of stage sheets and a solution book, and each goes beside the ones for The Marble Gate. Add its stages, costs and hand-over table to this manual. \texttt{VISION.md} says what a new game needs, and the developer folder has a template.
 
 \section{Credits}
-Earth and Moon imagery: Solar System Scope (CC BY 4.0), based on NASA imagery. The ending's hologram is adapted from \emph{Infinite, 3D Head Scan} by Lee Perry-Smith (CC BY 3.0). 3D drawing: three.js (MIT). Typefaces: Commissioner, Cardo, Caveat, Jost and GFS Neohellenic (SIL Open Font Licence). Music in the story film: \emph{Observing the Star} by yd, from OpenGameArt (CC0).
+Earth and Moon imagery: Solar System Scope (CC BY 4.0), based on NASA imagery. The ending's hologram and the three workers are adapted from \emph{Infinite, 3D Head Scan} by Lee Perry-Smith (CC BY 3.0). 3D drawing: three.js (MIT). Typefaces: Commissioner, Cardo, Caveat, Jost and GFS Neohellenic (SIL Open Font Licence). Music in the story film: \emph{Observing the Star} by yd, from OpenGameArt (CC0).
 
 \clearpage\section*{Session record}
 {\sffamily Date \rule{32mm}{0.4pt}\quad Team \rule{42mm}{0.4pt}\quad Players \rule{12mm}{0.4pt}\quad Facilitator \rule{16mm}{0.4pt}\par}\vspace{4mm}
 \begin{tsf}\renewcommand{\arraystretch}{2.3}\begin{tabularx}{\textwidth}{|p{42mm}|p{28mm}|p{18mm}|L|}\hline\hrow\textbf{Stage finished}&\textbf{Clock reads}&\textbf{Hints}&\textbf{Where they got stuck, first unclear moment}\\\hline
-1\quad The laboratory&&&\\\hline 2\quad The marble doorway&&&\\\hline 3\quad The hall of signs&&&\\\hline 4\quad The keeper's lock box&&&\\\hline 5\quad The lost archive&&&\\\hline 6\quad The inner door&&&\\\hline\end{tabularx}\end{tsf}
+1\quad The laboratory&&&\\\hline 2\quad The marble doorway&&&\\\hline 3\quad The hall of signs&&&\\\hline 4\quad The keeper's lock box&&&\\\hline 5\quad The last shift&&&\\\hline 6\quad The inner door&&&\\\hline\end{tabularx}\end{tsf}
 \vspace{5mm}{\sffamily Mission time used \rule{30mm}{0.4pt}\quad Overtime \rule{26mm}{0.4pt}\quad Time added \rule{26mm}{0.4pt}\par}\vspace{6mm}
 {\sffamily What would you change?\par}\foreach \n in {1,...,4}{\par\vspace{7mm}\rule{\textwidth}{0.3pt}}
 \end{document}

@@ -7,13 +7,13 @@
   "bridge": 1,
   "players": {
     "min": 6,
-    "max": 8,
+    "max": 10,
     "screens": 1
   },
-  "clockMinutes": 45,
+  "clockMinutes": 60,
   "hintSource": "src/content.js",
   "hintCostSeconds": 120,
-  "note": "plannedMinutes sum to 42. The three room totals (18, 17, 7) come from HANDOFF.md; the split inside each room is an estimate until a timed playtest.",
+  "note": "plannedMinutes sum to 50. The other ten minutes of the clock are for what runs, tests, hints and mistakes cost. The last shift is planned at 12 to 17 minutes. Every figure is an estimate until a timed playtest.",
   "stages": [
     {
       "id": "laboratory",
@@ -75,19 +75,25 @@
       "idea": "Halving an ordered list, for contrast with Grover"
     },
     {
-      "id": "lost-archive",
-      "title": "The lost archive",
-      "plannedMinutes": 6,
+      "id": "last-shift",
+      "title": "The last shift",
+      "plannedMinutes": 14,
       "endsWhen": "The maker’s record is found",
       "hintSteps": [
-        "copies",
+        "compare",
+        "restore",
+        "fault",
         "pass",
-        "search"
+        "register",
+        "turns",
+        "samples",
+        "bars"
       ],
       "handouts": [
-        "Stage sheets, pages 14 and 15"
+        "Stage sheets, pages 14 and 15",
+        "Stage sheets, page 16, once Grover’s machine asks for its settings"
       ],
-      "idea": "Grover’s search"
+      "idea": "Weighing evidence that disagrees, mirror images, Grover’s search, and what certainty costs"
     },
     {
       "id": "inner-door",
@@ -99,7 +105,7 @@
         "keypad"
       ],
       "handouts": [
-        "Stage sheets, pages 16 and 17"
+        "Stage sheets, pages 17 and 18"
       ],
       "idea": "None"
     }

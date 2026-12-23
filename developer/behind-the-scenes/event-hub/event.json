@@ -31,14 +31,12 @@
         "marble-doorway": [10, 13, 16],
         "hall-of-signs": [4, 7, 10],
         "keepers-lock": [7, 10, 13],
-        "lost-archive": [6, 9, 12],
+        "last-shift": [7, 11, 15],
         "inner-door": [7, 10, 13]
       }
     },
     "neverHint": {
-      "marble-gate": [
-        "keypad"
-      ]
+      "marble-gate": []
     }
   }
 }

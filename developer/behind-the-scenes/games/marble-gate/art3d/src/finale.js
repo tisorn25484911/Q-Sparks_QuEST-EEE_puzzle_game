@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { cssTexture, cloneTex, envFromPanels, fluting, softSprite, rng, smooth, easeOutCubic, clamp01, canvasTexture } from './core.js';
 import { liquidMetal, metalPool } from './metal.js';
-import { buildBust } from './holo.js';
+import { buildBust, beamMaterial } from './holo.js';
 
 const TOP = 1.07, HOLO = new THREE.Vector3(0.98, 0, 0.72);
 
@@ -168,17 +168,7 @@ export class FinaleScene {
     this.lensMat = new THREE.MeshBasicMaterial({color: new THREE.Color('#9ED8EE')});
     const lens = new THREE.Mesh(new THREE.CircleGeometry(0.15, 48), this.lensMat); lens.rotation.x = -Math.PI / 2; lens.position.copy(HOLO).setY(0.053); scene.add(lens);
     this.holoLight = new THREE.PointLight('#8FD0EA', 0, 3.2, 2); this.holoLight.position.copy(HOLO).setY(0.9); scene.add(this.holoLight);
-    const beamMat = this.beamMat = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      uniforms: {uTime: {value: 0}, uCol: {value: new THREE.Color('#8FD3EE')}, uK: {value: 0}},
-      vertexShader: 'varying vec3 vN; varying vec3 vV; varying vec2 vUv; void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - wp.xyz); vUv = uv; gl_Position = projectionMatrix * viewMatrix * wp; }',
-      fragmentShader: `uniform float uTime, uK; uniform vec3 uCol; varying vec3 vN; varying vec3 vV; varying vec2 vUv;
-        float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
-        void main(){ float f = pow(abs(dot(normalize(vN), normalize(vV))), 1.8);
-          float streak = 0.8 + 0.2 * sin(vUv.x * 160.0 + sin(vUv.x * 23.0) * 3.0) * sin(vUv.y * 9.0 - uTime * 2.5);
-          float a = f * pow(clamp(1.0 - vUv.y, 0.0, 1.0), 1.35) * streak * uK * (0.9 + 0.1 * h(vec2(floor(uTime * 30.0), 1.0)));
-          gl_FragColor = vec4(uCol * a, 1.0); }`
-    });
+    const beamMat = this.beamMat = beamMaterial();
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.14, 1.95, 64, 1, true), beamMat);
     beam.geometry.translate(0, 0.975, 0);
     beam.position.copy(HOLO).setY(0.055); scene.add(beam); this.beam = beam;

@@ -42,7 +42,7 @@ for (const f of files.filter(f => f.endsWith('.md') && !f.includes('design-guide
 }
 // ---- nothing in the players' folder may carry an answer
 const papers = files.filter(f => f.startsWith(top('players')) && /\.(tex|md)$/.test(f)).map(f => [path.relative(TOP, f), read(f)]);
-for (const [name, text] of papers) for (const a of ['3725', '3436', '744353', '823,549', '001001', 'ΗΛΙΟΣ', 'ΥΔΩΡ', 'ΑΣΠΙΣ', 'ΔΙΟΔΩΡΟΣ', 'aspis', 'shield']) check(!text.toLowerCase().includes(a.toLowerCase()), `${name}: gives away ${a}`);
+for (const [name, text] of papers) for (const a of ['3725', '3436', '744353', '823,549', '800,000', '820,000', '40 qubits', 'aisle 12', '001001', 'ΗΛΙΟΣ', 'ΥΔΩΡ', 'ΠΥΡ', 'ΓΑΙΑ', 'ΑΣΠΙΣ', 'ΔΙΟΔΩΡΟΣ', 'aspis', 'shield']) check(!text.toLowerCase().includes(a.toLowerCase()), `${name}: gives away ${a}`);
 
 console.log(`${n - bad} of ${n} repository checks passed`);
 process.exit(bad ? 1 : 0);

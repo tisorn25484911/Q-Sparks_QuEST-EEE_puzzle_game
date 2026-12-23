@@ -144,11 +144,11 @@ text(s, [('2078', {'col': 'attend', 'bold': True, 'gap': 2}), 'War begins with t
 # 4. The task
 s = slide('A code is hidden in four molecules', 'Point to the capsules, then to the door on the right. Whoever sent the signal hid a code inside the molecules, and that code opens the door. Make clear that the molecules are only the start: most of the game is behind the door. If someone asks what is there, say that nobody knows. If someone asks how to find the code, say that finding out how is the game.')
 movie(s, KIT / 'lab-loop.mp4', KIT / 'lab-poster.jpg', 0, 1.65, W, W * 360 / 1360, 'The buried laboratory: four glass capsules on a bench, and a marble door beside them', True, 6000)
-text(s, ['It opens the marble door.', 'What lies behind it could end the war.', ('You have 45 minutes before your landing window closes.', {'col': 'soft'})], 0.8, 5.4, 11.7, 1.65, 27, gap=7)
+text(s, ['It opens the marble door.', 'What lies behind it could end the war.', ('You have 60 minutes before your landing window closes.', {'col': 'soft'})], 0.8, 5.4, 11.7, 1.65, 27, gap=7)
 
 # 5. How to play
-s = slide('How you will play', 'Tell them that nothing on screen can be broken by trying it. Say your rule on phones and dictionaries now, the same for every team. You give out the first papers after the slides, and the rest as the crew gets further.')
-rows = [('One screen, shared', 'One person drives. Swap when you like.'), ('Paper for everyone', 'Each pair holds something the others need. Say aloud what you see.'), ('Rooms open one by one', 'You will get more papers as you go.'), ('No one tells you the method', 'Look, try, compare. The clues are all in front of you.')]
+s = slide('How you will play', 'Up to ten people share one screen, so ask the ones at the back to speak up. Tell them that nothing on screen can be broken by trying it. Say your rule on phones and dictionaries now, the same for every team. You give out the first papers after the slides, and the rest as the crew gets further.')
+rows = [('One screen, shared', 'One person drives, and everyone decides. Swap when you like.'), ('Paper for everyone', 'Each group holds something the others need. Say aloud what you see.'), ('Rooms open one by one', 'You will get more papers as you go.'), ('No one tells you the method', 'Look, try, compare. The clues are all in front of you.')]
 for i, (a, b) in enumerate(rows):
     y = 1.75 + i * 1.3
     text(s, (str(i + 1), {'size': 40, 'bold': True, 'col': 'attend'}), 0.8, y - 0.08, 0.8, 0.9)
@@ -156,30 +156,30 @@ for i, (a, b) in enumerate(rows):
 
 # 6. The clock
 s = slide('The mission clock', 'The clock starts when the crew presses Start the mission. Reading and talking use only the time they take. Say your rule on finishing in overtime.')
-text(s, ('45:00', {'size': 115, 'bold': True}), 0.8, 1.7, 5.6, 2.0)
+text(s, ('60:00', {'size': 115, 'bold': True}), 0.8, 1.7, 5.6, 2.0)
 text(s, ('It starts when you do, and it does not stop.', {'col': 'soft'}), 0.8, 3.75, 4.9, 1.2)
 for i, (a, b) in enumerate([('Running a machine', 'takes extra time off the clock'), ('A wrong try at a lock', 'usually takes 10 or 15 seconds'), ('A hint', 'takes 2 minutes'), ('At zero', 'you play on, in overtime')]):
     y = 1.75 + i * 1.2; panel(s, 6.6, y, 5.95, 1.05)
     text(s, [(a, {'bold': True, 'size': 24}), (b, {'col': 'soft', 'size': 22})], 6.85, y, 5.5, 1.05, gap=0, anchor=MSO_ANCHOR.MIDDLE)
 
 # 7. Runs
-s = slide('A bigger run costs more time', 'The clip shows made-up prices. Point to the clock as each run is pressed. Tell them the real price is always on screen in red before they start, and that a very long run asks first. Do not say which machine is better or what size to choose.')
+s = slide('A bigger run costs more time', 'The clip shows made-up prices. Point to the clock as each run is pressed. Tell them the real price is always on screen before they start, and that a long run asks first. How much time an answer is worth is for the whole crew to decide, not only the person at the keyboard. Do not say which machine is better or what size to choose.')
 movie(s, MEDIA / 'clock.mp4', MEDIA / 'clock-poster.jpg', 0.8, 1.6, 7.6, 7.6 * 9 / 16, 'Animation: three runs of growing size take more and more time off the mission clock', True, 12000)
-text(s, ['The price is on screen in red before you start.', 'On some machines, one step up doubles it.', 'Bigger is not always better. Decide what you need to know first.'], 8.8, 1.75, 3.75, 4.6, 25, gap=20)
-text(s, ('Nothing is refused for lack of time. A very long run asks you first.', {'col': 'soft', 'size': 24}), 0.8, 6.25, 11.7, 0.8)
+text(s, ['The price is on screen before you start.', 'On some machines, one step up doubles it.', 'Bigger is not always better. Agree how sure you need to be.'], 8.8, 1.75, 3.75, 4.6, 25, gap=20)
+text(s, ('Nothing is refused for lack of time. A long run asks you first.', {'col': 'soft', 'size': 24}), 0.8, 6.25, 11.7, 0.8)
 
 # 8. Hints
-s = slide('When you are stuck, take a hint', 'Show them where the Hint button is on the game screen, at the top. The first thing a hint does is check what they have entered. It never gives an answer. The last step of all has no hint. Facilitators can be asked anything about the screen.')
+s = slide('When you are stuck, take a hint', 'Show them where the Hint button is on the game screen, at the top. The first thing a hint does is check what they have entered. It never gives an answer. Every step of the game has its three hints, and after those the button reports how far the crew has come. Facilitators can be asked anything about the screen.')
 panel(s, 0.8, 1.75, 4.5, 1.5, 'raised', 'attend')
 text(s, ('Hint   +2 min', {'size': 34, 'bold': True}), 0.8, 1.75, 4.5, 1.5, anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER)
 text(s, ('The button is at the top of the screen.', {'col': 'soft', 'size': 24}), 0.8, 3.5, 4.5, 1.2)
-text(s, [('It knows where you are', {'bold': True, 'size': 28, 'gap': 2}), ('Each hint is about the step you are on now.', {'col': 'soft', 'size': 24}), ('It checks your work first', {'bold': True, 'size': 28, 'gap': 2}), ('If something you entered is wrong, it says so in red.', {'col': 'soft', 'size': 24}), ('It never gives the answer', {'bold': True, 'size': 28, 'gap': 2}), ('Up to three for each step, each one sharper.', {'col': 'soft', 'size': 24})], 6.0, 1.75, 6.55, 4.8, gap=20)
+text(s, [('It knows where you are', {'bold': True, 'size': 28, 'gap': 2}), ('Each hint is about the step you are on now.', {'col': 'soft', 'size': 24}), ('It checks your work first', {'bold': True, 'size': 28, 'gap': 2}), ('If something you entered is wrong, it says so in red.', {'col': 'soft', 'size': 24}), ('It never gives the answer', {'bold': True, 'size': 28, 'gap': 2}), ('Three for each step, each one sharper. After that it tells you how far you have come.', {'col': 'soft', 'size': 24})], 6.0, 1.75, 6.55, 4.8, gap=20)
 
 # 9. Start
 s = slide('Start the mission', 'Hand out pages 1 to 6 of the stage sheets. Read the dispatch on the game screen aloud. Then count down, so that every team presses Start the mission together.')
 picture(s, IMG / 'lab3d.jpg', 0, 0, W, 5.0, 'The buried laboratory')
 place_title(s, 0.8, 5.3, 11, 1.0, 54)
-text(s, 'Your landing window closes in forty-five minutes.', 0.8, 6.35, 11, 0.6, 28)
+text(s, 'Your landing window closes in sixty minutes.', 0.8, 6.35, 11, 0.6, 28)
 
 fade_all()
 prs.core_properties.title, prs.core_properties.author = 'The Marble Gate: crew briefing', 'QuEST@EEE'
