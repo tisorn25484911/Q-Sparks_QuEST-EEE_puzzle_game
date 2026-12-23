@@ -13,4 +13,4 @@ The hub needs three views:
 2. **Organiser screen.** Every team's stage, minutes in that stage, hints and clock, with teams that are stuck at the top.
 3. **Scoreboard.** For the projector. No stage names that give the story away.
 
-`../games/marble-gate/tests/bridge.py` shows a page that embeds the game and listens to it.
+`../games/lost-city/tests/bridge.py` shows a page that embeds the game and listens to it.

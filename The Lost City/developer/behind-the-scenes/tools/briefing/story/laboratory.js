@@ -1,7 +1,7 @@
 // The laboratory of the game, filmed three times: a slow walk in past the old processor, a close look at one capsule, and the marble doorway.
 import * as THREE from 'three';
-import { LabScene } from '../../../games/marble-gate/art3d/src/lab.js';
-import data from '../../../games/marble-gate/src/fixture-data.json';
+import { LabScene } from '../../../games/lost-city/art3d/src/lab.js';
+import data from '../../../games/lost-city/src/fixture-data.json';
 import { makePost, rng, smooth, softSprite } from './look.js';
 
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);

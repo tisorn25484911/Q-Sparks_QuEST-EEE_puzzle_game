@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import { makePost as gamePost, envFromPanels, rng, smooth, softSprite } from '../../../games/marble-gate/art3d/src/core.js';
+import { makePost as gamePost, envFromPanels, rng, smooth, softSprite } from '../../../games/lost-city/art3d/src/core.js';
 import { solid } from './lettering.js';
 
 export const DEG = Math.PI / 180, SAND = '#E6C68C';

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Write shared/latex/signs.tex, the Marble Gate's carved signs as TikZ, from the game's own data.
+"""Write shared/latex/signs.tex, The Lost City's carved signs as TikZ, from the game's own data.
 
     python3 tools/make_signs.py
 
 Gives \\sign{torch} and \\signm{torch} (mirrored), one line of text high."""
 import json, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-glyphs = json.loads((ROOT / 'games/marble-gate/src/fixture-data.json').read_text(encoding='utf-8'))['archive']['glyphs']
+glyphs = json.loads((ROOT / 'games/lost-city/src/fixture-data.json').read_text(encoding='utf-8'))['archive']['glyphs']
 out = ['% Written by tools/make_signs.py from the game data. Do not edit by hand.',
        r'\newcommand{\signscale}{0.018}',
        r'\newcommand{\sign}[1]{\signdraw{1}{#1}}', r'\newcommand{\signm}[1]{\signdraw{-1}{#1}}',

@@ -21,10 +21,10 @@ Copy this folder to `games/game-name/` and work through the list. Use one short 
    });
    ```
 
-   `../marble-gate/src/bridge.js` is a working example.
+   `../lost-city/src/bridge.js` is a working example.
 5. Keep hints as `hints.steps[step].tiers` in the file named by `hintSource`, so scheduled hints can use them.
 6. Add the game to `games` in `behind-the-scenes/event-hub/event.json`, in story order, with its hint times.
-7. Add its papers beside the ones for The Marble Gate, and copy those `.tex` files as a start:
+7. Give the game a folder of its own at the top of the repository, with `organiser/`, `players/` and `developer/` inside. Copy The Lost City's `.tex` files as a start for its papers:
    - `players/stage-sheets/latex/game-name-stage-sheets.tex`
    - `organiser/solution-book/latex/game-name-solution-book.tex`
    - a section in `organiser/manual/latex/organiser-manual.tex`

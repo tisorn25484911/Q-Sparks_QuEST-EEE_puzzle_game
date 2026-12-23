@@ -1,10 +1,10 @@
 // 2102: the game's own opening scene, seen from close behind the Wayfarer. And, for the end card, the same Earth at sunrise.
 import * as THREE from 'three';
-import { OrbitScene } from '../../../games/marble-gate/art3d/src/orbit.js';
-import crop from '../../../games/marble-gate/assets/earth/crop.json';
+import { OrbitScene } from '../../../games/lost-city/art3d/src/orbit.js';
+import crop from '../../../games/lost-city/assets/earth/crop.json';
 import { DEG, makePost, rng, smooth } from './look.js';
 
-const EARTH = '../../../games/marble-gate/assets/earth/';
+const EARTH = '../../../games/lost-city/assets/earth/';
 const media = () => ({...Object.fromEntries(['day', 'clouds', 'night', 'land', 'moon'].map(k => [k, `${EARTH}${k}.jpg`])), crop});
 const LOOK = {bloom: 0.62, radius: 0.55, threshold: 0.7, vignette: 0.45, grain: 0.022};   // as in the game
 

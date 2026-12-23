@@ -1,0 +1,113 @@
+{
+  "id": "lost-city",
+  "title": "The Lost City",
+  "edition": "3.1",
+  "play": "lost-city.html",
+  "inspector": "lost-city-inspector.html",
+  "bridge": 1,
+  "players": {
+    "min": 6,
+    "max": 10,
+    "screens": 1
+  },
+  "clockMinutes": 60,
+  "hintSource": "src/content.js",
+  "hintCostSeconds": 120,
+  "note": "plannedMinutes sum to 52. The other eight minutes of the clock are for what runs, probability estimates, hints and mistakes cost. The last shift is planned at 13 to 19 minutes. Every figure is an estimate until a timed playtest.",
+  "stages": [
+    {
+      "id": "laboratory",
+      "title": "The laboratory",
+      "plannedMinutes": 8,
+      "endsWhen": "The estimator opens",
+      "hintSteps": [
+        "scan",
+        "gate"
+      ],
+      "handouts": [
+        "Stage sheets, pages 1 to 6"
+      ],
+      "idea": "Binary numbers"
+    },
+    {
+      "id": "marble-doorway",
+      "title": "The marble doorway",
+      "plannedMinutes": 10,
+      "endsWhen": "The marble doors open",
+      "hintSteps": [
+        "scan",
+        "prep",
+        "cert",
+        "dials"
+      ],
+      "handouts": [
+        "Stage sheets, pages 7 and 8"
+      ],
+      "idea": "State preparation and phase estimation"
+    },
+    {
+      "id": "hall-of-signs",
+      "title": "The hall of signs",
+      "plannedMinutes": 4,
+      "endsWhen": "The archive terminal wakes",
+      "hintSteps": [
+        "walls"
+      ],
+      "handouts": [
+        "Stage sheets, pages 9 and 10"
+      ],
+      "idea": "None"
+    },
+    {
+      "id": "keepers-lock",
+      "title": "The keeper’s lock box",
+      "plannedMinutes": 7,
+      "endsWhen": "Grover’s machine unlocks",
+      "hintSteps": [
+        "lock",
+        "tiles",
+        "roll"
+      ],
+      "handouts": [
+        "Stage sheets, page 11",
+        "Stage sheets, pages 12 and 13, and the Greek letter sheet, once the lock box opens"
+      ],
+      "idea": "Halving an ordered list, for contrast with Grover"
+    },
+    {
+      "id": "last-shift",
+      "title": "The last shift",
+      "plannedMinutes": 16,
+      "endsWhen": "The maker’s record is found",
+      "hintSteps": [
+        "compare",
+        "restore",
+        "fault",
+        "pass",
+        "register",
+        "turns",
+        "samples",
+        "bars"
+      ],
+      "handouts": [
+        "Stage sheets, pages 14 and 15",
+        "Stage sheets, page 16, once Grover’s machine asks for its settings"
+      ],
+      "idea": "Weighing evidence that disagrees, mirror images, Grover’s search, and how much evidence is enough"
+    },
+    {
+      "id": "inner-door",
+      "title": "The inner door",
+      "plannedMinutes": 7,
+      "endsWhen": "The inner door opens",
+      "hintSteps": [
+        "alphabet",
+        "keypad"
+      ],
+      "handouts": [
+        "Stage sheets, pages 17 and 18"
+      ],
+      "idea": "None"
+    }
+  ]
+}

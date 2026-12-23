@@ -3,7 +3,7 @@
 
     python3 developer/behind-the-scenes/tools/solution_screens.py [name ...]      (every picture if none is named)
 
-The words come from the \\key{number}{words} marks in marble-gate-solution-book.tex and are looked up on the screen of the
+The words come from the \\key{number}{words} marks in lost-city-solution-book.tex and are looked up on the screen of the
 player build. If a word is not there exactly once, or a mark has no picture, this stops with an error, so the book, the
 pictures and the game always agree. Run it after changing any of them, then build_papers.sh. Takes about half a minute.
 Needs Playwright, Pillow and a graphics card. Set CHROME to use an installed browser.
@@ -14,8 +14,8 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 TOP = pathlib.Path(__file__).resolve().parents[3]
-GAME = (TOP / 'developer/html/marble-gate.html').as_uri()
-BOOK = TOP / 'organiser/solution-book/latex/marble-gate-solution-book.tex'
+GAME = (TOP / 'developer/html/lost-city.html').as_uri()
+BOOK = TOP / 'organiser/solution-book/latex/lost-city-solution-book.tex'
 OUT = TOP / 'organiser/solution-book/latex/screenshots'
 DPI, CHIP, SHARP = 330, 3.3, 3      # most dots per inch; printed size of a number, in millimetres; screen pixels for each page pixel
 YELLOW = '#FFD55E'                  # the same as \definecolor{mark} in screenshots/layout.tex

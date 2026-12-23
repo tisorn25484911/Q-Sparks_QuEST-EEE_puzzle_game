@@ -32,6 +32,7 @@ for (const {id} of event.games) {
 // ---- every paper has its PDF, and every document points at files that exist
 const SKIP = new Set(['original-kit-local-only', 'node_modules', 'shots', 'out-3d', '.git']), files = [];
 (function walk(d) { for (const f of readdirSync(d)) { const p = path.join(d, f); if (statSync(p).isDirectory()) { if (!SKIP.has(f)) walk(p); } else files.push(p); } })(TOP);
+if (!files.includes(top('VISION.md'))) for (const f of ['README.md', 'VISION.md'].map(f => path.join(TOP, '..', f))) if (existsSync(f)) files.push(f);   // the two that stay at the top when a game has a folder of its own
 for (const f of files.filter(f => /\/latex\/[^/]+\.tex$/.test(f) && !f.includes('/shared/'))) check(existsSync(path.join(path.dirname(f), '..', path.basename(f, '.tex') + '.pdf')), `${path.relative(TOP, f)} has no PDF`);
 for (const f of files.filter(f => f.endsWith('.md') && !f.includes('design-guide'))) {
   const name = path.relative(TOP, f), text = read(f).replace(/```[\s\S]*?```/g, '');

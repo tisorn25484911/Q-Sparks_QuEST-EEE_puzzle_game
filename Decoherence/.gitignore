@@ -1,0 +1,5 @@
+# Made by tools/make_zip.py from files that are already here
+developer/Decoherence-Offline.zip
+# Made by art3d/build-art.mjs, and needed only while the film is drawn
+developer/behind-the-scenes/games/decoherence/art3d/film/film3d.js
+developer/behind-the-scenes/games/decoherence/art3d/film/film.html

@@ -1,0 +1,94 @@
+% Decoherence: everything the crew holds in its hands. Contains no answers.
+%   page 1        welcome card, one for the table
+%   pages 2-6     covers for pairs A to E, fold down the middle
+%   pages 7-16    the leaves, two A5 leaves on each sheet, cut down the middle
+%   page 17       the shared log on A3         pages 18-19   the same log as two A4 halves
+% The words come from the game (tools/make_packets.cjs). Build: sh developer/behind-the-scenes/tools/build_papers.sh
+\documentclass[12pt]{article}
+\usepackage[margin=0mm]{geometry}
+\newcommand{\shared}{../../../developer/behind-the-scenes/shared/latex}
+\input{\shared/quest}
+\input{\shared/packets}
+\newfontfamily\hand{Caveat}[Path=\shared/fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-SemiBold,Scale=1.12]
+\newcommand{\revision}{Revision 1.0}
+\pagestyle{empty}\hyphenpenalty=10000
+% \sheet{width}{height}{drawing}: one page of any size. Inside it x runs right and y runs down, in millimetres
+\newcommand{\sheet}[3]{\begingroup\pdfpagewidth=#1mm\relax\pdfpageheight=#2mm\relax\hoffset=-1in\voffset=-1in\setbox0=\hbox{\begin{tikzpicture}[x=1mm,y=-1mm]\useasboundingbox (0,0) rectangle (#1,#2);#3\end{tikzpicture}}\shipout\vbox{\offinterlineskip\box0}\endgroup}
+\newcommand{\at}[4][]{\node[anchor=north west,inner sep=0,outer sep=0,text=ink,#1] at (#2,#3) {#4};}
+\newcommand{\para}[2]{\begin{minipage}[t]{#1mm}\RaggedRight\hyphenpenalty=10000\setlength{\parskip}{0.7em}#2\end{minipage}}
+\newcommand{\gapline}[1]{\hspace{1.5mm}\rule[-0.6ex]{#1mm}{0.5pt}}
+\newcommand{\lines}[1]{\foreach \k in {1,...,#1}{\par\vspace{5.2mm}{\color{edge}\rule{124mm}{0.4pt}}}}
+\newcommand{\pairof}[1]{{\sffamily\bfseries\color{night}#1}}
+
+% ---------- the leaves, 148.5 by 210 mm each, 12 mm clear all round ----------
+\newcommand{\leaf}[5]{% pair, numeral, title, first word below the heading, body
+  \begin{scope}
+  \at{12}{12}{\sffamily\bfseries\fontsize{40}{40}\selectfont\color{night}#1}
+  \at{29}{12.6}{\sffamily\large\color{edge}Section #2}
+  \at{29}{18.6}{\sffamily\bfseries\fontsize{20}{22}\selectfont\color{night}#3}
+  \draw[edge,line width=0.6pt] (12,30) -- (136.5,30);
+  \at{12}{36}{\begin{minipage}[t]{124.5mm}\RaggedRight\hyphenpenalty=10000\fontsize{13}{18.5}\selectfont\setlength{\parskip}{0.75em}#5\end{minipage}}
+  \draw[edge,line width=0.4pt] (12,192) -- (136.5,192);
+  \at{12}{194.5}{\sffamily\footnotesize\color{edge}Pair #1, section #2 of IV}
+  \at[anchor=north east]{136.5}{194.5}{\sffamily\footnotesize\color{edge}Decoherence. \revision}
+  \end{scope}}
+\newcommand{\sizes}{\begin{tikzpicture}[x=1mm,y=1mm,anchor=center,inner sep=2pt]\foreach \n [count=\i from 0] in {2,4,8,16,32,64,128}{\node[draw=edge,line width=0.6pt,rounded corners=1pt,minimum width=15mm,minimum height=12mm,font=\sffamily\bfseries\large] at (\i*17.8,0) {\n};}\end{tikzpicture}}
+\newcommand{\leafone}[4]{\leaf{#1}{I}{\titleI}{}{#2\par\vspace{2mm}\sizes\par\vspace{4mm}#3\gapline{40}\par\vspace{2mm}#4\lines{3}}}
+% the ring of five channels, with this pair's own comparison drawn heavy and the house signal coming in at A
+\newcommand{\ring}[1]{\begin{tikzpicture}[x=1mm,y=1mm,anchor=center,inner sep=2pt]\def\own{#1}
+  \foreach \p [count=\i from 0] in {A,B,C,D,E}{\coordinate (\p) at ({90-72*\i}:21);}
+  \foreach \a/\b in {A/B,B/C,C/D,D/E,E/A}{\edef\this{\a\b}\ifx\this\own\draw[ink,line width=2pt] (\a) -- (\b);\else\draw[edge,line width=0.6pt] (\a) -- (\b);\fi\node[font=\sffamily\small] at ($0.5*(\a)+0.5*(\b)+0.30*($0.5*(\a)+0.5*(\b)$)$) {\ifx\this\own\textbf{\this}\else\this\fi};}
+  \draw[ink,line width=0.9pt,dash pattern=on 4pt off 2pt] (-44,21) -- (-5.4,21); \node[anchor=south west,inner sep=1.5pt,font=\sffamily\small] at (-44,21.4) {House signal, UP}; \draw[ink,line width=1.4pt] (-49,17.5) -- (-49,25); \fill[ink] (-49,27.2) -- (-50.8,23.6) -- (-47.2,23.6) -- cycle;
+  \foreach \p in {A,B,C,D,E}{\node[circle,draw=ink,fill=white,line width=0.8pt,minimum size=10mm,inner sep=0,font=\sffamily\bfseries] at (\p) {\p};}\end{tikzpicture}}
+\newcommand{\leaftwo}[4]{\leaf{#1}{II}{\titleII}{}{\textbf{#3}\par #4\par\begin{center}\ring{#2}\end{center}\vspace{1mm}My proposed outgoing direction\gapline{44}\par\vspace{1.5mm}My switch\gapline{84}\par\vspace{1.5mm}My neighbours' checks\gapline{62}}}
+\newcommand{\leafthree}[5]{\leaf{#1}{III}{\titleIII}{}{\begin{tcolorbox}[enhanced,colback=paper!60,colframe=edge,boxrule=0.6pt,arc=2pt,left=9pt,right=9pt,top=8pt,bottom=8pt]#2\end{tcolorbox}\vspace{1mm}#3\lines{3}\par\vspace{3mm}#4\lines{2}\par\vspace{5mm}\textbf{#5}}}
+% eight sites with seven gaps between them. The practice row is not one of the crew's records
+\newcommand{\sites}{\begin{tikzpicture}[x=1mm,y=1mm,anchor=center,inner sep=2pt]\foreach \i in {0,...,7}{\draw[ink,line width=0.8pt] (\i*16.3,0) rectangle +(9.6,12); \node[font=\sffamily\footnotesize\color{edge}] at (\i*16.3+4.8,-3.4) {\the\numexpr\i+1\relax};}\end{tikzpicture}}
+\newcommand{\practice}{\begin{tikzpicture}[x=1mm,y=1mm,anchor=center,inner sep=2pt]\foreach \s [count=\i from 0] in {U,U,D,U}{\draw[edge,line width=0.6pt] (\i*12,0) rectangle +(8,8.6); \node[font=\sffamily\bfseries] at (\i*12+4,4.3) {\s};}\foreach \i in {1,2}{\draw[ink,line width=1.4pt] (\i*12+10,1.2) -- +(0,6.2);}\end{tikzpicture}}
+\newcommand{\leaffour}[4]{\leaf{#1}{IV}{\titleIV}{}{#2\par\vspace{1mm}\begin{minipage}[c]{49mm}\practice\end{minipage}\begin{minipage}[c]{72mm}\RaggedRight\sffamily\small \practicetext\ A thick line marks each one.\end{minipage}\par\vspace{5mm}\sites\par\vspace{3mm}My number of changes\gapline{24}\ out of seven.\par\vspace{1mm}#4\par\vspace{2mm}{\hand\fontsize{23}{26}\selectfont\quoteline}\quad{\sffamily\small Nok}}}
+\newcommand{\twoleaves}[2]{\sheet{297}{210}{#1\begin{scope}[shift={(148.5,0)}]#2\end{scope}\draw[edge,line width=0.3pt] (148.5,0) -- (148.5,5) (148.5,205) -- (148.5,210);}}
+
+% ---------- the cover of a packet: an A4 sheet folded down the middle, the front on the right ----------
+\newcommand{\cover}[1]{\sheet{297}{210}{\draw[edge,line width=0.3pt] (148.5,0) -- (148.5,5) (148.5,205) -- (148.5,210);
+  \begin{scope}[shift={(148.5,0)}]
+  \at{12}{14}{\includegraphics[width=34mm]{logo-light.png}}
+  \at{12}{52}{\sffamily\bfseries\fontsize{20}{22}\selectfont\color{edge}R17}
+  \at{12}{62}{\sffamily\bfseries\fontsize{56}{58}\selectfont\color{night}Pair #1}
+  \draw[edge,line width=0.6pt] (12,90) -- (136.5,90);
+  \at{12}{98}{\sffamily\large Reader\gapline{90}}
+  \at{12}{113}{\sffamily\large Recorder\gapline{85}}
+  \at{12}{132}{\para{116}{\fontsize{15}{22}\selectfont\covertext}}
+  \at{12}{194.5}{\sffamily\footnotesize\color{edge}Four sections inside. Open one only when the screen names it.}
+  \at[anchor=north east]{136.5}{194.5}{\sffamily\footnotesize\color{edge}\revision}
+  \end{scope}}}
+
+% ---------- the shared log ----------
+\AtBeginDocument{\definecolor{black}{HTML}{222A31}}
+\begin{document}
+\sheet{210}{297}{
+  \at{20}{18}{\includegraphics[width=36mm]{logo-light.png}}
+  \at{20}{60}{\sffamily\large\color{edge}\welcomesub}
+  \at{20}{68}{\sffamily\bfseries\fontsize{34}{38}\selectfont\color{night}\welcometitle}
+  \draw[edge,line width=0.6pt] (20,88) -- (190,88);
+  \at{20}{98}{\begin{minipage}[t]{160mm}\RaggedRight\hyphenpenalty=10000\fontsize{17}{26}\selectfont\setlength{\parskip}{1em}\welcometext\end{minipage}}
+  \at{20}{276}{\sffamily\footnotesize\color{edge}One card for the table}
+  \at[anchor=north east]{190}{276}{\sffamily\footnotesize\color{edge}Decoherence. \revision}}
+\allcovers
+\allleaves
+% A3, and the same two halves on A4. The left half holds the pairs, the first four columns and two writing areas
+\newcommand{\logleft}{
+  \at{14}{13}{\sffamily\bfseries\fontsize{26}{28}\selectfont\color{night}Crew log}
+  \at{62}{17.2}{\sffamily\large\color{edge}R17, one booking, five pairs}
+  \foreach \x/\w/\t in {14/20/Pair,34/40/Job size,74/40/GiB,114/48/Output direction,162/48/Switch}{\fill[paper] (\x,30) rectangle +(\w,13); \draw[edge,line width=0.6pt] (\x,30) rectangle +(\w,103); \at[anchor=west]{\x+3}{36.5}{\sffamily\bfseries\t}}
+  \foreach \p [count=\i from 0] in {A,B,C,D,E}{\draw[edge,line width=0.6pt] (14,43+18*\i) -- (210,43+18*\i); \at[anchor=west]{19}{52+18*\i}{\sffamily\bfseries\LARGE\p}}
+  \foreach \t [count=\i from 0] in {Memory limit,Fresh test at 40 microseconds}{\draw[edge,line width=0.6pt] (14,142+66*\i) rectangle +(190,60); \at{18}{146+66*\i}{\sffamily\bfseries\large\color{night}\t}}
+  \at{14}{276}{\sffamily One observation that could change our minds\gapline{104}}}
+\newcommand{\logright}{% drawn from x = 210
+  \foreach \x/\w/\t in {210/52/Link reading,262/86/Service clue,348/58/Changes out of 7}{\fill[paper] (\x,30) rectangle +(\w,13); \draw[edge,line width=0.6pt] (\x,30) rectangle +(\w,103); \at[anchor=west]{\x+3}{36.5}{\sffamily\bfseries\t}}
+  \foreach \i in {0,...,4}{\draw[edge,line width=0.6pt] (210,43+18*\i) -- (406,43+18*\i);}
+  \foreach \t [count=\i from 0] in {Fault and evidence,Recommendation and total out of 35}{\draw[edge,line width=0.6pt] (216,142+66*\i) rectangle +(190,60); \at{220}{146+66*\i}{\sffamily\bfseries\large\color{night}\t}}
+  \at[anchor=north east]{406}{278}{\sffamily\footnotesize\color{edge}Decoherence. \revision}}
+\sheet{420}{297}{\logleft\logright}
+\sheet{210}{297}{\begin{scope}\clip (0,0) rectangle (210,297);\logleft\end{scope}}
+\sheet{210}{297}{\begin{scope}[shift={(-210,0)}]\clip (209.7,0) rectangle (420,297);\logright\at{222}{13}{\sffamily\large\color{edge}Crew log, right half. Lay it against the left half.}\end{scope}}
+\end{document}

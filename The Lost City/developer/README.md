@@ -4,8 +4,8 @@
 
 | File | For |
 |---|---|
-| `marble-gate.html` | Players. Opens in any current desktop browser, with no network or server |
-| `marble-gate-inspector.html` | Organisers and testers. Every room open, answers shown, any moment set up from a desk |
+| `lost-city.html` | Players. Opens in any current desktop browser, with no network or server |
+| `lost-city-inspector.html` | Organisers and testers. Every room open, answers shown, any moment set up from a desk |
 
 These files are built. Change the source and rebuild instead of editing them. New games go here too, and so will the page that links them all.
 
@@ -13,7 +13,7 @@ These files are built. Change the source and rebuild instead of editing them. Ne
 
 | Folder | What is in it |
 |---|---|
-| `games/marble-gate/` | Source, art, fonts, tests and the two longer slide decks for The Marble Gate. **Read its `HANDOFF.md` first** |
+| `games/lost-city/` | Source, art, fonts, tests and the two longer slide decks for The Lost City. **Read its `HANDOFF.md` first** |
 | `games/_template/` | How to add the next game |
 | `event-hub/` | The future interface that links the games: its settings, what games report to it, and what it must show |
 | `shared/` | Used by every game and paper: the progress bridge, the logo, fonts and the LaTeX style |
@@ -22,21 +22,21 @@ These files are built. Change the source and rebuild instead of editing them. Ne
 
 ## Build
 
-Run from the top of the repository.
+Run from the folder that holds `developer/`.
 
 ```sh
-python3 developer/behind-the-scenes/games/marble-gate/build.py     # the two HTML files
+python3 developer/behind-the-scenes/games/lost-city/build.py     # the two HTML files
 python3 developer/behind-the-scenes/tools/solution_screens.py      # the solution book's screenshots (Playwright, Pillow)
-python3 developer/behind-the-scenes/games/marble-gate/docs/manual/figures.py   # the coordinator manual's pictures (Playwright, Pillow)
-python3 developer/behind-the-scenes/games/marble-gate/decks/src/shots.py       # the two longer decks' own pictures (Playwright, Pillow)
+python3 developer/behind-the-scenes/games/lost-city/docs/manual/figures.py   # the coordinator manual's pictures (Playwright, Pillow)
+python3 developer/behind-the-scenes/games/lost-city/decks/src/shots.py       # the two longer decks' own pictures (Playwright, Pillow)
 sh developer/behind-the-scenes/tools/build_papers.sh               # every PDF (XeLaTeX, latexmk, Node)
 python3 developer/behind-the-scenes/tools/briefing/make_media.py   # the two briefing films (Playwright, ffmpeg, esbuild)
 python3 developer/behind-the-scenes/tools/briefing/make_deck.py    # the briefing slides (python-pptx)
 ```
 
-The two solution books share one text, `marble-gate-solution-book.tex`. The screenshots are taken from the game itself, and making them stops with an error if a highlighted word is no longer on its screen.
+The two solution books share one text, `lost-city-solution-book.tex`. The screenshots are taken from the game itself, and making them stops with an error if a highlighted word is no longer on its screen.
 
-The story film is drawn from the game's own 3D scenes. Run `npm install` once in `games/marble-gate/art3d` before you make it. `tools/briefing/story/SOURCES.md` says where its music, font and pictures come from.
+The story film is drawn from the game's own 3D scenes. Run `npm install` once in `games/lost-city/art3d` before you make it. `tools/briefing/story/SOURCES.md` says where its music, font and pictures come from.
 
 The props PDF is printed by the game itself, when `tests/inspector.py` runs. The stage sheets draw the same signs and molecules from the game's data.
 
@@ -48,10 +48,10 @@ node developer/behind-the-scenes/tools/check_repo.mjs    # stages, settings, fil
 
 The game has eight test suites of its own, listed in its `HANDOFF.md`. The long ones run in parts, side by side. Leave the computer idle meanwhile: `tests/e2e.py` times an animation, and a busy machine makes that one check fail.
 
-To change what a probability estimate or a run of Grover's machine costs, read *How much certainty can we afford?* in the same file.
+To change what a probability estimate or a run of Grover's machine costs, read *Grover's machine* in the same file.
 
 ## `original-kit-local-only/`
 
 The files as they were before this repository was made. Git ignores the folder, so it is only on the computer where the repository was set up.
 
-**Back it up before you delete it.** It has the only untouched copies of the kit's zip, `HANDOFF.md`, the coordinator manual and the player build. The Marble Gate as it was just before the last shift was added is also in the repository's first commits.
+**Back it up before you delete it.** It has the only untouched copies of the kit's zip, `HANDOFF.md`, the coordinator manual and the player build. The game as it was just before the last shift was added is also in the repository's first commits, under its older name.

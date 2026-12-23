@@ -1,0 +1,176 @@
+% Decoherence: organiser solution book. Contains every answer.
+% Clue text is quoted from developer/behind-the-scenes/games/decoherence/src/content.js. Change it there first. The hints come from there by themselves.
+% decoherence-solution-book-screenshots.tex prints this same text with pictures of the screens. \edition, \onscreen and \shot are for it.
+% Build: sh developer/behind-the-scenes/tools/build_papers.sh
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=21mm,bottom=18mm,left=22mm,right=22mm,headheight=15pt,headsep=8mm]{geometry}
+\newcommand{\shared}{../../../developer/behind-the-scenes/shared/latex}
+\input{\shared/quest}
+\input{\shared/hints}
+\providecommand{\edition}{}\providecommand{\onscreen}{}\providecommand{\shot}[2]{}
+\questheader{Decoherence, solution book\edition}{Organisers only}
+\sethlcolor{mark}
+\newcommand{\key}[2]{\hl{#2}\,\mk{#1}}
+\newcommand{\mk}[1]{\tikz[baseline=(t.base)]\node[fill=night,text=white,inner sep=1.6pt,rounded corners=1pt,font=\sffamily\bfseries\scriptsize] (t) {#1};}
+\newtcolorbox{clue}[1]{enhanced,breakable,colback=white,colframe=edge,boxrule=0.6pt,arc=2pt,left=9pt,right=9pt,top=6pt,bottom=6pt,title={#1},coltitle=ink,colbacktitle=paper,fonttitle=\sffamily\bfseries\small,before skip=10pt,after skip=6pt}
+\newtcolorbox{answer}{enhanced,colback=confirm!8,colframe=confirm,boxrule=0.9pt,arc=2pt,left=9pt,right=9pt,top=6pt,bottom=6pt,fontupper=\sffamily,before skip=6pt,after skip=6pt}
+\NewDocumentEnvironment{tab}{m +b}{\begin{tsf}\begin{tabularx}{\textwidth}{#1}\toprule #2\bottomrule\end{tabularx}\end{tsf}}{}
+\NewDocumentEnvironment{leads}{+b}{\begin{tsf}\begin{tabularx}{\textwidth}{P{9mm}P{58mm}L}\toprule\hrow\textbf{Mark}&\textbf{What it tells the crew}&\textbf{What they should do}\\\midrule #1\bottomrule\end{tabularx}\end{tsf}}{}
+\NewDocumentEnvironment{asks}{+b}{\begin{tsf}\begin{tabularx}{\textwidth}{P{66mm}L}\toprule\hrow\textbf{If they ask or say}&\textbf{You may answer}\\\midrule #1\bottomrule\end{tabularx}\end{tsf}}{}
+\NewDocumentEnvironment{slips}{+b}{\begin{tsf}\begin{tabularx}{\textwidth}{P{66mm}L}\toprule\hrow\textbf{What you see}&\textbf{What went wrong}\\\midrule #1\bottomrule\end{tabularx}\end{tsf}}{}
+\renewcommand{\thesection}{\arabic{section}}
+\titleformat{\section}{\sffamily\bfseries\LARGE\color{night}}{Stage \thesection}{0.7em}{}
+% \strip{pair}{U,D,...}{gaps that count}: a record with a bar in every gap where the two sides differ
+\newcommand{\strip}[3]{\begin{tikzpicture}[x=1mm,y=0.78mm,baseline=-1mm]\foreach \s [count=\i from 0] in {#2}{\draw[ink,line width=1.1pt] (\i*11,-2.6) -- (\i*11,2.6);\ifx\s\upsign\fill[ink] (\i*11,4.6) -- +(-1.7,-3) -- +(1.7,-3) -- cycle;\else\fill[ink] (\i*11,-4.6) -- +(-1.7,3) -- +(1.7,3) -- cycle;\fi}\foreach \g in {#3}{\draw[attend,line width=1.8pt] (\g*11-5.5,-4) -- +(0,8);}\end{tikzpicture}}
+\def\upsign{U}
+\begin{document}
+{\sffamily\bfseries\fontsize{30}{34}\selectfont\color{night} Decoherence\par}
+{\sffamily\Large Solution book for organisers\edition\par}\vspace{3mm}
+\begin{notebox}\textbf{This book contains every answer.} Keep it away from players and off shared screens. Edition 1.0 of the game.\end{notebox}
+
+\subsection*{How to use this book}
+Each stage shows the clue as players see it. \key{1}{Highlighted words} carry the hint, and the number leads to the table below. It says what those words tell the crew and what they should do next. When a crew is stuck, find the mark they have missed and point at the \emph{thing} it is on. Ask a question from the last table. Never read out the right-hand column. Hints are free in this game. After three hints for a step, the Hint button reports how far the crew has come in it, as often as they ask.\onscreen
+
+\subsection*{Answer card}
+\begin{tab}{P{50mm}P{62mm}L}\hrow\textbf{Task}&\textbf{Answer}&\textbf{Clue is on}\\\midrule
+1\quad Memory for 28 to 32 spins & \textbf{4, 8, 16, 32, 64 GiB} & Work order, and section I\\
+1\quad Largest job that fits & \textbf{30 spins} & It fills the rack exactly\\
+1\quad Memory for 40 spins & \textbf{16 TiB} & Ten doublings after 30\\
+1\quad The recipe & \textbf{Equal in phase} & Imani's card\\
+2\quad First reading, all at KEEP & AB \textbf{bright}, EA \textbf{dark} & Pages of pairs A, B and E\\
+2\quad Switches A to E & \textbf{FLIP, KEEP, FLIP, FLIP, KEEP} & Section II of all five pairs\\
+3\quad What to measure & \textbf{Y} and \textbf{survival} & Field note, and pages of pairs A and B\\
+3\quad Fault & \textbf{random phase noise} & Three traces, and pair C\\
+3\quad Evidence & \textbf{X shrinks, Y stays near zero, P1 hardly moves} & Three traces\\
+3\quad Repair & \textbf{restore isolation} & Pair D's service record\\
+3\quad Fresh test & prepare first, then \textbf{0.82} and \textbf{0.96} & Pair E's page\\
+4\quad Changes, A to E & \textbf{6, 6, 5, 7, 5} & The five strips\\
+4\quad Total and booking & \textbf{29 of 35}, \textbf{alternating-order scan} & Nok's booking rule\\\end{tab}
+
+\clearpage\section{Storage}
+Nok's job is too large for the workstation. The crew finds out where the workstation stops, and then prepares a machine that does not keep the state as a list.
+\begin{clue}{Work order R17}
+Model 40 interacting spins. Our solver stores \key{1}{16 bytes per amplitude}.\par At 28 spins it uses 4 GiB. \key{2}{Every extra spin doubles that memory.}\par The rack has \key{3}{16 GiB for the job}. Leave everything else out of the sum.\par \key{4}{1 TiB equals 1,024 GiB.}\end{clue}
+\begin{leads}
+\mk{1} & Each spin doubles the number of amplitudes, and every amplitude takes the same room. & This is why the memory doubles. Nobody has to use the number 16.\\
+\mk{2} & 4, 8, 16, 32, 64. & Give each pair one job, then line the five answers up.\\
+\mk{3} & A job that needs exactly 16 GiB fits. & The limit is 30, not 29.\\
+\mk{4} & From 30 to 40 there are ten doublings, and ten doublings multiply by 1,024. & 16 GiB becomes 16,384 GiB, which is 16 TiB.\\\end{leads}
+\begin{answer}\textbf{4, 8, 16, 32, 64 GiB}\quad Largest job \textbf{30}\quad Forty spins \textbf{16 TiB}\quad Then \emph{Prepare 40 simulator qubits}.\end{answer}
+\shot{store}{The five jobs placed, and both questions answered.}
+\begin{slips}
+``Follow the change from one spin count to the next.'' & One of the five sizes is wrong. Mark 2.\\
+``A job may fill the rack exactly.'' & The crew chose 29 or 31. Mark 3.\\
+``Count doublings from the last job that fits, then convert units.'' & 160 GiB comes from multiplying by ten. 1 TiB comes from starting at 1. Mark 4.\\
+They run the smaller model & That is allowed and stays in the log. It does not answer Nok.\\\end{slips}
+\begin{asks}
+How do we know what our job needs? & What did 28 spins need? What does the next one do to that?\\
+Is it 29 or 30? & What happens to a glass that is exactly full?\\\end{asks}
+\hints{store}
+
+\needspace{70mm}\subsection*{The recipe}
+\begin{clue}{Imani's card}Start every site in an \key{5}{equal}, \key{6}{in-phase} combination of up and down.\end{clue}
+\begin{leads}
+\mk{5} & As much up as down. & All up is out. It has no down part.\\
+\mk{6} & Both parts have the same sign. & The two bars stand on the same side of the line.\\\end{leads}
+\begin{answer}\textbf{Equal in phase}\quad Then \emph{Prepare all forty}.\end{answer}
+\shot{recipe}{The recipe and the three settings.}
+\hints{recipe}
+
+\clearpage\section{The phase bridge}
+This is the hardest thinking in the game, so leave the crew alone with it for the first three minutes. Each pair holds one source arrow and one archived reading. Nobody can solve it without the others.
+
+\subsection*{The first reading}
+Before any switch is touched the crew says what ports AB and EA will show with all five at KEEP. A and B both point DOWN, so AB is \textbf{bright}. E points UP and A points DOWN, so EA is \textbf{dark}. Nothing is marked. A wrong guess is there to be talked about.
+\shot{predict}{What the rack shows with every switch at KEEP.}
+
+\subsection*{Five switches}
+\begin{clue}{Section II, one line for each pair}
+\textbf{A}\quad Your source points DOWN. Your archived comparison \key{1}{AB reads DARK}.\par
+\textbf{B}\quad Your source points DOWN. Your archived comparison BC reads BRIGHT.\par
+\textbf{C}\quad Your source points UP. Your archived comparison CD reads DARK.\par
+\textbf{D}\quad Your source points DOWN. Your archived comparison DE reads BRIGHT.\par
+\textbf{E}\quad Your source points UP. Your archived comparison EA reads BRIGHT.\par
+\textbf{All}\quad \key{2}{Matching directions give BRIGHT. Opposite directions give DARK.} The house signal points UP and \key{3}{A must match it}.\end{clue}
+\begin{leads}
+\mk{3} & One arrow is known for certain. & Start here. A must go out UP.\\
+\mk{1} \mk{2} & Each reading ties one arrow to the next. & Go round the ring from A. Write down which way each arrow must go \emph{out}.\\
+Last & The source is the arrow that comes \emph{in}. & If in and out are the same, KEEP. If not, FLIP.\\\end{leads}
+\begin{tab}{P{14mm}P{52mm}P{26mm}P{26mm}L}\hrow\textbf{Channel}&\textbf{Why it must go out this way}&\textbf{Goes out}&\textbf{Comes in}&\textbf{Switch}\\\midrule
+A & It must match the house & UP & DOWN & \textbf{FLIP}\\
+B & AB is dark, so opposite to A & DOWN & DOWN & \textbf{KEEP}\\
+C & BC is bright, so the same as B & DOWN & UP & \textbf{FLIP}\\
+D & CD is dark, so opposite to C & UP & DOWN & \textbf{FLIP}\\
+E & DE is bright, so the same as D & UP & UP & \textbf{KEEP}\\\end{tab}
+{\sffamily\small EA is bright, and E and A both go out UP. The ring closes, which is the crew's own check.}
+\begin{answer}\textbf{FLIP, KEEP, FLIP, FLIP, KEEP}\quad Ports AB dark, BC bright, CD dark, DE bright, EA bright. A matches the house.\end{answer}
+\shot{bridge}{The five switches set, and the reading that matches the archive.}
+\begin{slips}
+``The pairs agree. Which way is the whole rack facing\ldots'' & KEEP, FLIP, KEEP, KEEP, FLIP. Every arrow is reversed, so all the pairs still agree. Mark 3.\\
+``Trace which two readings share the channel you just changed.'' & At least one port is wrong. One switch always changes two ports.\\
+They change one switch at a time and test & It can work, but it is slow. Ask for a reason before each test.\\\end{slips}
+\begin{asks}
+Where do we start? & Is there one arrow you are told outright?\\
+We fixed one port and broke another. & Which channel feeds both of them?\\
+Can we just try them all? & There are 32 settings. What could you say for certain before the first one?\\\end{asks}
+\hints{bridge}
+
+\clearpage\section{The missing contrast}
+X has almost gone. The crew has to say why before it may repair anything.
+\begin{clue}{Field note on the screen, and the pages of section III}
+X and Y are two views of the same sideways arrow. \key{1}{If it turns, one view can vanish while the arrow stays long.}\par When both views shrink towards zero \key{2}{the sideways signal is fading}.\par A separate excited-state test checks \key{3}{whether energy is being lost}.\par
+\textbf{Pair C}\quad \key{4}{Unpredictable phase changes from run to run} can wash out the average arrow even while the excited population barely changes.\par
+\textbf{Pair D}\quad 05:31 temperature steady. 05:32 service motor on. \key{5}{Motor-line isolation bypass opened.} 05:33 reference fringe still clear at the rack. Qubit contrast poor.\par
+\textbf{Pair E}\quad After any repair \key{6}{discard the failed run and prepare again}.\end{clue}
+\begin{leads}
+\mk{1} & A turning arrow would show up in Y. & Measure Y. It stays at zero, so the arrow is not turning.\\
+\mk{3} & Lost energy would show up in survival. & Test survival. P1 only falls to 0.96, so energy is not the trouble.\\
+\mk{2} \mk{4} & Each run ends with its arrow in another direction. The average is short. & Choose random phase noise.\\
+\mk{5} & Something changed in the same minute. The temperature did not. & Restore isolation on the motor line.\\
+\mk{6} & The old reading stays bad for ever. & Prepare the qubit again and run a fresh test.\\\end{leads}
+\begin{tab}{P{40mm}P{30mm}P{30mm}P{30mm}L}\hrow\textbf{If the fault were}&\textbf{X would}&\textbf{Y would}&\textbf{P1 would}&\textbf{Seen?}\\\midrule
+a steady phase drift & swing & swing too & stay high & no\\
+energy leaking out & shrink & stay near zero & fall fast & no\\
+random phase noise & shrink & stay near zero & stay high & \textbf{yes}\\\end{tab}
+\shot{measure}{All three readings, before the explanation.}
+\begin{answer}The fault is \textbf{random phase noise, different in every run}. We know because \textbf{X shrinks, Y stays near zero and P1 hardly moves}. So we should \textbf{restore isolation on the motor line}.\end{answer}
+\shot{explain}{The explanation that stands.}
+\begin{answer}Then \textbf{Prepare the qubit again}, and after that \textbf{Run the fresh test}. The arrow keeps a length of \textbf{0.82} and survival is \textbf{0.96}. The limits are 0.75 and 0.90.\end{answer}
+\shot{fresh}{The fresh test, with this morning's failed run behind it.}
+\begin{slips}
+``The arrow turned. It is as short as it was before.'' & They chose to retune. Turning does not make a short arrow longer. Mark 1.\\
+``The temperature log is flat.'' & They chose to cool. Pair D has the minute when something did change. Mark 5.\\
+``Which trace would your explanation change?'' & Some part is wrong. The game never says which. Hold each part against all three traces.\\
+The fresh test will not start & The qubit still carries the failed run. Mark 6.\\\end{slips}
+\begin{asks}
+Is it broken or just turned? & What would you see from the side?\\
+Why not simply rotate it back? & How long is the arrow now? Would turning it change that?\\
+What is P1? & How much of the energy you put in is still there when you look.\\\end{asks}
+\hints{measure}\hints{explain}\hints{fresh}
+
+\clearpage\section{The last run}
+The crew presses \emph{Run R17}, and five records come back. Each pair counts one.
+\begin{clue}{Section IV, and Nok's booking rule}
+\key{1}{Mark a change in each gap} where the two sides differ. Leave matching gaps blank. \key{2}{Stop at the last site.}\par \key{3}{0 to 10} same-direction scan. \key{3}{11 to 24} broad survey. \key{3}{25 to 35} alternating-order scan.\end{clue}
+\begin{leads}
+\mk{1} & Count gaps, not arrows. & Read two neighbours at a time.\\
+\mk{2} & Eight sites have seven gaps. The last one is not joined to the first. & No pair can report more than seven.\\
+\mk{3} & The total chooses the booking. & Add the five counts and read the rule.\\\end{leads}
+\begin{tab}{P{12mm}P{92mm}L}\hrow\textbf{Pair}&\textbf{Record, with a bar at each change}&\textbf{Changes}\\\midrule
+\rule{0pt}{6.2mm}A&\strip{A}{U,D,U,D,U,D,D,U}{1,2,3,4,5,7}&\textbf{6}\\[0.5mm]
+\rule{0pt}{6.2mm}B&\strip{B}{D,U,U,D,U,D,U,D}{1,3,4,5,6,7}&\textbf{6}\\[0.5mm]
+\rule{0pt}{6.2mm}C&\strip{C}{U,D,U,U,D,U,U,D}{1,2,4,5,7}&\textbf{5}\\[0.5mm]
+\rule{0pt}{6.2mm}D&\strip{D}{D,U,D,U,D,U,D,U}{1,2,3,4,5,6,7}&\textbf{7}\\[0.5mm]
+\rule{0pt}{6.2mm}E&\strip{E}{U,U,D,U,D,D,U,D}{2,3,4,6,7}&\textbf{5}\\[0.5mm]\end{tab}
+\begin{answer}\textbf{6, 6, 5, 7, 5}\quad Total \textbf{29 of 35}\quad \textbf{Alternating-order scan}\quad Then \emph{Sign report}.\end{answer}
+\shot{count}{The signed report.}
+\begin{slips}
+``Compare adjacent gaps. Eight sites give seven comparisons.'' & At least one count is wrong, even if the total is 29. Two errors can cancel.\\
+A pair says 1, 1, 2, 0 or 2 & They counted the gaps that match. Mark 1.\\
+A pair says 8 & They joined the last site to the first. Mark 2.\\
+``Read Nok's booking rule against your total.'' & The counts are right and the booking is not. Mark 3.\\\end{slips}
+\begin{asks}
+Which is our strip? & Which letter is on your packet?\\
+Does this prove the film is like that? & What have you measured, the film or a model of it? How many times?\\\end{asks}
+\hints{count}
+\end{document}

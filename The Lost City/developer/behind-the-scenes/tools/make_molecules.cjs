@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Write shared/latex/molecules.tex, the Marble Gate's surveys and catalogue shapes as TikZ, from the game's own drawing code.
+// Write shared/latex/molecules.tex, The Lost City's surveys and catalogue shapes as TikZ, from the game's own drawing code.
 //   node tools/make_molecules.cjs
 // Gives \molecule{survey-A}{140mm} and shape-A for A to D, and enlarged-B, the middle of the ribbon, each at the width asked for.
 const fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'games/marble-gate/src');
+const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'games/lost-city/src');
 const DATA = JSON.parse(fs.readFileSync(path.join(SRC, 'fixture-data.json'), 'utf8'));
 const DRAW = new Function('DATA', fs.readFileSync(path.join(SRC, 'charts.js'), 'utf8') + '\nreturn DRAW;')(DATA);
 

@@ -17,7 +17,7 @@ from pptx.util import Inches, Pt
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT, MEDIA = HERE.parent.parent, HERE / 'media'
 OUT = ROOT.parent.parent / 'organiser/briefing-slides'
-KIT = ROOT / 'games/marble-gate/assets/media'
+KIT = ROOT / 'games/lost-city/assets/media'
 IMG = ROOT / 'shared/latex/img'
 W, H = 13.333, 7.5
 # The colours and font live in the deck's theme, so slides added by hand in PowerPoint match the rest. Values from the design guide.
@@ -125,7 +125,7 @@ def fade_all():
 
 
 # 1. Title
-s = slide('The Marble Gate', 'Have this on screen as teams come in. Seat each team at its own screen. Do not hand out any paper yet.')
+s = slide('The Lost City', 'Have this on screen as teams come in. Seat each team at its own screen. Do not hand out any paper yet.')
 bg = picture(s, IMG / 'orbit3d.jpg', 0, 0, W, H, 'The night side of Earth from orbit'); s.shapes._spTree.remove(bg._element); s.shapes._spTree.insert(2, bg._element)
 place_title(s, 0.8, 2.6, 11, 1.2, 60)
 text(s, 'A signal from Earth, 2102', 0.8, 3.85, 10, 0.7, 30, 'soft')
@@ -182,6 +182,6 @@ place_title(s, 0.8, 5.3, 11, 1.0, 54)
 text(s, 'Your landing window closes in sixty minutes.', 0.8, 6.35, 11, 0.6, 28)
 
 fade_all()
-prs.core_properties.title, prs.core_properties.author = 'The Marble Gate: crew briefing', 'QuEST@EEE'
+prs.core_properties.title, prs.core_properties.author = 'The Lost City: crew briefing', 'QuEST@EEE'
 c = prs.core_properties; c.last_modified_by = c.author; c.comments = ''; c.created = c.modified = datetime.now(timezone.utc).replace(tzinfo=None)   # not the template's
 prs.save(OUT / 'q-sparks-briefing.pptx'); print(len(prs.slides), 'slides')

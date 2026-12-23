@@ -1,0 +1,35 @@
+Decoherence
+The last run before dawn
+
+Transcript of the opening film. 60 seconds.
+
+0:00   Before dawn, a ferry crosses the harbour below the laboratory window. A pencil line marks the sill.
+
+0:06   A recording from yesterday. Two gloved hands close a sample carrier and test its latch.
+       Nok, yesterday, at this bench. "Six weekends. I finally got one thin enough."
+       Nok, yesterday, at this bench. "And now they’ve given us one hour on the beamline."
+
+0:14   A pencil draws two arrows side by side, pointing in opposite directions.
+       Nok, yesterday, at this bench. "We keep asking for a map of the whole thing."
+       Nok, yesterday, at this bench. "What if we just ask what the neighbours do?"
+
+0:22   On the workstation the two arrows become a lattice. It grows until a storage warning covers it.
+       Dr Imani Qubit, message from the beamline. "She was right. I asked the workstation to evolve forty spins."
+       Dr Imani Qubit, message from the beamline. "It ran out of memory before the first step."
+
+0:31   Past the microwave rack stands the closed refrigerator. A clear trace on the monitor fades to a weak one.
+       Dr Imani Qubit, message from the beamline. "The quantum simulator can run our model."
+       Dr Imani Qubit, message from the beamline. "But this morning the signal washed out. I don’t trust the result yet."
+
+0:41   A call from the ferry. Nok stands at the rail with the carrier on the seat beside her.
+       Nok, on the first ferry. "Do I set up for alternating order, or take the broad survey?"
+       Nok, on the first ferry. "Tell me what you saw. Even if you’re unsure."
+
+0:51   Back at the desk, a maintenance notice slides into the booking rail.
+       Dr Imani Qubit, message from the beamline. "Maintenance takes the stage at six. You have twenty minutes once you take control."
+
+0:57   The title, Decoherence, over the desk where the crew will sit.
+
+The same news in one paragraph
+
+Nok has one slot at the beamline. Does R17 favour opposite neighbours? Our forty-spin job exceeded the workstation’s memory. The quantum simulator’s signal has faded. Check the machine, run the model and send Nok your evidence before maintenance begins.

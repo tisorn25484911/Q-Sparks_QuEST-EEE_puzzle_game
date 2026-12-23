@@ -8,18 +8,19 @@
 \setcounter{tocdepth}{1}
 \NewDocumentEnvironment{tab}{m +b}{\begin{tsf}\vspace{6pt}\begin{tabularx}{\textwidth}{#1}\toprule #2\bottomrule\end{tabularx}\par\vspace{8pt}\end{tsf}}{}   % tabularx, so a table never splits across pages
 \widowpenalty=10000 \clubpenalty=10000
-\newcommand{\pic}[3][\textwidth]{\begin{center}\includegraphics[width=#1]{#2}\par{\sffamily\footnotesize #3}\end{center}}
+\newcommand{\pic}[3][\textwidth]{\begin{center}\includegraphics[width=#1]{#2}\par\nopagebreak{\sffamily\footnotesize #3}\end{center}}   % the caption stays with its picture
+\newcommand{\room}[3]{\begin{center}\begin{tikzpicture}\clip (0,0) rectangle (\textwidth,#2);\node[inner sep=0] at ($(0.5\textwidth,0)!0.5!(0.5\textwidth,#2)$) {\includegraphics[width=\textwidth]{#1}};\end{tikzpicture}\par\nopagebreak{\sffamily\footnotesize #3}\end{center}}   % \room{picture}{height}{caption}
 \begin{document}
 \thispagestyle{empty}\includegraphics[height=17mm]{logo-light.png}\par\vspace{10mm}
 {\sffamily\bfseries\fontsize{34}{38}\selectfont\color{night} Q-Sparks\par}\vspace{2mm}
 {\sffamily\LARGE Organiser manual\par}\vspace{6mm}
 \rule{\textwidth}{0.5pt}\par
-{\sffamily\small QuEST@EEE, Quantum City Recovery\hfill First game: The Marble Gate, edition 3.1\par}\vspace{8mm}
+{\sffamily\small QuEST@EEE, Quantum City Recovery\hfill First game: The Lost City, edition 3.1\par}\vspace{8mm}
 \begin{notebox}This manual describes the event, the story to its end, and how the game works. The codes and answers are in the solution book. Keep both away from players.\end{notebox}
 \vspace{4mm}\tocloftpagestyle{empty}{\sffamily\tableofcontents}
 
 \clearpage\section{The event in brief}
-Q-Sparks is a story told through games. Teams play them in order, and each game moves the same story forward. One game is ready, \emph{The Marble Gate}. One or two more will follow.
+Q-Sparks is a story told through games. Teams play them in order, and each game moves the same story forward. One game is ready, \emph{The Lost City}. One or two more will follow.
 
 \begin{tab}{P{42mm}L}
 Players & Teams of six to ten around one screen\\
@@ -34,7 +35,7 @@ This manual & Understanding the game, setting up, running the session\\
 Solution book & Answers, which words of each clue lead where, and what to say when asked\\
 Briefing slides & The five minutes before the clock starts\\
 Stage sheets, Greek letter sheet & Handing to players\\
-Coordinator manual, beside this one & A longer reference for The Marble Gate with every hint, warning and screen message\\\end{tab}
+Coordinator manual, beside this one & A longer reference for The Lost City with every hint, warning and screen message\\\end{tab}
 
 \section{The story, to its end}
 \begin{tab}{P{24mm}L}\hrow\textbf{When}&\textbf{What happens}\\\midrule
@@ -51,7 +52,7 @@ Do not tell players anything from the 2077 or 2097 rows, or the ending. Do not n
 \section{The game, stage by stage}
 Four rooms hold six stages, and each opens the next. The planned minutes add to 52. The other eight minutes on the clock are for what runs, probability estimates, hints and mistakes cost, so an average crew should finish close to zero. All of these figures are planned, to correct after a timed run.
 
-\begin{tab}{P{8mm}P{36mm}P{18mm}P{42mm}L}\hrow&\textbf{Stage}&\textbf{Minutes}&\textbf{It ends when}&\textbf{The idea in it}\\\midrule
+\begin{tab}{P{5mm}P{35mm}P{15mm}P{40mm}L}\hrow&\textbf{Stage}&\textbf{Minutes}&\textbf{It ends when}&\textbf{The idea in it}\\\midrule
 1&The laboratory&8&The estimator opens&Binary numbers\\
 2&The marble doorway&10&The marble doors open&Precision and phase estimation\\
 3&The hall of signs&4&The terminal wakes&Letters and signs\\
@@ -60,8 +61,9 @@ Four rooms hold six stages, and each opens the next. The planned minutes add to 
 6&The inner door&7&The door opens&Reading, not calculating\\\end{tab}
 
 \subsection{Stage 1: the laboratory}
-\pic{lab3d}{The laboratory: machines from 2055, four capsules, and the marble doorway on the right.}
 Four capsules each hold one molecule, built slightly wrong on purpose. Four printed surveys show how. For each one the crew finds the matching framework in the catalogue and marks six numbered couplings as intact or weakened.
+
+\room{lab3d}{40mm}{The laboratory: machines from 2055, four capsules, and the marble doorway on the right.}
 
 The quantum estimator is locked behind six lamps. A verse split across the four surveys says how to turn the couplings into a lamp code. No group can solve it alone, so this stage makes the team talk.
 
@@ -71,7 +73,7 @@ The crew now has two machines. The \textbf{classical optimiser} is cheap and rou
 The molecule's energy matches the catalogue for four or five decimal places and then drifts. That drift is the code, one digit for each molecule. The night log shows the last crew working three examples. A dial holds only if its certificate is fine enough to prove the digit, so a lucky guess does not open the door.
 
 \subsection{Stage 3: the hall of signs}
-\pic{hall3d}{The hall of signs. Players click anything in the room to look at it closely.}
+\room{hall3d}{52mm}{The hall of signs. Players click anything in the room to look at it closely.}
 Two walls carry carved signs with a riddle under each. The archive's terminal is asleep and asks what the two walls name. The answers are short, but they must be keyed in the right language, one letter for each sign. A wrong word costs nothing.
 
 When both words are right, the view leaves the hall through the arch and walks to the inner door. The crew sees the five signs above it, and learns that this is where the quest ends. The eye and the torch are on neither wall. That is why they need the archive: somewhere in it is the maker's page, which sets every sign beside its letter.
@@ -82,7 +84,7 @@ Back at the terminal there are two ways to look for that page. One reads record 
 The roll is the point. Because it has an order, halving finds any name in ten looks. The archive in the next stage has no order, and that is when quantum search is worth having.
 
 \subsection{Stage 5: the last shift}
-\pic{crew3d}{The twist. Three workers recorded in 2097 stand up in the hall when Grover's machine wakes.}
+\room{crew3d}{50mm}{The twist. Three workers recorded in 2097 stand up in the hall when Grover's machine wakes.}
 The machine can find the maker's page only if it is told all four inscriptions of the hall. The walls give two. The stones of the other two are gone, and the plaster copies of them may be back to front. Its power also reaches three old projectors, and the last people who scanned those stones appear. Their scans disagree.
 
 One question runs through the whole stage: \textbf{how much evidence is enough to trust a conclusion?} The game never asks it out loud. Keep it for the debrief.
@@ -101,7 +103,7 @@ One slow scan then shows that reading the archive record by record would take 15
 
 The samples come back as sixteen bars, one for each aisle of the archive. Behind each bar stand the labels of the shelves that came up there, and looking at them is free. A tall bar can be several different shelves. A shorter one can be the same shelf twice, and that is worth far more, because luck hardly ever names one shelf out of a trillion twice. The only clue to this is a note that somebody wrote on the manual page by hand.
 
-\pic[.8\textwidth]{\shared/../../games/marble-gate/docs/manual/fig/labels}{Eight samples. Aisle 6 has the tallest bar, and its three samples are three different shelves.}
+\pic[.68\textwidth]{\shared/../../games/lost-city/docs/manual/fig/labels}{Eight samples. Aisle 6 has the tallest bar, and its three samples are three different shelves.}
 
 Before it opens a shelf, the crew may also buy four more samples for the run it has. They pile up on the old ones, and a bronze line shows where each bar stood before. The crew has two checks for each run. After two wrong ones the machine has to run again.
 
@@ -127,7 +129,7 @@ The stage sheets hold every prop, so you do not need \texttt{players/props} as w
 \begin{checklist}
 \item Let one crew that has never seen the game play it, and time every stage. The prices and minutes here are planned, not measured. Section~\ref{sec:watch} says what to write down.
 \item Play the player build once, cold, without the solution book.
-\item Open the inspector build, \texttt{developer/html/marble-gate-inspector.html}. Its desk jumps to any moment and shows answers beside the controls.
+\item Open the inspector build, \texttt{developer/html/lost-city-inspector.html}. Its desk jumps to any moment and shows answers beside the controls.
 \item On the machine and projector you will use, open the laboratory, the hall, the last shift and the ending. Check that the 3D runs smoothly. If it does not, add \texttt{?no3d} to the address to play films instead.
 \item Play the story film from the slides on the same machine. Check that it starts by itself and that the music reaches the back row.
 \item Read the night log on screen from the back of the room.
@@ -135,7 +137,7 @@ The stage sheets hold every prop, so you do not need \texttt{players/props} as w
 \subsection{Set up the room}
 \begin{checklist}
 \item One screen for each team. The game saves on the device it runs on, so a team stays on one device.
-\item Open \texttt{developer/html/marble-gate.html} and leave it on the first screen. Turn off sleep and screen savers.
+\item Open \texttt{developer/html/lost-city.html} and leave it on the first screen. Turn off sleep and screen savers.
 \item Sort the stage sheets into the sets in section~\ref{sec:hand}. Keep pages 7 to 18 and the Greek sheet with you.
 \item Open the inspector on your own device and freeze its clock.
 \end{checklist}
@@ -234,13 +236,13 @@ How did you know a difference was real?&It stopped changing when they looked mor
 Why did the estimator need the optimiser first?&It needs a start close to the answer\\
 When two honest scans disagreed, what settled it?&Evidence that the fault could not spoil: the walls, the notebook, and two marks caught in one sweep\\
 Why did the keeper's name take ten looks, when no scan could find the record?&The roll has an order. The archive has none\\
-When did you know enough to open a shelf?&Near upright a handful must agree. Further off, the same shelf had to come back, because a tall bar can be several different ones\\\end{tab}
+When did you know enough to open a shelf?&When the same shelf came back. One answer from a machine that slips can be anything, and a tall bar can be several different shelves\\\end{tab}
 Then ask the question behind the last shift: \textbf{how much evidence is enough to trust a conclusion?} The crew has met it twice, with three scans that seemed to contradict each other, and with a machine that gave a firm answer and was often wrong.
 
 Keep the science honest. Grover's machine takes for granted that the whole archive can be asked at once, which is a hard open problem on real hardware. The game's times are prices in a game, not measured speeds. Its slips are the simplest picture of noise. Real quantum computers err in more ways, and people run them many times for that reason. An ordinary computer can solve these four molecules exactly. Grover's search saves checks by a square root, not exponentially.
 
 \section{Adding the next game}
-Each new game brings one HTML file, a set of stage sheets and a solution book, and each goes beside the ones for The Marble Gate. Add its stages, costs and hand-over table to this manual. \texttt{VISION.md} says what a new game needs, and the developer folder has a template.
+Each new game brings one HTML file, a set of stage sheets and a solution book, in a folder of its own beside this one. Add its stages, costs and hand-over table to this manual. \texttt{VISION.md} says what a new game needs, and the developer folder has a template.
 
 \section{Credits}
 Earth and Moon imagery: Solar System Scope (CC BY 4.0), based on NASA imagery. The ending's hologram and the three workers are adapted from \emph{Infinite, 3D Head Scan} by Lee Perry-Smith (CC BY 3.0). 3D drawing: three.js (MIT). Typefaces: Commissioner, Cardo, Caveat, Jost and GFS Neohellenic (SIL Open Font Licence). Music in the story film: \emph{Observing the Star} by yd, from OpenGameArt (CC0).

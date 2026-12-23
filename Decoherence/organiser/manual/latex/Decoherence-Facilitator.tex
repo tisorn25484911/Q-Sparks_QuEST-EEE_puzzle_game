@@ -1,0 +1,186 @@
+% Decoherence: the facilitator's guide. Contains the answer strip, so every page is marked for staff.
+% The hint ladder comes from the game (tools/make_packets.cjs). Build: sh developer/behind-the-scenes/tools/build_papers.sh
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=25mm,bottom=23mm,left=23mm,right=23mm,headheight=15pt,headsep=8mm]{geometry}
+\newcommand{\shared}{../../../developer/behind-the-scenes/shared/latex}
+\input{\shared/quest}
+\input{\shared/hints}
+\questheader{Decoherence, facilitator's guide}{Staff only}
+\setcounter{tocdepth}{1}
+\NewDocumentEnvironment{tab}{m +b}{\begin{tsf}\vspace{6pt}\begin{tabularx}{\textwidth}{#1}\toprule #2\bottomrule\end{tabularx}\par\vspace{8pt}\end{tsf}}{}
+\newtcolorbox{aloud}{enhanced,colback=white,colframe=night,boxrule=0pt,leftrule=2.4pt,arc=0pt,left=10pt,right=6pt,top=4pt,bottom=4pt,before skip=8pt,after skip=10pt,fontupper=\large}
+\newcommand{\room}[3]{\begin{center}\begin{tikzpicture}\clip (0,0) rectangle (\textwidth,#2);\node[inner sep=0] at ($(0.5\textwidth,0)!0.5!(0.5\textwidth,#2)$) {\includegraphics[width=\textwidth]{#1}};\end{tikzpicture}\par\nopagebreak{\sffamily\footnotesize #3}\end{center}}
+\AddToHook{shipout/background}{\begin{tikzpicture}[remember picture,overlay]\node[rotate=56,text=night!7,font=\sffamily\bfseries\fontsize{88}{88}\selectfont] at (current page.center) {STAFF ONLY};\end{tikzpicture}}
+\widowpenalty=10000 \clubpenalty=10000
+\begin{document}
+\thispagestyle{empty}\includegraphics[height=17mm]{logo-light.png}\par\vspace{10mm}
+{\sffamily\bfseries\fontsize{34}{38}\selectfont\color{night} Decoherence\par}\vspace{2mm}
+{\sffamily\LARGE The facilitator's guide\par}\vspace{6mm}
+\rule{\textwidth}{0.5pt}\par
+{\sffamily\small QuEST@EEE\hfill The last run before dawn, edition 1.0\par}\vspace{8mm}
+\begin{notebox}This guide has the answers in it. Keep it off the table and off the projected screen. The solution book beside it explains how each answer is found.\end{notebox}
+\vspace{4mm}\tocloftpagestyle{empty}{\sffamily\tableofcontents}
+
+\clearpage\section{The game in brief}
+Ten people share one laboratory for twenty minutes. Nok, a student, is on the first ferry with a thin film called R17. She has one booking at an instrument across the harbour, and she has to choose how to use it. The crew finds out what a model of her film does, and tells her.
+
+\room{desk}{58mm}{The laboratory at 05:40. The workstation is on the left, the refrigerator behind glass, and the first ferry in the window.}
+
+\begin{tab}{P{46mm}L}
+Players & Ten, in five pairs. Six to nine also works if some people take two letters\\
+Time & 20 minutes on the clock. Allow 30 minutes for each crew, with briefing, film, debrief and reset\\
+Needs & One laptop with a current Chrome, Edge, Firefox or Safari, one projector and one pair of speakers. No network, account or server\\
+What players need to know first & Nothing about quantum physics, coding or calculus\\
+What they take away & A full list of a quantum state doubles with every spin. Relative phase decides what a detector shows. A turning signal and a fading one can look the same in one reading. You can learn one useful thing about a state without knowing all of it\\\end{tab}
+
+\subsection{The story, to its end}
+Dr Imani Qubit built the experiment. She once promised a complete map of the film. Nok talked her into a smaller question, which was what the neighbours do. Imani tried to work it out on the workstation, and it ran out of memory. The quantum simulator can run the model, but its signal faded this morning after somebody started a service motor and left a bypass open.
+
+The crew repairs the line, runs the model and counts. Nok reads \emph{twenty-nine out of thirty-five} and chooses the alternating-order scan. The last line is \emph{A prediction sent. An experiment still to do.} The sample is never in danger. A late crew costs Nok a better experiment and nothing else.
+
+\clearpage\section{Before the day}
+\subsection{Print, for each crew}
+\begin{tab}{P{38mm}P{40mm}L}\hrow\textbf{Pages of Decoherence-Crew.pdf}&\textbf{Print on}&\textbf{Then}\\\midrule
+1, welcome card & A4 & Put it in the middle of the table\\
+2 to 6, covers & A4, landscape & Fold down the middle, with the pair's letter outside\\
+7 to 16, sections & A4, landscape, one side & Cut down the middle. Stack I to IV in order inside each cover\\
+17, crew log & A3 & Lay it where everyone can reach it\\
+18 and 19 & A4 & Only if you have no A3. They are the two halves of the log\\\end{tab}
+Print at actual size and not \emph{fit to page}. Pack one spare packet. Add five pencils, and an amber crystal to be the archive token, if you have one. It stays with you until the report is signed.
+
+\subsection{Rehearse}
+\begin{checklist}
+\item Play the whole game once with your team, and time it.
+\item Open \texttt{decoherence-inspector.html} on your own screen. Its desk opens any step by itself, shows the answers and plays both endings.
+\item Go from the slides to the game once without showing your desktop.
+\item Stand at the back of the room. Can you read the U and D under the arrows in the last stage?
+\end{checklist}
+
+\subsection{Set up the room}
+\begin{checklist}
+\item Switch off notifications and sleep on the laptop. Connect the projector and the speakers.
+\item Open \texttt{decoherence.html} and let the first page appear. Never project the inspector.
+\item Click \emph{Host}. Test the sound and the captions. Press Esc.
+\item Seat the five pairs in a shallow arc, with a clear view of the screen.
+\item Keep this guide on paper or on a second device.
+\end{checklist}
+
+\clearpage\section{Running the session}
+\subsection{The order of things}
+\begin{tab}{P{28mm}L}\hrow\textbf{Clock}&\textbf{What happens}\\\midrule
+Before & Slides 1 to 3, one minute. Hand out the packets, closed\\
+Before & Slide 4, the film, one minute. Or play it in the game with \emph{Play the message}, but show it only once\\
+Before & Switch to the game. Ask \emph{Who needs your answer, and what is she choosing?} Take a short reply\\
+0:00 & A player presses \emph{Take control}. Pair A drives. Open section I\\
+4:00 & Storage should be done. Pair B drives. Open section II\\
+10:00 & The bridge should be done. Readers and recorders swap. Pairs C and D drive. Open section III\\
+15:00 & The fresh test should have passed. Pair E drives. Open section IV\\
+18:00 & The crew should be signing\\
+After & Slides 5 to 7, three minutes. Then reset, two minutes\\\end{tab}
+These minutes are targets. No crew has been timed yet, so write down what really happens.
+
+\subsection{Read aloud}
+\begin{aloud}You all work on one experiment. Nobody needs to know quantum physics already. Your page contains one part of the evidence. Read it aloud, predict together and take turns driving. You have twenty minutes after you press Take control.\end{aloud}
+
+\subsection{While they play}
+Say as little as you can. The game never tells a crew which part of an answer is wrong, and neither should you. Wrong answers cost nothing and everything they chose stays on the desk.
+
+If one person does all the talking, turn to the pair that holds the next clue and ask what they expect, before anyone tests again. If a crew finishes early, ask why turning every arrow round leaves the pair readings as they were. Do not add another puzzle.
+
+\subsection{Hints}
+Hints are free. The game offers one quietly after 75 seconds without anything new. Ask the crew whether they want it. Each step has three hints, and each is sharper than the last. If the crew has just tested a wrong answer, the first thing it hears is a word about that answer. After the third hint, the button reports how far they have come in the step.
+
+If the crew is well behind, read them the third hint yourself.
+
+\subsection{If time runs out}
+At zero the ferry docks, and Nok takes the broad survey. She asks for the data when the crew is ready. The game keeps everything. Choose \emph{Continue in practice} if there is time, or \emph{Close session} and go to the slides. If you close it, tell the crew the observation they were missing, so that the debrief still makes sense.
+
+\Needspace{95mm}\section{The answer strip}
+\begin{tab}{P{8mm}P{50mm}L}\hrow&\textbf{Task}&\textbf{Answer}\\\midrule
+1 & Memory for 28 to 32 spins & 4, 8, 16, 32, 64 GiB\\
+1 & Largest job, and forty spins & 30, and 16 TiB\\
+1 & Recipe & Equal in phase\\\midrule
+2 & First reading & AB bright, EA dark\\
+2 & Switches A to E & FLIP, KEEP, FLIP, FLIP, KEEP\\\midrule
+3 & Fault & random phase noise, different in every run\\
+3 & Evidence & X shrinks, Y stays near zero and P1 hardly moves\\
+3 & Repair & restore isolation on the motor line\\
+3 & Fresh test & prepare again first, then X is 0.82 and P1 is 0.96\\\midrule
+4 & Changes A to E & 6, 6, 5, 7, 5\\
+4 & Total and booking & 29 of 35, alternating-order scan\\\end{tab}
+
+\section{The hint ladder}
+These are the words on the screen. Read them out if the crew cannot see the laptop.
+\subsection{Storage}\hints{store}\hints{recipe}
+\subsection{The phase bridge}\hints{predict}\hints{bridge}
+\subsection{The missing contrast}\hints{measure}\hints{explain}\hints{fresh}
+\subsection{The last run}\hints{run}\hints{count}
+
+\Needspace{70mm}\section{Your controls}
+\begin{tab}{P{50mm}L}\hrow\textbf{In the game, under Host}&\textbf{What it does}\\\midrule
+Stop the clock, Resume & For a real interruption only. Nothing else stops the clock\\
+All sound, Room and machines & Sound on and off\\
+Captions over the picture & On from the start. Leave them on, because nothing in the game is spoken\\
+Save, or load, a checkpoint & A small file with the session in it. Loading one leaves the clock stopped\\
+Hold to reset for a new crew & Hold it for two seconds, and then confirm\\\end{tab}
+
+\Needspace{85mm}\section{When something goes wrong}
+\begin{tab}{P{58mm}L}\hrow\textbf{What you see}&\textbf{What to do}\\\midrule
+The page was closed or reloaded & Open it again. The crew is where it was, and the clock has kept running\\
+The picture is a still, or moves badly & The game is the same without 3D. Add \texttt{?no3d} to the address to choose it yourself\\
+The film does not play & The page shows its news in words. You can also play \texttt{Decoherence-Intro.mp4} from \texttt{players/film}\\
+Tab skips the buttons in Safari & Hold Option and press Tab\\
+No sound & Everything that matters is also written. Go on\\
+A packet is lost & Click \emph{Evidence} and then \emph{Our papers}. Every page is there\\
+The browser says it cannot save & Save a checkpoint after each stage\\
+The laptop dies & Load the last checkpoint on another one\\
+Two pairs argue & Good. Ask which reading would settle it\\\end{tab}
+
+\Needspace{110mm}\section{The debrief}
+\begin{aloud}You did not need the complete state on paper. You needed a pattern you could measure. Our chosen classical method hit its storage limit. The quantum device offered a way to run the model, but we had to earn confidence in it. What could we change to see whether that pattern survives?\end{aloud}
+Use slides 5 to 7, or the four pages under \emph{Debrief} in the game. They ask the same questions.
+\begin{tab}{P{52mm}L}\hrow\textbf{Ask}&\textbf{Listen for}\\\midrule
+What changed between 30 and 31 spins? & The memory doubled, and the rack was already full\\
+Why was X alone not enough? & It also vanishes when the arrow only turns away\\
+Could one rotation have mended it? & No. It turns a short arrow and leaves it short\\
+Why five runs? & Each run gives one answer\\
+What do we know about the film? & Nothing yet. We know what a model did in five short records\\\end{tab}
+
+\Needspace{50mm}\section{Reset in two minutes}
+\begin{checklist}
+\item Click \emph{Host}, hold \emph{Hold to reset for a new crew} for two seconds, and confirm.
+\item Look for the letter from the harbour on the first page, and 20:00 once the next crew takes control.
+\item Take the archive token back. Take away written pages and the log, and put out clean ones.
+\item Sort the packets from A to E. Go back to slide 1.
+\end{checklist}
+
+\clearpage\section{The science, and its limits}
+Read this before somebody asks.
+
+\textbf{The memory.} The workstation's solver writes down one number for each way the spins can point. For $n$ spins that is $2^n$ numbers of 16 bytes each. At 30 spins it is exactly 16 GiB and at 40 it is 16 TiB. This is a limit of that solver. Cleverer classical methods handle many models well, and nobody should leave thinking that forty spins are impossible for a classical computer.
+
+\textbf{The start.} All forty qubits begin in the same simple state. That state is easy to store on any laptop. The room is needed for what the spins do to one another afterwards.
+
+\textbf{The bridge.} It compares ordinary microwave signals and not qubits. Two equal signals in step add up, and two that are half a turn apart cancel. Reversing all five changes no comparison, which is why the crew needs the house signal.
+
+\textbf{The contrast.} X and Y are averages over many runs of the same experiment. Random phase shortens the average arrow although each run's arrow is long. That loss is called dephasing, and it is one kind of decoherence. Survival is a separate experiment that starts in the excited state. The three traces point to phase noise. They cannot name the motor. Pair D's record does that.
+
+\textbf{The repair.} The noise in this story comes from outside, so shutting it out helps. The old average cannot be saved. The crew has to prepare the qubit again.
+
+\textbf{The count.} The five records are a prepared teaching set and were not computed from a model. With up as $+1$ and down as $-1$, the average product of two neighbours is $(6-29)/35$, or about $-0.66$. The 35 gaps share sites, so they are not 35 independent experiments. Nok's limits of 10 and 24 are her own booking rule and no statistical test.
+
+\textbf{The clock.} Twenty minutes is the crew's booking. The coherence they measure lasts for millionths of a second.
+
+Do not say that the quantum computer was faster, that it tried every answer at once, or that the material is now proven.
+
+\Needspace{95mm}\section{Watching a first crew}
+No crew has played this edition yet. Watch at least three crews of beginners before you trust its minutes.
+\begin{tab}{P{34mm}P{18mm}P{18mm}P{24mm}L}\hrow\textbf{Stage}&\textbf{Began}&\textbf{Ended}&\textbf{Hints, tests}&\textbf{First wrong idea, and who was idle}\\\midrule
+Storage&&&&\rule{0pt}{9mm}\\\midrule Phase bridge&&&&\rule{0pt}{9mm}\\\midrule Contrast&&&&\rule{0pt}{9mm}\\\midrule Last run&&&&\rule{0pt}{9mm}\\\end{tab}
+Afterwards ask three people, one at a time, where the workstation stopped, why turning the phase would not have helped, and one thing the crew still does not know.
+\begin{tab}{P{70mm}L}\hrow\textbf{If you see this}&\textbf{Change this}\\\midrule
+Storage takes more than five minutes & Place the 28-spin job for them\\
+The bridge takes more than eight & Draw the outgoing arrows beside the ring\\
+The whole game takes less than 13 & Before each test ask which two ports one switch will change\\
+The explanation is guessed from its words & Ask them to predict Y before pair D reads its page\\\end{tab}
+\end{document}

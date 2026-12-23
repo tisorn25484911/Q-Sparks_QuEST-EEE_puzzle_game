@@ -1,0 +1,7 @@
+% Decoherence: organiser solution book, with pictures of the solved screens. Contains every answer.
+% The words are in decoherence-solution-book.tex. Edit them there. tools/solution_screens.py makes the pictures.
+% Build: sh developer/behind-the-scenes/tools/build_papers.sh
+\newcommand{\edition}{, with screenshots}
+\newcommand{\onscreen}{ The pictures are the game's own screens after a crew has solved them.}
+\newcommand{\shot}[2]{\begin{center}\includegraphics[width=0.94\textwidth]{screenshots/#1.jpg}\par\nopagebreak\vspace{1mm}{\sffamily\footnotesize #2}\end{center}}
+\input{decoherence-solution-book}

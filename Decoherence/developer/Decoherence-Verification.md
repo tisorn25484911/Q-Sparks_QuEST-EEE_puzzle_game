@@ -1,0 +1,76 @@
+# Decoherence: what has been tested
+
+Edition 1.0, 23 December 2026. Contains answers, so keep it away from players.
+
+**No crew has played this game.** Everything below was tested by script or looked at on one computer. The minutes, the difficulty and what people learn are targets from the plan, not results.
+
+## The computer
+
+A Mac with an Apple M3 Pro and 18 GB of memory, macOS 27.2.1, Google Chrome 159. Firefox and WebKit, which is Safari's engine, ran as Playwright's test copies.
+
+## Results
+
+| Suite | What it plays | Result |
+|---|---|---|
+| `tests/check.cjs` | Rules, numbers, hints and words, without a browser | 2278 of 2278 |
+| `tests/e2e.py` in Chrome | The whole game, wrong answers, the clock, accidents, and the keyboard alone | 86 of 86 |
+| `tests/e2e.py` in Firefox and in WebKit | The same, without the 3D room | 86 of 86 in each |
+| `tests/art3d.py` | The 3D room, the movement between places, and what happens when graphics fail | 28 of 28 |
+| `tests/inspector.py` | The director's desk and the messages to an event hub | 25 of 25 |
+| `tools/check_repo.mjs` | Settings, files and links agree, and `players/` has no answers | all pass |
+
+The last changes to the build came after some of the Firefox and WebKit parts had run. They moved one hidden line by a pixel. The keyboard part was run again in both.
+
+## The plan's own checks
+
+| Asked for | Found |
+|---|---|
+| The right memory with 31 as the limit fails, and 30 passes only with 16 TiB and the right preparation | Yes |
+| All 32 settings of the bridge: two satisfy the five ports, and one passes with the house signal | Yes. The other one fails on the house signal alone |
+| First reading: AB bright, EA dark | Yes |
+| A wrong repair, the right repair without a new preparation, and a proper retest | Only the last one passes |
+| Graph and text agree to two decimals | Yes. Both are drawn from the same numbers |
+| Every gap counted again. Limits at 10, 11, 24 and 25 | 6, 6, 5, 7, 5, and the limits hold |
+| A total of 29 from two errors that cancel | Refused, without saying where |
+| The recommendation never shows before the report is signed | Yes |
+| Signing in the last second, time running out during a movement, a hidden tab, a reload after a repair, quick double clicks, a reset during the film, finishing in practice, no film | Each one tested, and each behaves |
+| No sound, no 3D, no network | Yes. The game asks the network for nothing |
+| No printed papers | Every section can be read on the screen under *Evidence*. Read by eye, not played through |
+| Captions, keyboard and reduced motion | Yes. The game can be won with the keyboard alone |
+| Magnified page | Every step fits a window of 960 by 600, which is a full HD laptop at about double size |
+| Contrast | Ordinary text is at least 4.5 to 1 |
+| Grey print | Looked at on the screen in grey. **Not printed** |
+| Projection at the real distance | **Not done** |
+| The slides leave out the staff key | Slides 1 to 4 and the audience PDF have no answers. Slides 5 to 7 do, by design, and start with a title alone |
+| The last picture returns to the opening question | Yes |
+
+## Found by testing, and mended
+
+- If time ran out while the bridge was being read, the last steps of the reading could wipe Nok's words. Safari's engine showed it both times it was watched.
+- *Sign report* signed twice on a quick double click.
+- The + button of a count switched itself off at seven, and the keyboard lost its place.
+- Every page was one pixel too tall, which would have put a scroll bar on Windows.
+
+## Known limits
+
+- **No recorded voices.** The film and the game speak in captions. The plan asked for two actors.
+- **Not tried** on Windows, on a tablet, in the real Safari, or with the 3D room in Firefox or Safari.
+- **Speed.** The 3D room draws about 30 pictures a second on the computer above. Nothing slower has been measured. `?no3d` is the way out.
+- **The slides** pass a check of the file format and were looked at as PDF. They have **not been opened in PowerPoint or Keynote**, so play them once from start to end before the day, with the film.
+- **The page is 13 MB** and may take a moment to open from a slow USB stick.
+
+## Playtest record
+
+Watch at least three crews of ten beginners. The plan hopes for a median of 16 to 18 minutes, at least eight people contributing, and most crews done within 20 minutes without a rescue.
+
+| Crew | Date | Storage | Bridge | Contrast | Last run | Total | Hints | People who contributed | First wrong idea |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | | | | | | | | | |
+| 2 | | | | | | | | | |
+| 3 | | | | | | | | | |
+
+## Revisions
+
+| Edition | Date | What changed |
+|---|---|---|
+| 1.0 | 23 December 2026 | First complete build |

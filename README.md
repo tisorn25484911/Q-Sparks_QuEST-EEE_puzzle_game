@@ -1,16 +1,20 @@
 # Q-Sparks: Quantum City Recovery
 
-A story told through puzzle games about quantum technology, by QuEST@EEE. Teams of six to ten play around one shared screen. One game is ready, **The Marble Gate**. One or two more will follow it in the same story.
+A story told through puzzle games about quantum technology, by QuEST@EEE. Teams of six to ten play around one shared screen. One game is ready, **The Lost City**. One or two more will follow it in the same story.
+
+A second game, **Decoherence**, stands in a folder and a story of its own. Ten people, twenty minutes. Start with `Decoherence/organiser/README.md`.
 
 ## Which folder is mine?
+
+The game and all of its papers are in the folder `The Lost City`. The paths below start there.
 
 | I want to | Open | Start with |
 |---|---|---|
 | **Run the event** | `organiser/` | `organiser/manual/organiser-manual.pdf` |
 | **Print what players get** | `players/` | `players/README.md` |
-| **Play the game** | `developer/html/` | `developer/html/marble-gate.html` |
+| **Play the game** | `developer/html/` | `developer/html/lost-city.html` |
 | **Build or change something** | `developer/` | `developer/README.md` |
-| **Know where this is going** | here | `VISION.md` |
+| **Know where this is going** | the top folder | `VISION.md` |
 
 ```
 organiser/               has every answer: keep it away from players

@@ -9,7 +9,7 @@ description: Design, implement or critique any QuEST@EEE game, puzzle, interacti
 
 Give players the experience of living in a world where quantum technology is ordinary infrastructure. Put them in charge of a consequential decision. Let them discover a useful relationship through observation and experimentation. Introduce its scientific name after they can explain what happened in their own words.
 
-Apply this standard to every genre and setting. A hospital, a ship, a museum and a city can each have their own architecture, sounds and history. Carry the family resemblance through typography, credible materials, purposeful motion, legible evidence and player agency. The Marble Gate is one example. Its ancient ruins, locks and storyline belong to that game.
+Apply this standard to every genre and setting. A hospital, a ship, a museum and a city can each have their own architecture, sounds and history. Carry the family resemblance through typography, credible materials, purposeful motion, legible evidence and player agency. The Lost City is one example. Its ancient ruins, locks and storyline belong to that game.
 
 ## 02  Before drawing a screen
 
@@ -38,7 +38,7 @@ Use real geometry for objects players rotate or examine from several angles. A c
 
 Use the supplied QuEST@EEE mark with its original proportions and colour treatment. Place the light mark on a quiet dark field at entry or closing. Leave clear space of at least one quarter of the mark’s height. Keep fictional artifacts faithful to their maker.
 
-Use these starting colours inherited from The Marble Gate. Treat them as production defaults, not a specification of the official logo colours.
+Use these starting colours inherited from The Lost City. Treat them as production defaults, not a specification of the official logo colours.
 
 | Purpose | Colour |
 |---|---|
@@ -62,7 +62,7 @@ Use three type families. Bundle licensed files locally for offline games and inc
 | Cardo | Narrative documents, verse, inscriptions and historical voices | Iowan Old Style, Palatino Linotype, Palatino, serif |
 | Caveat | Human marginalia, working notes and brief personal annotations | Segoe Print, Bradley Hand, cursive |
 
-Use the following CSS pixel defaults at a shared desktop display. Scale relative to the user’s root font size. Preserve the title and room-title ranges from The Marble Gate. Use the remaining sizes as adaptable house defaults.
+Use the following CSS pixel defaults at a shared desktop display. Scale relative to the user’s root font size. Preserve the title and room-title ranges from The Lost City. Use the remaining sizes as adaptable house defaults.
 
 | Role | Family | Size | Weight | Line height |
 |---|---|---:|---:|---:|

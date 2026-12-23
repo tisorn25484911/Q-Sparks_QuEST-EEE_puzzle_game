@@ -3,7 +3,7 @@
 # Needs XeLaTeX and latexmk (TeX Live or MacTeX), Python 3 and Node. Leaves nothing else behind.
 #
 #   sh developer/behind-the-scenes/tools/build_papers.sh
-TOOLS=$(cd "$(dirname "$0")" && pwd); TOP=$(cd "$TOOLS/../../.." && pwd); GAME="$TOOLS/../games/marble-gate"; WORK=$(mktemp -d)
+TOOLS=$(cd "$(dirname "$0")" && pwd); TOP=$(cd "$TOOLS/../../.." && pwd); GAME="$TOOLS/../games/lost-city"; WORK=$(mktemp -d)
 python3 "$TOOLS/make_signs.py" && node "$TOOLS/make_molecules.cjs" && node "$GAME/docs/manual/hint_tables.cjs" || exit 1
 
 paper() {   # paper <source.tex> <folder for the PDF>
@@ -15,7 +15,7 @@ paper() {   # paper <source.tex> <folder for the PDF>
 
 pids=""; fail=0
 for tex in "$TOP"/players/*/latex/*.tex "$TOP"/organiser/*/latex/*.tex; do paper "$tex" "$(dirname "$tex")/.." & pids="$pids $!"; done
-paper "$GAME/docs/manual/marble-gate-coordinator-manual.tex" "$TOP/organiser/manual" & pids="$pids $!"
+paper "$GAME/docs/manual/lost-city-coordinator-manual.tex" "$TOP/organiser/manual" & pids="$pids $!"
 for p in $pids; do wait "$p" || fail=1; done
 [ $fail = 0 ] && rm -r "$WORK"
 exit $fail

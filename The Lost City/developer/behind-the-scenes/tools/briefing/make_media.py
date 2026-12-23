@@ -2,7 +2,7 @@
 """Make the two briefing films: the story film into organiser/briefing-slides/, the clock clip into media/.
 
     python3 make_media.py [story] [clock]     (both if none is named; the story film takes a minute or two)
-Needs Playwright and ffmpeg. The story film also needs the game's 3D tools: run npm install once in games/marble-gate/art3d.
+Needs Playwright and ffmpeg. The story film also needs the game's 3D tools: run npm install once in games/lost-city/art3d.
 Set CHROME to use an installed browser. The frames are drawn by several browsers at once, on the graphics card.
 """
 import base64, os, pathlib, subprocess, sys, tempfile
@@ -10,7 +10,7 @@ from concurrent.futures import ProcessPoolExecutor
 from playwright.sync_api import sync_playwright
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT, OUT, FPS, WORKERS = HERE.parent.parent, HERE / 'media', 24, 4
-MODULES = pathlib.Path(os.environ.get('ART3D_MODULES') or ROOT / 'games/marble-gate/art3d/node_modules')
+MODULES = pathlib.Path(os.environ.get('ART3D_MODULES') or ROOT / 'games/lost-city/art3d/node_modules')
 STORY = ROOT.parent.parent / 'organiser/briefing-slides/story-film.mp4'
 CLIPS = {'story': (51.5, 20.8, HERE / 'story/story.html', STORY), 'clock': (12, 10.5, HERE / 'clock.html', OUT / 'clock.mp4')}   # seconds, poster at, page, file
 # The music plays from the start of the track, so that its deep notes fall on the cuts at 24.0, 30.9, 37.9 and 44.8 s (see SHOTS in story.js).

@@ -12,7 +12,7 @@ The hub loads a game's `play` file (named in its `game.json`, found in `develope
 {
   quest: 1,                    // contract version
   type: 'progress',
-  game: 'marble-gate',         // folder name in games/
+  game: 'lost-city',         // folder name in games/
   at: 1790000000000,           // when it was sent, in ms
   state: {
     stage: 'marble-doorway',   // a stage id from game.json, or 'complete'
@@ -43,7 +43,7 @@ The hub draws hints over the iframe itself, so a game needs no code for them.
 
 | Question | Current assumption |
 |---|---|
-| Does one screen serve a team or a single player? | A team. The Marble Gate is written for six to ten people on one screen. |
+| Does one screen serve a team or a single player? | A team. The Lost City is written for six to ten people on one screen. |
 | Do scheduled hints cost time? | No. Hints a team asks for keep their two-minute cost. |
 | How do screens reach the organiser? | Undecided. The games are offline, so the hub needs a small server on one laptop or a hosted service. |
 | May the organiser pause all teams at once? | Not possible in version 1, which only sends from game to hub. A command message would be version 2. |

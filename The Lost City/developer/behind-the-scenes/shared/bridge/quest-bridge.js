@@ -1,7 +1,7 @@
 // QuEST event bridge, version 1. Reports a game's progress to the event hub that embeds it.
 // The message format is described in event-hub/CONTRACT.md. When a game is opened on its own, the bridge does nothing.
 //
-//   QuestBridge.connect({game: 'marble-gate', read: () => ({stage, started, done, ...})});
+//   QuestBridge.connect({game: 'lost-city', read: () => ({stage, started, done, ...})});
 'use strict';
 const QuestBridge = (() => {
   const VERSION = 1, POLL_MS = 500, HEARTBEAT_MS = 5000;
