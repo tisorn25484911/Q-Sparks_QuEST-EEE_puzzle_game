@@ -1,0 +1,288 @@
+% The Marble Gate: organiser solution book. Contains every answer.
+% Clue text is quoted from developer/behind-the-scenes/games/marble-gate/src/content.js; change it there first. Build: sh developer/behind-the-scenes/tools/build_papers.sh
+% marble-gate-solution-book-screenshots.tex prints this same text with pictures of the screens. The short names in [brackets], \edition, \onscreen and \shot are for it, and change nothing here.
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=21mm,bottom=18mm,left=22mm,right=22mm,headheight=15pt,headsep=8mm]{geometry}
+\newcommand{\shared}{../../../developer/behind-the-scenes/shared/latex}
+\input{\shared/quest}
+\input{\shared/signs}
+\providecommand{\edition}{}\providecommand{\onscreen}{}\providecommand{\shot}[2]{#2}
+\questheader{The Marble Gate, solution book\edition}{Organisers only}
+\sethlcolor{mark}
+\newcommand{\key}[2]{\hl{#2}\,\mk{#1}}
+\newcommand{\mk}[1]{\tikz[baseline=(t.base)]\node[fill=night,text=white,inner sep=1.6pt,rounded corners=1pt,font=\sffamily\bfseries\scriptsize] (t) {#1};}
+\newtcolorbox{clue}[2][]{enhanced,breakable,colback=white,colframe=edge,boxrule=0.6pt,arc=2pt,left=9pt,right=9pt,top=6pt,bottom=6pt,title={#2},coltitle=ink,colbacktitle=paper,fonttitle=\sffamily\bfseries\small,before skip=10pt,after skip=6pt}
+\newtcolorbox{answer}[1][]{enhanced,colback=confirm!8,colframe=confirm,boxrule=0.9pt,arc=2pt,left=9pt,right=9pt,top=6pt,bottom=6pt,fontupper=\sffamily,before skip=6pt,after skip=6pt}
+\NewDocumentEnvironment{leads}{+b}{\begin{tsf}\begin{xltabular}{\textwidth}{P{9mm}P{58mm}L}\toprule\hrow\textbf{Mark}&\textbf{What it tells the crew}&\textbf{What they should do}\\\midrule\endhead #1\bottomrule\end{xltabular}\end{tsf}}{}
+\NewDocumentEnvironment{asks}{+b}{\begin{tsf}\begin{xltabular}{\textwidth}{P{66mm}L}\toprule\hrow\textbf{If they ask or say}&\textbf{You may answer}\\\midrule\endhead #1\bottomrule\end{xltabular}\end{tsf}}{}
+\NewDocumentEnvironment{slips}{+b}{\begin{tsf}\begin{xltabular}{\textwidth}{P{66mm}L}\toprule\hrow\textbf{What you see}&\textbf{What went wrong}\\\midrule\endhead #1\bottomrule\end{xltabular}\end{tsf}}{}
+\newcommand{\named}[2]{\begin{tabular}{@{}c@{}}#2\\[1mm]{\sffamily\footnotesize #1}\end{tabular}}
+\newcommand{\hintrow}[1]{{\sffamily\small\textbf{Hint button}\quad #1\par}}
+\renewcommand{\thesection}{\arabic{section}}
+\titleformat{\section}{\sffamily\bfseries\LARGE\color{night}}{Stage \thesection}{0.7em}{}
+\begin{document}
+{\sffamily\bfseries\fontsize{30}{34}\selectfont\color{night} The Marble Gate\par}
+{\sffamily\Large Solution book for organisers\edition\par}\vspace{3mm}
+\begin{notebox}\textbf{This book contains every answer.} Keep it away from players and off shared screens. Edition 3.1 of the game.\end{notebox}
+
+\subsection*{How to use this book}
+Each stage shows the clue as players see it. \key{1}{Highlighted words} carry the hint, and the number leads to the table below: what those words tell the crew, and what they should do next. When a team is stuck, find the mark they have missed and point at the \emph{object} it is on. Ask a question from the last table. Never read out the right-hand column. When a team has read the three hints for a step, the Hint button reports how far they have come in it, as often as they ask.\onscreen
+
+\subsection*{Answer card}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{44mm}P{60mm}L}\toprule\hrow\textbf{Task}&\textbf{Answer}&\textbf{Clue is on}\\\midrule
+1\quad Six lamps & \textbf{001001} & Verse lines on surveys A to D\\
+2\quad Trial energies, within 0.3 GU & A −287.7, B −281.6, C −289.4, D −284.2 & Night log, Thursday and Friday\\
+2\quad Phase qubits, at least & A 25, B 29, C 26, D 28 & The reading stops moving\\
+2\quad Four dials & \textbf{3725} & Night log, Monday to Wednesday\\
+3\quad Wall A, wall B & \gk{\textbf{ΗΛΙΟΣ}}, \gk{\textbf{ΥΔΩΡ}} & The verses under the walls\\
+4\quad The keeper, entry, seal & \gk{\textbf{ΔΙΟΔΩΡΟΣ}}, 289, \textbf{3436} & The keeper's page\\
+5\quad Two scans that disagree & \textbf{Arun and Mira} & The marks on the scans\\
+5\quad The two copies & \textbf{Turn C over}, leave D & Notebook, line 3, and Sol's scan\\
+5\quad The reversed scanner & \textbf{Mira's} & Arun's mark fits the stone as it stood\\
+5\quad Register, turns & \textbf{40}, \textbf{800,000 to 820,000} & Engineering manual page, and one estimate\\
+5\quad Samples, aisle & \textbf{4 or 8} are plenty, \textbf{aisle 12} & The needle, then the shelf label that comes back\\
+6\quad Lintel & \gk{\textbf{ΑΣΠΙΣ}}, which means \textbf{SHIELD} & The maker's record\\
+6\quad Bronze panel & \textbf{744353} & The plaque\\\bottomrule\end{tabularx}\end{tsf}
+
+\clearpage\section{The laboratory}
+The crew must set six lamps to open the quantum estimator. Each survey sheet carries one line of the method.
+
+\begin{clue}[surveys]{Survey sheets A to D, the line under each drawing}
+\textbf{A}\quad\key{1}{Where a bond holds, a lamp burns.} Where it yields, the lamp sleeps.\par
+\textbf{B}\quad Read the lamps as the survey numbers them, \key{2}{the first on the left}.\par
+\textbf{C}\quad Each row of lamps is \key{3}{a number counted in twos}. Add the four as twos are added, \key{4}{carrying whenever two lamps meet}.\par
+\textbf{D}\quad The estimator's door has room for \key{5}{six lamps, counted from the right}. Whatever climbs past the sixth falls into the sea.
+\end{clue}
+\begin{leads}
+\mk{1} & A line drawn whole is intact. A line drawn broken is weakened. & Write 1 for each intact coupling and 0 for each weakened one.\\
+\mk{2} & Coupling 1 is the leftmost digit. & Write each survey as a row of six digits, 1 to 6 from the left.\\
+\mk{3} & Each row is a binary number. & Treat the four rows as four numbers to add.\\
+\mk{4} & Addition carries, as on paper. & Add in binary. Two ones make a zero and carry one to the left.\\
+\mk{5} & Only the last six digits matter. & Drop the digits on the left that do not fit.\\
+\end{leads}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{16mm}P{36mm}P{62mm}P{22mm}L}\toprule\hrow\textbf{Sample}&\textbf{Framework, sites}&\textbf{Couplings 1 to 6, whole or broken}&\textbf{Row}&\textbf{Value}\\\midrule
+A&Aqua lattice, 96&w w w b w b&111010&58\\
+B&Grid ribbon, 110&b w w b b b&011000&24\\
+C&Harvest fan, 141&w b w w w w&101111&47\\
+D&Barrier crown, 144&b b w b b b&001000&8\\\midrule
+Sum&&&10\textbf{001001}&137\\\bottomrule\end{tabularx}\end{tsf}
+\begin{answer}[lamps]\textbf{001001}\quad Lamps 3 and 6 are lit. The other four are dark.\end{answer}
+\begin{slips}
+The lamps read 100010 & The crew kept the first six digits instead of the last six. Mark 5.\\
+The lamps are a mirror image, or make no sense & Rows written from right to left. Mark 2.\\
+Many lamps lit & The rows were laid over each other without carrying. Mark 4.\\\end{slips}
+\begin{asks}
+We do not know binary. & Look at survey C again. What happens in tens when a column passes nine? What would happen if you only had two digits?\\
+Do we need all four surveys? & How many voices does the plate by the lamps mention?\\
+Which end is lamp 1? & One of your four sheets says.\\\end{asks}
+\hintrow{Tier 2 tells of Leibniz reading whole and broken lines as one and nothing. Tier 3 explains carrying.}
+
+\clearpage\section{The marble doorway}
+There are three tasks here: a trial energy the estimator accepts, a reading fine enough to trust, and one digit from each reading.
+
+\begin{clue}[nightlog]{Night log, the laboratory's last crew, 2077}
+\textbf{Mon}\quad Practice sample K. \key{1}{Approved −120.41736218, ours −120.41739218.} The lock took 3.\par
+\textbf{Tue}\quad Sample M. Approved −88.10294107, ours −88.10293447. \key{2}{The lock took 7.}\par
+\textbf{Wed}\quad Sample P. Approved −51.20004981, ours −51.19891850. The lock took 1.\par
+\textbf{Thu}\quad Optimiser gave −49.6 for P. \key{3}{Ran it again an hour later and got −50.0.}\par
+\textbf{Fri}\quad The preparation turned down −49.6, then −50.0. \key{4}{It took −49.8 after six runs.}
+\end{clue}
+\begin{clue}[plate]{Plate beside the doorway}
+Four dials stand \key{5}{in the order of the trays}, one for each sample. \key{6}{A dial holds only what the shelf can prove.}\end{clue}
+\begin{leads}
+\mk{1} & The two energies differ by 0.00003000, and the lock took 3. & Subtract the certificate from the approved energy. Ignore the sign. Keep the first figure that is not zero.\\
+\mk{2} & The gap is 0.00000660, and the lock took 7, not 6. & Round to one figure. Do not cut it short.\\
+\mk{3} & One optimiser run is not reliable. & Run the optimiser several times on each sample.\\
+\mk{4} & −49.8 is the average of the runs. & Type the average of four or more runs as the trial energy.\\
+\mk{5} & The code runs A, B, C, D. & Set the dials in tray order.\\
+\mk{6} & The certificate must be fine enough to show the digit. & Raise the phase qubits until the digit stops changing, then file that reading.\\
+\end{leads}
+\begin{tsf}\begin{tabularx}{\textwidth}{@{}p{12mm}@{\hspace{2mm}}p{50mm}@{\hspace{2mm}}p{26mm}@{\hspace{2mm}}p{26mm}@{\hspace{2mm}}p{12mm}@{\hspace{2mm}}p{9mm}@{\hspace{2mm}}X@{}}\toprule\hrow
+\textbf{Sample}&\textbf{First four optimiser runs}&\textbf{Approved GU}&\textbf{True floor GU}&\textbf{Qubits}&\textbf{Dial}&\textbf{Cost}\\\midrule
+A&−288.4, −290.2, −286.2, −286.3&−290.51916068&−290.51913068&25&\textbf{3}&free\\
+B&−280.4, −279.3, −283.5, −283.6&−283.91184314&−283.91183614&29&\textbf{7}&8 s\\
+C&−291.9, −288.3, −290.7, −287.1&−292.26016723&−292.26014723&26&\textbf{2}&1 s\\
+D&−286.8, −285.5, −282.9, −282.4&−287.14804948&−287.14804448&28&\textbf{5}&4 s\\\bottomrule\end{tabularx}\end{tsf}
+{\sffamily\small The average of the first four runs is accepted for every sample: A −287.8, B −281.7, C −289.5, D −284.4. The average of the first one, two or three never is. ``Qubits'' is the fewest that prove the dial.}
+\begin{answer}[dials]\textbf{3725}\quad Then pull the lever.\end{answer}
+\begin{slips}
+A trial energy is refused & A single run, or the average of too few. Marks 3 and 4.\\
+Dial B reads 8 & B shows a steady but false 8 from 25 to 28 qubits. It needs 29. Mark 6.\\
+Right digits, but a dial will not catch & Its certificate came from the optimiser, or from too few qubits. Mark 6.\\
+A dial is one too low & The gap was cut short instead of rounded. Mark 2.\\\end{slips}
+\begin{asks}
+Which machine should we use? & What did each one tell you about the same sample, twice in a row?\\
+How many qubits do we need? & Would that number move if you looked more finely?\\
+Why was our energy refused? & How many runs did Friday's crew use?\\
+The digits are right. Why will it not open? & Can every certificate on the shelf show its digit?\\\end{asks}
+\hintrow{The trial energy hints tell of Galton's ox, the certificate hints of Kepler's eight minutes of arc, and the dial hints point to Tuesday's lock.}
+
+\clearpage\section{The hall of signs}\shot{hall}{}
+\begin{clue}[walla]{Wall A, east terrace \quad {\renewcommand{\signscale}{0.014}\sign{trident}\sign{pediment}\sign{spindle}\sign{wheel}\sign{lyre}}}
+At dawn \key{1}{I lift the harbour out of darkness.}\par At noon \key{2}{the mast casts its shortest shadow beneath me.}\end{clue}
+\begin{clue}[wallb]{Wall B, the cistern \quad {\renewcommand{\signscale}{0.014}\sign{waves}\sign{stair}\sign{vessel}\sign{hook}}}
+\key{3}{I fall from clouds} and fill the jars below.\par From the hills \key{4}{I find my way back to the sea.}\end{clue}
+\begin{clue}[terminal]{The conservator's notebook, and the terminal}
+\key{5}{Each sign stands for one letter}, and no two signs share one.\par
+\emph{Terminal:} Key in each wall's word with one letter for each sign. To type a symbol, \key{6}{write its LaTeX command, such as \textbackslash name}, and then a space.\end{clue}
+\begin{leads}
+\mk{1} \mk{2} & It rises, and it is highest at noon. & Answer the riddle: the sun.\\
+\mk{3} \mk{4} & It rains, and it runs to the sea. & Answer the riddle: water.\\
+\mk{5} & Wall A needs five letters and wall B needs four. SUN and WATER do not fit. & Keep the meaning and change the language.\\
+\mk{6} & The terminal expects letters that have LaTeX names. & Think of Greek. Key in the words in Greek letters.\\
+\end{leads}
+\begin{answer}[words]Wall A\quad\gk{\textbf{ΗΛΙΟΣ}} (helios, the sun)\qquad Wall B\quad\gk{\textbf{ΥΔΩΡ}} (hydor, water)\par\small To type them: \texttt{H\textbackslash Lambda IO\textbackslash Sigma} and \texttt{\textbackslash Upsilon\textbackslash Delta\textbackslash Omega\textbackslash Rho}, with a space after each name. Latin capitals that look the same are accepted.\end{answer}
+\begin{slips}
+Words in Latin letters, or the wrong length & The meaning is right but the language is not. Mark 5.\\
+The right Greek word, still refused & A letter is wrong. Often epsilon for eta, or omicron for omega.\\\end{slips}
+\begin{asks}
+Is it SUN? & How many signs does the wall have, and how many letters are in your word?\\
+What language is it? & What does the terminal say about typing symbols? Which alphabet has names like that?\\
+Does a wrong word cost time? & No. The screen tells you which word it does not know.\\\end{asks}
+\hintrow{Tier 1 says to try another language. Tier 2 names ancient Greek, through Apollo's temple at Delphi. If a team takes tier 2, you may hand over the Greek letter sheet at once.}
+
+\clearpage\section{The keeper's lock box}
+When the terminal wakes, the view walks through the arch to the inner door and shows the five signs above it. This is the goal of everything that follows, so let the crew look, and then hand over page 11. Two of the signs, the eye and the torch, are on neither wall. That is why they need the maker's page from the archive.\par\shot{firstdoor}{}
+Back at the terminal the crew must press \emph{Try to open Grover's machine}. The lock box then opens, and you hand over pages 12 and 13 of the stage sheets and the Greek letter sheet.
+
+\begin{clue}[keeper]{A page from the keeper's notebook}
+It opens only to my seal, \key{1}{a number of four digits}.\par
+Every keeper of this archive is written in the keepers' roll. It holds a thousand names \key{2}{in the order of our alphabet}, and beside each name stands a seal. The roll has no index.\par
+My own name is hidden in my square of letters, among seven words that I wrote in \key{3}{the signs carved on our walls}. Turn them into letters and find each one in the square. It runs in a straight line, across, down or slantwise, and \key{4}{sometimes backwards}.\par
+Cross out every letter of my seven words. Where two words cross, they share a letter. \key{5}{Some letters belong to no word. Read those row by row}, as you read a page, and they spell my name.\end{clue}
+\begin{leads}
+\mk{3} & The nine wall signs already have letters, from stage 3. & Turn each of the seven words into Greek letters.\\
+\mk{4} & Words can run in any of eight directions. & Find and cross out all seven in the square.\\
+\mk{5} & Eight letters remain. & Read them from the top row down. That is the keeper's name.\\
+\mk{2} & The roll is sorted, so order says which half to keep. & Open the middle entry, compare, and halve again. Ten looks are always enough.\\
+\mk{1} & The seal is the number beside the name. & Enter it in step 3.\\
+\end{leads}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{44mm}P{24mm}L}\toprule\hrow\textbf{In signs}&\textbf{In letters}&\textbf{Where it is in the square}\\\midrule
+\renewcommand{\signscale}{0.013}\sign{stair}\sign{trident}\sign{pediment}\sign{wheel}\sign{lyre} & \gk{ΔΗΛΟΣ} & row 1, place 1, downwards\\
+\renewcommand{\signscale}{0.013}\sign{waves}\sign{spindle}\sign{wheel}\sign{lyre} & \gk{ΥΙΟΣ} & row 1, place 2, left to right\\
+\renewcommand{\signscale}{0.013}\sign{lyre}\sign{vessel}\sign{hook}\sign{wheel}\sign{lyre} & \gk{ΣΩΡΟΣ} & row 2, place 6, right to left\\
+\renewcommand{\signscale}{0.013}\sign{trident}\sign{hook}\sign{vessel}\sign{lyre} & \gk{ΗΡΩΣ} & row 6, place 3, upwards\\
+\renewcommand{\signscale}{0.013}\sign{wheel}\sign{stair}\sign{wheel}\sign{lyre} & \gk{ΟΔΟΣ} & row 6, place 2, upwards\\
+\renewcommand{\signscale}{0.013}\sign{vessel}\sign{spindle}\sign{stair}\sign{trident} & \gk{ΩΙΔΗ} & row 6, place 6, right to left\\
+\renewcommand{\signscale}{0.013}\sign{wheel}\sign{pediment}\sign{wheel}\sign{lyre} & \gk{ΟΛΟΣ} & row 2, place 3, slanting down to the right\\\bottomrule\end{tabularx}\end{tsf}
+\newcommand{\lo}[1]{\cellcolor{mark}\textbf{#1}}
+\begin{center}\begin{minipage}[c]{0.36\textwidth}\centering\shot{square}{\rmfamily\large\renewcommand{\arraystretch}{1.25}\begin{tabular}{|c|c|c|c|c|c|}\hline
+Δ&Υ&Ι&Ο&Σ&\lo{Δ}\\\hline Η&Σ&Ο&Ρ&Ω&Σ\\\hline Λ&Σ&Σ&Λ&\lo{Ι}&\lo{Ο}\\\hline Ο&Ο&Ω&\lo{Δ}&Ο&\lo{Ω}\\\hline Σ&Δ&Ρ&\lo{Ρ}&\lo{Ο}&Σ\\\hline \lo{Σ}&Ο&Η&Δ&Ι&Ω\\\hline\end{tabular}}\end{minipage}\hfill
+\begin{minipage}[c]{0.58\textwidth}\sffamily\small Highlighted letters are left over. Two letters are shared by two words: \gk{Ο} in row 2, place 3, and \gk{Η} in row 6, place 3.\par The halving path opens entries 500, 250, 375, 312, 281, 296, 288, 292, 290 and then 289. That is ten looks and 50 seconds.\end{minipage}\end{center}
+\begin{answer}[roll]\gk{\textbf{ΔΙΟΔΩΡΟΣ}} (Diodoros), entry \textbf{289}, seal \textbf{3436}\end{answer}
+\begin{slips}
+More than eight letters are left & A word is not fully crossed out. Mark 4.\\
+Fewer than eight letters are left & A letter that belongs to no word was crossed out.\\
+Entries opened 1, 2, 3 & Reading from the top would take about 24 minutes. Mark 2.\\\end{slips}
+\begin{asks}
+Where do we start? & What letters do the walls give these signs?\\
+Do we have to open them all? & What does the roll's order let you skip?\\
+We are between two names that look alike. & Which is the first letter where they part, and which comes first in the alphabet?\\\end{asks}
+\hintrow{Hints cover the locked machine, the square and the roll in turn. They tell of Ali Baba's cave, of early Greek lines that run back and forth like an ox at the plough, and of the game of Yes and No in \emph{A Christmas Carol}.}
+
+\clearpage\section{The last shift}
+When the seal breaks, the screen moves to a new room by itself. Grover's machine must be told all four inscriptions of the hall, and two of them survive only as plaster copies that may be back to front. Three workers scanned the real stones in 2097, and their recordings wake with the machine. Hand over pages 14 and 15.
+
+The crew has to explain everything at once: which two scans cannot both be true, how each copy should lie, and whose scanner was reversed. The machine accepts all four parts or none, and never says which one is wrong. On this screen copy C is called the third stone, and copy D the fourth. The first mistake is free, and every later one costs 15 seconds.
+
+\begin{clue}[recordings]{The three recordings, and the mark on each scan}
+\renewcommand{\signscale}{0.014}\renewcommand{\arraystretch}{1.15}\begin{tabularx}{\linewidth}{@{}p{11mm}P{58mm}L@{}}
+\textbf{Arun}&\sign{fork} on the fourth stone, \key{1}{Left edge}&The fourth stone has split. I marked the fork beside the crack.\\
+\textbf{Mira}&\sign{eye} on the fourth stone, \key{2}{Left edge}&There are two eyes on the fourth stone. I tagged the one at the edge.\\
+\textbf{Sol}&\sign{torch} on the third stone and \sign{fork} on the fourth&Leave the stones, the roof is moving. I caught the torch and the fork in one sweep, both at the same end.\end{tabularx}\end{clue}
+\begin{clue}[notebook]{The conservator's notebook}
+\key{3}{The third word ends as the second ends.}\end{clue}
+\begin{clue}[sweep]{Sol's scan, shown again beside the copies}
+The torch on the third stone and the fork on the fourth. \key{4}{Same end}\end{clue}
+\begin{clue}[copies]{Wall B, and the two copies as they were found}
+\shot{mirrored}{\begin{center}\renewcommand{\signscale}{0.027}\named{Wall B}{\sign{waves}\ \sign{stair}\ \sign{vessel}\ \sign{hook}}\hspace{14mm}\named{Copy C}{\signm{hook}\ \signm{waves}\ \sign{torch}}\hspace{14mm}\named{Copy D}{\sign{fork}\ \sign{eye}\ \sign{spindle}\ \sign{eye}}\end{center}}
+\mk{5}\enspace The hook and the waves on copy C \hl{face the other way} from the same signs on wall B.\end{clue}
+\begin{leads}
+\mk{1} \mk{2} & Two different signs at one edge of one stone. Both cannot be right. & Choose Arun and Mira as the scans that disagree. Sol names no edge, so that scan clashes with neither.\\
+\mk{3} & Wall B ends with the hook, so the third stone did too. & Turn copy C over. It then reads torch, waves, hook.\\
+\mk{5} & Two signs on copy C stand back to front. & A check. Once copy C is turned, they face the way they do on the wall.\\
+\mk{4} & One sweep caught both signs at one end. A reversed scanner moves both, so this holds whoever was right. & The torch now stands at the left. On copy D the fork stands at the left already, so leave it as found.\\
+\mk{1} \mk{2} & The fourth stone begins with the fork, as Arun's scan shows. & Name Mira's scanner as the reversed one. All four parts are there now, so submit them.\\
+\end{leads}
+\begin{answer}[restored]\textbf{Arun and Mira} disagree\qquad \textbf{Turn copy C over}, leave copy D\qquad \textbf{Mira's} scanner\par\vspace{1mm}\small The stones then read \mbox{\renewcommand{\signscale}{0.016}\sign{torch}\sign{waves}\sign{hook}} and \mbox{\renewcommand{\signscale}{0.016}\sign{fork}\sign{eye}\sign{spindle}\sign{eye}}\end{answer}
+\begin{slips}
+\emph{This reconstruction does not fit all of the evidence.} & The machine says this whatever is wrong. Look at the crew's four choices, and find the first of these that fits.\\
+Sol is one of the two scans & Sol names no edge, so that scan can be true beside either of the others. Marks 1 and 2.\\
+Copy C is still as it was found & The third stone has to end with the hook. Mark 3.\\
+Copy C is right, but copy D has been turned too & The torch and the fork now stand at opposite ends. Mark 4.\\
+Both copies are right, but Arun or Sol is named & Their marks fit the stones just as the crew has set them. Marks 1 and 4.\\
+All three scans fit, and the machine still says no & The crew has built the truth in a mirror: copy C as found, copy D turned over, and Arun's scanner. No scan can rule that out. The notebook can. Mark 3.\\
+\emph{The machine has already turned this one down.} & The same four choices again. This costs nothing.\\\end{slips}
+\begin{asks}
+Why do we need the copies at all? & What does the machine have to be told, and which two of the four can you read for certain?\\
+Who should we believe? & Look at the marks before the people. Which two could not both be true of the same stone?\\
+Which copy is back to front? & What does the notebook say about how the third word ends?\\
+Which part did we get wrong? & Take the four parts one by one. What does each of them rest on, and which are you least sure of?\\
+Does a wrong try cost time? & The first one is free, and every one after that costs 15 seconds.\\\end{asks}
+\hintrow{Hints cover the recordings, the copies and the scanner in turn. They tell of the film \emph{Rashomon}, of Leonardo's mirror writing and of a famous photograph of Billy the Kid that was printed back to front. Once the machine has turned a reconstruction down, the button says which part is the first to be wrong.}
+
+\clearpage\subsection*{The search}
+First the terminal scans the archive for 30 seconds. It counts 1,099,511,627,776 records and says that reading them all would take 15 hours. Then the crew sets three numbers at Grover's machine, which starts at 5 qubits, 10,000 turns and a single sample. Hand over page 16 now. From here on every choice costs time, and the machine makes mistakes. The crew has to work out how far to believe it.
+
+\begin{clue}[manual]{Page from a quantum engineering manual}
+An archive with no index can still be asked all at once.\par
+\key{6}{The register needs a place for every shelf.} A shelf without a place can never answer.\par
+\key{7}{Each turn moves the needle through the same small angle.} \key{8}{At a quarter of a circle the record stands upright.} Turn further and it begins to lean away.\par
+When you stop, the machine names one shelf. That is one sample. \key{9}{Every sample repeats the turns.}\par
+Added by hand: We returned to the same aisle three times yesterday. \key{10}{Three different shelves.} Sol told me to write down the shelf numbers next time.\end{clue}
+\begin{clue}[stabiliser]{Beside the controls}
+One coil of the stabiliser broke in the war. The machine can still search, but \key{11}{it may slip on any turn}, and then the sample names any shelf at all. Nothing shows you when.\end{clue}
+\begin{leads}
+\mk{6} & Every qubit doubles the number of places. The records on the shelves are 40 doublings. & Hold the plus button, or type, until the places are as many as the records. That is 40 qubits, and finding it is free.\\
+\mk{7} & The needle moves in step with the turns. & Pay one minute for a probability estimate. 100,000 turns move the needle 10.93 degrees.\\
+\mk{8} & Stop at 90 degrees. & 90 / 10.93 × 100,000 gives about 823,000. Set 820,000.\\
+\mk{11} & A sample that has slipped can name any shelf, and nobody can see it. Two that slipped hardly ever name the same one. & Never open a shelf on a single answer. Wait until one shelf has come back.\\
+\mk{9} & Each sample is paid for with all its turns, so 64 of them eat most of the time that is left. & Take about 8. Or take one, and then four more until a shelf comes back.\\
+\mk{10} & An aisle is not a shelf. A tall bar can be several shelves that luck named once each. & Choose a bar and read the shelf labels behind it, which is free. Check the aisle where one label comes back. That is aisle 12.\\
+\end{leads}
+\begin{tsf}\begin{tabularx}{\textwidth}{LP{14mm}P{30mm}P{17mm}P{18mm}P{18mm}P{19mm}}\toprule\hrow\textbf{Turns, at 40 qubits}&\textbf{Needle}&\textbf{One sample names the record}&\textbf{1 sample costs}&\textbf{4 samples cost}&\textbf{8 samples cost}&\textbf{64 samples cost}\\\midrule
+100,000&10.9°&3\%&0:32&0:36&0:42&2:06\\ 400,000&43.7°&30\%&0:33&0:42&0:54&3:42\\ 600,000&65.6°&41\%&0:34&0:46&1:02&4:46\\ 800,000&87.4°&40\%&0:35&0:50&1:10&5:50\\ \textbf{820,000}&\textbf{89.6°}&\textbf{39\%}&\textbf{0:36}&\textbf{0:51}&\textbf{1:11}&\textbf{5:57}\\ 1,000,000&109.3°&28\%&0:36&0:54&1:18&6:54\\ 1,600,000&174.9°&under 1\%&0:39&1:06&1:42&10:06\\\bottomrule\end{tabularx}\end{tsf}
+{\sffamily\small Players see the needle and the price, and never the percentages. The longer the machine turns, the more often it slips, so anything from 500,000 to 850,000 turns is about as good as the best. Each qubit beyond 40 adds 15 seconds and makes the turns count for less. A run comes with two checks, and after two wrong aisles the machine has to run again. Before the first check, the crew may take four more samples, which pile up on the old ones. They cost 30 seconds at 800,000 turns.\par}
+\begin{answer}[search]\textbf{40} register qubits\qquad \textbf{800,000 to 820,000} turns\qquad \textbf{about 8} samples\qquad Check \textbf{aisle 12}\par\vspace{1mm}\small A careful crew pays 2:40 for the scan, one estimate and one run of eight samples. In our simulations two checks then found the record nine times in ten.\end{answer}
+\shot{bars}{}
+\begin{slips}
+The needle does not move, and no run is offered & Fewer than 40 qubits. Mark 6.\\
+The needle passes upright & Too many turns. Mark 8.\\
+\emph{No estimate yet} beside the needle & Nobody has paid for an estimate with these turns yet. A new number of samples leaves the needle where it is.\\
+The first sample named the wrong shelf & It had slipped, as three in five do even with the needle upright. Mark 11.\\
+Four samples, four different aisles & That is no evidence yet. Four more are worth their seconds, as long as no shelf has been opened. Mark 11.\\
+Many samples, and no label comes back & The needle stood far from upright. Better turns help more than extra samples. Mark 8.\\
+The tallest bar held some other page & Its samples were several different shelves. Mark 10.\\
+\emph{No sample reached a shelf.} & The register is far too large. Mark 6.\\\end{slips}
+\begin{asks}
+How many qubits? & What happens to the number of places each time you add one?\\
+How many turns? & How far did your estimate move the needle, and where should it stand?\\
+The machine has named a shelf. Do we open it? & What did the machine tell you about itself? How would you know if this sample had slipped?\\
+Shall we take 64 samples to be safe? & What would have to come back before you believed it? What else could you do with those minutes?\\
+Which bar is it? & What is each of them made of? Is that one shelf, or several?\\
+Can we search record by record? & What did the scan's forecast say?\\
+We checked two aisles and both were wrong. & Would you buy the same run again, or change something first?\\\end{asks}
+\hintrow{Hints cover the register, the turns, the samples and the bars in turn. They tell of the rice on the chessboard, of the well in Syene that gave Eratosthenes the size of the Earth, of the twenty-two clocks on HMS Beagle and of \mbox{Johannes Petersen's} marked fish.}
+
+\clearpage\section{The inner door}
+\begin{clue}[record]{The maker's record}
+Four rows of signs, each sign with its letter under it: \gk{ΗΛΙΟΣ}, \gk{ΥΔΩΡ}, \gk{ΠΥΡ} (\key{1}{reversed on your rubbing}), \gk{ΓΑΙΑ}.\end{clue}
+\begin{clue}[lintel]{The lintel and the plaque \quad {\renewcommand{\signscale}{0.014}\sign{eye}\sign{lyre}\sign{torch}\sign{spindle}\sign{lyre}}}
+\key{2}{Speak the word} above the door, \key{3}{one press for each letter}.\end{clue}
+\begin{leads}
+\mk{1} & The crew's own rubbing of copy C still faces the way it was found. & Match sign to sign, not place to place. The torch is \gk{Π} and not \gk{Ρ}. The eye is \gk{Α}.\\
+\mk{2} & The lintel spells \gk{ΑΣΠΙΣ}, and it is a word to understand. & Work out that aspis is the Greek for a round shield, and say it in English.\\
+\mk{3} & The panel is a telephone keypad. Each letter is one press. & S 7, H 4, I 4, E 3, L 5, D 3.\\
+\end{leads}
+\begin{answer}[door]Lintel\quad eye \gk{Α}, lyre \gk{Σ}, torch \gk{Π}, spindle \gk{Ι}\quad gives\quad \gk{\textbf{ΑΣΠΙΣ}}, SHIELD\par Panel\quad\textbf{744353}, then \emph{Open the door}\end{answer}
+\begin{slips}
+The lintel stays dark, torch is \gk{Ρ} & They wrote \gk{ΠΥΡ} along copy C's rubbing from the left. Mark 1.\\
+The panel ignores every press & It is dead until the lintel glows. This is normal.\\
+27747 was keyed in & They spelled ASPIS instead of translating it. Mark 2.\\
+277 was keyed in & They read it as asp, the snake. It is not.\\\end{slips}
+\begin{asks}
+What does the word mean? & Read it aloud. In which language did you answer the walls?\\
+May we look it up? & Give your event's rule on phones, the same for every team.\\
+The panel is broken. & Is the lintel lit?\\\end{asks}
+\hintrow{The hints on the lintel tell of Champollion and the stone from Rosetta. Those on the panel tell of a mother in Sparta and of dialling Scotland Yard. None of them names the language or the word.}
+\end{document}

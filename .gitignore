@@ -1,9 +1,9 @@
 # Leftovers from building and testing
-developer/behind-the-scenes/games/*/tests/shots/
-developer/behind-the-scenes/games/*/tests/out-3d/
+**/tests/shots/
+**/tests/out-3d/
 __pycache__/
 node_modules/
 .DS_Store
 
 # The kit as first delivered. Large, so not in git. It holds the only unchanged copy of ten files: back it up before deleting it
-developer/original-kit-local-only/
+original-kit-local-only/

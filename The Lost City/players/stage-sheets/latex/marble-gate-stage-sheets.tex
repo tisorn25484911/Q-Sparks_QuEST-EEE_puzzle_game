@@ -1,0 +1,297 @@
+% The Marble Gate: stage sheets for players. For each of the six stages, a story page, then new pages with that stage's
+% props and everything the crew writes on. Contains no answers. Each prop and each line of a clue appears once.
+% The signs and the molecules are drawn from the game's own data by make_signs.py and make_molecules.cjs in the tools folder.
+% Print single-sided and hand the pages over as the organiser manual says: page 16 waits until Grover's machine asks for its settings. Build: sh developer/behind-the-scenes/tools/build_papers.sh
+\documentclass[12pt,a4paper]{article}
+\usepackage[a4paper,top=20mm,bottom=20mm,left=22mm,right=22mm,headheight=15pt,headsep=7mm]{geometry}
+\newcommand{\shared}{../../../developer/behind-the-scenes/shared/latex}
+\input{\shared/quest}
+\input{\shared/signs}
+\input{\shared/molecules}
+\newfontfamily\hand{Caveat}[Path=\shared/fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-SemiBold,Scale=1.12]
+\questheader{The Marble Gate}{A signal from Earth, 2102}
+\newcommand{\stagenum}{1}
+\fancyfoot[C]{}\fancyfoot[L]{\sffamily\footnotesize Stage \stagenum\ of 6}\fancyfoot[R]{\sffamily\footnotesize Page \thepage\ of \pageref*{LastPage}}
+\tcbset{card/.style={enhanced,coltext=night,colback=white,colframe=edge,boxrule=0.6pt,arc=2pt,left=4mm,right=4mm,top=2.5mm,bottom=2.5mm}}
+
+% \story{number}{title}{image}{width}{shift right, shift up}: the image is cropped to the banner, never stretched
+\newcommand{\story}[5]{\clearpage\hyphenpenalty=50 \renewcommand{\stagenum}{#1}%
+  {\centering\begin{tikzpicture}\clip (0,0) rectangle (\textwidth,60mm);\node[inner sep=0] at ($(0.5\textwidth,30mm)+(#5)$) {\includegraphics[width=#4]{#3}};\end{tikzpicture}\par}\vspace{7mm}
+  {\sffamily\large\color{edge} Stage #1, the story\par}\vspace{1mm}
+  {\sffamily\bfseries\fontsize{28}{32}\selectfont\color{night} #2\par}\vspace{6mm}
+  \fontsize{14.5}{21}\selectfont\setlength{\parskip}{0.7em}}
+% \sheet{small label}{title}: a new page for the game
+\newcommand{\sheet}[2]{\clearpage\hyphenpenalty=10000 \normalsize\setlength{\parskip}{0.5em}\setlength{\tabcolsep}{6pt}%
+  {\sffamily\large\color{edge} Stage \stagenum, #1\par}\vspace{1mm}
+  {\sffamily\bfseries\fontsize{24}{28}\selectfont\color{night} #2\par}\vspace{3mm}}
+\newcommand{\goal}[1]{\begin{tcolorbox}[enhanced,colback=paper!60,colframe=edge,boxrule=0.6pt,arc=2pt,fontupper=\sffamily]\textbf{Your goal}\quad #1\end{tcolorbox}}
+\newcommand{\head}[1]{\par\vspace{3mm}{\sffamily\bfseries\large\color{night} #1\par}\vspace{1mm}}
+\newcommand{\say}[1]{{\sffamily #1\par}}
+% \hd, \hc: a heading cell of a ruled table, left or centred. The heading band has no rules, so none can half show
+\newcommand{\hd}[1]{\multicolumn{1}{l}{\textbf{#1}}}
+\newcommand{\hc}[1]{\multicolumn{1}{c}{\textbf{#1}}}
+\newcommand{\blank}[1]{\rule[-0.4ex]{#1}{0.5pt}}
+\newcommand{\bx}{\tikz[baseline=1.6mm]\draw[line width=0.6pt] (0,0) rectangle (8mm,8mm);}
+\newcommand{\bs}{\tikz[baseline=1.4mm]\draw[line width=0.5pt] (0,0) rectangle (6.6mm,6.6mm);}
+\newcommand{\lamps}{\bx&\bx&\bx&\bx&\bx&\bx}
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Stage 1
+\story{1}{The laboratory}{lab3d}{216mm}{0mm,0mm}
+The war with the Engineered began in 2078, on a colony world far from the Sun. It has not stopped. You have grown up with it.
+
+Two years ago the listening posts picked up something no one could explain. It was a coded signal, repeating, and it came from Earth. Nobody has called Earth home for a generation. Fleet command chose the scout crew of the \emph{Wayfarer}, and sent you back.
+
+The city below you is dark. You follow the signal down through its streets, then under them, to a laboratory half buried in the ground. Its power still runs. Four glass capsules stand on a steel bench, and each holds a single molecule. Around them wait machines built in 2055, the year quantum technology came of age.
+
+Whoever sent the signal hid a code inside those molecules. Each was built a hair away from its catalogue design, and somebody took the trouble to survey exactly where.
+
+One of the machines has gone to sleep behind six dark lamps. The last crew to work here has left its papers on the desk, and your landing window closes in sixty minutes.
+
+\sheet{for the whole crew}{Wake the estimator}
+\goal{Read the four surveys and light the right lamps, so that the quantum estimator opens.}
+\head{Approved frameworks}
+\say{The catalogue shows what each molecule should have been, with its approved energy. Keep this page for stage 2.}
+\newcommand{\frm}[1]{\begin{minipage}[c][36mm][c]{38mm}\centering\molecule{shape-#1}{37mm}\end{minipage}}
+\newcommand{\fname}[1]{{\sffamily\bfseries #1}}
+\begin{center}\small\renewcommand{\arraystretch}{1.15}\begin{tabular}{@{}*{4}{>{\centering\arraybackslash}p{38mm}}@{}}
+\frm{A}&\frm{B}&\frm{C}&\frm{D}\\
+\fname{Aqua lattice}&\fname{Grid ribbon}&\fname{Harvest fan}&\fname{Barrier crown}\\
+Hexagonal nanoflake&Long nanoribbon&Triangular nanoflake&Annular nanoflake\\
+96 carbon sites&110 carbon sites&141 carbon sites&144 carbon sites\\
+−290.51916068 GU&−283.91184314 GU&−292.26016723 GU&−287.14804948 GU\end{tabular}\end{center}
+\head{The lamps}
+\begin{center}\sffamily\setlength{\tabcolsep}{1.2mm}\renewcommand{\arraystretch}{1}\begin{tabular}{l@{\hspace{10mm}}cccccc}
+& 1 & 2 & 3 & 4 & 5 & 6\\[1mm]
+Survey A & \lamps\\[5mm] Survey B & \lamps\\[5mm] Survey C & \lamps\\[5mm] Survey D & \lamps\\[9mm]
+\textbf{The six lamps} & \lamps\end{tabular}\end{center}
+\vfill
+\say{\textbf{Cost}\quad A wrong set of lamps takes 15 seconds off the mission clock.}
+
+% \survey{letter}{sites}{where it was sealed}{drawing}{verse}
+\newcommand{\survey}[5]{\sheet{for one group}{Survey #1, #2 carbon sites}{\RaggedRight #3\par}\vfill{\centering #4\par}\vfill
+  \begin{center}\sffamily\renewcommand{\arraystretch}{1.5}\begin{tabular}{|p{30mm}|*{6}{>{\centering\arraybackslash}p{12mm}|}}\hrow
+  \hd{Coupling} & \hc{1} & \hc{2} & \hc{3} & \hc{4} & \hc{5} & \hc{6}\\\hline Intact & & & & & & \\\hline Weakened & & & & & & \\\hline\end{tabular}\end{center}
+  \vspace{2mm}{\centering\sffamily Its framework in the catalogue\quad \blank{60mm}\par}
+  \vfill{\centering\fontsize{15}{21}\selectfont\itshape #5\par}\vfill}
+\survey{A}{96}{Taken from the harbour's water filters before the city fell. The capsule is still cold to the touch.}
+  {\molecule{survey-A}{140mm}}{Where a bond holds, a lamp burns. Where it yields, the lamp sleeps.}
+\survey{B}{110}{Taken from the grid's storage ribbon. This molecule is far longer than the other three.}
+  {\molecule{survey-B}{\textwidth}\par\vspace{7mm}{\sffamily\bfseries Enlarged centre}\par\vspace{2mm}\molecule{enlarged-B}{\textwidth}}{Read the lamps as the survey numbers them, the first on the left.}
+\survey{C}{141}{Taken from the catalyst of the rooftop farms. It carries a dense mesh of couplings.}
+  {\molecule{survey-C}{140mm}}{Each row of lamps is a number counted in twos. Add the four as twos are added, carrying whenever two lamps meet.}
+\survey{D}{144}{Taken from the rim of the old harbour barrier. The open centre is part of the approved design.}
+  {\molecule{survey-D}{140mm}}{The estimator's door has room for six lamps, counted from the right. Whatever climbs past the sixth falls into the sea.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Stage 2
+\story{2}{The marble doorway}{lab-open-poster}{228mm}{-31mm,0mm}
+The lamps hold, and something behind the bench begins to hum. The estimator is awake for the first time in twenty-five years.
+
+At the back of the room stands a doorway that does not belong here. Everything else in this laboratory is steel, glass and cable. The doorway is marble, carved in a style thousands of years older than the machines beside it. Four bronze dials are set into its frame, one for each capsule.
+
+The night log tells you that the last crew worked with a lock like this. They measured a molecule, they compared it with the catalogue, and the lock took a single digit. They wrote down three of their nights in full. They also wrote down two nights when the machines gave them trouble.
+
+You now have two machines that measure energy, one classical and one quantum. Neither explains itself. The plate beside the doorway says only that a dial holds what the shelf can prove.
+
+Four molecules, four dials. Somewhere behind the marble, the signal is still repeating.
+
+\sheet{for the whole crew}{Open the doorway}
+\goal{File a certificate for every sample, set the four dials and pull the lever, so that the marble doors open.}
+\head{Night log, the laboratory's last crew, 2077}
+\newcommand{\night}[2]{\textbf{#1} & #2\\\arrayrulecolor{lightgray}\hline\arrayrulecolor{black}}
+\begin{tcolorbox}[card,left=3mm,right=2mm]\hand\fontsize{12.6}{16}\selectfont\color{night}\setlength{\tabcolsep}{1.5mm}\renewcommand{\arraystretch}{1.45}\begin{tabularx}{\linewidth}{@{}p{9mm}L@{}}
+\night{Mon}{Practice sample K. Approved −120.41736218, ours −120.41739218. The lock took 3.}
+\night{Tue}{Sample M. Approved −88.10294107, ours −88.10293447. The lock took 7.}
+\night{Wed}{Sample P. Approved −51.20004981, ours −51.19891850. The lock took 1.}
+\night{Thu}{Optimiser gave −49.6 for P. Ran it again an hour later and got −50.0.}
+\textbf{Fri} & The preparation turned down −49.6, then −50.0. It took −49.8 after six runs.\\\end{tabularx}\end{tcolorbox}
+\head{Your measurements}
+\begin{tsf}\renewcommand{\arraystretch}{2.4}\begin{tabularx}{\textwidth}{|p{13mm}|L|p{30mm}|p{42mm}|p{12mm}|}\hrow
+\hd{Sample} & \hd{Optimiser runs, GU} & \hd{Trial energy, GU} & \hd{Certificate, GU} & \hd{Dial}\\\hline
+A & & & & \\\hline B & & & & \\\hline C & & & & \\\hline D & & & & \\\hline\end{tabularx}\end{tsf}
+\head{What it costs}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{58mm}L}\toprule
+An optimiser run & 5 seconds\\ An estimator run & Shown before you start. It grows with the size of the run\\
+A trial energy the machine refuses & 15 seconds\\ Pulling the lever on wrong dials & 15 seconds\\\bottomrule\end{tabularx}\end{tsf}
+\head{Talk about it}
+\say{How would you know that a digit is real, and not only where the machine happened to stop?}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Stage 3
+\story{3}{The hall of signs}{hall3d}{\textwidth}{0mm,0mm}
+The doors open on six marble steps, going down.
+
+The hall beyond is older than the city, or was built by someone who wanted it to look that way. Daylight falls through a break in the ceiling. Two walls are carved with signs, large and patient, like an alphabet. Nobody aboard can read them. Under each wall somebody has cut two lines of verse in words you know.
+
+Two plaster copies and a notebook lie on a trestle in the middle of the room. The notebook belonged to a conservator who was here long before you, and who wrote very little down.
+
+Past the trestle an arch leads on into the dark. You hold up a lamp and see nothing but floor.
+
+In the corner an old terminal still glows. It belongs to the city archive, and it is asleep. Two empty boxes wait on its screen. It will wake for anyone who can tell it what the two walls name.
+
+\sheet{for the whole crew}{Wake the terminal}\label{copies}
+\goal{Work out the word on each wall and give both words to the archive's terminal, so that it wakes.}
+\renewcommand{\signscale}{0.05}\setlength{\tabcolsep}{3.6mm}
+\newcommand{\wall}[4]{\begin{tcolorbox}[card]{\sffamily\bfseries #1\par}\vspace{1mm}{\centering\begin{tabular}{*{5}{c}}#2\end{tabular}\par\vspace{2.5mm}#3\par #4\par}\end{tcolorbox}}
+\wall{Wall A, east terrace}{\sign{trident}&\sign{pediment}&\sign{spindle}&\sign{wheel}&\sign{lyre}\\[4mm]\bx&\bx&\bx&\bx&\bx}{At dawn I lift the harbour out of darkness.}{At noon the mast casts its shortest shadow beneath me.}
+\wall{Wall B, the cistern}{\sign{waves}&\sign{stair}&\sign{vessel}&\sign{hook}\\[4mm]\bx&\bx&\bx&\bx}{I fall from clouds and fill the jars below.}{From the hills I find my way back to the sea.}
+\noindent\begin{minipage}[t]{0.485\textwidth}\begin{tcolorbox}[card]{\sffamily\bfseries Copy C, three signs\par}\vspace{1mm}{\centering\signm{hook}\hspace{7mm}\signm{waves}\hspace{7mm}\signm{torch}\par}\vspace{1mm}\end{tcolorbox}\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}\begin{tcolorbox}[card]{\sffamily\bfseries Copy D, four signs\par}\vspace{1mm}{\centering\sign{fork}\hspace{5mm}\sign{eye}\hspace{5mm}\sign{spindle}\hspace{5mm}\sign{eye}\par}\vspace{1mm}\end{tcolorbox}\end{minipage}
+\head{From the conservator's notebook}
+\begin{tcolorbox}[card]\hand\Large\color{night}Each sign stands for one letter, and no two signs share one.\par Where a sign comes back, its letter comes back.\par The third word ends as the second ends.\par Their words lie in the city archive, on a shelf nobody indexed.\end{tcolorbox}
+\vfill
+\say{\textbf{Cost}\quad None. If the terminal does not know a word, it says which one. On the screen, click anything in the hall to look at it closely.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Stage 4
+\story{4}{The keeper's lock box}{scroll}{\textwidth}{0mm,0mm}
+The terminal knows both words. Somewhere past the arch a light comes on, and you walk towards it.
+
+The passage ends at a marble door, and the signal is coming from behind it. This is what you crossed the dark to find. Five signs are cut above the door in the script of the walls. You have met three of them already. The other two, an eye and a torch, are on neither wall.
+
+The maker of this place once wrote a page that sets every sign beside its letter. If it still exists, the city archive has it. The archive is awake now, but its index was lost when the city fell and its records lie in no order at all. You watch the terminal unroll a scroll, check a line, set it aside and begin again.
+
+Beside it stands another machine, one that asks every shelf at once. The panel calls it Grover's machine. It is padlocked. The archive's last keeper did that, so that the Engineered would never find in a minute what they had hunted for years.
+
+But behind the lock there is a page from the keeper's notebook, and its last line is meant for someone the keeper never met.
+
+\sheet{for the whole crew}{Break the seal}
+\goal{Find the keeper's name, find it in the keepers' roll, and enter the seal that stands beside it, to unlock Grover's machine.}
+\head{A page from the keeper's notebook}
+\begin{tcolorbox}[card]\hand\fontsize{13.4}{15.6}\selectfont\color{night}\setlength{\parskip}{0.35em}\RaggedRight
+I have locked Grover's machine. If the Engineered ever reach this hall, they must not find in a minute what they have hunted for years.
+
+It opens only to my seal, a number of four digits.
+
+Every keeper of this archive is written in the keepers' roll. It holds a thousand names in the order of our alphabet, and beside each name stands a seal. The roll has no index.
+
+My own name is hidden in my square of letters, among seven words that I wrote in the signs carved on our walls. Turn them into letters and find each one in the square. It runs in a straight line, across, down or slantwise, and sometimes backwards.
+
+Cross out every letter of my seven words. Where two words cross, they share a letter. Some letters belong to no word. Read those row by row, as you read a page, and they spell my name.
+
+Whoever can read our walls can read this.\end{tcolorbox}
+\vspace{3mm}
+\renewcommand{\signscale}{0.03}\setlength{\tabcolsep}{0.7mm}
+\newcommand{\five}[5]{\begin{tabular}{*{5}{c}}\sign{#1}&\sign{#2}&\sign{#3}&\sign{#4}&\sign{#5}\\[2.4mm]\bs&\bs&\bs&\bs&\bs\end{tabular}}
+\newcommand{\four}[4]{\begin{tabular}{*{4}{c}}\sign{#1}&\sign{#2}&\sign{#3}&\sign{#4}\\[2.4mm]\bs&\bs&\bs&\bs\end{tabular}}
+\noindent\begin{minipage}[t]{88mm}{\sffamily\bfseries His seven words, in the walls' signs\par}\vspace{3mm}
+\five{stair}{trident}{pediment}{wheel}{lyre}\hfill\four{waves}{spindle}{wheel}{lyre}\par\vspace{3.5mm}
+\five{lyre}{vessel}{hook}{wheel}{lyre}\hfill\four{trident}{hook}{vessel}{lyre}\par\vspace{3.5mm}
+\four{wheel}{stair}{wheel}{lyre}\hfill\four{vessel}{spindle}{stair}{trident}\par\vspace{3.5mm}
+\four{wheel}{pediment}{wheel}{lyre}\end{minipage}\hfill
+\begin{minipage}[t]{66mm}{\sffamily\bfseries His square of letters\par}\vspace{3mm}
+\begin{tikzpicture}[x=10.6mm,y=-10.6mm]
+\foreach \row [count=\r from 0] in {{Δ,Υ,Ι,Ο,Σ,Δ},{Η,Σ,Ο,Ρ,Ω,Σ},{Λ,Σ,Σ,Λ,Ι,Ο},{Ο,Ο,Ω,Δ,Ο,Ω},{Σ,Δ,Ρ,Ρ,Ο,Σ},{Σ,Ο,Η,Δ,Ι,Ω}}
+  \foreach \l [count=\c from 0] in \row {\draw[line width=0.5pt] (\c,\r) rectangle ++(1,1);\node[font=\fontsize{17}{17}\selectfont] at (\c+0.5,\r+0.5) {\l};}
+\end{tikzpicture}\par\vspace{4mm}
+{\sffamily\bfseries The letters left over\par}\vspace{2mm}\bs\,\bs\,\bs\,\bs\,\bs\,\bs\,\bs\,\bs\end{minipage}\par
+
+\sheet{for the whole crew}{The keepers' roll}
+\say{Open the roll on the screen, one entry at a time, and keep track here.}
+\vspace{1mm}\say{\textbf{The order of the alphabet}\quad{\rmfamily\Large ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ}}
+\vspace{2mm}
+\begin{tsf}\renewcommand{\arraystretch}{2.3}\begin{tabularx}{\textwidth}{|p{22mm}|L|P{58mm}|}\hrow
+\hd{Entry} & \hd{Name} & \hd{The keeper comes before or after}\\\hline & & \\\hline & & \\\hline & & \\\hline & & \\\hline & & \\\hline & & \\\hline & & \\\hline & & \\\hline & & \\\hline & & \\\hline & & \\\hline & & \\\hline\end{tabularx}\end{tsf}
+\vspace{5mm}
+\say{\textbf{The keeper's seal}\quad \bx\ \bx\ \bx\ \bx}
+\vfill
+\say{\textbf{Cost}\quad Each entry you open takes 5 seconds. A wrong seal takes 10 seconds.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Stage 5
+\story{5}{The last shift}{crew3d}{\textwidth}{0mm,0mm}
+The padlock falls open. Grover's machine draws a long breath of power, and every light in the hall dips. Four glass coils beside it begin to glow. One of them was cracked in the war, and its light comes and goes.
+
+It can find the maker's page, but only if you tell it exactly what was carved in this hall. There were four inscriptions, and you have read two of them on the walls. The other two were on stones that are gone. All that is left of them are the two plaster copies on the trestle, and a plaster copy can come out back to front. You cannot trust either one as it stands.
+
+The power does not stop at the machine. It runs on, down three old cables you had taken for scrap, and at the end of each one a lens begins to glow.
+
+Three figures stand up out of the light. One wears a hard hat, one a cap and headset, one a pair of survey goggles. They came down here in 2097, five years before you, to scan the last two stones before the roof fell.
+
+They left you a few words each, and the marks they made on their scans. All three looked at the same two stones, so their scans ought to agree. They do not.
+
+\sheet{for the whole crew}{Put the whole story together}
+\goal{Find the one story that fits every piece of evidence. Which two scans cannot both be true, how did the last two stones run, and whose scanner was reversed? Then give the machine your whole account at once.}
+\head{Three recordings, 2097}
+\vspace{1mm}
+% \scan{name}{role}{marks}{words}: one worker in one row, with a clear gap between the name, the scan and the words.
+% \strip: the four places on the fourth stone, the mark in the first. \pair: two marks caught in one sweep
+\newcommand{\scan}[4]{\begin{tcolorbox}[card,top=3mm,bottom=3mm,after skip=2.5mm]\begin{minipage}[c]{34mm}\sffamily\textbf{#1}\par{\footnotesize #2\par}\end{minipage}\hspace{4mm}\begin{minipage}[c]{52mm}\centering #3\end{minipage}\hspace{8mm}\begin{minipage}[c]{56mm}\RaggedRight #4\end{minipage}\end{tcolorbox}}
+\renewcommand{\signscale}{0.024}
+\newcommand{\strip}[1]{\begin{tikzpicture}[font=\sffamily\footnotesize]\draw[line width=0.6pt] (0,0) rectangle (40mm,10mm);\foreach \x in {10,20,30} \draw[dashed,line width=0.4pt] (\x mm,0) -- ++(0,10mm);
+  \node at (5mm,5mm) {#1};\node[anchor=south west,inner xsep=0pt] at (0,10.5mm) {Fourth stone};\node[anchor=north west,inner xsep=0pt] at (0,-0.5mm) {Left edge};\end{tikzpicture}}
+\newcommand{\pair}[2]{\begin{tikzpicture}[font=\sffamily\footnotesize]\foreach \x/\s/\n in {0/#1/Third stone,30/#2/Fourth stone} {\draw[line width=0.6pt] (\x mm,0) rectangle ++(10mm,10mm);\node at (\x mm+5mm,5mm) {\s};\node[anchor=north] at (\x mm+5mm,-0.5mm) {\n};}
+  \draw[line width=0.6pt] (11.5mm,5mm) -- (28.5mm,5mm);\node[anchor=south,inner sep=0.8mm] at (20mm,5mm) {Same end};\end{tikzpicture}}
+\scan{Arun}{Structural engineer}{\strip{\sign{fork}}}{The fourth stone has split. I marked the fork beside the crack.}
+\scan{Mira}{Conservator}{\strip{\sign{eye}}}{There are two eyes on the fourth stone. I tagged the one at the edge.}
+\scan{Sol}{Survey lead}{\pair{\sign{torch}}{\sign{fork}}}{Leave the stones, the roof is moving. I caught the torch and the fork in one sweep, both at the same end.}
+\vspace{2mm}
+\head{Your reconstruction}
+\say{Two scans that disagree\quad \blank{36mm}\quad and\quad \blank{36mm}}
+\vspace{2mm}
+\say{Draw every sign in its place, facing the way it ran on the stone. Copy C was cast from the third stone and copy D from the fourth. Both are on page \pageref{copies}, with the notebook and wall B.}
+\vspace{2mm}
+\newcommand{\cells}[1]{\tikz[baseline=6mm]\foreach \i in {1,...,#1} \draw[line width=0.7pt] (\i*14mm,0) rectangle ++(14mm,14mm);}
+{\sffamily\setlength{\parskip}{0pt}Third stone\hfill\cells{3}\hfill\hfill Fourth stone\hfill\cells{4}\par}
+\vspace{4mm}
+\say{The reversed scanner\quad \blank{36mm}}
+\head{Talk about it}
+\say{Can two people tell the truth about the same stone and still disagree?}
+\vfill
+\say{\textbf{Cost}\quad The first mistake costs nothing. Every one after that costs 15 seconds.}
+
+\sheet{for the whole crew}{Find the maker's record}
+\goal{Learn the size of the archive. Then choose the register, the turns and the samples, and find the aisle that holds the maker's record.}
+\head{Page from a quantum engineering manual}
+\begin{tcolorbox}[card]\itshape\fontsize{12.6}{16.4}\selectfont\setlength{\parskip}{0.35em}An archive with no index can still be asked all at once.
+
+The register needs a place for every shelf. A shelf without a place can never answer.
+
+Each turn moves the needle through the same small angle. At a quarter of a circle the record stands upright. Turn further and it begins to lean away.
+
+When you stop, the machine names one shelf. That is one sample. Every sample repeats the turns.\par\vspace{0.6mm}
+\hfill\begin{minipage}{100mm}\RaggedRight\normalfont\hand\fontsize{12}{14.5}\selectfont We returned to the same aisle three times yesterday.\\ Three different shelves.\\ Sol told me to write down the shelf numbers next time.\end{minipage}\end{tcolorbox}
+\say{One coil of the stabiliser broke in the war. The machine can still search, but it may slip on any turn, and then the sample names any shelf at all. Nothing shows you when.}
+\say{Records on the shelves\quad \blank{42mm}\hfill Time to read them all\quad \blank{30mm}}
+\head{What you have tried}
+\begin{tsf}\renewcommand{\arraystretch}{1.6}\begin{tabularx}{\linewidth}{|p{16mm}|p{25mm}|p{18mm}|p{19mm}|p{17mm}|L|}\hrow
+\hd{Qubits} & \hd{Turns} & \hd{Needle} & \hd{Samples} & \hd{Price} & \hd{Aisles you checked}\\\hline & & & & & \\\hline & & & & & \\\hline & & & & & \\\hline & & & & & \\\hline & & & & & \\\hline\end{tabularx}\end{tsf}
+\vspace{2mm}
+\noindent\begin{minipage}[c]{72mm}\centering\begin{tikzpicture}[scale=0.86,font=\sffamily\footnotesize]
+\draw[line width=0.8pt] (30mm,0) arc[start angle=0,end angle=180,radius=30mm] -- cycle;\fill (0,0) circle (0.8mm);
+\foreach \a in {10,20,...,170} \draw[line width=0.4pt] (\a:27.5mm) -- (\a:30mm);
+\foreach \a in {30,60,90,120,150} {\draw[line width=0.8pt] (\a:25.5mm) -- (\a:30mm);\node at (\a:34.5mm) {\a°};}
+\node[anchor=north] at (30mm,-1mm) {0°};\node[anchor=north] at (-30mm,-1mm) {180°};\node[anchor=south] at (0,37mm) {Upright};\end{tikzpicture}\end{minipage}\hfill
+\begin{minipage}[c]{82mm}\RaggedRight\say{Draw the needle after each probability estimate. Before you pay for the next one, mark where you think it will stop.}
+\head{Talk about it}
+\say{The machine will give you an answer. How will you know whether to believe it?}\end{minipage}\par
+\vfill
+\say{\textbf{Cost}\quad A classical scan takes 30 seconds, an estimate a minute. Everything else shows its price.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Stage 6
+\story{6}{The inner door}{door3d}{\textwidth}{0mm,-1mm}
+The record is a single sheet of paper with a small red mark in one corner. The maker's mark. Four carved words, and under every sign, its letter.
+
+As you lift it out, the last of the three recordings plays to its end. \emph{Three suits in the lift.} Then the light goes out, and the hall is yours again.
+
+You carry the record to the inner door.
+
+Five signs are cut into the lintel. The first time you stood under them they told you nothing. Now they are nearly a word. Beside the door hangs a bronze panel with twelve keys, the kind that belonged on a telephone a hundred years ago. It is dead to the touch. Under it is a plaque.
+
+The signal ends here. It has crossed the dark for two years to bring you to this door. Whatever the maker wanted found, and whatever the Engineered were never meant to find, is on the other side.
+
+You are the first crew to stand here who can read the walls. Now read the door, and decide what it is telling you.
+
+\sheet{for the whole crew}{Open the inner door}
+\goal{Give every sign its letter, read the word on the lintel, and speak it to the bronze panel.}
+\head{The signs that were on neither wall}
+\renewcommand{\signscale}{0.045}\setlength{\tabcolsep}{5mm}
+\begin{center}\begin{tabular}{ccc}\sign{torch}&\sign{fork}&\sign{eye}\\[3.5mm]\bx&\bx&\bx\end{tabular}\end{center}
+\head{The lintel}
+\renewcommand{\signscale}{0.055}
+\begin{tcolorbox}[card]\centering\vspace{1mm}\begin{tabular}{ccccc}\sign{eye}&\sign{lyre}&\sign{torch}&\sign{spindle}&\sign{lyre}\\[4.5mm]\bx&\bx&\bx&\bx&\bx\end{tabular}\vspace{1mm}\end{tcolorbox}
+\head{The bronze panel}
+\begin{center}\begin{tikzpicture}[x=25mm,y=-16mm]
+\foreach \n/\l [count=\i from 0] in {1/,2/ABC,3/DEF,4/GHI,5/JKL,6/MNO,7/PQRS,8/TUV,9/WXYZ,*/,0/,\#/} {\pgfmathtruncatemacro{\c}{mod(\i,3)}\pgfmathtruncatemacro{\r}{\i/3}
+  \draw[rounded corners=3pt,line width=0.7pt] (\c,\r) rectangle ++(0.88,0.86);\node[font=\sffamily\bfseries\Large] at (\c+0.44,\r+0.32) {\n};\node[font=\sffamily\small] at (\c+0.44,\r+0.66) {\l};}
+\end{tikzpicture}\par\vspace{3mm}{\itshape\large Speak the word above the door, one press for each letter.\par}\end{center}
+\vfill
+\say{\textbf{Cost}\quad A wrong code on the panel takes 15 seconds.}
+\end{document}
