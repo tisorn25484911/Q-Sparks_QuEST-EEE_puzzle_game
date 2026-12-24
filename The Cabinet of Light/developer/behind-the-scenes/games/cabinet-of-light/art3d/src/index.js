@@ -28,7 +28,8 @@ class Picture {
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.shadowMap.autoUpdate = false;
     r.info.autoReset = false;
-    this.sharp = Math.min(devicePixelRatio || 1, 1.5);
+    this.sharp = this.best = Math.min(devicePixelRatio || 1, 1.5);
+    this.tries = 3;
     r.setPixelRatio(this.sharp);
     r.setSize(960, 540, false);
     this.cam = new THREE.PerspectiveCamera(42, 16 / 9, 0.05, 60);
@@ -86,15 +87,10 @@ class Picture {
     for (const [n, v] of Object.entries(this.out.views)) this.views['out.' + n] = v;
     this.pose = this.read('out.street');
     this.from = null;
-    this.ready = new Promise(ok =>
-      whenSettled(async () => {
-        try {
-          await document.fonts.ready;
-        } catch {}
-        await this.finishRoom();
-        ok();
-      })
-    );
+    this.ready = new Promise(whenSettled)
+      .then(() => document.fonts.ready)
+      .catch(() => {})
+      .then(() => this.finishRoom());
     this.pointer();
   }
   lights() {
@@ -225,7 +221,7 @@ class Picture {
   isOut(n) {
     return n.startsWith('out.');
   }
-  // something moves for the next s seconds: the benches are kept up to date, and the shadows are drawn again
+  // something moves for the next s seconds: the benches are kept up to date, and the shadows are drawn again. A camera moves no shadow
   wake(s, shade = s) {
     this.busy = Math.max(this.busy, s);
     this.shade = Math.max(this.shade, shade);
@@ -258,7 +254,7 @@ class Picture {
       arc: o.arc ?? Math.min(0.34, d * 0.06)
     };
     this.follow(o.frame || ms, o.wait);
-    this.wake(ms / 1000 + 0.8 + (o.wait || 0) / 1000, 1.6);
+    this.wake(ms / 1000 + 0.8 + (o.wait || 0) / 1000, 0.3);
     return ms + (o.wait || 0);
   }
   // one walk past several places without stopping at any of them. Nobody stands still on the way to a door
@@ -276,7 +272,7 @@ class Picture {
       land: o.land ?? 0.02
     };
     this.follow(o.frame || o.ms);
-    this.wake(o.ms / 1000 + 0.8, 1.6);
+    this.wake(o.ms / 1000 + 0.8, 0.3);
     return o.ms;
   }
   aim(name) {
@@ -468,7 +464,7 @@ class Picture {
     this.H = h;
     this.r.setPixelRatio(this.sharp);
     this.r.setSize(w, h, false);
-    this.post.setSize(w, h);
+    this.post.setSize();
     this.out.mirror.setSize(Math.round(w * 0.6), Math.round(h * 0.6));
     this.wake(0.6);
   }
@@ -501,10 +497,16 @@ class Picture {
         const p = v.clone().project(this.cam);
         return [((p.x + 1) / 2) * this.W, ((1 - p.y) / 2) * this.H, p.z < 1 && Math.abs(p.x) < 1.02 && Math.abs(p.y) < 1.02];
       },
-      add = (n, v, foot) => {
+      // go is the way that a moving thing still has to go. With it the game knows at once where the tag will hang in the end
+      add = (n, v, foot, go) => {
         const [x, y, on] = at(v),
           f = foot ? at(foot) : [x, y];
         o[n] = {x, y, on, fx: f[0], fy: f[1]};
+        if (go) {
+          const p = at(v.clone().add(go)),
+            q = at(foot.clone().add(go));
+          o[n].to = {x: p[0], y: p[1], fx: q[0], fy: q[1]};
+        }
       };
     if (this.place === 'outside') return o;
     if (this.name === 'hall') {
@@ -516,23 +518,21 @@ class Picture {
     const b = this.active ? this.bench[this.active] : this.name.startsWith('cabinet') ? this.cab : null;
     if (b)
       for (const p of b.parts) {
-        const m = p.meshes[p.meshes.length - 1];
-        m.getWorldPosition(W);
-        if (!p.top && p.tag) {
-          p.top = b.at(...p.tag).sub(W);
-          p.foot = p.top.clone();
-        }
-        if (!p.top) {
-          BOX.makeEmpty();
-          for (const q of p.meshes) {
-            q.updateWorldMatrix(true, true);
-            BOX.expandByObject(q);
-          }
-          p.top = V((BOX.min.x + BOX.max.x) / 2, BOX.max.y, (BOX.min.z + BOX.max.z) / 2).sub(W);
-          p.foot = V(p.top.x, BOX.min.y - W.y, p.top.z);
-        }
-        add(p.id, W.clone().add(p.top), W.clone().add(p.foot));
+        // A tag hangs over or under the middle of the box the hand looks for, or on a point of its own. Nothing is measured while a thing
+        // turns or lies somewhere else, so every tag hangs in the same place whatever the crew did before, and also after a reload
+        const h = (p.reach ? p.reach[1] : 0.2) / 2,
+          t = p.tag && b.at(...p.tag),
+          q = p.on || p.meshes[0],
+          to = !t && q.userData.to;
+        p.meshes[p.meshes.length - 1].getWorldPosition(W);
+        add(p.id, t || W.clone().add(p.top || V(0, h, 0)), t || W.clone().add(p.foot || V(0, -h, 0)), to && to.clone().sub(q.position).applyQuaternion(b.g.quaternion));
       }
+    // the small window with the number of the drawer, from its upper left to its lower right corner. No tag may hang in front of it
+    if (b && b.wheel) {
+      const c = [-1, 1].flatMap(x => [-1, 1].map(y => at(b.tray.localToWorld(V(0.1 + x * 0.027, y * 0.037, 0.02 + (b.out - b.pullOut) * 0.2))))),
+        [x, y] = [0, 1].map(k => c.map(q => q[k]));
+      o.number = {x: Math.min(...x), y: Math.min(...y), on: true, fx: Math.max(...x), fy: Math.max(...y)};
+    }
     if (this.active === 'filters') {
       for (const [n, x] of [
         ['lamp', 0.6],
@@ -575,10 +575,13 @@ class Picture {
         const b = this.active ? this.bench[this.active] : this.name.startsWith('cabinet') ? this.cab : null;
         if (!b) return null;
         const all = [];
-        b.parts.forEach(q => all.push(...q.meshes));
-        // a thing in plain sight comes before the unseen, larger shapes that help the finger
+        b.parts.forEach(q => all.push(...q.meshes, ...q.whole));
+        // a thing in plain sight comes before the unseen, larger shapes that help the finger, and those come before the box around it all.
+        // What stands well behind such a box is not in plain sight
         const found = ray.intersectObjects(all, true).filter(i => i.object.userData.part),
-          h = found.find(i => i.object.material.visible) || found[0];
+          front = found.find(i => i.object.userData.whole),
+          clear = i => !front || i.object.userData.part === front.object.userData.part || i.distance - front.distance < 0.15,
+          h = found.find(i => i.object.material.visible && clear(i)) || found.find(i => !i.object.userData.whole && clear(i)) || front;
         if (!h) return null;
         const q = h.object.userData.part;
         held.copy(h.point);
@@ -687,7 +690,6 @@ class Picture {
 }
 const FIT = V(),
   W = V(),
-  BOX = new THREE.Box3(),
   TINT = new THREE.Color();
 
 // ---------- the one picture on the page ----------
@@ -700,21 +702,28 @@ let P = null,
   hold = false,
   quick = true,
   late = 0,
-  shown = 0;
-// Thirty pictures a second while the camera rests, and sixty while it moves, if the computer keeps up. An even thirty looks better
-// than a sixty that stumbles, so a computer that is late too often goes back to thirty
+  shown = 0,
+  again = 3;
+// Thirty pictures a second while everything rests, and sixty while the camera, a drawer or a hand moves, if the computer keeps up. An even
+// thirty looks better than a sixty that stumbles, so when the computer is late too often the rest of that move goes at thirty. The next one
+// begins at sixty again, with fewer pixels if there are any to spare. After three such moves it stays at thirty
 const loop = now => {
   raf = requestAnimationFrame(loop);
-  if (hold || document.hidden) {
+  if (hold || document.hidden || P.r.getContext().isContextLost()) {
     last = now;
     return;
   }
   const gap = now - last,
-    moves = !!(P.from || P.slide);
+    moves = !!(P.from || P.slide || P.grab || P.busy > 0);
   if (gap < (moves && quick ? 12 : 31)) return;
   last = now;
+  fine(gap, moves);
   P.frame(Math.min(0.1, gap / 1000));
   frames++;
+};
+// A computer that cannot keep up gets a picture with fewer pixels, one step at a time. This happens before the next picture is drawn,
+// because a canvas is empty from the moment its size changes. If the computer was only busy with something else, the pixels come back
+const fine = (gap, moves) => {
   if (moves && quick) {
     shown++;
     if (gap > 26) late++;
@@ -723,17 +732,28 @@ const loop = now => {
       shown = late = 0;
     }
   } else slow = slow * 0.94 + gap * 0.06;
-  if (frames > 90 && slow > 55 && P.sharp > 0.7 && P.busy < 0) {
-    P.sharp = Math.max(0.7, P.sharp * 0.82);
-    P.size(P.W, P.H);
-    frames = 0;
-    slow = 33;
-  }
+  const rest = !moves && !quick && again > 0;
+  if (rest) {
+    again--;
+    quick = true;
+  } else if (frames < 90 || moves) return;
+  const down = rest ? P.sharp > 1.2 : slow > 55 && P.sharp > 0.7,
+    up = !rest && !down && slow < 36 && frames > 1200 && P.sharp < P.best && P.tries > 0;
+  if (!down && !up) return;
+  if (up) P.tries--;
+  P.sharp = down ? Math.max(0.7, P.sharp * 0.82) : Math.min(P.best, P.sharp / 0.82);
+  P.size(P.W, P.H);
+  frames = 0;
+  slow = 33;
 };
 const measure = () => {
   if (!host || !P) return;
   const b = host.getBoundingClientRect();
-  P.size(Math.round(b.width), Math.round(b.height));
+  const w = Math.round(b.width),
+    h = Math.round(b.height);
+  if (frames && w === P.W && h === P.H) return;
+  P.size(w, h);
+  if (frames) P.frame(0); // at once, or the page would show an empty canvas until the next picture
 };
 const api = {
   texture(c) {
@@ -748,15 +768,21 @@ const api = {
     h.prepend(P.el);
     measure();
     new ResizeObserver(measure).observe(h);
-    P.el.addEventListener('webglcontextlost', e => {
-      e.preventDefault();
-      cancelAnimationFrame(raf);
-      if (o.on && o.on.lost) o.on.lost();
-    });
     hold = !!o.hold;
     last = performance.now();
     raf = requestAnimationFrame(loop);
-    return P.ready;
+    // A graphics card can give up at any moment. While the hall is still being built the page never gets this picture. Later it is told
+    let done = false;
+    return new Promise((ok, no) => {
+      P.el.addEventListener('webglcontextlost', e => {
+        e.preventDefault();
+        cancelAnimationFrame(raf);
+        host = null;
+        if (done) o.on.lost();
+        else no(new Error('the graphics card gave up'));
+      });
+      P.ready.then(() => ok((done = true)), no);
+    });
   },
   fresh: n => {
     if (P && P.pics[n]) P.pics[n].needsUpdate = true;
@@ -783,7 +809,7 @@ const api = {
   step(dt, n = 1) {
     for (let i = 0; i < n; i++) P.frame(dt);
   },
-  info: () => ({calls: P.r.info.render.calls, triangles: P.r.info.render.triangles, sharp: P.sharp, slow, quick, times: P.times}),
+  info: () => ({calls: P.r.info.render.calls, triangles: P.r.info.render.triangles, sharp: P.sharp, slow, quick, again, times: P.times}),
   shot(q = 0.9) {
     P.frame(0);
     return P.el.toDataURL('image/jpeg', q);

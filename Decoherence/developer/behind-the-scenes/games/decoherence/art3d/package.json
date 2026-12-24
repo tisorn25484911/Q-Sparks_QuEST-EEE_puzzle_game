@@ -1,6 +1,6 @@
 {
   "name": "decoherence-art3d",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "3D scenes for Decoherence (the harbour laboratory and the ferry), bundled into ../src/art3d.js",
   "scripts": {
@@ -15,6 +15,7 @@
     "@gltf-transform/extensions": "4.5.1",
     "@gltf-transform/functions": "4.5.1",
     "meshoptimizer": "1.3.0",
-    "sharp": "0.35.6"
+    "sharp": "0.35.6",
+    "three-mesh-bvh": "0.8.3"
   }
 }

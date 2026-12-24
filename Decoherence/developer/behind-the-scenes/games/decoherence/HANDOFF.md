@@ -1,6 +1,6 @@
 # Decoherence | Project handoff
 
-**QuEST@EEE, edition 1.1, 23 December 2026**
+**QuEST@EEE, edition 1.2, 24 December 2026**
 
 **For the next collaborator. Contains every answer. Keep this file out of the player packet.**
 
@@ -49,7 +49,8 @@ Paths below start in `games/decoherence/`.
 | `src/director.js` | The desk. Only the inspector has it |
 | `src/bridge.js` | Tells an event hub the stage, the clock and the hint count. It posts nothing when the game is opened on its own |
 | `src/art3d.js` | Built from `art3d/src/`. Do not edit it |
-| `art3d/src/` | The laboratory, its instruments, the harbour, the ferry and the people, in three.js |
+| `art3d/src/` | The laboratory, its instruments, the harbour, the ferry and the people, in three.js. `stuff.js` has the materials, and `lab.js` has the lamps and the places where the camera stands |
+| `art3d/light/`, `art3d/make_light.py` | Works out how the light falls in the laboratory and writes it into `assets/textures/` |
 | `art3d/models/` | Where every downloaded model came from, and the scripts that fetch and pack them. **Read its `README.md` before you add one** |
 | `art3d/film/` | The film's scenes, its words in `words.json`, and the script that draws it |
 | `assets/models/`, `assets/textures/` | The packed models and surfaces, ready for the page |
@@ -61,8 +62,9 @@ After a change:
 | If you change | Then run |
 |---|---|
 | Words, rules or looks in `src/` | `python3 build.py`, and then the papers and slides if the words are printed in them |
+| Something that stands still in the laboratory: a wall, a lamp, a machine | `python3 art3d/make_light.py` (about five minutes), and then the line below. Without it the thing leaves its old shadow behind |
 | A 3D scene in `art3d/src/` | `npm install` once in `art3d/`, then `node art3d/build-art.mjs`, `python3 art3d/make_stills.py` and `python3 build.py` |
-| A model or a surface | The four commands in `art3d/models/README.md`, and then the line above |
+| A model or a surface | The commands in `art3d/models/README.md`, and then the line above |
 | The film | `node art3d/build-art.mjs`, then `python3 art3d/film/make_film.py work-folder` (a minute or two). It writes `organiser/briefing-slides/story-film.mp4`. Then make the slides again |
 
 `developer/README.md` has the commands for the papers and the slides, in order. The solution book and the guide quote some of the game's lines by hand. Their hints and the packets come from `src/content.js` by themselves.
@@ -72,6 +74,10 @@ After a change:
 One picture serves the whole page. It fills the page when somebody speaks, hangs in a frame above the work, and stands beside the words on the first page and the last ones. The page gives way with a view transition while the camera walks inside the picture. It opens on a still, and the live room fades in over it when it is ready. If 3D is missing or fails, the still stays and nothing else changes. `?no3d` turns the room off, and `?still3d` holds it still.
 
 A redraw of the page shows the clock but never ends the game. Only the clock's own tick does that. Otherwise the last steps of a reading could write over the ending, which did happen in testing.
+
+The laboratory's light has two parts. The lamps shine live, so that a lever or an arrow has its own shadow. The soft light that comes back from the walls is worked out beforehand, one picture for each source: ceiling, lamp, sky and sun. The page mixes the four as the morning comes. Metal and glass mirror the room itself, which is drawn once by night and once by day.
+
+The first start of a new page is the slow one, because the graphics card has to prepare about a hundred small programs. The page does that in slices behind the still, so that it never stands still itself. A program that is missing from the list in `programs()` in `index.js` shows up as a jerk the first time its thing comes into view.
 
 ## Tests
 
@@ -88,5 +94,5 @@ The last three need Playwright with Google Chrome. Each runs its parts side by s
 
 1. **No crew has played it.** Every minute and every difficulty is a target from the plan. Watch three crews of beginners first. The guide has a sheet for it.
 2. **Not joined to the event hub.** The game already sends the hub's messages, and `game.json` has its stages. Nobody has added it to `event.json` in The Lost City's folder. That needs a decision about the order of the games.
-3. **Its place in the story.** The plan sets the game in a laboratory of our own time. Nothing in it mentions 2102, the *Wayfarer* or the Engineered. Decide whether a line should join the two.
+3. **Its place in the story.** The three games are past, present and future, and this one is the present. Only its look says so. Nothing in it mentions 1927, 2102, the *Wayfarer* or the Engineered. Decide whether a line should join them.
 4. **Not tried** on Windows, on a tablet, in the real Safari, on a projector, or on paper from a real printer.

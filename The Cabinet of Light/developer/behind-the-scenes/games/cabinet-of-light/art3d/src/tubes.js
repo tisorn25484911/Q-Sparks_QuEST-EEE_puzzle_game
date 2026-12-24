@@ -346,10 +346,7 @@ export class Tubes extends Bench {
       const g = new THREE.Group();
       this.g.add(g);
       const shell = glass({base: 0.09, rim: 0.85, color: '#3b4845', shine: 2, emissive: GLOW[id], glow: 0, side: THREE.DoubleSide}),
-        body = new THREE.Mesh(
-          blown(SHAPE, 44, 6),
-          shell
-        );
+        body = new THREE.Mesh(blown(SHAPE, 44, 6), shell);
       g.add(body);
       const core = new THREE.MeshBasicMaterial({color: GLOW[id], transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false}),
         line = new THREE.Mesh(
@@ -415,9 +412,14 @@ export class Tubes extends Bench {
     this.page.position.y = 0.0258;
     this.page.receiveShadow = true;
     book.done().add(this.page);
-    this.part('atlas', [this.page], {reach: [0.42, 0.3, 0.04]});
-    this.part('eye', [this.eye], {reach: [0.09, 0.09, 0.09, dir.x * 0.02, 0, dir.z * 0.02]});
-    this.part('coil', [this.key], {reach: [0.08, 0.07, 0.13, 0, 0.02, 0.02]});
+    this.part('atlas', [this.page], {reach: [0.42, 0.3, 0.04], top: V(0, 0.02, 0), foot: V(0, -0.02, 0)});
+    const arm = [0.14, 0.24].map(d => [0.12, 0.09, 0.12, px + dir.x * d, Y, pz + dir.z * d]);
+    this.part('eye', [this.eye], {reach: [0.09, 0.09, 0.09, dir.x * 0.02, 0, dir.z * 0.02], whole: [[0.22, 0.38, 0.22, px, 0.19, pz], ...arm]});
+    this.part('coil', [this.key], {
+      reach: [0.08, 0.07, 0.13, 0, 0.02, 0.02],
+      whole: [[0.48, 0.29, 0.23, cx, 0.145, cz]],
+      tag: [-0.57, 0.25, -0.24] // it hangs over the far end of the coil, clear of the tube that glows
+    });
     this.part('slit', [this.screw], {kind: 'turn', reach: [0.06, 0.07, 0.06, 0, 0, 0.02]});
     const eyeAt = V(...e0).addScaledVector(dir, 0.06);
     this.view('bench', [0.36, 0.62, 1.95], [-0.03, 0.17, 0], [2.74, 0.9]);
@@ -431,6 +433,7 @@ export class Tubes extends Bench {
       const held = s.held === u.id,
         drag = this.drag && this.drag.id === 'tube:' + u.id ? this.drag.pos : null,
         to = drag || (held ? HOLD : u.home);
+      u.g.userData.to = drag ? null : to;
       if (drag) u.g.position.lerp(to, 1 - Math.exp(-dt * 26));
       else {
         const p = u.g.position,

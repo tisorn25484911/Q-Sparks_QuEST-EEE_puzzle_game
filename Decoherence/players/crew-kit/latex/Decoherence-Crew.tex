@@ -10,7 +10,7 @@
 \input{\shared/quest}
 \input{\shared/packets}
 \newfontfamily\hand{Caveat}[Path=\shared/fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-SemiBold,Scale=1.12]
-\newcommand{\revision}{Edition 1.1}
+\newcommand{\revision}{Edition 1.2}
 \pagestyle{empty}\hyphenpenalty=10000
 % \sheet{width}{height}{drawing}: one page of any size. Inside it x runs right and y runs down, in millimetres
 \newcommand{\sheet}[3]{\begingroup\pdfpagewidth=#1mm\relax\pdfpageheight=#2mm\relax\hoffset=-1in\voffset=-1in\setbox0=\hbox{\begin{tikzpicture}[x=1mm,y=-1mm]\useasboundingbox (0,0) rectangle (#1,#2);#3\end{tikzpicture}}\shipout\vbox{\offinterlineskip\box0}\endgroup}

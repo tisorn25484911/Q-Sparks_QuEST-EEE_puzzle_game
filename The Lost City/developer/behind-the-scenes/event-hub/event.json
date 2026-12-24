@@ -5,7 +5,13 @@
   "note": "Settings for the future event hub. Nothing reads this file yet except tools/check_repo.mjs.",
   "games": [
     {
+      "id": "cabinet-of-light",
+      "folder": "The Cabinet of Light",
+      "status": "ready"
+    },
+    {
       "id": "lost-city",
+      "folder": "The Lost City",
       "status": "ready"
     }
   ],
@@ -27,6 +33,13 @@
     "costNote": "Proposal: scheduled hints are free and hints a team asks for keep their cost.",
     "rule": "When a team has been in a stage for this many minutes of unpaused time, show the next unread hint for the step that team is on.",
     "minutesIntoStage": {
+      "cabinet-of-light": {
+        "tubes": [3, 4, 5],
+        "filters": [2, 3, 4],
+        "plate": [3, 4, 5],
+        "slits": [4, 5, 6],
+        "cabinet": [1, 2, 3]
+      },
       "lost-city": {
         "laboratory": [8, 11, 14],
         "marble-doorway": [10, 13, 16],
@@ -37,6 +50,7 @@
       }
     },
     "neverHint": {
+      "cabinet-of-light": [],
       "lost-city": []
     }
   }

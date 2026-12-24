@@ -168,7 +168,7 @@ export class Filters extends Bench {
     this.film = ring(this.rotor, true);
     this.grip = new THREE.Group();
     this.rotor.add(this.grip);
-    const body = this.part('loose', [this.looseBody], {kind: 'move', plane: 'table', reach: [0.13, 0.15, 0.15, 0, -Y + 0.11, 0], on: this.loose});
+    const body = this.part('loose', [this.looseBody], {kind: 'move', plane: 'table', reach: [0.13, 0.15, 0.15, 0, -Y + 0.11, 0], on: this.loose, top: V(0, 0.302, 0)});
     // on the rail the ring turns and the foot slides. While the filter lies on the table there is nothing to turn it for, so the ring carries it
     this.part('turn', [this.grip, this.film], {
       kind: 'spin',
@@ -224,6 +224,7 @@ export class Filters extends Bench {
     const drag = this.drag && this.drag.id === 'loose' ? this.drag.pos : null,
       to = drag ? V(drag.x, RAIL.y + (drag.onRail ? 0 : 0.03), drag.z) : s.place === 'table' ? V(RAIL.table.x, RAIL.y - 0.067, RAIL.table.z) : V(s.x, RAIL.y, 0),
       p = this.loose.position;
+    this.loose.userData.to = drag ? null : to;
     if (this.x == null) {
       p.copy(to);
       this.x = 1;

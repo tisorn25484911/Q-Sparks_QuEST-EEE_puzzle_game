@@ -58,10 +58,14 @@ const ENGINE = (() => {
   const WORK = 2.3,
     filter = id => FILTERS.find(f => f.id === id); // the energy, in electronvolts, that one electron needs to leave the plate
   const energy = nm => 1239.84 / nm;
+  // In microamperes. A bare lamp holds every colour, so without a glass the needle swings to the end of its scale
+  const SCALE = 3,
+    gives = f => (energy(f.nm) >= WORK ? 2.4 * (f.nm / 525) : 0);
   function current(p) {
-    const f = p.lamp && filter(p.filter);
-    return f && energy(f.nm) >= WORK ? 2.4 * (p.bright / 100) * (f.nm / 525) : 0;
-  } // microamperes
+    const f = filter(p.filter),
+      full = f ? gives(f) : FILTERS.reduce((sum, x) => sum + gives(x), 0);
+    return p.lamp ? Math.min(SCALE, full * (p.bright / 100)) : 0;
+  }
   const SEEN_CURRENT = 0.25,
     SEEN_DARK = 50; // a current the eye cannot miss, and a lamp bright enough to call a colour dead
 
@@ -234,6 +238,7 @@ const ENGINE = (() => {
     WORK,
     energy,
     current,
+    SCALE,
     SEEN_CURRENT,
     SEEN_DARK,
     LAMP,

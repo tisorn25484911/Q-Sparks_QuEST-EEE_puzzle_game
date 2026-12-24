@@ -27,7 +27,7 @@ export function workstation(g, w, h, s = {}) {
     if (c && i) { g.strokeStyle = 'rgba(143,224,208,.28)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - step * 0.8, y); g.lineTo(x - step * 0.2, y); g.stroke(); }
     g.strokeStyle = g.fillStyle = TEAL; g.lineWidth = Math.max(4, step * 0.055); g.beginPath(); g.moveTo(x, y + (up ? L : -L)); g.lineTo(x, y - (up ? L : -L) * 0.4); g.stroke();
     g.beginPath(); const k = up ? -1 : 1, a = step * 0.13; g.moveTo(x, y + k * L); g.lineTo(x - a, y + k * L * 0.3); g.lineTo(x + a, y + k * L * 0.3); g.closePath(); g.fill(); }
-  if (warn > 0) { g.globalAlpha = Math.min(1, warn * 1.4); g.fillStyle = 'rgba(8,16,22,.82)'; g.fillRect(0, 0, w, h); const bw = w * 0.88, bh = h * 0.60, x = (w - bw) / 2, y = (h - bh) / 2; g.fillStyle = '#1b1510'; g.fillRect(x, y, bw, bh); g.strokeStyle = AMBER; g.lineWidth = 6; g.strokeRect(x, y, bw, bh);
+  if (warn > 0) { g.globalAlpha = Math.min(1, warn * 1.4); g.fillStyle = 'rgba(8,16,22,.95)'; g.fillRect(0, 0, w, h); const bw = w * 0.88, bh = h * 0.60, x = (w - bw) / 2, y = (h - bh) / 2; g.fillStyle = '#1b1510'; g.fillRect(x, y, bw, bh); g.strokeStyle = AMBER; g.lineWidth = 6; g.strokeRect(x, y, bw, bh);
     say(g, 'Out of memory', w / 2, y + bh * 0.42, 104, AMBER, {align: 'center', weight: 700}); say(g, '40 spins do not fit in 16 GiB', w / 2, y + bh * 0.72, 52, '#F2E3C4', {align: 'center', weight: 520}); g.globalAlpha = 1; }
 }
 

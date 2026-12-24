@@ -305,10 +305,14 @@ const GAME = (() => {
     $('#clip').style.clipPath = `inset(${f.y.toFixed(1)}px ${(W - f.x - f.w).toFixed(1)}px ${(H - f.y - f.h).toFixed(1)}px ${f.x.toFixed(1)}px round 4px)`;
     Object.assign($('#frame').style, {transform: `translate(${f.x.toFixed(1)}px, ${f.y.toFixed(1)}px)`, width: `${f.w.toFixed(1)}px`, height: `${f.h.toFixed(1)}px`});
   }
-  // Without 3D: one still for each place, laid over the last one
+  // Without 3D: a still for each place, and at a bench one for everything that the crew can see change. Each is laid over the last one
   function shot() {
-    const b = bench();
-    return b === 'tubes' && E.glowing(S) ? 'tubes.on' : b || (S.scene === 'hall' && S.bare ? 'hall.bare' : viewOf(S.scene));
+    const b = bench(), light = E.windowLight(S.filters);
+    if (b === 'tubes') return `tubes.${S.tubes.held || 'none'}${E.glowing(S) ? '.on' : ''}`;
+    if (b === 'filters') return `filters.${standsAt()}${light > 0.85 ? '.lit' : light > 0.7 ? '.edge' : light > 0.1 ? '.faint' : ''}`;
+    if (b === 'plate') return `plate.${S.plate.filter || 'none'}${S.plate.lamp && S.plate.bright > 12 ? '.on' : ''}`;
+    if (b === 'slits') return `slits.${(S.slits.a ? 'a' : '') + (S.slits.b ? 'b' : '') || 'none'}${S.slits.lamp ? '' : '.dark'}`;
+    return S.scene === 'hall' && S.bare ? 'hall.bare' : viewOf(S.scene);
   }
   function still() {
     const M = window.STILLS || {}, src = M.shots && M.shots[shot()], old = $('#view img:last-of-type');
@@ -325,6 +329,16 @@ const GAME = (() => {
     const f = where(), k = Math.max(f.w / q.w, f.h / q.h), x0 = f.x + (f.w - q.w * k) / 2, y0 = f.y + (f.h - q.h * k) / 2, o = {};
     for (const [n, p] of Object.entries(q.at)) o[n] = {x: x0 + p[0] * k, y: y0 + p[1] * k, fx: x0 + p[2] * k, fy: y0 + p[3] * k, on: true};
     pinAt(o);
+    marks(q.glass, k, x0, y0);
+  }
+  // The electrons arrive in the still as well. Their screen is laid on the glass and turned the way the glass stands (H, from stills.py)
+  function marks(H, k, x0, y0) {
+    const el = screen.el;
+    if (!H) { el.remove(); return; }
+    const [a, b, c, d, e, f, g, h] = H, n = screen.n;
+    el.className = 'marks';
+    el.style.transform = `matrix3d(${[(a * k + g * x0) / n, (d * k + g * y0) / n, 0, g / n, (b * k + h * x0) / n, (e * k + h * y0) / n, 0, h / n, 0, 0, 1, 0, c * k + x0, f * k + y0, 0, 1].join()})`;
+    $('#view').append(el);
   }
 
   // ---------- from one scene to the next ----------
@@ -434,7 +448,7 @@ const GAME = (() => {
       [0, now => { trip.skip = false; if (!now) ART.cue('dark', 1); }],
       [700, change],
       [760, now => { trip = null; render(true); place(true); if (!ART) still(); if (now) arrive(); }],
-      [1500, now => { if (!now) arrive(); }]
+      [1500, now => { if (!now && moving) arrive(); }]
     ]);
   }
 
@@ -452,9 +466,10 @@ const GAME = (() => {
   function hush() { clearTimeout(lineT); $('#line').classList.remove('in'); }
 
   // ---------- tags ----------
-  // Paper tags hang on the things in the room. Each one names its thing and is its handle as well. at is its name in the picture
+  // Paper tags hang on the things in the room. Each one names its thing and is its handle as well. at is its name in the picture, and side is for
+  // two things that stand close together, so that their tags hang to the left and to the right
   const tag = (at, text, act, o = {}) =>
-    `<button class="pin ${o.cls || ''}" data-at="${at}"${o.foot ? ' data-foot="1"' : ''} data-act="${act}" data-key="pin-${at}${o.foot ? '-f' : ''}"${o.name ? ` aria-label="${o.name}"` : ''}${o.data || ''}>${text}</button>`;
+    `<button class="pin ${o.cls || ''}" data-at="${at}"${o.foot ? ' data-foot="1"' : ''}${o.side ? ` data-side="${o.side}"` : ''} data-act="${act}" data-key="pin-${at}${o.foot ? '-f' : ''}"${o.name ? ` aria-label="${o.name}"` : ''}${o.data || ''}>${text}</button>`;
   const handle = (at, text, id, v, o = {}) => tag(at, text, 'set', {...o, data: ` data-id="${id}" data-v="${v}"`});
   const PINS = {
     hall() {
@@ -475,7 +490,7 @@ const GAME = (() => {
       return tag('meter', icon.look + P.meter, 'look') + handle('lamp', P.lamp(p.lamp), 'lamp', !p.lamp) + E.FILTERS.map(x => handle('filter:' + x.id, x.name, 'filter', x.id, {cls: 'mini', foot: true})).join('');
     },
     slits(P, q) {
-      return tag('screen', icon.look + P.screen, 'look') + handle('gun', P.gun(q.gun), 'gun', (q.gun + 1) % 3) + handle('a', P.a(q.a), 'a', !q.a) + handle('b', P.b(q.b), 'b', !q.b) +
+      return tag('screen', icon.look + P.screen, 'look') + handle('gun', P.gun(q.gun), 'gun', (q.gun + 1) % 3) + handle('a', P.a(q.a), 'a', !q.a, {side: -1}) + handle('b', P.b(q.b), 'b', !q.b, {side: 1}) +
         handle('watch', P.watch(q.lamp), 'watch', (q.lamp + 1) % 4) + tag('wipe', P.wipe, 'wipe', {foot: true, cls: 'mini'});
     },
     cabinet() {
@@ -490,7 +505,8 @@ const GAME = (() => {
     arrange();
   }
   let spots = {};
-  const spotOf = el => { const p = spots[el.dataset.at], f = el.dataset.foot; return p && p.on ? (f ? [p.fx ?? p.x, p.fy ?? p.y] : [p.x, p.y]) : null; };
+  // where a tag hangs. With end it is the place where its thing will come to rest
+  const spotOf = (el, end) => { const s = spots[el.dataset.at], p = (end && s && s.to) || s; return s && s.on ? (el.dataset.foot ? [p.fx, p.fy] : [p.x, p.y]) : null; };
   function pinAt(list) {
     spots = list;
     for (const el of $('#pins').children) {
@@ -499,24 +515,33 @@ const GAME = (() => {
       if (p) el.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px)`;
     }
   }
-  // Strings are measured when the picture rests, and again when a thing has moved to another place
+  // Strings are measured for the place where each thing will come to rest, and again when that place has changed. In a hand a thing has no such
+  // place, and then they are measured on the way as soon as it is far from where its tag was hung
   let hung = {};
-  const drifted = () => Object.entries(spots).some(([n, p]) => p.on && !(hung[n] && Math.hypot(hung[n].x - p.x, hung[n].y - p.y) < 14));
-  // No tag lies on another or over the edge of the picture. A string gets longer, or its tag hangs a little to one side
-  function arrange() {
-    const f = where(), done = [], all = [];
+  const off = (old, d) => Object.entries(spots).some(([n, s]) => { const p = s.to || s, o = old[n] && (old[n].to || old[n]); return s.on && !(o && Math.hypot(o.x - p.x, o.y - p.y) < d); });
+  const drifted = last => off(hung, 14) || (off(hung, 1) && !off(last, 0.05));
+  // No tag lies on another, over the edge of the picture or in front of the number on the drawer. A string gets longer, or its tag hangs a little
+  // to one side. With soft the tags glide to their new places, because the crew is looking at them
+  function arrange(soft) {
+    const f = where(), done = [], all = [], n = spots.number, number = n && {l: n.x, t: n.y, r: n.fx, b: n.fy};
+    $('#pins').classList.toggle('soft', !!soft);
     hung = {...spots};
     for (const el of $('#pins').children) {
-      const p = spotOf(el);
-      if (p && !el.classList.contains('arrow')) all.push({el, up: !el.dataset.foot, x: p[0], y: p[1], w: el.offsetWidth, h: el.offsetHeight, s: el.classList.contains('mini') ? 9 : 20});
+      const p = spotOf(el, true);
+      if (p && !el.classList.contains('arrow')) {
+        const w = el.offsetWidth;
+        all.push({el, up: !el.dataset.foot, x: p[0], y: p[1], w, h: el.offsetHeight, s: el.classList.contains('mini') ? 9 : 20, dx: (+el.dataset.side || 0) * (w / 2 - 8)});
+      }
     }
     const box = t => ({l: t.x + t.dx - t.w / 2, r: t.x + t.dx + t.w / 2, t: t.up ? t.y - t.s - t.h : t.y + t.s, b: t.up ? t.y - t.s : t.y + t.s + t.h});
     for (const t of all.sort((a, b) => a.up - b.up || (a.up ? b.y - a.y : a.y - b.y))) {
-      t.dx = clamp(t.x, f.x + 10 + t.w / 2, Math.max(f.x + 10 + t.w / 2, f.x + f.w - 10 - t.w / 2)) - t.x;
-      for (let n = 0; n < 12; n++) {
-        const q = box(t), hit = done.map(box).find(o => q.l < o.r + 5 && q.r > o.l - 5 && q.t < o.b + 4 && q.b > o.t - 4);
-        if (!hit) break;
-        t.s = t.up ? t.y - hit.t + 5 : hit.b + 5 - t.y;
+      t.dx = clamp(t.x + t.dx, f.x + 10 + t.w / 2, Math.max(f.x + 10 + t.w / 2, f.x + f.w - 10 - t.w / 2)) - t.x;
+      for (let k = 0; k < 12; k++) {
+        const q = box(t), over = o => q.l < o.r + 5 && q.r > o.l - 5 && q.t < o.b + 4 && q.b > o.t - 4, hit = done.map(box).find(over);
+        if (hit) { t.s = t.up ? t.y - hit.t + 11 : hit.b + 11 - t.y; continue; }
+        if (!number || !over(number)) break;
+        const right = number.r + 6 - q.l, left = q.r - number.l + 6, d = right < left ? right : -left;
+        if (Math.abs(t.dx + d) < t.w / 2 - 5) t.dx += d; else t.s = t.up ? t.y - number.t + 6 : number.b + 6 - t.y;
       }
       done.push(t);
       t.el.style.setProperty('--s', `${t.s}px`);
@@ -754,16 +779,18 @@ const GAME = (() => {
     },
     hover(id) { $$('#pins .pin').forEach(p => p.classList.toggle('hot', !!id && p.dataset.at === id)); },
     frame,
-    // If live 3D stops (for example the graphics context is lost), the stills take over
+    // If the graphics card gives up, the stills take over. Whatever was moving lands at once
     lost() {
       ART = null;
-      const c = $('#view canvas');
-      if (c) c.remove();
-      if (trip) trip.done();
+      $('#view canvas').remove();
       setInterval(frame, 33);
+      if (trip) trip.done();
+      timers.forEach(clearTimeout);
+      timers = [];
       render(true);
       place(true);
       still();
+      if (moving) arrive();
     }
   };
 
@@ -865,8 +892,9 @@ const GAME = (() => {
     evidence();
     if (ART) {
       edge(ART.frame());
+      const last = spots;
       pinAt(ART.spots());
-      if (!moving && !ART.moving() && drifted()) arrange();
+      if (!moving && !ART.moving() && drifted(last)) arrange(true);
     }
   }
 
@@ -960,7 +988,11 @@ const GAME = (() => {
       await new Promise(r => setTimeout(r, 60));
       await CABINET3D.start($('#view'), {state: project(), pictures, filters: E.FILTERS, pages: Object.fromEntries(E.BENCHES.map(b => [b, C.pages[b].life])), on: TOUCH, hold: params.has('still3d')});
       ART = CABINET3D;
-    } catch (e) { console.warn('3D art skipped:', e); }
+    } catch (e) {
+      console.warn('3D art skipped:', e);
+      const c = $('#view canvas');
+      if (c) c.remove();
+    }
   }
 
   return {

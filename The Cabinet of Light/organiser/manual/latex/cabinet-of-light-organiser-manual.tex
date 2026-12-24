@@ -1,14 +1,14 @@
 % The Cabinet of Light: organiser manual. Spoils the story; codes and answers are in the solution book.
 % Build: sh developer/behind-the-scenes/tools/build_papers.sh
 \documentclass[11pt,a4paper]{article}
-\usepackage[a4paper,top=25mm,bottom=23mm,left=23mm,right=23mm,headheight=15pt,headsep=8mm]{geometry}
+\usepackage[a4paper,top=22mm,bottom=19mm,left=22mm,right=22mm,headheight=15pt,headsep=7mm,footskip=9mm]{geometry}
 \newcommand{\shared}{../../../developer/behind-the-scenes/shared/latex}
 \input{\shared/quest}
 \questheader{The Cabinet of Light, organiser manual}{Organisers only}
 \setcounter{tocdepth}{1}
-\NewDocumentEnvironment{tab}{m +b}{\begin{tsf}\vspace{6pt}\begin{tabularx}{\textwidth}{#1}\toprule #2\bottomrule\end{tabularx}\par\vspace{8pt}\end{tsf}}{}   % tabularx, so a table never splits across pages
-\widowpenalty=10000 \clubpenalty=10000
-\newcommand{\room}[4]{\begin{center}\begin{tikzpicture}\clip (0,0) rectangle (\textwidth,#2);\node[inner sep=0] at ($(0.5\textwidth,0.5*#2)+(0,#3)$) {\includegraphics[width=\textwidth]{#1}};\end{tikzpicture}\par\nopagebreak{\sffamily\footnotesize #4}\end{center}}   % \room{picture}{height}{shift up}{caption}
+\NewDocumentEnvironment{tab}{m +b}{\begin{tsf}\vspace{3pt}\begin{tabularx}{\textwidth}{#1}\toprule #2\bottomrule\end{tabularx}\par\vspace{5pt}\end{tsf}}{}   % tabularx, so a table never splits across pages
+\widowpenalty=10000 \clubpenalty=10000 \renewcommand{\arraystretch}{1.22}
+\newcommand{\room}[4]{\par\vspace{1mm}{\centering\begin{tikzpicture}\clip (0,0) rectangle (\textwidth,#2);\node[inner sep=0] at ($(0.5\textwidth,0.5*#2)+(0,#3)$) {\includegraphics[width=\textwidth]{#1}};\end{tikzpicture}\par\nopagebreak\vspace{0.8mm}{\sffamily\footnotesize #4\par}}\vspace{1.5mm}}   % \room{picture}{height}{shift up}{caption}
 \begin{document}
 \thispagestyle{empty}\includegraphics[height=17mm]{logo-light.png}\par\vspace{10mm}
 {\sffamily\bfseries\fontsize{34}{38}\selectfont\color{night} The Cabinet of Light\par}\vspace{2mm}
@@ -37,7 +37,7 @@ Stage sheets & Handing to players, a part at a time\\
 Who was there & A sheet for players to take home, at the very end\\\end{tab}
 
 \clearpage\section{The story, to its end}
-\room{street}{52mm}{-6mm}{The Institute of Physiology in Brussels, on the night before the meeting.}
+\room{street}{50mm}{-6mm}{The Institute of Physiology in Brussels, on the night before the meeting.}
 \begin{tab}{P{38mm}L}\hrow\textbf{When}&\textbf{What happens}\\\midrule
 Thursday, 20 October 1927 & Theo Maes, who makes instruments, finishes the last of his four benches. Electrons fly through two slits and draw bright bands on a screen. It is the prettiest thing he has ever built.\\
 Friday & He puts a lamp over the slits, so that everybody can see which slit each electron takes. The bands disappear. He does not connect the two.\\
@@ -67,20 +67,21 @@ The planned minutes add to 13. The other two minutes on the clock are for what h
 \textbf{A drawer cannot be guessed open.} It is held fast until the bench has shown the crew what they need. Trying it before then costs nothing. After that, a wrong number costs time.
 
 \subsection{Stage 1: the three tubes}
-\room{tubes}{47mm}{-3mm}{The first bench. A coil makes the gas in a tube glow, and the spectroscope spreads its light out.}
+\room{tubes}{38mm}{-5mm}{The first bench. The coil on the left makes the gas in a tube glow, and the brass spectroscope spreads its light out.}
 Two of the three glass tubes have a label, and the third has lost it. The bare eye sees one colour. The spectroscope shows that this colour is made of thin lines, and that they stand in different places for every gas. The crew lights the third tube, closes the opening until the lines stand apart, and looks for the same lines in the atlas. One bright line will tempt them, because two gases have it in almost the same place. Only the other lines tell the two apart.
 
 \subsection{Stage 2: the dark window}
-\room{filters}{47mm}{2mm}{The second bench. The loose filter lies in front of the rail.}
+\room{filters}{38mm}{0mm}{The second bench. The loose filter stands nearest to the lamp here, where it is no help.}
 A lamp shines along a rail towards a small window. Two filters stand in the way and stop all the light between them. A third filter lies loose on the table. Everybody expects it to make things darker still. Put in the right place and turned, it lets light through again, and a number appears in the window. The number looks different while the light is poor, so a crew that stops at the first glimmer reads it wrong.
 
 \subsection{Stage 3: the lamp and the plate}
-\room{plate}{47mm}{0mm}{The third bench. Six coloured filters, a plate in a glass bulb, and a meter.}
+\room{plate}{38mm}{1mm}{The third bench. Violet light falls on the metal plate in the glass bulb.}
 Light falls on a metal plate and knocks electrons out of it, and a needle shows how many. Some colours do it and some never do, however bright the lamp is. The crew looks for the last colour that still works. The lamp is nearly off when they arrive, so the needle hardly moves, and it is easy to give up one colour too early.
 
 \subsection{Stage 4: the two slits}
-\room{slits}{50mm}{-2mm}{The fourth bench, after the caretaker has taken the sheet off. Theo's lamp hangs over the slits.}
 This is the climax of the game. The caretaker pulls the sheet away and the crew finds a bench that seems to be broken. The electrons draw a cloud on the screen, and no bands.
+
+\room{slits}{46mm}{0mm}{The fourth bench. Theo's lamp hangs over the slits, and the electrons draw a cloud.}
 
 Theo left an account of his week. He changed four things on Friday and he has suspected all of them but one. Three of them were over and done with on Friday evening. The lamp is still shining on the slits. When the crew puts it out and wipes the screen, the bands come back.
 
@@ -89,7 +90,7 @@ The lamp has four settings. The dimmer it is, the fewer electrons it shows, and 
 \begin{notebox}\textbf{Listen for two questions.} While the screen shows a cloud, somebody should ask \emph{Which of the things he did on Friday is still going on?} And when the bands are back, somebody should ask \emph{How do the electrons know?} Do not answer either of them. If nobody gets to the first one, ask the crew to read Friday aloud.\end{notebox}
 
 \subsection{Stage 5: the cabinet}
-\room{cabinet}{47mm}{0mm}{The cabinet has four dials and a lever.}
+\room{lock}{40mm}{-3mm}{The lock of the cabinet, with its four dials.}
 The crew has four numbers and four pages. Theo's letter asks for the numbers in the order he lived them. Each page has a moment from his daughter's life on it and no date, so the crew reads them again and puts her life in order. This stage has nothing to do with physics, and it often goes to somebody who has been quiet until then.
 
 Then the cabinet opens and the clock stops. The next scene is the morning after, with a telegram to answer. A wrong answer costs nothing there.
@@ -227,11 +228,11 @@ Keep the science honest. Looking does not mean that a person is watching. The li
 The Cabinet of Light&The past&15 minutes&13 minutes&30 minutes\\
 Decoherence&The present&20 minutes&18 minutes&30 minutes\\
 The Lost City&The future&60 minutes&52 minutes&80 minutes\\\midrule
-\textbf{All three}&&95 minutes&83 minutes&2 hours 20 minutes\\\end{tab}
+\textbf{All three}&&95 minutes&83 minutes&140 minutes\\\end{tab}
 Played in this order, the games tell one story. In 1927 somebody sees for the first time that looking at an electron changes it. In the present a crew fights the same trouble inside a quantum simulator. In 2102 a crew depends on a quantum machine that still makes mistakes. None of the three needs another one to make sense.
 
 \section{Credits}
-Furniture and most surfaces: Poly Haven (CC0), by Dimitrios Savva, Rico Cilliers, Jenelle van Heerden, Sergej Majboroda, colormass, Rob Tuytel and Charlotte Baglioni. 3D drawing: three.js (MIT). Typefaces: Commissioner, Cardo, Caveat and Jost (SIL Open Font Licence). Music in the story film: Chopin, Prelude in D flat major, Op. 28 No. 15, played by Jeannette Fang for Musopen (CC0). The sources for the history and the physics are in \texttt{developer/behind-the-scenes/CREDITS.md}.
+The cabinet, the tall clock, the lamps, the chairs, the gate and most surfaces: Poly Haven (CC0). 3D drawing: three.js (MIT). Typefaces: Commissioner, Cardo, Caveat and Jost (SIL Open Font Licence). Music in the story film: Chopin, Prelude in D flat major, Op. 28 No. 15, played by Jeannette Fang for Musopen (CC0). The maker of every piece and the sources for the history and the physics are listed in \texttt{developer/behind-the-scenes/CREDITS.md}.
 
 \clearpage\section*{Session record}
 {\sffamily Date \rule{32mm}{0.4pt}\quad Team \rule{42mm}{0.4pt}\quad Players \rule{12mm}{0.4pt}\quad Facilitator \rule{16mm}{0.4pt}\par}\vspace{4mm}

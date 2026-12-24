@@ -248,7 +248,7 @@ export class Plate extends Bench {
     const tag = plate('T. MAES, BRUXELLES', 0.2, 0.024);
     tag.position.set(0, 0.06, 0.0865);
     this.meter.add(tag);
-    this.part('meter', [face], {reach: [0.44, 0.34, 0.04, 0, 0, 0]});
+    this.part('meter', [face], {reach: [0.44, 0.34, 0.04, 0, 0, 0], whole: [[0.5, 0.48, 0.18, 0, 0.24, 0]], wholeOn: this.meter});
     for (const [x, z, s] of [
       [-0.17, -0.055, -1],
       [0.17, 0.055, 1]
@@ -311,7 +311,7 @@ export class Plate extends Bench {
     });
     k.done();
     this.part('bright', [this.knob], {kind: 'turn', reach: [0.1, 0.1, 0.05, 0, 0, 0.01]});
-    this.part('lamp', [this.toggle], {reach: [0.07, 0.07, 0.07]});
+    this.part('lamp', [this.toggle], {reach: [0.07, 0.07, 0.07], whole: [[0.24, 0.56, 0.24, LAMP, 0.28, 0]]});
     this.ray = beam(this.g, 0.05, 0.04);
     this.pre = beam(this.g, 0.042, 0.042);
     this.view('bench', [0.1, 0.66, 1.95], [0.06, 0.2, 0.04], [2.48, 0.86]);
@@ -334,6 +334,7 @@ export class Plate extends Bench {
         drag = this.drag && this.drag.id === 'filter:' + f.id ? this.drag.pos : null,
         to = drag || (held ? SLOT : f.home),
         p = f.g.position;
+      f.g.userData.to = drag ? null : to;
       if (drag) p.lerp(to, 1 - Math.exp(-dt * 26));
       else {
         const far = Math.hypot(p.x - to.x, p.z - to.z),

@@ -1,6 +1,6 @@
 # Decoherence: what has been tested
 
-Edition 1.1, 23 December 2026. Contains answers, so keep it away from players.
+Edition 1.2, 24 December 2026. Contains answers, so keep it away from players.
 
 **No crew has played this game.** Everything below was tested by script or looked at on one computer. The minutes, the difficulty and what people learn are targets from the plan, not results.
 
@@ -13,13 +13,13 @@ A Mac with an Apple M3 Pro and 18 GB of memory, macOS 27.2.1, Google Chrome 159.
 | Suite | What it plays | Result |
 |---|---|---|
 | `tests/check.cjs` | Rules, numbers, hints, words and the names of the controls, without a browser | 2242 of 2242 |
-| `tests/e2e.py` in Chrome | The whole game, wrong answers, the clock, pause and reset, accidents, and the keyboard alone | 103 of 103 |
-| `tests/e2e.py` in Firefox and in WebKit | The same, without the 3D room | 103 of 103 in each |
+| `tests/e2e.py` in Chrome | The whole game, wrong answers, the clock, pause and reset, accidents, and the keyboard alone | 104 of 104 |
+| `tests/e2e.py` in Firefox and in WebKit | The same, without the 3D room | 104 of 104 in each |
 | `tests/art3d.py` | The 3D room, the movement between places, and what happens when graphics fail | 29 of 29 |
 | `tests/inspector.py` | The director's desk and the messages to an event hub | 28 of 28 |
 | `tools/check_repo.mjs` | Settings, files and links agree, the film has sound and is only in the slides, the game makes none, every downloaded model and recording has its source, the books quote the game word for word, the guide names only controls that are on the screen, and `players/` has no answers | 323 of 323 |
 
-Every suite ran on the final build of this edition. The counts differ from edition 1.0 because checks were added, changed and dropped with the game: the film left the page, for one, and its checks with it. Every browser test also listens for a try to make a sound, and there was none.
+Every suite ran on the final build of this edition. The rules, the words of the puzzles and the controls are those of edition 1.1, and only the picture is new. Every browser test also listens for a try to make a sound, and there was none.
 
 ## The plan's own checks
 
@@ -40,7 +40,7 @@ Every suite ran on the final build of this edition. The counts differ from editi
 | No printed papers | Every section can be read on the screen under *Evidence*. Read by eye, not played through |
 | Captions, keyboard and reduced motion | Yes. The game can be won with the keyboard alone |
 | Magnified page | Every step fits a window of 960 by 600, which is a full HD laptop at about double size. An upright window gets one column that scrolls, and nothing in it is cut |
-| Contrast | Ordinary text is at least 4.5 to 1 |
+| Contrast | Ordinary text is at least 4.5 to 1, on every step, in every window and on every paper that can be opened there |
 | Grey print | Looked at on the screen in grey. **Not printed** |
 | Projection at the real distance | **Not done** |
 | The slides leave out the staff key | Slides 1 to 4 and the audience PDF have no answers. Slides 5 to 7 do, by design, and start with a title alone |
@@ -56,6 +56,11 @@ Every suite ran on the final build of this edition. The counts differ from editi
 - The picture flared up for a moment whenever one page gave way to the next, because its dark side belonged to the words and left with them.
 - In a small window two readings ran into each other, and *Take control* lay below the edge.
 - The new reset button had the same name inside the program as *Prepare the qubit again*, so preparing the qubit would have asked for a reset. Every control has a name of its own now, and a check looks for twins.
+- In the evidence window the heading of every paper was white on white, so nobody could read it. The contrast test had never opened that window, and now it does.
+- With the new light, the very first start stood still for almost nine seconds while the graphics card prepared the room. It now does that work in small slices behind the still picture.
+- At the end the sun is supposed to reach the pencil line on the sill, and nobody could see that it did. Now its light grows along the line while the last words stand there.
+- In the film Nok's hand jumped from the end of one line of writing to the start of the next. Now it travels.
+- Round parts, from the foot of the lamp to the rings of the bridge, were built inside out, so their light came from the wrong side.
 - Seen from close by: a fingertip came through the phone, the pencil through the glove, daylight through Nok's head, and the corners of the mouth opened when she smiled.
 
 ## Known limits
@@ -63,9 +68,9 @@ Every suite ran on the final build of this edition. The counts differ from editi
 - **No voices.** The film has music, and its words are captions. The game is silent, so that no noise is taken for a clue. The plan asked for two actors.
 - **The film's sound was measured, not judged by ear.** It is as loud as the film of The Lost City, about 21 LUFS below full scale. Each small sound starts within a tenth of a second of the picture it belongs to, and a sound recogniser names the water and the pencil for what they are. Listen to it once in the room.
 - **Not tried** on Windows, on a tablet, in the real Safari, or with the 3D room in Firefox or Safari.
-- **Speed.** The 3D room draws about 30 pictures a second on the computer above. Nothing slower has been measured. `?no3d` is the way out.
+- **Speed.** The 3D room draws about 30 pictures a second on the computer above. The very first time a laptop opens the page, a still picture stands there for about six seconds before the live room takes its place, and the page can be used all the while. Later starts take one or two. Open the game once before the crew comes. Nothing slower than this computer has been measured. `?no3d` is the way out.
 - **The slides** pass a check of the file format and were looked at as PDF. They have **not been opened in PowerPoint or Keynote**, so play them once from start to end before the day, with the film.
-- **The page is 8.8 MB** and may take a moment to open from a slow USB stick.
+- **The page is 8.4 MB** and may take a moment to open from a slow USB stick.
 
 ## Playtest record
 
@@ -83,3 +88,4 @@ Watch at least three crews of ten beginners. The plan hopes for a median of 16 t
 |---|---|---|
 | 1.0 | 23 December 2026 | First complete build |
 | 1.1 | 23 December 2026 | New room, harbour, ferry and faces, with downloaded CC0 models. People are seen only as hands and close faces. The film lives in the slides and has CC0 music and a few recorded sounds. The game is silent. One name for each thing, and the story and the papers rewritten to match. The bar, the clock, the pause, the reset and the hint window are now those of The Lost City |
+| 1.2 | 24 December 2026 | The picture drawn again, so that the game looks like the present between The Cabinet of Light and The Lost City: a cold blue hour before sunrise, concrete and dark glass, instruments of today, the light worked out beforehand, a new harbour, ferry and pier. The pages, the film, the stills, the slides and the papers follow it. No rule and no answer has changed |

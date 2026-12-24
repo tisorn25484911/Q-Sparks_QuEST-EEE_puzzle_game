@@ -4,7 +4,8 @@
 |---|---|---|
 | Story, puzzles, words and data | Written for this game from the club's implementation plan | QuEST@EEE |
 | The laboratory, its instruments, the harbour and the ferry | Modelled in code for this game | QuEST@EEE |
-| The desk, the lamp and the other small things, the walls and floor, and the shapes of the clouds | [Poly Haven](https://polyhaven.com). Every piece and its maker is listed in `games/decoherence/art3d/models/README.md` | CC0 |
+| The notebook, the green case, the plant, the buoy and other small things, the concrete, and the shapes of the clouds | [Poly Haven](https://polyhaven.com). Every piece and its maker is listed in `games/decoherence/art3d/models/README.md` | CC0 |
+| The shapes of the chair, the cup and the headphones | [The Base Mesh](https://www.thebasemesh.com), listed in the same file | CC0 |
 | Nok, Imani and the hands | Mixed from [MakeHuman](http://www.makehumancommunity.org)'s general shapes, with clothes of our own. Nobody is modelled on a real person | CC0 |
 | The film and the still pictures | Photographed in the game's own rooms | QuEST@EEE |
 | The music in the film | "Lifewave 2k" by [The Cynic Project](https://opengameart.org/content/calm-ambient-3-lifewave-2k) | CC0 |
@@ -14,7 +15,7 @@
 | The part of meshoptimizer that unpacks the models. It comes with three.js | https://meshoptimizer.org, by Arseny Kapoulkine | MIT, `games/decoherence/art3d/MESHOPTIMIZER-LICENSE.txt` |
 | Commissioner, Cardo, Caveat | Google Fonts | SIL Open Font Licence 1.1, in `games/decoherence/fonts/` and `shared/latex/fonts/` |
 
-esbuild, glTF Transform and sharp prepare the 3D code and the models, and are not part of the game. The progress bridge in `shared/bridge/` is the event's own.
+esbuild, glTF Transform, sharp and three-mesh-bvh prepare the 3D code, the models and the light, and are not part of the game. The progress bridge in `shared/bridge/` is the event's own.
 
 ## The history in the hints
 

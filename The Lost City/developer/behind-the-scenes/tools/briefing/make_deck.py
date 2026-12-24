@@ -133,16 +133,16 @@ s.shapes.add_picture(str(ROOT / 'shared/brand/quest-logo-clear.png'), Inches(0.8
 text(s, 'Earth imagery: Solar System Scope, CC BY 4.0, based on NASA imagery', 0.8, 6.95, 11.7, 0.35, 12, 'soft')
 
 # 2. Story film
-s = slide('The story', 'The film plays by itself for 51 seconds, with music. Check the sound before anyone comes in. Let it run to the end. If it does not start, click it. If it cannot play, tell the story from the next slide.')
-movie(s, OUT / 'story-film.mp4', MEDIA / 'story-poster.jpg', 0, 0, W, H, 'Film with music: war in 2078, a signal from Earth in 2100, the Wayfarer above Earth in 2102, four capsules in a buried laboratory, and a marble door that begins to open', False, 51500)
+s = slide('The story', 'The film plays by itself for 62 seconds, with music. Check the sound before anyone comes in. Let it run to the end. Near the end it takes a few quick looks behind the marble door, so that the crew knows how much more there is, and then the door is shut again. If someone asks about those rooms, say that the door comes first. If the film does not start, click it. If it cannot play, tell the story from the next slide.')
+movie(s, OUT / 'story-film.mp4', MEDIA / 'story-poster.jpg', 0, 0, W, H, 'Film with music: war in 2078, a signal from Earth in 2100, the Wayfarer above Earth in 2102, four capsules in a buried laboratory, a marble door that begins to open, quick looks at dark rooms and a second door behind it, and the first door shut again', False, 61800)
 
 # 3. Who you are
-s = slide('You are the crew of the Wayfarer', 'Say it in your own words. The war with the Engineered has gone on for twenty-four years. Two years ago a coded signal began to arrive from Earth. The crew has been sent to find out who is calling, and why. Do not say what is behind the marble door.')
+s = slide('You are the crew of the Wayfarer', 'Say it in your own words. The war with the Engineered has gone on for twenty-four years. Two years ago a coded signal began to arrive from Earth. The crew has been sent to find out who is calling, and why. Do not say more about what is behind the marble door than the film has shown.')
 movie(s, KIT / 'orbit-loop.mp4', KIT / 'orbit-poster.jpg', 7.9, 1.6, 4.65, 4.65, 'Earth at night from orbit, with a signal pulsing from a ruined city', True, 6000)
 text(s, [('2078', {'col': 'attend', 'bold': True, 'gap': 2}), 'War begins with the Engineered, far from the Sun.', ('2100', {'col': 'attend', 'bold': True, 'gap': 2}), 'A coded signal repeats from Earth, which no one has called home for a generation.', ('2102', {'col': 'attend', 'bold': True, 'gap': 2}), 'You land in the ruins and follow it down.'], 0.8, 1.75, 6.6, 4.8, 26, gap=20)
 
 # 4. The task
-s = slide('A code is hidden in four molecules', 'Point to the capsules, then to the door on the right. Whoever sent the signal hid a code inside the molecules, and that code opens the door. Make clear that the molecules are only the start: most of the game is behind the door. If someone asks what is there, say that nobody knows. If someone asks how to find the code, say that finding out how is the game.')
+s = slide('A code is hidden in four molecules', 'Point to the capsules, then to the door on the right. Whoever sent the signal hid a code inside the molecules, and that code opens the door. Make clear that the molecules are only the start: most of the game is behind the door. If someone asks what is there, say that the film has shown all that anybody knows. If someone asks how to find the code, say that finding out how is the game.')
 movie(s, KIT / 'lab-loop.mp4', KIT / 'lab-poster.jpg', 0, 1.65, W, W * 360 / 1360, 'The buried laboratory: four glass capsules on a bench, and a marble door beside them', True, 6000)
 text(s, ['It opens the marble door.', 'What lies behind it could end the war.', ('You have 60 minutes before your landing window closes.', {'col': 'soft'})], 0.8, 5.4, 11.7, 1.65, 27, gap=7)
 

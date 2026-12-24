@@ -6,7 +6,7 @@
 import pathlib, zipfile
 
 TOP = pathlib.Path(__file__).resolve().parents[3]; HTML = TOP / 'developer/html'; G = TOP / 'developer/behind-the-scenes/games/decoherence'; OUT = TOP / 'developer/Decoherence-Offline.zip'
-START = """DECOHERENCE, edition 1.1
+START = """DECOHERENCE, edition 1.2
 The last run before dawn. QuEST@EEE
 
 To play

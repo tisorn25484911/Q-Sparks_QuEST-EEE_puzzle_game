@@ -2,7 +2,7 @@
   "id": "decoherence",
   "title": "Decoherence",
   "subtitle": "The last run before dawn",
-  "edition": "1.1",
+  "edition": "1.2",
   "play": "decoherence.html",
   "inspector": "decoherence-inspector.html",
   "bridge": 1,

@@ -16,7 +16,7 @@ from crew import ARGS, REACH   # noqa: E402
 
 im = Image.open(OUT / 'room.jpg').convert('RGB'); w, h = im.size   # the first slide: the room, dark on the left where the title goes
 shade = Image.linear_gradient('L').rotate(-90).resize((w, h)).point(lambda v: min(255, round(max(0, v - 80) * 3.9)))
-Image.composite(Image.new('RGB', (w, h), '#101A24'), im, shade).save(OUT / 'desk.jpg', quality=90)
+Image.composite(Image.new('RGB', (w, h), '#0E151B'), im, shade).save(OUT / 'desk.jpg', quality=90)
 kit = fitz.open(TOP / 'players/crew-kit/Decoherence-Crew.pdf')
 for i, k in enumerate('ABCDE'):   # the front of each folded cover is the right half of its page
     pg = kit[i + 1]; r = pg.rect; pg.get_pixmap(dpi=130, clip=fitz.Rect(r.width / 2 + 1, 0, r.width, r.height)).save(OUT / f'packet-{k}.png')

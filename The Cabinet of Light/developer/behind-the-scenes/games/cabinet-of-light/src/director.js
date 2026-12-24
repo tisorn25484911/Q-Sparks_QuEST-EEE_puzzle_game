@@ -8,7 +8,7 @@ const DIRECTOR = (() => {
     title: [
       'Read the letter on this page aloud, or let a player read it. The clock has not started yet. It starts when the crew leaves the next page, which is Theo’s own letter.',
       'The green button walks the crew through the gate, up the steps and across the hall in twelve seconds. Skip or Esc goes straight to the end of the walk.',
-      'Hand out the stage sheets for benches I, II and III now. The sheet with his week goes out when the cloth comes off bench IV, and each notebook page goes out when its drawer opens.',
+      'Hand out pages 1 to 8 of the stage sheets now. Pages 9 and 10 go out when the sheet comes off bench IV, and pages 11 and 12 when the fourth drawer opens. Keep the sheet called Who was there for the last page of the game.',
       'This is the first of the three games and it plays in the past. Decoherence plays in the present and The Lost City in the future. The last page of this game names all three.'
     ],
     letter: [

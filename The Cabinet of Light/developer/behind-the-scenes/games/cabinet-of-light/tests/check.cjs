@@ -51,6 +51,7 @@ for (const x of E.FILTERS) {
   for (const b of [5, 50, 100]) near(E.current(lamp(x.id, b)), E.current(lamp(x.id, 100)) * b / 100, 1e-9, `the current of ${x.id} follows the brightness at ${b}`);
   ok(E.current({...lamp(x.id, 100), lamp: false}) === 0, `no current with the lamp off, ${x.id}`);
 }
+ok(E.current(lamp(null, 100)) === E.SCALE && E.current(lamp(null, 5)) > 0 && E.FILTERS.every(f => E.current(lamp(f.id, 100)) < E.SCALE), 'a bare lamp holds every colour, so without a glass the needle swings to the end of its scale');
 ok(E.current(lamp('green', 5)) < E.SEEN_CURRENT && E.current(lamp('green', 5)) > 0, 'in the light the bench starts with, green is easy to miss');
 
 // 4. Bench IV: the lamp decides whether there are bands, and five of them stand between the wires.
@@ -165,8 +166,14 @@ const planned = GAME.stages.reduce((s, x) => s + x.plannedMinutes, 0);
 ok(planned === 13 && planned < GAME.clockMinutes, `the planned minutes leave room for a few mistakes (${planned})`);
 ok(GAME.stages.map(s => s.id).join() === [...E.BENCHES, 'cabinet'].join(), 'the stages are the four benches and the cabinet');
 const pins = JSON.parse(fs.readFileSync(path.join(root, 'assets/stills/pins.json'), 'utf8'));
-for (const n of ['out.street', 'cabinet.locked', 'hall', 'hall.bare', 'tubes', 'tubes.on', 'filters', 'plate', 'slits', 'cabinet.lock', 'cabinet.open', 'out.morning', 'out.last'])
-  ok(pins[n] && fs.existsSync(path.join(root, `assets/stills/${n}.jpg`)), `a still picture of ${n}`);
+const shots = ['out.street', 'cabinet.locked', 'hall', 'hall.bare', 'cabinet.lock', 'cabinet.open', 'out.morning', 'out.last', 'tubes.none', 'filters.table', 'filters.lamp', 'filters.window',
+  ...['hydrogen', 'neon', 'third'].flatMap(t => [`tubes.${t}`, `tubes.${t}.on`]), ...['', '.faint', '.edge', '.lit'].map(x => 'filters.middle' + x), ...['ab', 'a', 'b', 'none'].flatMap(o => [`slits.${o}`, `slits.${o}.dark`]), ...[...E.FILTERS.map(f => f.id), 'none'].flatMap(f => [`plate.${f}`, `plate.${f}.on`])];
+for (const n of shots) ok(pins[n] && fs.existsSync(path.join(root, `assets/stills/${n}.jpg`)), `a still picture of ${n}`);
+ok(Object.keys(pins).length === shots.length, 'no still picture is left over');
+ok(shots.every(n => n.startsWith('slits') === !!(pins[n].glass && pins[n].glass.length === 8)), 'every still of the fourth bench knows how its screen lies in the picture');
+const at = (shot, tag) => pins[shot].at[tag], beside = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 4;
+ok(['neon', 'third'].every(t => beside(at(`tubes.${t}`, `tube:${t}`), at('tubes.hydrogen', 'tube:hydrogen'))) && !beside(at('tubes.third', 'tube:hydrogen'), at('tubes.hydrogen', 'tube:hydrogen')), 'in the stills the name of a tube goes with it into the holder and back');
+ok(E.FILTERS.every(f => beside(at(`plate.${f.id}`, `filter:${f.id}`), at('plate.red', 'filter:red'))), 'and so does the name of a coloured glass');
 ok(E.BENCHES.every(b => pins.hall.at[b]) && pins.hall.at.cabinet, 'every bench and the cabinet can be reached in the still picture of the hall');
 for (const f of [GAME.play, GAME.inspector]) ok(!/AudioContext|new Audio\b|<audio/.test(fs.readFileSync(path.join(root, '../../../html', f), 'utf8')), `${f} makes no sound. Only the film in the slides does`);
 console.log(`${checks} checks passed`);

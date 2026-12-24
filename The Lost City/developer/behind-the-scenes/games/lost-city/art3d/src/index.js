@@ -13,7 +13,7 @@ import { SCROLL } from './scroll.js';
 
 const P = new URLSearchParams(location.search);
 const R = {renderer: null, canvas: null, failed: false, kind: null, host: null, scene: null, scenes: {}, posts: {}, raf: 0,
-  t0: 0, last: 0, frozen: P.has('still3d'), seen: true, ro: null, io: null, slow: 0, ratio: 1.5, onDraw: null, data: null, media: null, hall: null, phase: null};
+  t0: 0, last: 0, frozen: P.has('still3d'), seen: true, ro: null, io: null, slow: 33, cost: 0, count: 0, tries: 3, ratio: 1.5, best: 1.5, onDraw: null, data: null, media: null, hall: null, phase: null};
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function init() {
@@ -25,7 +25,7 @@ function init() {
     const gl = canvas.getContext('webgl2', {antialias: false, alpha: false, powerPreference: 'high-performance'});
     if (!gl) throw new Error('WebGL 2 is not available');
     const renderer = new THREE.WebGLRenderer({canvas, context: gl});
-    R.ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    R.ratio = R.best = Math.min(window.devicePixelRatio || 1, 1.5);
     renderer.setPixelRatio(R.ratio);
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -97,7 +97,7 @@ function size() {
   R.renderer.setPixelRatio(R.ratio);
   R.renderer.setSize(w, h, false);
   R.scene.resize(w, h, inset, foot);
-  R.posts[R.kind].setSize(w, h);
+  R.posts[R.kind].setSize();
 }
 
 function draw(t, dt, skipUpdate) {
@@ -139,19 +139,28 @@ function pin(sc) {
   }
 }
 
+// A computer that cannot keep up gets a picture with fewer pixels, one step at a time, and in the end one without the glow. This happens
+// before the next picture is drawn, because a canvas is empty from the moment its size changes. The wait between two pictures counts as well
+// as the drawing, because the graphics card works on after it. If the computer was only busy with something else, the pixels come back
+function fine(gap) {
+  R.slow = R.slow * 0.94 + Math.max(gap, R.cost * 2) * 0.06;
+  if (++R.count < 90) return;
+  const down = R.slow > 55, up = !down && R.slow < 36 && R.count > 1200 && R.ratio < R.best && R.tries > 0;
+  if (!down && !up) return;
+  if (down && R.ratio <= 0.8) R.posts[R.kind].bloom.enabled = false;
+  else { if (up) R.tries--; R.ratio = down ? Math.max(0.75, R.ratio * 0.75) : Math.min(R.best, R.ratio / 0.75); R.w = 0; size(); }
+  R.slow = 33; R.count = 0;
+}
+
 function frame(now) {
   R.raf = requestAnimationFrame(frame);
   if (!R.seen || document.hidden) { R.last = now; return; }
   const gap = now - R.last;
   if (gap < 1000 / 31) return;
   R.last = now;
-  const dt = Math.min(0.1, gap / 1000), t = (now - R.t0) / 1000;
-  const a = performance.now();
-  if (!safeDraw(t, dt)) return;
-  // keep weaker machines smooth: drop resolution, then bloom, if frames keep running long
-  const cost = performance.now() - a;
-  R.slow = cost > 28 ? R.slow + 1 : Math.max(0, R.slow - 1);
-  if (R.slow > 45) { R.slow = 0; if (R.ratio > 0.8) { R.ratio = Math.max(0.75, R.ratio * 0.75); R.w = 0; size(); } else R.posts[R.kind].bloom.enabled = false; }
+  fine(gap);
+  const dt = Math.min(0.1, gap / 1000), t = (now - R.t0) / 1000, a = performance.now();
+  if (safeDraw(t, dt)) R.cost = performance.now() - a;
 }
 
 function start() { if (!R.raf && !R.frozen) { R.last = performance.now(); R.raf = requestAnimationFrame(frame); } }
@@ -174,7 +183,7 @@ function attach(kind, host, state = {}) {
   try { sc = sceneFor(kind); } catch (e) { console.warn('3D art disabled:', e); fail('a scene failed to build: ' + e.message); return false; }
   const entering = R.kind !== kind;
   R.kind = kind; R.scene = sc; R.host = host;
-  if (entering) { R.t0 = performance.now(); R.w = 0; R.phase = null; if (sc.enter) sc.enter(); }
+  if (entering) { R.t0 = performance.now(); R.w = R.count = 0; R.phase = null; if (sc.enter) sc.enter(); }
   sc.setState(Object.assign({instant: entering, reduced: reduced()}, state));
   if (R.canvas.parentNode !== host) host.appendChild(R.canvas);
   host.classList.add('has-3d');

@@ -5,28 +5,30 @@ import {createRequire} from 'node:module';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-const BACK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), TOP = path.join(BACK, '..', '..'), HTML = path.join(TOP, 'developer', 'html');
+const BACK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), TOP = path.join(BACK, '..', '..');
 const require = createRequire(import.meta.url), read = f => readFileSync(f, 'utf8'), json = f => JSON.parse(read(f)), top = (...p) => path.join(TOP, ...p);
 let bad = 0, n = 0;
 const check = (ok, msg) => { n++; if (!ok) { bad++; console.log('FAIL ' + msg); } };
 
 // ---- each game against the event's settings
 const event = json(path.join(BACK, 'event-hub', 'event.json')), H = event.scheduledHints;
-for (const {id} of event.games) {
-  const dir = path.join(BACK, 'games', id), g = json(path.join(dir, 'game.json')), ids = g.stages.map(s => s.id), times = H.minutesIntoStage[id];
+for (const {id, folder} of event.games) {
+  const home = existsSync(path.join(BACK, 'games', id)) ? TOP : path.join(TOP, '..', folder), dir = path.join(home, 'developer/behind-the-scenes/games', id), pages = path.join(home, 'developer/html');
+  if (!existsSync(home)) { console.log(`${folder} is not beside this folder, so its settings were not compared`); continue; }
+  const g = json(path.join(dir, 'game.json')), ids = g.stages.map(s => s.id), times = H.minutesIntoStage[id];
   check(g.id === id, `${id}: game.json has id ${g.id}`);
-  for (const f of [g.play, g.inspector].filter(Boolean)) check(existsSync(path.join(HTML, f)), `${id}: developer/html/${f} is missing`);
+  for (const f of [g.play, g.inspector].filter(Boolean)) check(existsSync(path.join(pages, f)), `${id}: developer/html/${f} is missing`);
   check(new Set(ids).size === ids.length, `${id}: repeated stage id`);
   check(JSON.stringify(Object.keys(times)) === JSON.stringify(ids), `${id}: hint times and stages differ`);
   for (const [s, t] of Object.entries(times)) check(t.every((m, i) => m > 0 && (!i || m > t[i - 1])), `${id}: hint times for ${s} must rise`);
-  const steps = require(path.join(dir, g.hintSource)).hints.steps, play = read(path.join(HTML, g.play));
+  const steps = require(path.join(dir, g.hintSource)).hints.steps, play = read(path.join(pages, g.play));
   for (const s of g.stages) for (const k of s.hintSteps) {
     check(steps[k], `${id}: no hint step ${k}`);
     check(steps[k]?.tiers.length || H.neverHint[id].includes(k), `${id}: step ${k} has no hints and is not in neverHint`);
   }
   check(play.includes(`game: '${id}'`), `${id}: the player build has no bridge; rebuild it`);
   for (const s of ids) check(play.includes(`'${s}'`), `${id}: the player build never reports stage ${s}`);
-  for (const [folder, what] of [['players/stage-sheets', 'stage-sheets'], ['organiser/solution-book', 'solution-book']]) check(existsSync(top(folder, `${id}-${what}.pdf`)), `${id}: ${folder} has no PDF for it`);
+  for (const [place, what] of [['players/stage-sheets', 'stage-sheets'], ['organiser/solution-book', 'solution-book']]) check(existsSync(path.join(home, place, `${id}-${what}.pdf`)), `${id}: ${place} has no PDF for it`);
 }
 
 // ---- every paper has its PDF, and every document points at files that exist
@@ -39,7 +41,7 @@ for (const f of files.filter(f => f.endsWith('.md') && !f.includes('design-guide
   for (const [, link] of text.matchAll(/\]\((?!https?:|#)([^)#\s]+)\)/g)) check(existsSync(path.resolve(path.dirname(f), decodeURIComponent(link))), `${name}: broken link ${link}`);
   if (name.includes('_template')) continue;   // its paths are for a game that does not exist yet
   for (const [, p] of text.matchAll(/`((?:organiser|players|developer|event-hub|shared|games|tools)\/[^`\s*<]*)`/g))
-    check(p.endsWith('index.html') || existsSync(top(p)) || existsSync(path.join(BACK, p)), `${name}: no such path ${p}`);
+    check(p.endsWith('index.html') || existsSync(top(p)) || existsSync(path.join(BACK, p)) || (name.startsWith('..') && readdirSync(top('..')).some(d => existsSync(top('..', d, p)))), `${name}: no such path ${p}`);   // the two at the top may name a file in any game's folder
 }
 // ---- nothing in the players' folder may carry an answer
 const papers = files.filter(f => f.startsWith(top('players')) && /\.(tex|md)$/.test(f)).map(f => [path.relative(TOP, f), read(f)]);

@@ -1,0 +1,44 @@
+% Where each picture goes in cabinet-of-light-solution-book-screenshots.tex. The names on the left are the ones in the book's source.
+% Pictures are printed at the size solution_screens.py gave them, so a width here must match its mm there.
+\definecolor{mark}{HTML}{FFD55E}\sethlcolor{mark}
+\newcommand{\pic}[1]{\includegraphics{screenshots/#1.jpg}}
+\newcommand{\hang}[1]{\raisebox{-\height}{\pic{#1}}}   % for pictures whose tops should line up
+\newcommand{\said}[2]{\begin{minipage}[t]{74mm}\hang{#1}\par\vspace{1.5mm}\sffamily\footnotesize\raggedright #2\end{minipage}}   % a picture with a sentence under it
+\newcommand{\for}[1]{\expandafter\newcommand\csname for #1\endcsname}
+\renewcommand{\shot}[2]{\csname for #1\endcsname}
+\RenewDocumentEnvironment{clue}{O{}m+b}{\def\heading{#2}\def\words{#3}\csname for #1\endcsname}{\ignorespacesafterend}
+\RenewDocumentEnvironment{answer}{O{}+b}{\def\words{#2}\csname for #1\endcsname}{}
+
+% clue boxes: the frame and title of the other book, with less room round a picture. \whole fills the line, \lefthalf and \righthalf share it
+\tcbset{screen/.style={enhanced,colback=white,colframe=edge,boxrule=0.6pt,arc=2pt,boxsep=0pt,left=5pt,right=5pt,top=5pt,bottom=5pt,lefttitle=9pt+1mm,toptitle=1mm,bottomtitle=1mm,
+  title={\heading},coltitle=ink,colbacktitle=paper,fonttitle=\sffamily\bfseries\small,halign=center,valign=center},half/.style={screen,nobeforeafter,box align=bottom,equal height group=\thesection,valign=top}}
+\newcommand{\lefthalf}[2]{\par\addvspace{6pt}\noindent\begin{tcolorbox}[half,width=#1+11.2pt]#2\end{tcolorbox}\hfill}
+\newcommand{\righthalf}[2]{\begin{tcolorbox}[half,width=#1+11.2pt]#2\end{tcolorbox}\par\addvspace{6pt}}
+\newcommand{\whole}[1]{\begin{tcolorbox}[screen,before skip=10pt,after skip=10pt]#1\end{tcolorbox}}
+\newcommand{\bench}[1]{\par\noindent\pic{#1}\par\vspace{2mm}}
+% tables stay in one piece
+\let\xltabular\tabularx\let\endxltabular\endtabularx\renewcommand{\endhead}{}
+\AddToHook{env/xltabular/before}{\par\addvspace{9pt}}\AddToHook{env/tsf/after}{\par\addvspace{9pt}}
+% answer boxes: the same words, with the solved screen beside or below
+\tcbset{solved/.style={enhanced,halign=flush left,colback=confirm!8,colframe=confirm,boxrule=0.9pt,arc=2pt,left=9pt,right=9pt,top=6pt,bottom=6pt,fontupper=\sffamily,before skip=6pt,after skip=6pt}}
+\newcommand{\beside}[2]{\begin{tcolorbox}[solved,sidebyside,sidebyside align=center,righthand width=#1,sidebyside gap=6mm,lower separated=false]\words\tcblower#2\end{tcolorbox}}
+\newcommand{\below}[1]{\begin{tcolorbox}[solved]\words\par\vspace{1.5mm}#1\end{tcolorbox}}
+
+\for{bench-tubes}{\bench{bench-tubes}}
+\for{tubes}{\whole{\pic{tubes-note}}}
+\for{helium}{\below{\centering\pic{tubes-eye}}}
+\for{bench-filters}{\bench{bench-filters}}
+\for{filters}{\lefthalf{79mm}{\pic{filters-note}}}
+\for{angles}{\righthalf{79mm}{\pic{filters-table}}}
+\for{window}{\below{\said{window-8}{At 45 degrees the window shows a clear 8.}\hfill\said{window-3}{At 15 degrees it still looks like a 3.}}}
+\for{bench-plate}{\bench{bench-plate}}
+\for{plate}{\whole{\pic{plate-note}}}
+\for{green}{\below{\said{plate-green}{Green moves the needle. The 4 stands on its frame.}\hfill\said{plate-yellow}{Yellow does nothing, with the lamp all the way up.}}}
+\for{bench-slits}{\bench{bench-slits}}
+\for{week}{\whole{\pic{week}}}
+\for{bands}{\below{\said{screen-bands}{With the lamp out, five bands between the wires.}\hfill\said{screen-cloud}{With the lamp full, one smooth cloud.}}}
+\for{cabinet}{\bench{cabinet}}
+\for{letter}{\whole{\pic{letter}}}
+\for{pages}{\whole{\pic{pages}}}
+\for{dials}{\beside{80mm}{\pic{lock}}}
+\for{wire}{\beside{90mm}{\pic{telegram}}}

@@ -1,4 +1,5 @@
-// The laboratory of the game, filmed three times: a slow walk in past the old processor, a close look at one capsule, and the marble doorway.
+// The laboratory of the game, filmed four times: a slow walk in past the old processor, a close look at one capsule, the marble doorway as
+// it opens, and the same doorway shut.
 import * as THREE from 'three';
 import { LabScene } from '../../../games/lost-city/art3d/src/lab.js';
 import data from '../../../games/lost-city/src/fixture-data.json';
@@ -33,12 +34,13 @@ export class Laboratory {
 }
 
 // The marble doorway at the back of the same room. The four dials turn, the leaves part, and light is all we see of what is behind them.
+// shut: nothing has happened yet. The camera starts on the door and backs away until the four capsules are in the picture as well.
 const DOOR = {x: 2.42, z: -1.55, high: 2.05, wide: 0.88}, LAMP = new THREE.Vector3(DOOR.x, 1.3, DOOR.z - 0.85);
 const BEAM = /* glsl */`uniform vec3 uLamp; uniform float uGap, uT;
 float beam(vec3 p){ float d = p.z - ${DOOR.z.toFixed(2)}, k = (${DOOR.z.toFixed(2)} - uLamp.z) / (p.z - uLamp.z), s = .01 + .07 * d; vec2 q = uLamp.xy + (p.xy - uLamp.xy) * k; return smoothstep(uGap + s, uGap - s, abs(q.x - ${DOOR.x})) * smoothstep(${DOOR.high} + s, ${DOOR.high} - s, q.y) * (.42 + .58 * sin(q.y * 23. + uT * .21) * sin(q.y * 9.3 - uT * .13 + 1.) + .3 * sin(q.y * 51. - uT * .3)) * exp(-d * 1.05) * min(1., uGap * 12.); }`;
 export class Doorway extends Laboratory {
-  constructor(renderer, letters) {
-    super(renderer, letters); const l = this.lab, scene = l.scene; this.u = {uLamp: {value: LAMP}, uGap: {value: 0}, uT: {value: 0}};
+  constructor(renderer, letters, shut) {
+    super(renderer, letters); this.shut = shut; const l = this.lab, scene = l.scene; this.u = {uLamp: {value: LAMP}, uGap: {value: 0}, uT: {value: 0}};
     // cooler, lower light on the marble, close to the wall, so that the carving shows and the light behind it is the warmest thing in the room
     const key = scene.children.find(o => o.isSpotLight && Math.abs(o.position.x - 1.75) < 0.01); key.color.set('#C4D6E6'); key.intensity = 46; key.position.set(1.95, 3.35, -0.5); key.shadow.mapSize.set(2048, 2048); key.penumbra = 1; key.angle = 0.5;
     // the same sun as on the game's doors, cut finer and deeper for the size of a cinema screen
@@ -62,12 +64,14 @@ export class Doorway extends Laboratory {
     this.motes = new THREE.ShaderMaterial({uniforms: {...this.u, uK: {value: 1}}, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: `attribute vec2 aR; uniform float uK; varying float vA; ${BEAM} void main(){ vec3 p = position + vec3(sin(uT * .5 + aR.x * 40.) * .03, sin(uT * .37 + aR.y * 30.) * .04 - uT * .012, sin(uT * .43 + aR.x * 17.) * .03 + uT * .03 * aR.y); vA = beam(p) * (.4 + 1.6 * aR.x); vec4 e = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * e; gl_PointSize = (2.2 + 4. * aR.y * aR.y) * uK * 2.4 / -e.z; }`, fragmentShader: 'varying float vA; void main(){ float a = smoothstep(.5, .0, length(gl_PointCoord - .5)); gl_FragColor = vec4(vec3(1., .82, .56) * a * a * vA * 2.4, 1.); }'});
     const dust = new THREE.Points(g, this.motes); dust.frustumCulled = false; dust.renderOrder = 21; scene.add(dust);
   }
-  view(k) { return {pos: mix([2.3, 1.44, 3.15], [2.36, 1.38, 2.1], k), look: mix([1.5, 1.14, -0.9], [1.68, 1.14, -1.55], k), fov: 36}; }
+  // shut, it is framed at first like the second door in inside.js, so that the cut goes from door to door
+  view(k) { return this.shut ? {pos: mix([DOOR.x, 1.5, DOOR.z + 2.72], [2.26, 1.44, 3.0], k), look: mix([DOOR.x, 1.36, DOOR.z], [1.52, 1.14, -0.9], k), fov: 40 - 2 * k}
+    : {pos: mix([2.3, 1.44, 3.15], [2.36, 1.38, 2.1], k), look: mix([1.5, 1.14, -0.9], [1.68, 1.14, -1.55], k), fov: 36}; }
   step(t, seconds) {
-    const l = this.lab, n = Math.min(3, Math.max(0, Math.floor((t - 0.8) / 0.7))); super.step(t, seconds, n); this.u.uT.value = t;
-    this.dials.forEach((d, k) => { d.rotation.y = k * 0.9 + [2.1, -1.4, 2.7, -1.9][k] * smooth(1.1 + k * 0.7, 1.6 + k * 0.7, t); });   // a dial for each capsule, as the scanner comes to it
-    const o = smooth(3.7, 8.2, t), a = 1.12 * o, gap = this.u.uGap.value = DOOR.wide / 2 * (1 - Math.cos(a)) + 0.0015 * smooth(3.1, 3.7, t); for (const {pivot, side} of l.leaves) pivot.rotation.y = -side * a;
-    l.seamMat.opacity = 1 - smooth(0.02, 0.09, a); l.seamMat.color.set('#FFCB85').multiplyScalar(1.7 + 2.2 * smooth(3.1, 3.7, t)); this.glow.uK.value = 0.8 + 0.5 * o;
+    const l = this.lab, n = this.shut ? 0 : Math.min(3, Math.max(0, Math.floor((t - 0.8) / 0.7))); super.step(t, seconds, n); this.u.uT.value = t;
+    if (!this.shut) this.dials.forEach((d, k) => { d.rotation.y = k * 0.9 + [2.1, -1.4, 2.7, -1.9][k] * smooth(1.1 + k * 0.7, 1.6 + k * 0.7, t); });   // a dial for each capsule, as the scanner comes to it
+    const o = this.shut ? 0 : smooth(3.7, 8.2, t), a = 1.12 * o, gap = this.u.uGap.value = DOOR.wide / 2 * (1 - Math.cos(a)) + (this.shut ? 0 : 0.0015 * smooth(3.1, 3.7, t)); for (const {pivot, side} of l.leaves) pivot.rotation.y = -side * a;
+    l.seamMat.opacity = 1 - smooth(0.02, 0.09, a); l.seamMat.color.set('#FFCB85').multiplyScalar(this.shut ? 1.5 : 1.7 + 2.2 * smooth(3.1, 3.7, t)); this.glow.uK.value = 0.8 + 0.5 * o;
     l.doorLight.intensity = 0.2 + 3.2 * o; l.glowBelow.intensity = 0; l.dialMat.emissive.set('#000'); this.lamp.intensity = 44 * Math.min(1, gap * 30);
   }
   draw(t, seconds, h) { this.motes.uniforms.uK.value = h / 1080; super.draw(t, seconds); }

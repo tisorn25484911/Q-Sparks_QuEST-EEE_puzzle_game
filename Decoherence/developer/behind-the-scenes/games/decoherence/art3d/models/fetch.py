@@ -1,10 +1,11 @@
 """Fetches the models, photographed surfaces, sky and MakeHuman parts that the 3D room is made from. All are CC0; README.md lists them.
-    python3 models/fetch.py work-folder        about 120 MB. The folder should be outside the repository
+    python3 models/fetch.py work-folder        about 110 MB. The folder should be outside the repository
 Python only. What is already there is not fetched again."""
 import concurrent.futures as cf, io, json, pathlib, re, sys, urllib.request, zipfile
 
-MODELS = 'desk_lamp_arm_01 wall_clock modified_thermos potted_plant_04 stationery_supplies office_notepads binder_notebook medical_box lifebuoy ocean_buoy metal_office_desk plastic_crate_02'.split()
-SURFACES = 'painted_brick painted_plaster_wall oak_wood_planks concrete_floor_worn_001 metal_plate stained_pine'.split()
+MODELS = 'potted_plant_04 stationery_supplies office_notepads binder_notebook medical_box lifebuoy ocean_buoy'.split()
+SURFACES = 'scuffed_cement painted_concrete_02'.split()
+SHAPES_BM = 'office_chair coffee_cup computer_headphones_01'.split()
 SKY = 'belfast_sunset_puresky'
 MH = 'https://raw.githubusercontent.com/makehumancommunity/makehuman/master'; PACKS = 'https://files.makehumancommunity.org/asset_packs'
 BASE = ['makehuman/data/3dobjs/base.obj', 'makehuman/data/rigs/default.mhskel', 'makehuman/data/rigs/default_weights.mhw', 'LICENSE.md']
@@ -34,6 +35,12 @@ def haven(kind, name, out):   # one asset from Poly Haven, in a folder of its ow
     return name
 
 
+def basemesh(name, out):   # one bare shape from The Base Mesh. Its page names a zip, and the zip holds one .glb
+    if (out / f'{name}.glb').exists(): return
+    page = get(f'https://www.thebasemesh.com/asset/{name.replace("_", "-")}').decode(errors='ignore'); z = re.search(r'https:\\?/\\?/www\.thebasemesh\.com\\?/_files\\?/archives\\?/[\w\.\?=\-]+', page)
+    pack = zipfile.ZipFile(io.BytesIO(get(z[0].replace('\\', '')))); part = [i for i in pack.namelist() if i.lower().endswith('.glb') and not i.startswith('__MACOSX')][0]; out.mkdir(parents=True, exist_ok=True); (out / f'{name}.glb').write_bytes(pack.read(part)); return name
+
+
 class Web(io.RawIOBase):   # a zip on the web, of which only the parts that are needed are read
     def __init__(s, url): s.url, s.at, s.n, s.kept = url, 0, get(url, head=True), {}
     def seekable(s): return True
@@ -59,7 +66,7 @@ def worn(zip_, folder, wanted, out):
 
 
 def main(work):
-    H, P = work / 'haven', work / 'makehuman'; jobs = [(haven, 'model', n, H / 'models' / n) for n in MODELS] + [(haven, 'surface', n, H / 'surfaces' / n) for n in SURFACES] + [(haven, 'sky', SKY, H / 'sky')]
+    H, P = work / 'haven', work / 'makehuman'; jobs = [(haven, 'model', n, H / 'models' / n) for n in MODELS] + [(haven, 'surface', n, H / 'surfaces' / n) for n in SURFACES] + [(haven, 'sky', SKY, H / 'sky')] + [(basemesh, n, work / 'basemesh') for n in SHAPES_BM]
     jobs += [(save, P / 'base' / pathlib.Path(f).name, f'{MH}/{f}') for f in BASE] + [(save, P / 'base/targets' / f'{pathlib.Path(f).name}.target', f'{MH}/makehuman/data/targets/{f}.target') for f in SHAPES]
     jobs += [(save, P / 'base/targets' / f'{race}-{m}.target', f'{MH}/makehuman/data/targets/expression/units/{race}/{m}.target') for race, ms in MOVES.items() for m in ms] + [(worn, *w, P) for w in WORN]
     with cf.ThreadPoolExecutor(8) as ex:

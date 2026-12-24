@@ -201,7 +201,7 @@ const GradeShader = {
 export function makePost(renderer, scene, camera, o = {}) {
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   const rt = new THREE.WebGLRenderTarget(size.x, size.y, {type: THREE.HalfFloatType, samples: o.samples ?? 4});
-  const composer = new EffectComposer(renderer, rt);
+  const composer = new EffectComposer(renderer, rt); composer.setPixelRatio(1);   // its sizes are real pixels, see setSize
   const pass = new RenderPass(scene, camera);
   const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), o.bloom ?? 0.55, o.radius ?? 0.6, o.threshold ?? 0.9);
   const grade = new ShaderPass(GradeShader);
@@ -209,7 +209,8 @@ export function makePost(renderer, scene, camera, o = {}) {
   composer.addPass(pass); for (const x of (o.extra || [])) composer.addPass(x); composer.addPass(bloom); composer.addPass(new OutputPass()); composer.addPass(grade);
   return {
     composer, bloom, grade,
-    setSize(w, h) { composer.setSize(w, h); const s = renderer.getDrawingBufferSize(new THREE.Vector2()); grade.uniforms.uRes.value.set(s.x, s.y); bloom.resolution.set(s.x, s.y); },
+    // always as many pixels as the canvas itself, also after the picture was made less sharp for a slow computer
+    setSize() { const s = renderer.getDrawingBufferSize(new THREE.Vector2()); composer.setSize(s.x, s.y); grade.uniforms.uRes.value.set(s.x, s.y); bloom.resolution.set(s.x, s.y); },
     render(t) { grade.uniforms.uTime.value = t; composer.render(); },
     dispose() { composer.dispose(); rt.dispose(); }
   };

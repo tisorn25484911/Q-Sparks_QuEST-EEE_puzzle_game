@@ -17,13 +17,13 @@ const bytes = text => { const s = atob(text), a = new Uint8Array(s.length); for 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register(p => { p.textureLoader = new THREE.TextureLoader(p.options.manager); return {name: 'plain-pictures'}; });
 function gltf(name) { if (!read.has(name)) read.set(name, new Promise((ok, no) => { const t = files().models[name]; if (!t) return no(new Error(`no model called ${name}`)); loader.parse(bytes(t), '', ok, no); })); return read.get(name); }
 
-// prop('lamp', {env, tint: {material: colour}, hide: /name/, shadow: false}, parts => ...): parts holds every named piece.
+// prop('case', {env, tint: {material: colour}, hide: /name/, shadow: false}, parts => ...): parts holds every named piece. make gives a bare shape one of our own materials.
 export function prop(name, o = {}, then) {
   const g = new THREE.Group(); g.name = name; begin();
   gltf(name).then(({scene}) => {
     const s = cloneRig(scene), parts = {}; s.traverse(m => {
       parts[m.name] = parts[m.name] || m; if (!m.isMesh) return; m.castShadow = o.shadow !== false; m.receiveShadow = true; if (m.isSkinnedMesh) m.frustumCulled = false;
-      const q = m.material = m.material.clone(); if (o.env) { q.envMap = o.env; q.envMapIntensity = o.shine ?? 0.7; } if (o.tint) q.color.multiply(new THREE.Color(o.tint[q.name] || o.tint.all || '#ffffff')); if (o.rough) q.roughness *= o.rough; for (const t of [q.map, q.normalMap]) if (t) t.anisotropy = 8;
+      if (o.make) { m.material = o.make(m); return; } const q = m.material = m.material.clone(); if (o.env) { q.envMap = o.env; q.envMapIntensity = o.shine ?? 0.7; } if (o.tint) q.color.multiply(new THREE.Color(o.tint[q.name] || o.tint.all || '#ffffff')); if (o.rough) q.roughness *= o.rough; for (const t of [q.map, q.normalMap]) if (t) t.anisotropy = 8;
     });
     if (o.hide) Object.keys(parts).forEach(k => { if (o.hide.test(k)) parts[k].visible = false; }); g.add(s); if (then) then(parts, s);
   }).catch(e => console.warn('A model is missing:', name, e.message)).finally(end);

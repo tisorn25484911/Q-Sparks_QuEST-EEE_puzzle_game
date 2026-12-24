@@ -152,7 +152,7 @@ const CONTENT = (() => {
       ],
       contract: 'This is a teaching game, and its readings were prepared in advance. It does not show that a quantum computer is faster, and it says nothing about a real material. The minutes on the clock were your booking. The coherence you measured lasts millionths of a second.',
       last: 'What would you measure next?', back: 'Back to the report',
-      credits: 'Nok and Imani were made with MakeHuman, and the furniture, the walls and the morning sky come from Poly Haven. Both give their work away freely (CC0). The pictures are drawn with three.js (MIT licence). The letters are Commissioner, Cardo and Caveat (SIL Open Font Licence).'
+      credits: 'Nok and Imani were made with MakeHuman. The notebook, the concrete and the morning sky come from Poly Haven, and the chair from The Base Mesh. All three give their work away freely (CC0). The pictures are drawn with three.js (MIT licence). The letters are Commissioner, Cardo and Caveat (SIL Open Font Licence).'
     },
 
     // ---------- the evidence drawer ----------
@@ -252,11 +252,11 @@ const CONTENT = (() => {
       save: 'Save a checkpoint', load: 'Load a checkpoint', loaded: 'The checkpoint is open. Resume when everybody is ready.', badFile: 'That file is not a checkpoint of this game.', noStore: 'This browser is not saving progress. If the page closes, the session is lost. Save a checkpoint now and then.'
     },
     alt: {
-      desk: 'A harbour laboratory before dawn. A workstation on the left, a closed refrigerator in the middle, a rack of microwave channels on the right, and the first ferry in the window.',
-      front: 'A desk lamp shines on a notebook in a dark laboratory. Outside the window the first ferry crosses the harbour before dawn.', end: 'The amber crystal glows on the bench. Behind it the sun comes up over the harbour.',
+      desk: 'A harbour laboratory before dawn. A workstation under the window on the left, a closed refrigerator in the middle, the phase bridge on the right, and the first ferry outside.',
+      front: 'A small warm lamp shines on a notebook in a dark laboratory. Outside the window, under a thin moon, the first ferry crosses the harbour.', end: 'The amber crystal glows on the bench. Behind it the sun comes up over the harbour.',
       store: 'The workstation and the memory rack beside it.', recipe: 'An example qubit in a glass sphere, and the refrigerator that holds the forty qubits.', bridge: 'The phase bridge, with five levers and five ports.', monitor: 'The qubit monitor, a glass sphere with an arrow in it, and the bypass of the motor line.',
       reader: 'An amber crystal in its reader on the bench.', window: 'The harbour at sunrise, seen from the laboratory window.', sill: 'A pencil mark on the window sill, with the word sunrise beside it.',
-      shore: 'From the rail of the ferry, one window of the dark harbour front is lit. A phone rings in Nok\u2019s hand.', face: 'Nok\u2019s face, close, in the first light.', label: 'Nok\u2019s hand writes on the label of the sample case.', dock: 'The pier comes nearer. Nok\u2019s hand rests on the sample case.'
+      shore: 'From the rail of the ferry, one window of the dark harbour front is lit. A phone rings in Nok\u2019s hand.', face: 'Nok\u2019s face, close, in the first light.', label: 'Nok\u2019s hand writes on the label of the sample case.', dock: 'The pier of the beamline comes nearer. Nok\u2019s hand rests on the sample case.'
     },
 
     // ---------- the five packets, as printed ----------

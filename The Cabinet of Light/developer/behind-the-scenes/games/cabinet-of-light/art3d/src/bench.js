@@ -148,7 +148,8 @@ export class Bench {
     if (gap > 5) gap -= 10;
     this.dialAt += gap * (1 - Math.exp(-dt * 12));
     this.wheel.rotation.x = ((this.dialAt + 0.5) * Math.PI) / 5;
-    this.pullOut = toward(this.pullOut, d.open ? 1 : 0, dt, 3.4);
+    this.out = d.open ? 1 : 0;
+    this.pullOut = toward(this.pullOut, this.out, dt, 3.4);
     this.tray.position.z = this.pullOut * 0.2;
     this.page0.visible = !d.taken;
     this.page0.position.y = -0.036 + this.pullOut * 0.03;
@@ -161,21 +162,29 @@ export class Bench {
   view(name, pos, tgt, fit) {
     this.views[name] = {pos: this.at(...pos), tgt: this.at(...tgt), fit};
   }
-  // something that can be touched. o.kind: 'press', 'turn' (drag up and down), 'move' (drag over the bench). A part may have an unseen, larger shape to catch fingers
+  // something that can be touched. o.kind: 'press', 'turn' (drag up and down), 'move' (drag over the bench). A part may have an unseen, larger
+  // shape to catch fingers, o.reach. o.whole is a list of boxes around the thing the part belongs to, for everybody who clicks on the coil
+  // itself and not on its little switch. A box is [width, height, depth, x, y, z]
   part(id, meshes, o = {}) {
-    const list = [].concat(meshes);
-    if (o.reach) {
-      const [w, h, d, x = 0, y = 0, z = 0] = o.reach,
-        m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({visible: false}));
-      m.position.set(x, y, z);
-      (o.on || list[0]).add(m);
-      list.push(m);
-    }
+    const list = [].concat(meshes),
+      box = ([w, h, d, x = 0, y = 0, z = 0], on) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({visible: false}));
+        m.position.set(x, y, z);
+        on.add(m);
+        return m;
+      };
+    if (o.reach) list.push(box(o.reach, o.on || list[0]));
     const p = {id, bench: this.id, kind: 'press', ...o, meshes: list};
     for (const m of list)
       m.traverse(q => {
         q.userData.part = p;
       });
+    p.whole = (o.whole || []).map(b => {
+      const m = box(b, o.wholeOn || this.g);
+      m.userData.part = p;
+      m.userData.whole = true;
+      return m;
+    });
     this.parts.push(p);
     return p;
   }

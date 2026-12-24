@@ -12,10 +12,10 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT, OUT, FPS, WORKERS = HERE.parent.parent, HERE / 'media', 24, 4
 MODULES = pathlib.Path(os.environ.get('ART3D_MODULES') or ROOT / 'games/lost-city/art3d/node_modules')
 STORY = ROOT.parent.parent / 'organiser/briefing-slides/story-film.mp4'
-CLIPS = {'story': (51.5, 20.8, HERE / 'story/story.html', STORY), 'clock': (12, 10.5, HERE / 'clock.html', OUT / 'clock.mp4')}   # seconds, poster at, page, file
-# The music plays from the start of the track, so that its deep notes fall on the cuts at 24.0, 30.9, 37.9 and 44.8 s (see SHOTS in story.js).
+CLIPS = {'story': (61.8, 20.8, HERE / 'story/story.html', STORY), 'clock': (12, 10.5, HERE / 'clock.html', OUT / 'clock.mp4')}   # seconds, poster at, page, file
+# The music plays from the start of the track, so that its deep notes fall on the cuts at 24.0, 30.9, 37.9, 44.8 and 51.5 s (see SHOTS in story.js).
 # The track begins very quietly: the first volume filter lifts its opening by 14 dB and eases that off by 6 s.
-MUSIC = ['-i', str(HERE / 'story/observing-the-star.ogg'), '-af', "volume='pow(10,(3+14*(1-clip((t-1.2)/4.8,0,1)))/20)':eval=frame,alimiter=limit=0.8:attack=8:release=350:level=0,afade=t=in:d=0.8,afade=t=out:st=48.7:d=2.8", '-c:a', 'aac', '-b:a', '160k', '-ar', '48000']
+MUSIC = ['-i', str(HERE / 'story/observing-the-star.ogg'), '-af', "volume='pow(10,(3+14*(1-clip((t-1.2)/4.8,0,1)))/20)':eval=frame,alimiter=limit=0.8:attack=8:release=350:level=0,afade=t=in:d=0.8,afade=t=out:st=59:d=2.8", '-c:a', 'aac', '-b:a', '160k', '-ar', '48000']
 # Colours labelled for HD, more care for dark pictures, and a ceiling on the data rate so that PowerPoint plays it smoothly.
 FILM = ['-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-preset', 'slow', '-crf', '25', '-maxrate', '9M', '-bufsize', '18M', '-g', '48', '-x264-params', 'aq-mode=3']
 

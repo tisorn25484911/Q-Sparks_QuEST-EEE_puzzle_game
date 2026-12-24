@@ -1,7 +1,7 @@
 # End-to-end playthrough of the player build (edition 1.0) with screenshots, without live 3D.
 # Run: python3 tests/e2e.py             one crew from the street to the ending, then the hints, the clock and the keyboard
-#      python3 tests/e2e.py crew        or a part by itself: crew, hints, clock or keys (the whole game without a mouse). The four do not
-#                                       depend on each other and can run side by side
+#      python3 tests/e2e.py crew        or a part by itself: crew, hints, clock, keys (the whole game without a mouse) or stills. They do
+#                                       not depend on each other and can run side by side
 # Needs Playwright. Set CHROME to use an installed browser.
 import asyncio, os, pathlib, sys
 from playwright.async_api import async_playwright
@@ -214,7 +214,31 @@ async def keys(c):
     check(await c.js('GAME.S.scene') == 'end', 'the whole game can be played without a mouse')
     check(not dim, f'every stop of the keyboard can be seen (dim {dim})')
 
-PARTS = {'crew': crew, 'hints': hints, 'clock': clock, 'keys': keys}
+# what a crew can do at a bench, and the still that shows it
+STATES = [*[('tubes', f"Object.assign(S.tubes, {{held: {t and repr(t) or 'null'}, coil: {c}}})", f"tubes.{t or 'none'}{'.on' if t and c == 'true' else ''}") for t in ('hydrogen', 'neon', 'third', None) for c in ('false', 'true')],
+          *[('filters', f"Object.assign(S.filters, {{place: '{'table' if p == 'table' else 'rail'}', x: ENGINE.PLACES['{p}'] ?? 0, turn: {t}}})", f'filters.{p}{x}') for p, t, x in (('table', 45, ''), ('lamp', 45, ''), ('window', 45, ''), ('middle', 0, ''), ('middle', 20, '.faint'), ('middle', 30, '.edge'), ('middle', 60, '.edge'), ('middle', 45, '.lit'), ('middle', 135, '.lit'), ('middle', 90, ''))],
+          *[('plate', f"Object.assign(S.plate, {{filter: {f and repr(f) or 'null'}, lamp: {l}, bright: {b}}})", f"plate.{f or 'none'}{'.on' if l == 'true' and b > 10 else ''}") for f in ('red', 'orange', 'yellow', 'green', 'blue', 'violet', None) for l, b in (('true', 5), ('true', 15), ('true', 100), ('false', 100))],
+          *[('slits', f'S.bare = true; Object.assign(S.slits, {{lamp: {n}, a: {a}, b: {b}}})', f"slits.{('a' if a == 'true' else '') + ('b' if b == 'true' else '') or 'none'}{'' if n else '.dark'}") for n in range(4) for a in ('true', 'false') for b in ('true', 'false')]]
+LOOK = '''name => { const b = document.querySelector('#picture').getBoundingClientRect(), P = [...document.querySelectorAll('.pin')].filter(e => getComputedStyle(e).visibility !== 'hidden').map(e => [e.textContent.trim(), e.getBoundingClientRect()]), out = [];
+  P.forEach(([n, r], i) => P.slice(i + 1).forEach(([m, q]) => { if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1) out.push(n + ' lies on ' + m); }));
+  const im = [...document.querySelectorAll('#view img')].pop(); return [im && im.src === STILLS.shots[name], out, P.length]; }'''
+async def stills(c):
+    # Without 3D the picture is a photograph. It has to show what the crew has done, and no name may lie on another
+    for w, h in ((1440, 900), (1280, 720), (1180, 820)):
+        await c.pg.set_viewport_size({'width': w, 'height': h}); wrong = []; bad = []
+        for bench, state, name in STATES:
+            await c.js(f"(() => {{ const S = GAME.S; S.started = S.told.gate = S.told.door = S.told.hall = true; S.frozen = true; S.last = Date.now(); {state}; GAME.tell(); GAME.go('{bench}', {{cut: true, force: true}}); }})()")
+            right, touch, n = await c.pg.evaluate(LOOK, name)
+            if not right or n < 5: wrong.append((name, right, n))
+            bad += [(name, x) for x in touch]
+        check(not wrong, f'at {w} by {h} the still shows whatever the crew has done, in {len(STATES)} states {wrong or ""}'); check(not bad, f'at {w} by {h} no tag in a still lies on another {bad or ""}')
+    # and the electrons arrive on the glass in the still, between the point where the name of the screen hangs and the foot of the glass
+    await c.js("(() => { const S = GAME.S; S.bare = true; Object.assign(S.slits, {lamp: 0, a: true, b: true, gun: 2}); GAME.screen.wipe(); GAME.tell(); GAME.go('slits', {cut: true, force: true}); })()"); await c.pg.wait_for_timeout(2500)
+    n, r, top, foot = await c.js('''(() => { const m = document.querySelector('#view .marks'), r = m && m.getBoundingClientRect(), i = [...document.querySelectorAll('#view img')].pop().getBoundingClientRect(), q = STILLS.pins['slits.ab.dark'], k = Math.max(i.width / q.w, i.height / q.h),
+      at = (x, y) => [i.left + (i.width - q.w * k) / 2 + x * k, i.top + (i.height - q.h * k) / 2 + y * k], p = q.at.screen; return [GAME.screen.count, r && [r.left, r.top, r.right, r.bottom], at(p[0], p[1]), at(p[2], p[3])]; })()''')
+    check(n > 500 and r and r[0] < top[0] < r[2] and abs(r[1] - top[1]) < .12 * (r[3] - r[1]) and r[1] < (top[1] + foot[1]) / 2 < r[3], f'the electrons arrive on the glass in the still too ({n} of them, screen {r and [round(v) for v in r]}, its name hangs at {[round(v) for v in top]})')
+
+PARTS = {'crew': crew, 'hints': hints, 'clock': clock, 'keys': keys, 'stills': stills}
 async def main(names):
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None)

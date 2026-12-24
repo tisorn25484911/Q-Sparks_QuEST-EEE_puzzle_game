@@ -4,7 +4,7 @@ The hub does not exist yet. This page fixes what it can rely on, so games can be
 
 ## How a game is embedded
 
-The hub loads a game's `play` file (named in its `game.json`, found in `developer/html/`) in an iframe. The game runs offline as it does alone. Once embedded, it posts its progress to the page around it. Opened on its own, it posts nothing.
+`event.json` names each game and the folder it lives in at the top of the repository. The hub loads the game's `play` file (named in its `game.json`, found in that folder's `developer/html/`) in an iframe. The game runs offline as it does alone. Once embedded, it posts its progress to the page around it. Opened on its own, it posts nothing.
 
 ## The message
 
@@ -43,8 +43,9 @@ The hub draws hints over the iframe itself, so a game needs no code for them.
 
 | Question | Current assumption |
 |---|---|
-| Does one screen serve a team or a single player? | A team. The Lost City is written for six to ten people on one screen. |
-| Do scheduled hints cost time? | No. Hints a team asks for keep their two-minute cost. |
+| Does one screen serve a team or a single player? | A team. The Cabinet of Light and The Lost City are written for six to ten people on one screen. |
+| Does Decoherence join the hub? | Undecided. It reports its progress like the others, so it needs only an entry in `event.json`. |
+| Do scheduled hints cost time? | No. Hints a team asks for keep the cost they have in that game. |
 | How do screens reach the organiser? | Undecided. The games are offline, so the hub needs a small server on one laptop or a hosted service. |
 | May the organiser pause all teams at once? | Not possible in version 1, which only sends from game to hub. A command message would be version 2. |
 

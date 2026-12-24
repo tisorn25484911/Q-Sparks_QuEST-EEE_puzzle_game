@@ -63,7 +63,8 @@ export class Cabinet {
           q.box(0.0035, 0.0045, 0.0045, S.dull, [0.0345, Math.cos(a) * 0.1008, Math.sin(a) * 0.1008], [a, 0, 0], 0.001);
         }
       });
-      this.part('dial:' + i, [m, wheel], {reach: [0.1, 0.15, 0.04, h.position.x, dy, 0.096], on: k.g});
+      // the arrows hang on two points that stay where they are, whatever number the drum shows
+      this.part('dial:' + i, [m, wheel], {reach: [0.1, 0.15, 0.04, h.position.x, dy, 0.096], on: k.g, top: V(0, 0.13, -0.1), foot: V(0, -0.13, -0.1)});
       return {h, at: 0};
     });
     const name = plate('SET THE DIALS, THEN PULL', 0.34, 0.03, {fine: 2});
@@ -336,7 +337,7 @@ export class Cabinet {
     m.position.set(x, y, z);
     (o.on || list[0]).add(m);
     list.push(m);
-    const p = {id, bench: 'cabinet', kind: 'press', ...o, meshes: list};
+    const p = {id, bench: 'cabinet', kind: 'press', ...o, meshes: list, whole: []};
     for (const q of list)
       q.traverse(e => {
         e.userData.part = p;

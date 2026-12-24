@@ -2,15 +2,29 @@
 
 The club's own guide is `developer/behind-the-scenes/design-guide/SKILL.md` in The Lost City's folder, and `VISION.md` at the top of the repository has the lessons about pictures and movement. The Lost City is also the standard for how a finished picture should look. This page holds only what belongs to this game.
 
+## The present
+
+The three games are one story told at three times, and each has its own light. The Cabinet of Light is the past: Brussels in 1927, brass and brown lamplight. The Lost City is the future: 2102, green marble under black space. **Decoherence is the present.** Everything in it could be bought or built today, and a crew should be able to believe that somebody works there.
+
+So the present is steel blue and cold white, in the hour before sunrise. It is quiet and wide, and a little lonely: cast concrete, dark glass, long thin lines of light, and a harbour far below that goes on without us. The calm, cold pictures of the series *3 Body Problem* and *Three-Body* were in our minds for the mood. Nothing was copied from them.
+
+- **Three warm things.** A lamp over the notebook, the amber crystal, and the lit windows of the ferry. They stand for the people. Whatever else is warm has to earn it.
+- **Darkness is part of the picture.** Light falls in pools, and most of the room is left alone. But black is never quite black, because the game is shown on a projector.
+- **Glow is rare.** Only a lamp that you look into has a glow, and nothing has an outline.
+- **The thin moon** hangs in the window at 05:40. The Lost City has the same crescent.
+
 ## The place
 
-A laboratory above a harbour, before sunrise. It is a real workplace, with a thermos on the bench and a crate under it, and nobody in it is a hero. The window is the clock: the sky warms and the ferry crosses while the crew works. The last picture is the first one again, with the sun on the sill.
+A laboratory above a harbour. The window is the clock: the sky warms and the ferry crosses while the crew works. The last picture is the first one again, with the sun on the sill.
 
-- **Light tells the story.** The room is dark, the desk lamp is warm, and a lamp on a machine is lit only when it says something. The amber crystal stays dull until the report is signed.
+- **Light tells the story.** A lamp on a machine is lit only when it says something. The amber crystal stays dull until the report is signed.
 - **The camera walks.** It never cuts inside the laboratory. Each stage has a place to stand. Only a call from the ferry cuts away, and then it cuts back.
 - **An instrument shows what was measured, and nothing else.** A port stays empty until it has been read.
 - **The cold stage stays closed.** A cutaway shows what is inside, and a sign on it says that it is one.
-- **Worn things are photographs, instruments are drawn.** Brick, oak, the lamp and the desk come from photographed models. The machines are ours, because their labels and lamps have to tell the truth.
+- **Used things are photographs, instruments are ours.** The notebook, the green case and the plant come from photographed models. The machines are built in code, because their labels and lamps have to tell the truth.
+- **One set of materials.** Every instrument takes its paint and metal from `art3d/src/stuff.js`: graphite, black, white, satin aluminium, steel, copper. Add a material there or not at all.
+- **The light is worked out beforehand.** `art3d/make_light.py` follows the light of the real lamps round the real room and keeps it in four small pictures. The page mixes them as the morning comes. Move something that stands still, and the light has to be worked out again.
+- **The bench is a black mirror.** It shows what stands on it and the window behind. That is where the room gets its depth, so keep its middle clear.
 
 ## The people
 
@@ -45,11 +59,13 @@ Sound belongs to the film on slide 4. It has quiet music that changes with the p
 
 | Use | Font | Colour |
 |---|---|---|
-| Titles, buttons, labels, numbers, and what people say | Commissioner | light text `#EEF0EC` on night `#22313F` |
+| Titles, buttons, labels, numbers, and what people say | Commissioner | light text `#EEF0EC` on night `#1A242C` |
 | The story, the letter and the papers | Cardo | light on the picture, ink `#222A31` on paper |
 | Handwriting | Caveat | ink |
 | Something is right | with a word beside it | `#9CCBBE` |
 | Something wants attention | with a word beside it | `#D2A04A` |
+
+The page is the same night as the room. A panel is dark glass with one thin line of light along its top, like the lamps on the ceiling. It has no screws, no glow and no frame in the frame.
 
 The picture has three places. It fills the page while somebody speaks, it hangs in a frame above the work, and on the first page and the last ones it stands beside the words. Words stand on the dark side of the picture and never on a label inside it.
 

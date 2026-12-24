@@ -1,6 +1,6 @@
 # The Lost City | Project handoff
 
-**QuEST@EEE, Qsparks escape room games, edition 3.1, 23 December 2026**
+**QuEST@EEE, Qsparks escape room games, edition 3.1, 24 December 2026**
 
 **For the next collaborator. Contains every answer. Keep this file out of the player packet.**
 
@@ -13,7 +13,7 @@ Then the story turns. The machine needs four inscriptions and the crew is sure o
 The quantum estimator in the laboratory is locked behind two codes, the last two inscriptions have to be rebuilt from evidence that disagrees, and nothing on screen translates the word above the door. The mission clock is 60 minutes. The dispatch, the laboratory, the hall of signs, the last shift, the way to the inner door and the ending are drawn live in 3D, with films and stills of the same scenes for browsers that cannot run it, and every object on screen is styled by where it comes from in the story. Play the player build cold before you open the inspector.
 
 1. Work inside this folder, **developer/behind-the-scenes/games/lost-city/**. It is the source from the edition 3.1 kit, and paths below are relative to it. The built games are in **developer/html/**.
-2. Open [lost-city.html](../../../html/lost-city.html) in a desktop browser and press **Start the mission**. No server, account or network is needed. Rooms unlock only when earned. The dispatch screen ends with the line *Edition 3.1 with live 3D art, build of 23 December 2026*; if it is missing, an older copy of the file is open (a second download of the same name is often saved as lost-city (1).html).
+2. Open [lost-city.html](../../../html/lost-city.html) in a desktop browser and press **Start the mission**. No server, account or network is needed. Rooms unlock only when earned. The dispatch screen ends with the line *Edition 3.1 with live 3D art, build of 24 December 2026*; if it is missing, an older copy of the file is open (a second download of the same name is often saved as lost-city (1).html).
 3. Open [lost-city-inspector.html](../../../html/lost-city-inspector.html) for rehearsal. The director's desk on the right jumps to any room or any step of the last shift, replays the walk into the hall and the walk to the inner door, shows answers, sets the clock, opens either laboratory code, fills any moment, runs any service or archive search and prints the paper props.
 4. Print [lost-city-props.pdf](../../../../players/props/lost-city-props.pdf) for paper play: eleven A4 pages. Pages 6 to 8 stay sealed until the marble doorway opens. Page 9, the keeper's notebook page with his seven words and his square of letters, goes to the crew only once his lock box opens, because the square is in Greek letters. Page 10, the three recordings, goes to the crew when the three figures appear in the last shift. Page 11, the manual page with a table for estimates and runs, goes out when Grover's machine asks for its settings. At the event, print the stage sheets instead. They hold the same props.
 5. Show [q-sparks-briefing.pptx](../../../../organiser/briefing-slides/q-sparks-briefing.pptx) to each team before the mission. It has the story, the clock and the hints, with no answers. [decks/lost-city-crew-briefing.pptx](decks/lost-city-crew-briefing.pptx) is a longer tour of the screens, also without answers and without the twist. Coordinators read [decks/lost-city-coordinator-briefing.pptx](decks/lost-city-coordinator-briefing.pptx), which holds every answer, and print [lost-city-coordinator-manual.pdf](../../../../organiser/manual/lost-city-coordinator-manual.pdf). It has the story, the run of show, every answer and reading table, every hint, warning and clue, what to ask when a team is stuck, what each screen message means, the 3D scenes, what to watch while a first crew plays, a one-page answer card and two record sheets.
@@ -25,7 +25,7 @@ The quantum estimator in the laboratory is locked behind two codes, the last two
 
 ## In the event repository
 
-The kit lives in the Qsparks repository as the first and longest of three games. The move on 22 December 2026 changed no gameplay, answer, cost or text. The last shift and the club's four rounds of notes on it did, and the next two sections describe them.
+The kit lives in the Qsparks repository as the longest of three games, and as the last one in the order of the story. The move on 22 December 2026 changed no gameplay, answer, cost or text. The last shift and the club's four rounds of notes on it did, and the next two sections describe them.
 
 - **One folder for each game.** On 23 December 2026 the club put `organiser/`, `players/` and `developer/` inside a folder called The Lost City. Paths in this file that begin with one of those names start there, and so do the commands. README.md and VISION.md stayed at the top of the repository. The scripts find their files by where they stand, so the folder can be renamed or moved again as long as its inside stays the same.
 - **A new name.** The game was given the name of its folder on the same day. The original kit and the older commits still carry the name it had before, and `MG3D` in the code is short for that one.
@@ -154,6 +154,11 @@ The club went through the game with the last shift in it and asked for changes. 
 
 **Decisions taken without asking.** Samples stop at 128, as the later pricing note says, and not at the 8,096 first mentioned. Every paper now says six to ten players, because that note describes ten beginners around one screen. A session takes 80 minutes with the briefing, the debrief and the change of teams. The dispatch's build line says 23 December, so this build can be told from the one before. In the redesign, more samples are on offer only until the first check, an aisle that was checked stays closed after them, and sending a refused account again costs nothing. With the slips, the manual page no longer says *Take several and count*, because that is the very thing the crew should find out, and the samples' second hint tells of HMS Beagle's clocks where it told of the Trial of the Pyx.
 
+## Two changes of 24 December 2026
+
+- **The story film shows that there is more behind the marble door.** The club asked for a quick look inside that gives nothing away. Five shots, one on each note of the melody, run from the steps of the hall to the inner door. Then the film cuts back to the first door, which is shut again, and says that the crew needs the code first. No figure, no answer and no hint is in them. The film is 62 seconds long now. The shots are in `inside.js`, in `tools/briefing/story/`.
+- **Slow computers.** A computer that could not keep up got a less sharp picture but hardly any less work, and it flashed black each time the size changed. Both are repaired. The part `busy` of tests/art3d.py keeps a page busy on purpose and looks at every picture it draws.
+
 ## The story
 
 | When | What happens | Where players meet it |
@@ -226,7 +231,7 @@ Every number and clue word is unchanged; only the presentation moved. The styles
 
 **Films when live 3D cannot run.** Without WebGL 2 (some app previews, locked-down or GPU-less machines), with `?no3d` in the address, or if rendering fails mid-session, the game plays films of the same scenes, filmed frame by frame from them: a seamless six-second loop of the dispatch (assets/media/orbit-loop.mp4), a seamless six-second loop of the laboratory (assets/media/lab-loop.mp4), a second loop with the doorway open for after the dials have caught (assets/media/lab-open-loop.mp4), the hall's eleven-second way in (assets/media/hall-intro.mp4) with its first and resting frames (hall-start.jpg, hall-poster.jpg), a still of each close look, of the terminal as the story goes on and of the lamp in the passage (hall-wallA.jpg, hall-awake.jpg, hall-open.jpg, hall-lit.jpg and the rest), whose scanner tabs are pinned from hall-pins.json, a still of the first sight of the inner door (hall-door.jpg), a still of every step of the last shift and of the inner door (shift-needs, -copies, -cables, -woken, -compare, -restore, -turned, -scan, -tune, -record, -gone and -door.jpg) with its cards pinned from shift-pins.json, and the nine-second ending (assets/media/ending.mp4), which stops on its last frame. The old drawn SVG art is gone. Live 3D runs at every window width. The films follow the same two layouts: beside the text they are cropped to keep the bench and doorway clear of it, and under the text they are cropped around the bench. In the inspector, the State list on the desk has an Art line that says "live 3D (WebGL 2)" or "films" with the reason.
 
-**Motion and testing.** With reduced motion, the live scenes show a still frame (dispatch at 1.1 s, laboratory at 4 s, the hall and each step of the last shift at rest, ending at 9 s), the passages between rooms are left out and the ending film jumps to its last frame. The live scenes cap at 30 frames a second, pause when scrolled out of view or when the tab is hidden, and lower their resolution, then bloom, if frames keep running long. `?still3d` stops the draw loop for testing; `MG3D.debug.renderAt(t, dt, steps)` then renders one frame on request, and `MG3D.debug.capture(...)` returns it as an image.
+**Motion and testing.** With reduced motion, the live scenes show a still frame (dispatch at 1.1 s, laboratory at 4 s, the hall and each step of the last shift at rest, ending at 9 s), the passages between rooms are left out and the ending film jumps to its last frame. The live scenes cap at 30 frames a second, and pause when scrolled out of view or when the tab is hidden. A computer that cannot keep up gets fewer pixels, one step at a time, and in the end no bloom. The pixels come back when it has time again (`fine()` in art3d/src/index.js). `?still3d` stops the draw loop for testing; `MG3D.debug.renderAt(t, dt, steps)` then renders one frame on request, and `MG3D.debug.capture(...)` returns it as an image.
 
 ## Walkthrough and expected results
 
@@ -343,7 +348,7 @@ python3 tests/e2e.py        # full player route in Chrome (runs with ?no3d), wit
 python3 tests/inspector.py  # inspector route; prints players/props/lost-city-props.pdf and fails if words on a page overlap
 python3 tests/last_shift.py # the last shift away from the main route. Parts: account, resume, saves, bars, more, slips, hands, keys, calm, luck
 python3 tests/bridge.py     # progress messages to an embedding page, and silence without one
-python3 tests/art3d.py      # live 3D in every room, the last shift worked in the view, the films and stills (?no3d), a 700 px window and the banner text at 1,280 and 1,100 px, in the player build; screenshots in tests/out-3d/. Parts: rooms, shift, proof, joins, films, sizes
+python3 tests/art3d.py      # live 3D in every room, the last shift worked in the view, the films and stills (?no3d), a 700 px window and the banner text at 1,280 and 1,100 px, in the player build; screenshots in tests/out-3d/. Parts: rooms, shift, proof, joins, films, sizes, and busy, which measures time and should run alone
 python3 docs/manual/figures.py   # the manual's pictures, from the built game; then decks/src/shots.py for the decks' own
 sh ../../tools/build_papers.sh   # the coordinator manual and every other paper in the event
 ```
@@ -364,14 +369,14 @@ build.py needs only the Python standard library; src/art3d.js is committed prebu
 
 ## Evidence, risks and next steps
 
-**Verified on 23 December 2026.** Every suite passes on the delivered builds, in Chrome on one Mac.
+**Verified on 24 December 2026.** Every suite passes on the delivered builds, in Chrome on one Mac.
 
 | Suite | Result | What it covers for the last shift |
 |---|---|---|
 | tests/check.cjs | 2,345 checks | One account of the 36 fits, each wrong one fails on its own evidence, labels that repeat only when a shelf does, how often a sample slips, every price, the balance, no player text gives an answer |
 | tests/e2e.py | 147 checks | A whole mission with every wrong turn at its price, refused reconstructions, samples added to a run, two wrong aisles that use it up, the record taken to the door, the hints, and the clock past zero |
 | tests/last_shift.py | 152 checks | Every kind of wrong account, the room closed and reopened at every step and in the middle of a proof, saves from earlier builds, the bars with their labels and two checks, four more samples, the machine's slips and a crew with a single sample, the controls by hand, the whole room by keyboard alone and with reduced motion, and a classical scan that finds the record by luck |
-| tests/art3d.py | 64 checks | The walk to the inner door, the figures and copies worked in the live view, the proof, the dial's hand, the coils with the broken one flickering, the joins between pages watched live, and every still without 3D |
+| tests/art3d.py | 68 checks | The walk to the inner door, the figures and copies worked in the live view, the proof, the dial's hand, the coils with the broken one flickering, the joins between pages watched live, a picture that stays whole on a busy computer, and every still without 3D |
 | tests/inspector.py | 50 checks | The desk's jumps, prices and clock, and eleven pages of props without overlapping words |
 | tests/bridge.py | 5 checks | The stage reported to the hub |
 | tests/stage_sheets.cjs, tests/manual_quotes.cjs | 90 checks; 222 quotes and 39 messages | The printed sheets and the manual say what the game says |

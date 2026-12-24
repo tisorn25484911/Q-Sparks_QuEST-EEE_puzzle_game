@@ -91,6 +91,7 @@ main#app { position: relative; max-width: 1440px; margin: 0 auto; padding: 28px 
 .view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 .view img { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); object-fit: cover; }
 .view img.new { animation: fade-in .6s ease; }
+.view .marks { inset: 0 auto auto 0; width: auto; height: auto; transform-origin: 0 0; border-radius: 50%; mix-blend-mode: screen; pointer-events: none; }
 .loading { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); display: grid; place-items: center; font: italic 400 21px/1.3 var(--serif); color: var(--lamp-2); }
 @keyframes fade-in { from { opacity: 0; } }
 /* The old words go in 0.2 seconds. The new ones come when the frame has almost reached its place */
@@ -287,6 +288,10 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border-radius
 .pin.arrow::after { display: none; }
 .pin.arrow:hover { color: #FFF0CB; }
 .pin.main { min-height: 46px; padding: 8px 20px; border-radius: var(--radius-ctl); background: linear-gradient(180deg, #E7CB90 0%, #C79D58 48%, #B0843F 100%); color: #251905; }
+
+/* a thing has come to rest somewhere else while the crew looks at it: its tag glides, and the string with it */
+.soft .pin { transition: translate .24s ease; }
+.soft .pin::after { transition: height .24s ease, left .24s ease; }
 
 /* ---------- what stands on the picture ---------- */
 .over { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); pointer-events: none; }

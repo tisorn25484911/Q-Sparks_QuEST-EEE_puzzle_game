@@ -11,7 +11,7 @@
 const CONTENT = {
   title: 'The Cabinet of Light',
   subtitle: 'Brussels, the night of 23 October 1927',
-  build: 'Edition 1.0 with live 3D art, build of 23 December 2026',
+  build: 'Edition 1.0 with live 3D art, build of 24 December 2026',
   loading: 'The lamps are being lit',
   no3d: 'This browser cannot draw the moving picture, so you see still ones. Nothing else changes.',
 
@@ -118,7 +118,7 @@ const CONTENT = {
       papers: {note: 'His note'},
       pins: {lamp: on => (on ? 'Lamp on' : 'Lamp off'), meter: 'Meter'},
       rail: {bright: 'Brightness', brightSay: n => `${n} in 100`, lamp: 'Lamp', filter: 'Filter', none: 'None'},
-      say: c => (c < 0.005 ? 'The needle rests at nothing.' : `The needle shows ${c.toFixed(1)} microamperes.`)
+      say: c => (c < 0.005 ? 'The needle rests at nothing.' : c >= 3 ? 'The needle stands at the end of its scale.' : `The needle shows ${c.toFixed(1)} microamperes.`)
     },
     slits: {
       title: 'The two slits',

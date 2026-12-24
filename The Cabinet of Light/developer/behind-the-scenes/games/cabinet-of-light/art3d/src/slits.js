@@ -457,9 +457,9 @@ export class Slits extends Bench {
     wp.position.set(FACE + 0.004, 0.0135, 0);
     T.add(wp);
     k.done();
-    this.part('screen', [disc], {reach: [0.05, 0.3, 0.3], on: disc});
+    this.part('screen', [disc], {reach: [0.05, 0.3, 0.3], on: disc, whole: [[0.05, 2 * R + 0.03, 2 * R + 0.03, FACE, Y, 0]], wholeOn: T});
     this.part('wipe', [this.push], {reach: [0.07, 0.07, 0.07]});
-    this.part('gun', [this.lever], {reach: [0.16, 0.09, 0.17, 0, 0.01, -0.02]});
+    this.part('gun', [this.lever], {reach: [0.16, 0.09, 0.17, 0, 0.01, -0.02], whole: [[0.47, 0.17, 0.26, 0, 0.085, 0]], wholeOn: this.box});
     this.part('watch', [this.dial, this.shade, this.bulb], {reach: [0.13, 0.17, 0.13, 0, 0.05, 0], on: this.bulb, tag: [WATCH, 0.715, -0.2]});
     this.shutters.forEach((m, i) => this.part(i ? 'b' : 'a', [m], {reach: [0.05, 0.16, 0.055, 0, 0.02, 0]}));
     T.updateMatrixWorld(true);
@@ -506,7 +506,9 @@ export class Slits extends Bench {
     this.lever.rotation.y = toward(this.lever.rotation.y, [0.7, 0, -0.7][s.gun], dt, 14);
     this.dial.rotation.x = toward(this.dial.rotation.x, s.lamp * 0.8, dt, 14);
     this.shutters.forEach((m, i) => {
-      m.position.y = toward(m.position.y, Y + 0.15 + ((i ? s.b : s.a) ? 0.03 : -0.006), dt, 14);
+      const y = Y + 0.15 + ((i ? s.b : s.a) ? 0.03 : -0.006);
+      m.userData.to = V(m.position.x, y, m.position.z);
+      m.position.y = toward(m.position.y, y, dt, 14);
     });
     this.hot.material.opacity = toward(this.hot.material.opacity, on * 0.75, dt, 5);
     this.ray.set(0.7, SLIT + 0.05, Y, on * (s.gun === 2 ? 0.5 : 0.14), '#8fb8ff');

@@ -6,8 +6,9 @@
 # answers clicks on the holograms and the copies, the inner door opens, the ending mounts with its hologram, and
 # nothing errors. The same rooms are then checked as films and stills with ?no3d. The joins between the hall's pages are
 # watched live, because a stopped draw loop shows nothing of them, and so is the proof, in which the three scans are thrown back
-# onto the stones.
-#   python3 tests/art3d.py [rooms] [shift] [proof] [joins] [films] [sizes]     all six without a name; run them side by side to save time
+# onto the stones. Last comes a computer that cannot keep up, which gets fewer pixels and never an empty picture.
+#   python3 tests/art3d.py [rooms] [shift] [proof] [joins] [films] [sizes] [busy]     all seven without a name; run them side by side to save time,
+#   but busy by itself, because it measures time
 #   (writes screenshots to tests/out-3d/; set CHROME to use an installed browser)
 import asyncio, os, json, pathlib, sys
 from playwright.async_api import async_playwright
@@ -17,7 +18,7 @@ HTML = ROOT.parents[2] / 'html'
 OUT = ROOT / 'tests' / 'out-3d'
 CHROME = os.environ.get('CHROME') or None
 ARGS = ['--use-angle=metal'] if sys.platform == 'darwin' and CHROME else ['--no-sandbox', '--use-angle=vulkan', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
-PARTS = sys.argv[1:] or ['rooms', 'shift', 'proof', 'joins', 'films', 'sizes']
+PARTS = sys.argv[1:] or ['rooms', 'shift', 'proof', 'joins', 'films', 'sizes', 'busy']
 PROJECT = '''(j => { const s = MG3D.debug.scene(), v = s.caps[j].hit.position.clone(); v.project(s.camera);
   const r = document.querySelector('.mg3d-canvas').getBoundingClientRect(); return [r.left + (v.x * .5 + .5) * r.width, r.top + (-v.y * .5 + .5) * r.height]; })'''
 
@@ -348,11 +349,31 @@ async def sizes(b):
         await wp.close()
 
 
+async def busy(b):
+    # First the page is busy with something else, then the drawing itself is slow. Both times the picture has to give up pixels. Every picture
+    # is copied as soon as it is drawn, so an empty one shows
+    pg = await b.new_page(viewport={'width': 1440, 'height': 900}, device_scale_factor=2)
+    await pg.goto('file://' + str(HTML / 'lost-city.html')); await pg.evaluate('localStorage.clear()'); await pg.reload(); await pg.wait_for_timeout(800)
+    await pg.evaluate('document.querySelector(\'[data-act="begin"]\').click(); GAME.LS.skipPassage()'); await pg.wait_for_function('MG3D.active === "lab"'); await pg.wait_for_timeout(1500)
+    was = await pg.evaluate('MG3D.debug.info().ratio')
+    await pg.evaluate('''() => { const c = document.createElement('canvas'), g = c.getContext('2d', {willReadFrequently: true}), P = MG3D.debug.post(), f = P.render.bind(P), wait = ms => { const t = performance.now(); while (performance.now() - t < ms); }; let drawn = false, wide = 0;
+      c.width = 32; c.height = 12; window.LIGHT = []; window.SLOW = 0; P.render = t => { f(t); wait(SLOW); drawn = true; };
+      const look = () => { const p = document.querySelector('.mg3d-canvas'); if (drawn || p.width !== wide) { drawn = false; wide = p.width; g.clearRect(0, 0, 32, 12); g.drawImage(p, 0, 0, 32, 12); const d = g.getImageData(0, 0, 32, 12).data; let s = 0; for (let k = 0; k < d.length; k += 4) s += d[k] + d[k + 1] + d[k + 2]; LIGHT.push(s / 32 / 12 / 3); } requestAnimationFrame(look); };
+      requestAnimationFrame(look); window.LOAD = setInterval(() => wait(75), 80); }''')
+    now = '(() => { const i = MG3D.debug.info(); return [i.ratio, document.querySelector(".mg3d-canvas").width, MG3D.debug.post().composer.renderTarget1.width]; })()'
+    await pg.wait_for_timeout(9500); one = await pg.evaluate(now); await pg.evaluate('(clearInterval(LOAD), SLOW = 75, 0)'); await pg.wait_for_timeout(9500); two = await pg.evaluate(now); dark = await pg.evaluate('(SLOW = 0, Math.min(...LIGHT))')
+    check(one[0] < was, f'a computer that is too busy gets fewer pixels ({was} and then {one[0]:.2f} for each point)')
+    check(two[0] < one[0], f'so does one that draws too slowly ({one[0]:.2f} and then {two[0]:.2f})')
+    check(two[1] == two[2], f'and every step of the drawing has as few (canvas {two[1]}, buffers {two[2]} across)')
+    check(dark > 3, f'no picture is ever empty while the size changes (the darkest has {dark:.1f} of 255 in it)')
+    await pg.close()
+
+
 async def main():
     OUT.mkdir(exist_ok=True)
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=ARGS)
-        for name in PARTS: await {'rooms': rooms, 'shift': shift, 'proof': proof, 'joins': joins, 'films': films, 'sizes': sizes}[name](b)
+        for name in PARTS: await {'rooms': rooms, 'shift': shift, 'proof': proof, 'joins': joins, 'films': films, 'sizes': sizes, 'busy': busy}[name](b)
         await b.close()
     print(f'{" ".join(PARTS)}: ' + ('ALL PASSED' if not fails else f'{len(fails)} FAILED'))
     raise SystemExit(1 if fails else 0)

@@ -21,7 +21,7 @@ OUT = TOP / 'organiser/briefing-slides'; FILM, POSTER = OUT / 'story-film.mp4', 
 LOGO = TOP / 'developer/behind-the-scenes/shared/brand/quest-logo-clear.png'
 W, H = 13.333, 7.5
 # The colours and font live in the deck's theme, so slides added by hand in PowerPoint match the rest. Values from the design guide.
-THEME = dict(dk1='222A31', lt1='EEF0EC', dk2='22313F', lt2='B7C3CC', accent1='4D6477', accent2='9CCBBE', accent3='D2A04A', accent4='F28B82', accent5='2B3C4C', accent6='1F5F52', hlink='9CCBBE', folHlink='B7C3CC')
+THEME = dict(dk1='222A31', lt1='EEF0EC', dk2='1A242C', lt2='B7C3CC', accent1='536C7C', accent2='9CCBBE', accent3='D2A04A', accent4='F28B82', accent5='263540', accent6='1F5F52', hlink='9CCBBE', folHlink='B7C3CC')
 C = dict(night=T.BACKGROUND_1, text=T.TEXT_1, soft=T.TEXT_2, edge=T.ACCENT_1, confirm=T.ACCENT_2, attend=T.ACCENT_3, raised=T.ACCENT_5, ink=T.BACKGROUND_2)
 FONT = 'Trebuchet MS'   # Commissioner's fallback in the design guide, and on both Windows and macOS
 A = 'http://schemas.openxmlformats.org/drawingml/2006/main'; P = 'http://schemas.openxmlformats.org/presentationml/2006/main'
