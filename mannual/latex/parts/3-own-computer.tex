@@ -1,0 +1,141 @@
+\newpart{3}{On your own computer}{Part 3, on your own computer}{Get everything from GitHub, open the games and run the website for a rehearsal.}
+
+\section{What you need}
+\begin{tab}{P{38mm}LP{52mm}}\hrow\textbf{Program}&\textbf{What for}&\textbf{Do you have it?}\\\midrule
+A current browser&Playing. Chrome is the one we tested&Open it\\
+Git&Getting the repository and its updates&\file{git -{}-version}\\
+Node.js 20.9 or newer&The website. The three files do not need it&\file{node -{}-version}\\
+ffmpeg, if you like&Makes the films of the website smaller&\file{ffmpeg -version}\\\end{tab}
+Type the words on the right into a terminal. If you see a number, you have it. If you see \emph{command not found}, get the program from \file{git-scm.com}, \file{nodejs.org} or \file{ffmpeg.org}. On a Mac the terminal is called Terminal. On Windows take PowerShell, but know that nobody has tried any of this on Windows yet.
+
+You do not need Docker or a database. The website brings its own for a rehearsal.
+
+\section{Get the repository}\label{sec:get}
+\begin{steps}
+\item Open a terminal and go to the place where the folder should land.
+\begin{term}
+cd ~/Desktop
+\end{term}
+\item Clone the repository. This makes a folder and downloads everything into it.
+\begin{term}
+git clone https://github.com/tisorn25484911/Q-Sparks_QuEST-EEE_puzzle_game.git
+cd Q-Sparks_QuEST-EEE_puzzle_game
+\end{term}
+\item Look at what you have.
+\begin{term}
+ls
+\end{term}
+You should see \file{The Cabinet of Light}, \file{Decoherence}, \file{The Lost City} and \file{hub}.
+\end{steps}
+\begin{notebox}\textbf{Is there no \file{hub} folder?} On 25 December 2026 the website was finished on one laptop and not yet on GitHub. Until somebody pushes it, a clone has the three games and not the website. Section~\ref{sec:push} says how to push it.\end{notebox}
+Without Git, open the page of the repository in a browser, press \ui{Code} and then \ui{Download ZIP}. You can play from that folder, but you cannot get updates or send changes back.
+
+To get the newest version later, go into the folder and type this.
+\begin{term}
+git pull
+\end{term}
+
+\section{Open a game}
+Double-click one of these files, or type the line on a Mac.
+\begin{term}
+open "The Cabinet of Light/developer/html/cabinet-of-light.html"
+open "Decoherence/developer/html/decoherence.html"
+open "The Lost City/developer/html/lost-city.html"
+\end{term}
+The whole game is inside that one file. You can copy it to a stick or send it to somebody, and it needs no internet.
+
+Beside each of them is a second file with \file{inspector} in its name. It is the same game with a desk for people who know the answers. You can jump to any stage and see every solution.
+
+\begin{tab}{P{46mm}L}\hrow\textbf{Add to the address}&\textbf{What it does}\\\midrule
+\file{?no3d}&Still pictures and films in place of live 3D, for a slow laptop\\
+\file{?still3d}&The 3D rooms without movement\\\end{tab}
+
+\section{Start the website}
+\begin{steps}
+\item Go into the folder \file{hub} and install what the website needs. You do this once, and again after a \file{git pull} that changed \file{package.json}.
+\begin{term}
+cd hub
+npm install
+\end{term}
+\item Start it.
+\begin{term}
+npm run dev
+\end{term}
+The first start takes longer, because it puts the three games together and makes a database in the folder \file{hub/.local}. At the end you see something like this.
+\begin{plain}
+  Teams   http://localhost:3100
+  Host    http://localhost:3100/host   host@hub.local   code 123456
+\end{plain}
+\item Open the first address in a browser. This is what a team sees.
+\item Open the second one for the host. The address of the host is \file{host@hub.local}, and the six digits stand in your own terminal. No mail is sent.
+\item When you are done, go back to the terminal and press Control and C.
+\end{steps}
+Leave the terminal open while you use the website. Your rooms are still there when you start it again.
+
+\needspace{60mm}\subsection{The finished build}
+While you change things, \file{npm run dev} is right, because pages reload by themselves. For a rehearsal take the finished build. It is faster, and it is what the internet will get.
+\begin{term}
+npm run build
+npm run dev -- --built
+\end{term}
+
+\begin{tab}{P{58mm}L}\hrow\textbf{Add after the two dashes}&\textbf{What it does}\\\midrule
+\file{-{}-port 3200}&Uses another address, if 3100 is taken\\
+\file{-{}-db-port 54340}&The same for the database\\
+\file{-{}-lan}&Lets other laptops in the same Wi-Fi come in\\
+\file{-{}-data second}&Another set of rooms, in a folder of its own\\\end{tab}
+
+\section{Rehearse with several teams on one laptop}
+\begin{steps}
+\item Open the host's page in your normal window, sign in and open a room.
+\item Open a private window and join as the first team. Windows of the same kind share their memory, so the second team needs another browser or another browser profile.
+\item Let the teams in, start the clock, raise a hand, send a hint and add two minutes.
+\item Drag the projector page to the side, and see that it changes.
+\item End the room and look at the report.
+\end{steps}
+
+\needspace{70mm}\subsection{Pretend teams that need you}
+The best practice for a host is a full desk. Leave the website running, open a second terminal in the folder \file{hub} and type this.
+\begin{term}
+npm run seed
+\end{term}
+It prints the address of a room called \ui{Practice room}. Eight pretend teams knock there. Let them in, start the clock, and they play, make mistakes and raise their hands until you help. Control and C sends them home.
+
+\needspace{70mm}\subsection{Ten teams that do not exist}\label{sec:invented}
+The website can also rehearse without you. Leave it running, open a second terminal in the folder \file{hub} and type this.
+\begin{term}
+npm run rehearse
+\end{term}
+Ten invented teams knock, play, raise their hands, lose their line and change laptops for six minutes. An invented host sends hints, pauses and ends the room. If your website runs on another port, add the address.
+\begin{term}
+npm run rehearse -- --url http://localhost:3200
+\end{term}
+At the end it says how many checks passed, and where it wrote its report. The room is called \ui{Rehearsal} and stays in your list of rooms. This tests the website. It does not tell you whether people enjoy the games.
+
+\needspace{100mm}\section{One laptop as the server for the room}\label{sec:lan}
+Without internet, one laptop can carry the website for all the others in the same Wi-Fi.
+\begin{steps}
+\item Start the finished build with one more word.
+\begin{term}
+npm run build
+npm run dev -- --built --lan
+\end{term}
+\item It prints a second address for the teams, with numbers in it, such as \file{http://192.168.1.20:3100}. Open it on another laptop.
+\item If nothing comes, look at the firewall of the laptop that is the server. On a Mac it is in \ui{System Settings} under \ui{Network} and \ui{Firewall}. The switch that blocks all incoming connections has to be off, and \file{node} has to be allowed. Put it back afterwards.
+\item If it still does not work, the Wi-Fi may not let laptops talk to each other. Many at schools do not. Use a small router of your own.
+\end{steps}
+The host signs in with the code from the terminal, as in a rehearsal. Keep that laptop on its cable and awake, because the evening is on it.
+
+\begin{notebox}\textbf{Not tried with a second laptop yet.} A whole evening with five teams worked at such an address inside one Mac. The firewall of that Mac let nobody in from outside. Try it with two laptops, in the real room, before you count on it.\end{notebox}
+
+\needspace{95mm}\section{If it does not start}
+\begin{tab}{P{62mm}L}\hrow\textbf{What you see}&\textbf{What to do}\\\midrule
+\file{command not found: npm}&Install Node.js and open a new terminal\\
+\file{no such file or directory: hub}&You are in the wrong folder, or your clone has no website yet. See Section~\ref{sec:get}\\
+\ui{The hub is running already}&It still runs in another terminal. Use the addresses that it prints, or stop the other one first\\
+\ui{Another program is using port} and a number&Type the line that it suggests. It is the same start with another number\\
+\ui{Another hub is using this database}&Stop the other one. Two websites cannot share their rooms\\
+It complains that \file{event.json} and a game disagree&A number was changed in one place and not in the other. Section~\ref{sec:event} says where\\
+\file{-{}-built} says that there is no build&Run \file{npm run build} first\\
+You want to begin with empty rooms&Stop the website and add \file{-{}-data} with a new name\\
+You lost the code of the host&It is printed at every start. It also stands in \file{hub/.local/settings.json}\\\end{tab}

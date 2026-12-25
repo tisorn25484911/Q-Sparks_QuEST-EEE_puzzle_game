@@ -25,8 +25,8 @@ When it is finished:
 | The Lost City, edition 3.1 | Playable and tested by script. No crew has played this version yet |
 | Player papers, manual, solution book, briefing slides and film | Written for all three |
 | Progress reports from the games | Working in all three. Each game posts its state to any page that embeds it |
-| The contract, stage lists and hint times | Written, in `event-hub/` and in each game's `game.json`. Decoherence is not in the hub's settings yet |
-| The event hub: linking page, organiser screen, scoreboard, scheduled hints | **Not started** |
+| The contract, stage lists and hint times | Written, in `event-hub/` and in each game's `game.json`, for all three |
+| The event hub: linking page, organiser screen, projector, hints from the host | Built in `hub/` and tested by script on one laptop. It is not on the internet, and no host has used it with real teams yet. `hub/docs/handover.md` has the details |
 
 ## How the 90 minutes are divided
 
@@ -93,17 +93,17 @@ Every game has a folder of its own at the top, and the folder has the game's nam
 
 Inside those three, things are sorted by what they are for. A new game brings one folder with the same three doors and nothing else at the top.
 
-The future hub fits in like this:
+The hub fits in like this:
 
 ```
-event hub
-  reads     event-hub/event.json          the order of games, hint times, how to rank
-  embeds    developer/html/<game>.html    each game, whole and offline
-  listens   shared/bridge                 each game's stage, step, clock and hints
+hub
+  reads     event-hub/event.json                 the order of the story, and when to suggest a hint
+  builds    behind-the-scenes/games/<game>/src   each game's own rules, words and pictures
+  leaves    developer/html/<game>.html           as they are, for a day without a network
 ```
 
 1. **A game stands alone.** It is one HTML file that works with no network and no hub. If the hub fails on the day, the event still runs.
-2. **Games and hub share only the contract.** The hub never reaches into a game. See `event-hub/CONTRACT.md`.
+2. **The hub changes nothing in a game.** It takes the rules and the words as they are, and its server keeps the answers. See `hub/docs/contract.md`.
 3. **A stage is the unit of everything.** One stage id means one row on the organiser screen, one set of hint times, one player sheet and one chapter of the solution book.
 4. **Each fact has one home.** Player text lives in the game's `src/content.js`, stages in `game.json`, hint times in `event-hub/event.json`. Papers quote them, so change the source first.
 5. **Player and organiser material never mix.** `players/` holds no answers, so it is the one folder that can be shared. Its sheets still go out one stage at a time, because later ones give away earlier puzzles.
@@ -209,9 +209,9 @@ What building The Lost City and The Cabinet of Light taught us about pictures, m
 
 1. **Time each game with new players.** Each coordinator manual says what to watch for and has a sheet to fill in. Then correct `plannedMinutes` in `game.json` and the hint times in `event-hub/event.json`. The planned minutes add to 13 of 15 in The Cabinet of Light, 18 of 20 in Decoherence and 52 of 60 in The Lost City. Every one of these figures is planned, not measured.
 2. **Play all three in a row once,** with the briefings, the papers and the walk from screen to screen. Only that will show how long the whole evening takes.
-3. **Answer the open questions** in `event-hub/CONTRACT.md`, above all how the screens will reach the organiser and whether Decoherence joins them.
-4. **Build the hub**, starting with the organiser screen. It is useful even before the games are linked.
-5. **Add scheduled hints** to the team screen. Until then, facilitators can follow the table in the manual by hand.
+3. **Put the hub on the internet for a rehearsal.** `hub/docs/staging.md` has the steps. It needs accounts, so the owner decides.
+4. **Run one evening with volunteers and the hub** in the hall where the event will be, on its Wi-Fi and its laptops.
+5. **Write private puzzles** if there will be prizes, because the answers of the public ones can be found. `hub/docs/release.md` says how they get into the hub.
 
 ## Before calling a game finished
 

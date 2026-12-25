@@ -1,0 +1,44 @@
+{
+  "name": "qsparks-hub",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "games": "node scripts/build-games.mjs",
+    "migrate": "node scripts/migrate.mjs",
+    "seed": "node scripts/seed.mjs",
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run games && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "inspect": "node scripts/inspect-release.mjs",
+    "rehearse": "node scripts/rehearse.mjs",
+    "purge": "node scripts/purge.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "next": "^16.5.3",
+    "postgres": "^4.3.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "embedded-postgres": "^19.0.0-beta.20",
+    "rolldown": "1.6.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

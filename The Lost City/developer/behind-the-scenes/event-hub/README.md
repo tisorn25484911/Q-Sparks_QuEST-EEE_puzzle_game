@@ -1,16 +1,16 @@
 # Event hub
 
-**Not built yet.** This folder holds what is already decided about it.
+**The hub is in the folder `hub/` at the top of the repository.** This folder holds what the hub and the games share.
 
 | File | What it is |
 |---|---|
-| `CONTRACT.md` | What a game tells the hub, and what the hub does with it |
-| `event.json` | The order of the games, how to rank teams, and when hints appear |
+| `CONTRACT.md` | What an offline game tells a page around it. That is version 1. Version 2 is in `hub/docs/contract.md` |
+| `event.json` | The games in the order of the story, and when a hint is suggested to the host. The hub reads this file when it is built, and stops if it does not fit the games |
 
-The hub needs three views:
+The hub has three views:
 
-1. **Team screen.** The current game, the event clock, and scheduled hints shown over it. Build it to `developer/html/index.html`, beside the games it opens.
-2. **Organiser screen.** Every team's stage, minutes in that stage, hints and clock, with teams that are stuck at the top.
-3. **Scoreboard.** For the projector. No stage names that give the story away.
+1. **Team screen.** All three stories to choose from, the clock of the room, and clues from the host.
+2. **Host's desk.** Every team's stage, minutes in that stage, hints and clock, with teams that need somebody at the top.
+3. **Projector.** No stage names that give the story away.
 
 `../games/lost-city/tests/bridge.py` shows a page that embeds the game and listens to it.

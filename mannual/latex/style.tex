@@ -1,0 +1,45 @@
+% What this manual adds to the house style in shared/latex/quest.tex, which is an unchanged copy of the one the games use.
+\newcommand{\shared}{shared/latex}
+\input{\shared/quest}
+\graphicspath{{\shared/../brand/}{figures/}}
+\usepackage{pdftexcmds}
+\tcbuselibrary{listings}
+\lstset{upquote=true}
+\usepackage{textcomp}
+\newcommand{\headright}{}
+\questheader{QSparks, the manual}{\headright}
+\setcounter{tocdepth}{1}
+\widowpenalty=10000 \clubpenalty=10000
+
+% \newpart{number}{title}{what the header says}{who it is for}
+\newcommand{\newpart}[4]{\clearpage\gdef\headright{#3}\phantomsection\addcontentsline{toc}{part}{#1\quad #2}%
+  {\sffamily\large\color{edge}Part #1\par}\vspace{1mm}{\sffamily\bfseries\fontsize{26}{31}\selectfont\color{night}#2\par}\vspace{2mm}\rule{\textwidth}{0.5pt}\par{\sffamily #4\par}\vspace{3mm}}
+\renewcommand{\cftpartfont}{\sffamily\bfseries}\renewcommand{\cftpartpagefont}{\sffamily\bfseries}\setlength{\cftbeforepartskip}{3.5pt}
+\setlength{\cftbeforesecskip}{0pt}\renewcommand{\cftsecfont}{\sffamily}\renewcommand{\cftsecpagefont}{\sffamily}\setlength{\cftsecindent}{1.4em}\setlength{\cftsecnumwidth}{2.2em}
+
+\newcommand{\ui}[1]{{\sffamily\bfseries\small #1}}        % a word on the screen
+\newcommand{\file}[1]{{\ttfamily\small #1}}               % a file, a folder or a short command
+\NewDocumentEnvironment{tab}{m +b}{\begin{tsf}\vspace{5pt}\begin{tabularx}{\textwidth}{#1}\toprule #2\bottomrule\end{tabularx}\par\vspace{7pt}\end{tsf}}{}
+\newtcolorbox{aloud}{enhanced,colback=mark!22,colframe=attend,boxrule=0.6pt,arc=2pt,left=9pt,right=9pt,top=6pt,bottom=6pt,fontupper=\normalsize}
+\newtcolorbox{answer}{enhanced,colback=confirm!8,colframe=confirm,boxrule=0.6pt,arc=2pt,left=9pt,right=9pt,top=6pt,bottom=6pt,fontupper=\sffamily\small}
+\newtcblisting{term}{enhanced,listing only,colback=night,colframe=night,coltext=paper,boxrule=0pt,arc=2pt,left=9pt,right=9pt,top=3pt,bottom=3pt,before skip=7pt,after skip=9pt,
+  listing options={basicstyle=\ttfamily\small\color{paper},columns=fullflexible,keepspaces=true,breaklines=false,upquote=true,literate={…}{{\ldots}}1}}
+\newtcblisting{plain}{enhanced,listing only,colback=paper!60,colframe=edge,boxrule=0.6pt,arc=2pt,left=9pt,right=9pt,top=3pt,bottom=3pt,before skip=7pt,after skip=9pt,
+  listing options={basicstyle=\ttfamily\small\color{ink},columns=fullflexible,keepspaces=true,breaklines=false,upquote=true}}
+
+% Numbered steps
+\newlist{steps}{enumerate}{1}\setlist[steps]{label={\sffamily\bfseries\arabic*},leftmargin=2em,labelsep=0.8em,itemsep=0.45em}
+
+% Pictures with numbered boxes. figures/marks.tex holds the boxes, measured on the screen by take_figures.mjs
+\DeclareRobustCommand{\badge}[1]{\tikz[baseline=(b.base)]\node[circle,fill=mark,draw=night,line width=0.5pt,inner sep=0pt,minimum size=4.3mm,font=\sffamily\bfseries\footnotesize,text=night](b){#1};}
+\newcommand{\marksof}[2]{\expandafter\gdef\csname marks@#1\endcsname{#2}}
+\newcommand{\markbox}[5]{\draw[draw=night,line width=2.6pt,rounded corners=1.5pt](#2,1-#3)rectangle(#4,1-#5);\draw[draw=mark,line width=1.3pt,rounded corners=1.5pt](#2,1-#3)rectangle(#4,1-#5);%
+  \node[circle,fill=mark,draw=night,line width=0.5pt,inner sep=0pt,minimum size=4.3mm,font=\sffamily\bfseries\footnotesize,text=night,xshift=-1.7mm,yshift=0.7mm]at(#2,1-#3){#1};}
+\input{figures/marks}
+\newcommand{\screen}[2][\textwidth]{{\centering\begin{tikzpicture}\node[inner sep=0pt,anchor=south west](p){\includegraphics[width=#1]{#2.jpg}};
+  \draw[edge,line width=0.4pt](p.south west)rectangle(p.north east);\begin{scope}[x={(p.south east)},y={(p.north west)}]\csname marks@#2\endcsname\end{scope}\pgfresetboundingbox\path(p.south west)rectangle(p.north east);\end{tikzpicture}\par}}
+\newlist{legend}{enumerate}{1}\setlist[legend]{label=\badge{\arabic*},leftmargin=2.1em,labelsep=0.55em,itemsep=2.5pt,topsep=5pt,before=\sffamily\small\RaggedRight}
+% A picture and the list of its numbers stay on one page
+\newenvironment{shown}{\par\vspace{5pt}\begin{minipage}{\textwidth}\setlength{\parskip}{0.4em}}{\end{minipage}\par\vspace{9pt}}
+\newcommand{\what}[1]{{\sffamily\small\itshape\color{edge}#1\par}}
+\usetikzlibrary{arrows.meta}

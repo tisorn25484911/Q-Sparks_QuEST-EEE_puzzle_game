@@ -7,3 +7,6 @@ node_modules/
 
 # The kit as first delivered. Large, so not in git. It holds the only unchanged copy of ten files: back it up before deleting it
 original-kit-local-only/
+
+# The build prompt for the platform. Kept on this computer only
+/Q-Sparks-Platform-Build-Prompt.md

@@ -1,0 +1,184 @@
+\newpart{5}{For developers}{Part 5, for developers}{For whoever goes on from here.}
+
+\section{Find your way}
+\begin{plain}
+The Cabinet of Light/  Decoherence/  The Lost City/     one folder for each game
+    players/      what players hold in their hands
+    organiser/    manual, solution book, slides and film
+    developer/
+        html/                       the finished game and its inspector
+        behind-the-scenes/
+            games/<id>/             the source of the game. Start with HANDOFF.md
+            shared/                 bridge, LaTeX style, fonts, logo
+            tools/                  builds papers and slides, checks the folder
+            design-guide/           how things should look and sound
+hub/                                the website
+mannual/                            this manual
+VISION.md                           what all of it is for
+\end{plain}
+The short names of the games are \file{cabinet-of-light}, \file{decoherence} and \file{lost-city}. They are used everywhere, in folders, files, papers and in the database. Do not change them.
+
+One older thing can lead you astray. \file{The Cabinet of Light/developer/original-demo} is the first demo of that game. It has other numbers than the finished one, so do not use it on the day.
+
+\needspace{140mm}\section{How a game is made}
+A game is plain JavaScript without a framework. A Python script puts all of it, with pictures, fonts and 3D, into one HTML file. In \file{games/<id>} you find this.
+\begin{tab}{P{40mm}L}\hrow\textbf{File}&\textbf{What is in it}\\\midrule
+\file{HANDOFF.md}&How this game works and what is left to do. Read it first\\
+\file{game.json}&Name, edition, clock and stages, for the website and the tools\\
+\file{src/content.js}&Every word that a player reads, and all the hints\\
+\file{src/engine.js}&Every rule and number, without any page. Prices, clock and answers are here\\
+\file{src/game.js}&The page itself, the bar, the windows and what is saved\\
+\file{src/charts.js}, \file{style.css}&Drawings and looks\\
+\file{src/director.js}&The desk of the inspector\\
+\file{src/bridge.js}&Tells a website around the game how the crew is doing\\
+\file{art3d}&The source of the 3D rooms. The result is \file{src/art3d.js}\\
+\file{tests}&Checks of the rules, and scripts that play the game in a browser\\\end{tab}
+The Lost City has three more in \file{src}. They are \file{shift.js} for the last shift, \file{encoding.json} for the puzzle data and \file{fixture-data.json}, a test sample.
+
+\needspace{90mm}\subsection{Change something, step by step}
+\begin{steps}
+\item Change the words in \file{content.js}, or the numbers in \file{engine.js}. Never change the finished HTML file, because the next build writes over it.
+\item Build. Do it from the folder of the game, the one that has \file{developer} in it.
+\begin{term}
+cd Decoherence
+python3 developer/behind-the-scenes/games/decoherence/build.py
+\end{term}
+\item Run the tests of that game (Section~\ref{sec:tests}).
+\item If a word or number also stands on paper, change it in the \file{.tex} file and build the papers again.
+\begin{term}
+sh developer/behind-the-scenes/tools/build_papers.sh
+\end{term}
+\item Let the checker look for anything that no longer fits together.
+\begin{term}
+node developer/behind-the-scenes/tools/check_repo.mjs
+\end{term}
+\item Build the website, because it takes its games from the same sources.
+\begin{term}
+cd ../hub
+npm run build && npm run inspect && npm test
+\end{term}
+\end{steps}
+
+\begin{tab}{P{54mm}L}\hrow\textbf{If you change}&\textbf{Look at these as well}\\\midrule
+A number in a puzzle&Stage sheets, solution book, organiser manual, hints, Appendix A of this manual\\
+The price of a hint or a mistake&The words beside the button, the rules on the slides, the tables in Part 2\\
+A hint&The solution book, which quotes it\\
+The length of a clock or a stage&\file{game.json}, the manuals and the planned hint times in \file{event.json}\\
+A 3D room&\file{npm install} once in \file{art3d}, then \file{node build-art.mjs}, then \file{build.py}. Decoherence also has \file{make\_light.py} and \file{make\_stills.py}\\
+A slide or the film&\file{tools/briefing/make\_media.py} and \file{make\_deck.py}\\\end{tab}
+
+\needspace{100mm}\section{Tests of the games}\label{sec:tests}
+Go into the folder of the game, for example \file{games/cabinet-of-light}.
+\begin{tab}{P{62mm}LLL}\hrow\textbf{Command}&\textbf{Cabinet}&\textbf{Decoherence}&\textbf{Lost City}\\\midrule
+\file{node tests/check.cjs}&1,576&2,242&2,345\\
+\file{python3 tests/e2e.py}&81&104&147\\
+\file{python3 tests/art3d.py}&142&29&68\\
+\file{python3 tests/inspector.py}&61&28&50\\
+\file{python3 tests/bridge.py}&5&&5\\
+\file{python3 tests/last\_shift.py}&&&152\\\end{tab}
+The numbers say how many checks each script had when the game was handed over. They come from the notes of each game and were not counted again for this manual. The Python scripts need Chrome and Playwright for Python. If you only change words, the first command and the second are enough.
+
+\section{How the website works}
+The website is a Next.js program in TypeScript, with Postgres behind it. It does not copy the games. \file{npm run games} reads the sources of the three offline games and makes a hosted version of each. There the browser draws, and the server decides.
+\begin{center}\begin{tikzpicture}[font=\sffamily\small,box/.style={draw=edge,line width=0.6pt,rounded corners=2pt,fill=paper!60,align=center,minimum height=17mm,text width=35mm},go/.style={-{Latex[length=2.4mm]},draw=night,line width=0.7pt},lab/.style={font=\sffamily\footnotesize,text=edge,align=center}]
+\node[box](a)at(0,0){\textbf{The game}\\in a frame. Draws, and knows no answers};\node[box](b)at(6,0){\textbf{The page around it}\\bar, clock, clues, the raised hand};\node[box](c)at(12,0){\textbf{The server}\\rules, clocks, hints};\node[box](d)at(12,-3.6){\textbf{Postgres}\\rooms, teams, every action};\node[box](e)at(0,-3.6){\textbf{Offline sources}\\\ttfamily\footnotesize content.js engine.js};
+\draw[go](a)--node[lab,above]{asks}(b);\draw[go](b)--node[lab,above]{asks}(c);\draw[go](c)--(d);\draw[go](e)--node[lab,left]{drawing\\part}(a);\draw[go](e)--node[lab,above,sloped]{rules and words, unchanged}(c);
+\end{tikzpicture}\end{center}
+
+\begin{tab}{P{44mm}L}\hrow\textbf{In the folder hub}&\textbf{What is in it}\\\midrule
+\file{app}&The pages, and under \file{app/api} everything a page can ask for\\
+\file{components}&The parts of the pages. \file{desk.tsx} is the host's desk, \file{play.tsx} is the frame around a game\\
+\file{server}&Rooms, seats, runs, hints, reports and sign-in\\
+\file{server/rules}&One file for each game. It asks the game's own \file{engine.js} and \file{content.js}\\
+\file{games/<id>/client.mjs}&How the hosted page differs from the offline one\\
+\file{games/<id>/gates.mjs}&Which words the browser may hold, and from when\\
+\file{lib}&Clocks, names and how a page talks to the server\\
+\file{migrations}&The tables. A new change is a new file, with a way up and a way down\\
+\file{scripts}&Starting, building, migrating and clearing up\\
+\file{tests}&Checks of the rules against a real database, and in \file{tests/e2e} whole evenings in a browser\\\end{tab}
+
+Some rules hold everywhere. Keep them.
+\begin{checklist}
+\item The server decides what is right, what it costs and how much time is left. The browser is never believed.
+\item An answer never travels to a browser before the crew has found it.
+\item Every request goes through one door, \file{server/http.ts}, which checks where it came from, its size and its shape.
+\item There is one ledger of hints. The button, the host and the schedule all move the same counter.
+\item What a host sends is shown first and sent after.
+\item Whatever is borrowed stands on the page \ui{Credits} with its maker and its licence.
+\item Nothing in \file{server/rules/generated} and \file{public/scene} is written by hand. Both are made by the build, and the first one holds answers.
+\end{checklist}
+\begin{notebox}\textbf{The answers can be found online.} The repository is public, and the solution books are in it. The website asks teams not to look. For a serious contest, make the repository private, or give the build other puzzles. The setting \file{HUB\_VARIANTS} points the build to a file with them, which must never be in the repository. The steps are in \file{hub/docs/release.md}. No other puzzles exist yet.\end{notebox}
+
+\needspace{80mm}\subsection{Commands of the website}
+\begin{tab}{P{62mm}L}\hrow\textbf{In the folder hub}&\textbf{What it does}\\\midrule
+\file{npm run dev}&The whole website on this laptop, with pages that reload\\
+\file{npm run games}&Makes the three hosted games again\\
+\file{npm run build}&The games and then the finished website\\
+\file{npm run typecheck}&Looks for mistakes in types\\
+\file{npm test}&The rules, against a database of its own. 76 checks on the day of this manual\\
+\file{npm run inspect}&Looks for answers and secrets in everything a browser can download, and for the names of the people whose work is borrowed. Needs a build first. 16 checks. With \file{-{}- -{}-url} and an address it also knocks at a running website\\
+\file{npm run seed}&Eight pretend teams for a host to practise with\\
+\file{npm run rehearse}&Ten invented teams play for six minutes on a website that is already running. See Section \ref{sec:invented}\\
+\file{npm run test:e2e}&Whole evenings in Chrome. Needs a build first, and starts its own website on port 3111\\
+\file{npm run migrate}&Brings the tables of \file{DATABASE\_URL} up to date\\
+\file{npm run migrate -{}- -{}-down}&Goes back one step, \textbf{and deletes the data of that step}\\
+\file{npm run purge}&Asks a website to delete what is past its date\\\end{tab}
+
+\needspace{85mm}\subsection{The papers of the website}
+Start with \file{hub/README.md}. The others are in \file{hub/docs}.
+\begin{tab}{P{42mm}L}\hrow\textbf{File}&\textbf{What is in it}\\\midrule
+\file{handover.md}&What is done, what is tested and what is still open\\
+\file{host-guide.md}&A short guide for the host of a festival\\
+\file{staging.md}&The first time online, step by step\\
+\file{release.md}&Before every new version, how to take one back, other puzzles, and deleting a name\\
+\file{stages.md}&Every stage of the three games, and which rule of the game answers which move\\
+\file{contract.md}&What the pages and the server say to each other\\
+\file{rehearsal.md}&How fast it was with ten invented teams\\\end{tab}
+
+\subsection{Settings shared by games and website}\label{sec:event}
+The file \file{event.json} has the order of the games, their folders and the minutes after which a hint is due. The build compares it with the three \file{game.json} files and stops if they disagree. You find it in The Lost City, in \file{developer/behind-the-scenes/event-hub}. If the build stops there, a stage was renamed or added in one place only.
+
+\needspace{80mm}\section{Add a fourth game}
+\begin{steps}
+\item Read \file{VISION.md} and \file{design-guide/SKILL.md}.
+\item Copy the folder \file{games/\_template} of The Lost City and follow the \file{README.md} in it. It has the whole list, with the bar, the clock, the pause and the hint window that every game must have.
+\item Give the game a folder of its own at the top, with \file{players}, \file{organiser} and \file{developer}.
+\item Keep all rules in \file{engine.js} and all words in \file{content.js}. The website depends on this split.
+\item Give it a storage key of its own, so that two games in one browser do not write over each other.
+\item Add it to \file{event.json}.
+\item For the website, write \file{hub/server/rules/<id>.ts}, \file{hub/games/<id>/client.mjs}, \file{gates.mjs} and \file{engine.client.js}. Take Decoherence as the model, because the notes at the top of its \file{gates.mjs} explain how that file is read. Then search \file{hub} for \file{decoherence}. Every place that names the three games needs the fourth.
+\item Let a crew play it before you polish it.
+\end{steps}
+
+\section{How it should look and sound}
+The design guide has all of it. These are the rules that are broken most easily.
+\begin{checklist}
+\item Few words. The goal comes first.
+\item One name for each thing, in the game, on paper and on the website.
+\item A fault is told through the story. Nobody is ever told off for a wrong answer.
+\item People are seen only as hands or as a face close up.
+\item The games make no sound. Only the film before each game has music.
+\item Cardo is for headings, Literata for the story lines on the website and Commissioner for everything that is pressed or counted. The name of the event is written QSparks, and on the website it is set in Tektur.
+\item Things on a page need space between them. Look at every page after you change it.
+\end{checklist}
+
+\section{What is not done yet}
+\begin{tab}{P{56mm}L}\hrow\textbf{What}&\textbf{Why it matters}\\\midrule
+No crew has played any of the games, on paper or on the website&Every minute and every price is a guess until then\\
+The slides were never opened in PowerPoint&A font or a film may behave differently there\\
+Nothing was printed&Margins and the folding of the packets are untested\\
+No Windows, no tablet, no real Safari, no projector&Most guests will not bring a Mac with Chrome\\
+The website was never put online&Part 4 is written from the guides and from the source. Correct it when you have done it once\\
+No test with ten teams at once on a real server&Ten invented teams have played on one Mac. Let them play on the real address before the first big evening (Section \ref{sec:invented})\\\end{tab}
+\textbf{A good first week.} Play all three games. Get the website onto a test address. Print everything once. Then find six people who know nothing about any of this, and watch them.
+
+\section{Change this manual}
+The text is in \file{mannual/latex/parts}, one file for each part. The style comes from the games and is copied into \file{mannual/latex/shared}, so this folder needs nothing from outside.
+\begin{term}
+sh mannual/latex/build.sh
+\end{term}
+The pictures are taken by a script. It opens the games and the website, plays to the right moment, and measures where every button is. The yellow numbers are drawn from those measurements, so they still fit when a page has changed. Start the finished build of the website first, and then type this from the top of the repository.
+\begin{term}
+node mannual/latex/take_figures.mjs
+\end{term}
+If a button has a new name, the script stops and says which picture it was. Change the name in the script and in the text.

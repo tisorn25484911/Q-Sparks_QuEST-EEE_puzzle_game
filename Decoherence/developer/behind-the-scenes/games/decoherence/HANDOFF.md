@@ -93,6 +93,6 @@ The last three need Playwright with Google Chrome. Each runs its parts side by s
 ## Not done
 
 1. **No crew has played it.** Every minute and every difficulty is a target from the plan. Watch three crews of beginners first. The guide has a sheet for it.
-2. **Not joined to the event hub.** The game already sends the hub's messages, and `game.json` has its stages. Nobody has added it to `event.json` in The Lost City's folder. That needs a decision about the order of the games.
+2. **In the event hub since 25 December 2026.** It stands in `event.json` in The Lost City's folder, between the other two. The order is only a suggestion, because the hub leaves every story open from the start. No crew has played it there either.
 3. **Its place in the story.** The three games are past, present and future, and this one is the present. Only its look says so. Nothing in it mentions 1927, 2102, the *Wayfarer* or the Engineered. Decide whether a line should join them.
 4. **Not tried** on Windows, on a tablet, in the real Safari, on a projector, or on paper from a real printer.

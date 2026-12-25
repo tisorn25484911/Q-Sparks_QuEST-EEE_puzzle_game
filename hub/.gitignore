@@ -1,0 +1,14 @@
+node_modules/
+.next*/
+.local/
+.vercel/
+.env*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
+# made by scripts/build-games.mjs. The first one holds answers
+server/rules/generated/
+public/scene/
+lib/generated/

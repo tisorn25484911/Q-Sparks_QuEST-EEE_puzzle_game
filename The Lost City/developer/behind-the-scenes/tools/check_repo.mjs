@@ -28,7 +28,8 @@ for (const {id, folder} of event.games) {
   }
   check(play.includes(`game: '${id}'`), `${id}: the player build has no bridge; rebuild it`);
   for (const s of ids) check(play.includes(`'${s}'`), `${id}: the player build never reports stage ${s}`);
-  for (const [place, what] of [['players/stage-sheets', 'stage-sheets'], ['organiser/solution-book', 'solution-book']]) check(existsSync(path.join(home, place, `${id}-${what}.pdf`)), `${id}: ${place} has no PDF for it`);
+  check(existsSync(path.join(home, 'organiser/solution-book', `${id}-solution-book.pdf`)), `${id}: organiser/solution-book has no PDF for it`);
+  check([`stage-sheets/${id}-stage-sheets.pdf`, 'crew-kit/Decoherence-Crew.pdf'].some(f => existsSync(path.join(home, 'players', f))), `${id}: players has no sheets for it`);   // Decoherence has packets for its pairs and not stage sheets
 }
 
 // ---- every paper has its PDF, and every document points at files that exist

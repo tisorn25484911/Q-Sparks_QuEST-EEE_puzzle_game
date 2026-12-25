@@ -2,11 +2,16 @@
   "title": "Qsparks escape room games",
   "playMinutes": 90,
   "unit": "team",
-  "note": "Settings for the future event hub. Nothing reads this file yet except tools/check_repo.mjs.",
+  "note": "Settings for the event hub in hub/. scripts/build-games.mjs checks this file against the three game.json files and stops when they disagree. The order is the order of the story. It is a suggestion and never a lock.",
   "games": [
     {
       "id": "cabinet-of-light",
       "folder": "The Cabinet of Light",
+      "status": "ready"
+    },
+    {
+      "id": "decoherence",
+      "folder": "Decoherence",
       "status": "ready"
     },
     {
@@ -31,7 +36,10 @@
   "scheduledHints": {
     "costSeconds": 0,
     "costNote": "Proposal: scheduled hints are free and hints a team asks for keep their cost.",
-    "rule": "When a team has been in a stage for this many minutes of unpaused time, show the next unread hint for the step that team is on.",
+    "rule": "When a team has been in a stage for this many minutes of unpaused time, the host's desk suggests a hint for the step that team is on. A room sends them by itself only if its host has asked for that.",
+    "mode": "suggest",
+    "automatic": { "decoherence": false },
+    "quietSeconds": { "decoherence": 75 },
     "minutesIntoStage": {
       "cabinet-of-light": {
         "tubes": [3, 4, 5],
@@ -39,6 +47,12 @@
         "plate": [3, 4, 5],
         "slits": [4, 5, 6],
         "cabinet": [1, 2, 3]
+      },
+      "decoherence": {
+        "storage": [3, 4, 5],
+        "phase-bridge": [4, 5.5, 7],
+        "contrast": [3.5, 5, 6.5],
+        "last-run": [2, 3, 4]
       },
       "lost-city": {
         "laboratory": [8, 11, 14],
@@ -51,6 +65,7 @@
     },
     "neverHint": {
       "cabinet-of-light": [],
+      "decoherence": ["next"],
       "lost-city": []
     }
   }

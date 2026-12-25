@@ -1,0 +1,33 @@
+% QuEST@EEE document style. Set \shared to this folder's path, then \input{\shared/quest}. Compile with XeLaTeX.
+% Follows behind-the-scenes/design-guide/SKILL.md: Commissioner and Cardo, no round bullets, no dot leaders.
+\usepackage{fontspec}
+\setmainfont{Cardo}[Path=\shared/fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,Scale=1.04]
+\setsansfont{Commissioner}[Path=\shared/fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-SemiBold,ItalicFont=*-Italic,BoldItalicFont=*-SemiBoldItalic,Scale=0.92]
+\usepackage[table]{xcolor}
+\usepackage{graphicx,booktabs,tabularx,xltabular,array,enumitem,titlesec,fancyhdr,needspace,ragged2e,tikz,soul,lastpage,tocloft}
+\usetikzlibrary{calc}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks,pdfauthor={QuEST@EEE}]{hyperref}
+\graphicspath{{\shared/../brand/}{\shared/img/}}
+\definecolor{ink}{HTML}{222A31}\definecolor{night}{HTML}{1A242C}\definecolor{edge}{HTML}{536C7C}
+\definecolor{paper}{HTML}{ECEEE8}\definecolor{confirm}{HTML}{1F5F52}\definecolor{attend}{HTML}{7A5413}\definecolor{mark}{HTML}{FFE08A}
+\color{ink}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.55em}\setlength{\emergencystretch}{2em}\linespread{1.1}
+\renewcommand{\arraystretch}{1.3}\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}
+\newcolumntype{L}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\setlist{itemsep=0.25em,topsep=0.3em,parsep=0pt}
+\setlist[itemize]{label={\rule[0.5ex]{0.6em}{0.5pt}},leftmargin=1.5em}
+\renewcommand{\cftdot}{}
+\titleformat{\section}{\sffamily\bfseries\LARGE\color{night}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{night}}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.6em}\titlespacing*{\subsection}{0pt}{1.1em}{0.3em}
+\newcommand{\hrow}{\rowcolor{paper}}
+\newcommand{\gk}[1]{{\rmfamily #1}}
+\newcommand{\cbox}{\tikz[baseline=-0.15em]\draw[line width=0.5pt] (0,-0.25em) rectangle (0.75em,0.5em);}
+\newlist{checklist}{itemize}{1}\setlist[checklist]{label=\cbox,leftmargin=2em}
+\newenvironment{tsf}{\par\sffamily\small\hyphenpenalty=10000}{\par}
+\newtcolorbox{notebox}[1][]{enhanced,colback=paper!60,colframe=edge,boxrule=0.6pt,arc=2pt,left=9pt,right=9pt,top=6pt,bottom=6pt,fontupper=\sffamily\small,#1}
+% \questheader{left}{right}: running header, with "Page 2 of 5" in the footer
+\newcommand{\questheader}[2]{\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\footnotesize #1}\fancyhead[R]{\sffamily\footnotesize #2}%
+  \fancyfoot[C]{\sffamily\footnotesize Page \thepage\ of \pageref*{LastPage}}\renewcommand{\headrulewidth}{0.4pt}}

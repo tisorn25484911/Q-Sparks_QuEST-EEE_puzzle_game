@@ -15,7 +15,7 @@ These files are built. Change the source and rebuild instead of editing them. Ne
 |---|---|
 | `games/lost-city/` | Source, art, fonts, tests and the two longer slide decks for The Lost City. **Read its `HANDOFF.md` first** |
 | `games/_template/` | How to add the next game |
-| `event-hub/` | The future interface that links the games: its settings, what games report to it, and what it must show |
+| `event-hub/` | What the games share with the hub in `hub/` at the top of the repository: its settings, and what an offline game reports |
 | `shared/` | Used by every game and paper: the progress bridge, the logo, fonts and the LaTeX style |
 | `tools/` | Scripts that build the papers, the slides and their films, and check the repository. The story film's code, font and music are in `tools/briefing/story/` |
 | `design-guide/` | `SKILL.md`, the QuEST@EEE guide to art, type, clues and honest science. Copy it into `.claude/skills/` to use it in Claude Code |
