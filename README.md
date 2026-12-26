@@ -1,4 +1,4 @@
-# Q-Sparks Quantum Escape Rooms
+# QSparks Quantum Escape Rooms
 
 **Three cooperative browser games by QuEST@EEE at Nanyang Technological University**
 
@@ -7,6 +7,8 @@ At a quarter to midnight in Brussels, a caretaker stands guard over a covered ex
 Each story gives the crew a different reason to ask the same question. **When do you have enough evidence to trust what a machine tells you?**
 
 The games follow quantum physics from the first surprising observations, through the difficulty of controlling a quantum system, to a future where people rely on quantum computers. They can be played independently or in chronological order. No prior quantum physics is required.
+
+One crew can play offline from a single file. For a hall full of crews, the QSparks hub puts all three games behind one page and shows the host how every team is doing. [How to run](#how-to-run) covers both.
 
 ## Choose a game
 
@@ -68,10 +70,16 @@ Together, the games work because each one complicates a lesson from the last. In
 
 The main challenge for a large group is keeping the people away from the screen involved. Rotate the operator and ask someone holding a paper clue to predict the next result before the team commits.
 
-## Run a game
+## How to run
+
+There are two ways. A file is enough for one game and a few teams. The hub is for a hall full of them.
+
+**Read the details, with screenshots, in the [QSparks manual](mannual/qsparks-manual.pdf).** Part 1 is for players and Part 2 for hosts. Part 3 helps you run everything on your own computer, and Part 4 puts the hub on the internet. Players should stop after Part 1, because the rest gives the stories away.
+
+### One game from a file
 
 1. Download and extract the repository, or clone it locally.
-2. Open the chosen game’s `organiser/` folder. Read the manual and prepare the papers in `players/`. Keep later clues covered until the game calls for them.
+2. Open the chosen game’s `organiser/` folder. Read the manual there and prepare the papers in `players/`. Keep later clues covered until the game calls for them.
 3. Open the player file below in a current desktop browser. The games run offline without a server or account.
 4. Show the briefing, distribute the opening papers and start the clock when the crew is ready.
 
@@ -82,6 +90,30 @@ The main challenge for a large group is keeping the people away from the screen 
 | The Lost City | `developer/html/lost-city.html` | 2 minutes |
 
 **Keep the inspector off the shared screen.** Files ending in `-inspector.html` expose answers and controls for rehearsal. For The Cabinet of Light, use the player file above instead of the older December demo.
+
+### All three games with the hub
+
+The [hub](hub/) is a website for up to ten teams. Every team opens the same page, joins with a code and chooses its own story. The printed papers stay on the table. The host sees where each team stands and who has raised a hand, and one press sends every team its own next hint.
+
+[Watch an evening in 78 seconds](mannual/qsparks-demo-evening.mp4), or try it on your own computer.
+
+1. Install [Node.js](https://nodejs.org/) 20.9 or newer. The hub brings its own database.
+2. Open a terminal in the top folder of the repository and start the hub.
+
+   ```sh
+   cd hub
+   npm install
+   npm run dev
+   ```
+
+3. Open `http://localhost:3100` to see what a team sees. The host’s page is `http://localhost:3100/host`, and the terminal shows the address and the code to sign in with.
+4. Open a second terminal in `hub/` and type `npm run seed`. Eight pretend teams knock at a practice room. Let them in, start the clock, and some of them will soon need you.
+
+Only your own computer can open these pages. The manual shows how to let other laptops in, with one laptop as the server in Part 3 or over the internet in Part 4. To stop, press Control and C in the terminal.
+
+**Rehearse before the day.** The hub is not on the internet yet, and only simulated teams have played in it so far. Try it with volunteers in the real hall, and keep the game files at hand in case the network fails. This repository also holds the answers, so write private puzzles if there will be prizes.
+
+[Host’s guide](hub/docs/host-guide.md) / [Put the hub online](hub/docs/staging.md) / [Private puzzles](hub/docs/release.md#private-puzzles-for-an-event-that-counts) / [What is tested](hub/docs/handover.md)
 
 ## Find your way around the repository
 
@@ -94,7 +126,15 @@ Each game has three main folders. The developer folder separates the playable fi
 | `developer/html/` | Players and testers | Standalone game and inspector builds |
 | `developer/behind-the-scenes/` | Contributors | Game source, artwork, configuration, tests and build tools |
 
-Contributors should start with the game’s `HANDOFF.md` and `game.json` under `developer/behind-the-scenes/games/`. Change the source and rebuild the release files. If a clue changes, check the printed copy, hints and solution book against the same build.
+The rest of the repository belongs to all three games.
+
+| Place | Who it is for | What you will find |
+|---|---|---|
+| `hub/` | Hosts and contributors | The website for all three games, with its server, tests and guides |
+| `mannual/` | Everyone | The QSparks manual and the film of an evening |
+| `VISION.md` | Contributors | What the event should become and what is still to do |
+
+Contributors should start with the game’s `HANDOFF.md` and `game.json` under `developer/behind-the-scenes/games/`. Change the source and rebuild the release files. If a clue changes, check the printed copy, hints and solution book against the same build. Then run `npm run build` in `hub/`, because the hub takes its rules and words from the same source.
 
 ## After the final door
 

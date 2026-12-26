@@ -4,7 +4,7 @@ One entrance to the three escape rooms. Teams open one page, choose a story and 
 
 The hub replaces nothing. The offline games stay as they are in the folders beside this one, and the hub is put together from their source. If the hub fails on the day, the event still runs.
 
-It has run on one laptop only so far. Nothing has been published, and no account was opened for it. [docs/handover.md](docs/handover.md) says what is done, what is tested and what is still open.
+It has run on one laptop only so far, with simulated teams, and it is not on the internet yet. [docs/handover.md](docs/handover.md) says what is done, what is tested and what is still open.
 
 ## Try it on this laptop
 
@@ -65,6 +65,7 @@ The answers of the public edition can be found on the internet, because this rep
 
 | If you | Read |
 |---|---|
+| want every step in detail, with screenshots | the [QSparks manual](../mannual/qsparks-manual.pdf). It gives the stories away after Part 1 |
 | run an evening | [docs/host-guide.md](docs/host-guide.md) |
 | want to see what works and what is open | [docs/handover.md](docs/handover.md) |
 | put the hub on the internet | [docs/staging.md](docs/staging.md) |
