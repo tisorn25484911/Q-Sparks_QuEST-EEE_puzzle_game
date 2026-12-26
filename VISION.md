@@ -4,7 +4,7 @@ For anyone who clones this repository. It says what the event should become, how
 
 ## What we are making
 
-The **Qsparks escape room games** are three games, played in a row in about 90 minutes. They lead a team from the past through the present into the future. The first plays in an exhibition hall in 1927, the second in a laboratory of our own time, and the third on a ruined Earth in 2102. Each has its own people and its own mystery, and one question runs through all of them. **When do you have enough evidence to trust what a machine tells you?**
+The **QSparks escape room games** are three games, played in a row in about 90 minutes. They lead a team from the past through the present into the future. The first plays in an exhibition hall in 1927, the second in a laboratory of our own time, and the third on a ruined Earth in 2102. Each has its own people and its own mystery, and one question runs through all of them. **When do you have enough evidence to trust what a machine tells you?**
 
 Every team plays at the same time. A team that finishes one game moves straight into the next.
 
@@ -88,7 +88,7 @@ Every game has a folder of its own at the top, and the folder has the game's nam
 |---|---|---|
 | `organiser/` | People running the event | Manual, solution book, briefing slides. Everything here may contain answers |
 | `players/` | Players, on paper | Stage sheets with the story and the props, spare props, reference sheets. Nothing here may contain an answer |
-| `developer/html/` | Anyone who wants to play | The game in one HTML file, and the same game with answers for organisers. In The Lost City's folder also the page that will link all three |
+| `developer/html/` | Anyone who wants to play | The game in one HTML file, and the same game with answers for organisers |
 | `developer/behind-the-scenes/` | People building it | Source, tests, settings, tools and the design guide |
 
 Inside those three, things are sorted by what they are for. A new game brings one folder with the same three doors and nothing else at the top.
@@ -209,9 +209,8 @@ What building The Lost City and The Cabinet of Light taught us about pictures, m
 
 1. **Time each game with new players.** Each coordinator manual says what to watch for and has a sheet to fill in. Then correct `plannedMinutes` in `game.json` and the hint times in `event-hub/event.json`. The planned minutes add to 13 of 15 in The Cabinet of Light, 18 of 20 in Decoherence and 52 of 60 in The Lost City. Every one of these figures is planned, not measured.
 2. **Play all three in a row once,** with the briefings, the papers and the walk from screen to screen. Only that will show how long the whole evening takes.
-3. **Put the hub on the internet for a rehearsal.** `hub/docs/staging.md` has the steps. It needs accounts, so the owner decides.
-4. **Run one evening with volunteers and the hub** in the hall where the event will be, on its Wi-Fi and its laptops.
-5. **Write private puzzles** if there will be prizes, because the answers of the public ones can be found. `hub/docs/release.md` says how they get into the hub.
+3. **Run one evening with volunteers and the hub** in the hall where the event will be, on its Wi-Fi and its laptops. Only simulated teams have played on the website so far.
+4. **Write private puzzles** if there will be prizes, because the answers of the public ones can be found. `hub/docs/release.md` says how they get into the hub.
 
 ## Before calling a game finished
 

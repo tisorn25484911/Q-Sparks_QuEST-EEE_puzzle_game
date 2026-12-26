@@ -145,7 +145,7 @@ vercel env add DATABASE_URL production
 \file{HUB\_HOST\_CODE}&The hosting code\\
 \file{HUB\_SECRET}&The first secret. If you change it later, everybody is signed out and old codes stop working\\
 \file{CRON\_SECRET}&The second secret. Vercel uses it to start the nightly clearing up\\\end{tab}
-The file \file{hub/.env.example} lists every name there is. Leave the others out. \file{HUB\_LOCAL} is for a laptop and never for Vercel. A new value counts only from the next upload on.
+The file \file{hub/.env.example} lists every name there is. Leave the others out. \file{HUB\_LOCAL} is for a laptop and never for Vercel. A new value counts only after the next upload, or after \ui{Redeploy}.
 
 \needspace{70mm}\subsection{3. Upload it and look}
 Upload it as in Section~\ref{sec:vercel}. At the end you get an address that ends in \file{vercel.app}. Open it with \file{/api/health} behind it. It should say \file{\{"ok":true\}}. If it does not, the address of the database is wrong. Then do everything on the list in \emph{The week before an event}.
