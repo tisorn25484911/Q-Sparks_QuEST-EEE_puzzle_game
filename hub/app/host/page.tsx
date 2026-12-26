@@ -12,7 +12,7 @@ type Room = { id: string; label: string; status: string; mode: string; seats: nu
 const LENGTHS = [[45, 'One story'], [75, 'A festival'], [110, 'All three stories']] as const;
 export default function Host() {
   const router = useRouter(), [d, setD] = useState<{ name: string; honour: boolean; rooms: Room[] } | null>(null), [making, setMaking] = useState(false), [e, setE] = useState<string | null>(null), [busy, setBusy] = useState(false);
-  const [f, set] = useState({ label: '', capacity: 10, minutes: 75, mode: 'festival' as 'festival' | 'competition', approval: 'approval', paper: 'printed', ranking: false, names: true, progress: true, scheduled: 'suggest', cooldown: 2, days: 30 });
+  const [f, set] = useState({ label: '', capacity: 10, minutes: 75, mode: 'festival' as 'festival' | 'competition', approval: 'open', paper: 'printed', ranking: false, names: true, progress: true, scheduled: 'suggest', cooldown: 2, days: 30 });
   useEffect(() => { api('/api/rooms').then(setD, () => {}); }, []);
   const up = (x: Partial<typeof f>) => set({ ...f, ...x }), total = GAMES.reduce((n, g) => n + g.clockMinutes, 0);
   const make = async (ev: React.FormEvent) => {
@@ -35,14 +35,14 @@ export default function Host() {
           {pick('mode', 'When a team leaves a story', [['festival', 'Its clock waits', MODES.festival.name], ['competition', 'Its clock runs on', MODES.competition.name]])}
           {f.mode === 'competition' && d?.honour && <p className="fine note">The answers can be found online. Change the puzzles before you give prizes.</p>}
           <details><summary>More settings</summary>
-            {pick('approval', 'At the door', [['approval', 'You let each team in'], ['seat_code', 'Each team has a seat code']])}
+            {pick('approval', 'At the door', [['open', 'Teams come straight in'], ['approval', 'You let each team in'], ['seat_code', 'Each team has a seat code']])}
             {pick('paper', 'Papers', [['printed', 'Printed, on the tables'], ['digital', 'On the screen']])}{f.paper === 'printed' && <p className="links under"><Link href="/table" target="_blank">How to lay the tables</Link></p>}
             {pick('scheduled', 'When a team is slow', [['suggest', 'Tell me'], ['off', 'Say nothing'], ['automatic', 'Send the next hint', 'Never in Decoherence.']])}
             {f.scheduled === 'automatic' && number('cooldown', 'Minutes between two hints', 1, 30)}
             <fieldset><legend>On the projector</legend><label className="pick"><input type="checkbox" checked={f.names} onChange={x => up({ names: x.target.checked })} /><span><b>Names of teams</b></span></label><label className="pick"><input type="checkbox" checked={f.progress} onChange={x => up({ progress: x.target.checked })} disabled={!f.names} /><span><b>How far each one is</b></span></label>{f.mode === 'competition' && <label className="pick"><input type="checkbox" checked={f.ranking} onChange={x => up({ ranking: x.target.checked })} /><span><b>The best times, once it is over</b></span></label>}</fieldset>
             {number('days', 'Days until everything is deleted', 1, 365)}
           </details>
-          <p className="plain">Up to {f.capacity} {f.capacity === 1 ? 'team' : 'teams'} for {f.minutes} minutes. {f.approval === 'approval' ? 'You let each one in.' : 'Each one needs its seat code.'} {f.paper === 'printed' ? 'Printed kits on the tables.' : 'No paper.'} {f.scheduled === 'automatic' ? 'Slow teams get hints by themselves.' : 'Only you send hints.'} {f.ranking && f.mode === 'competition' ? 'The best times are shown at the end.' : 'No ranking.'}</p>
+          <p className="plain">Up to {f.capacity} {f.capacity === 1 ? 'team' : 'teams'} for {f.minutes} minutes. {f.approval === 'open' ? 'They come straight in.' : f.approval === 'approval' ? 'You let each one in.' : 'Each one needs its seat code.'} {f.paper === 'printed' ? 'Printed kits on the tables.' : 'No paper.'} {f.scheduled === 'automatic' ? 'Slow teams get hints by themselves.' : 'Only you send hints.'} {f.ranking && f.mode === 'competition' ? 'The best times are shown at the end.' : 'No ranking.'}</p>
           <Say text={e} bad /><div className="row"><button className="btn primary" disabled={busy}>Open the room</button><button type="button" className="btn" onClick={() => setMaking(false)}>Back</button></div>
         </form>}
       </main>

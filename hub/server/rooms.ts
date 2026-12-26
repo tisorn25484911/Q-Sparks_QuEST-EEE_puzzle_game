@@ -2,7 +2,7 @@
 import { cleanName, nameKey } from '../lib/names';
 import { roomDue, roomLeft, roomLive } from '../lib/clock';
 import type { Room } from './attempts';
-import { openSession, type HostWho } from './auth';
+import { openSession, type HostWho, type TeamWho } from './auth';
 import { clockNow, db, json, tx, type Tx } from './db';
 import { fail } from './errors';
 import { edition, honourSystem } from './rules';
@@ -10,7 +10,7 @@ import { closeIfDue, finalise, type Seat } from './scene';
 import { hash, spoken, tidyCode } from './secrets';
 
 export const CODE_MINUTES = 180, TRANSFER_MINUTES = 10, SEAT_HOURS = 24;
-export type NewRoom = { label: string; mode: 'festival' | 'competition'; capacity: number; minutes: number; approval: 'approval' | 'seat_code'; paper: 'printed' | 'digital'; ranking: boolean; display: { names: boolean; progress: boolean }; hints: { scheduled: 'off' | 'suggest' | 'automatic'; cooldownSeconds: number }; retentionDays: number };
+export type NewRoom = { label: string; mode: 'festival' | 'competition'; capacity: number; minutes: number; approval: 'open' | 'approval' | 'seat_code'; paper: 'printed' | 'digital'; ranking: boolean; display: { names: boolean; progress: boolean }; hints: { scheduled: 'off' | 'suggest' | 'automatic'; cooldownSeconds: number }; retentionDays: number };
 
 const audit = (t: Tx, room: string, host: string, action: string, o: { reason?: string; seats?: string[]; detail?: unknown } = {}) => t`insert into hub.audit (room_id, actor, host_id, action, reason, seat_ids, detail) values (${room}, 'host', ${host}, ${action}, ${o.reason ?? ''}, ${o.seats ?? []}::uuid[], ${json(t, o.detail ?? {})})`;
 async function newCode(t: Tx) { for (;;) { const c = spoken(6); if (!(await t`select 1 from hub.rooms where code = ${c}`).length) return c; } }
@@ -37,7 +37,8 @@ export async function createRoom(host: HostWho, n: NewRoom) {
 // ---------- coming in ----------
 const taken = async (t: Tx, room: string) => (await t`select count(*) as n from hub.seats where room_id = ${room} and status in ('admitted', 'reserved')`)[0].n as number;
 export type Joined = { token: string; status: 'pending' | 'admitted'; label: string };
-export async function join(i: { code: string; name: string; size: number | null; seatCode: string | null }): Promise<Joined> {
+/** from is whoever sits at this laptop already. */
+export async function join(i: { code: string; name: string; size: number | null; seatCode: string | null; from?: TeamWho | null }): Promise<Joined> {
   const code = tidyCode(i.code), [found] = await db()`select id from hub.rooms where code = ${code}`;
   if (!found) return fail('code_unknown');
   await closeIfDue(found.id);
@@ -49,6 +50,11 @@ export async function join(i: { code: string; name: string; size: number | null;
     if (r.roster_locked) fail('room_locked');
     if (!r.admissions_open) fail('room_closed');
     await dropOld(t, r.id);
+    // a laptop that comes in again before the start gives its old seat back, so a name can be put right and nobody counts twice
+    if (r.status === 'lobby' && i.from?.seatId && i.from.roomId === r.id) {
+      await t`update hub.seats set status = 'expired', closed_at = ${now}, admitted_at = null, transfer_hash = null where id = ${i.from.seatId} and status in ('pending', 'admitted')`;
+      await t`update hub.sessions set revoked_at = now(), revoked_why = 'signed_out' where seat_id = ${i.from.seatId} and revoked_at is null`;
+    }
     const enter = async (seatId: string, name: string, status: 'pending' | 'admitted'): Promise<Joined> => {
       const [team] = await t`insert into hub.teams (kind, display_name, group_size) values ('event', ${name}, ${i.size}) returning id`;
       await t`update hub.seats set team_id = ${team.id}, group_size = ${i.size}, status = ${status}, seat_code_hash = null, admitted_at = ${status === 'admitted' ? now : null} where id = ${seatId}`;
@@ -64,7 +70,7 @@ export async function join(i: { code: string; name: string; size: number | null;
     if ((await t`select count(*) as n from hub.seats where room_id = ${r.id} and status = 'pending'`)[0].n >= 30) fail('room_full');
     if ((await t`select 1 from hub.seats where room_id = ${r.id} and name_key = ${nameKey(name)} and status in ('reserved', 'pending', 'admitted')`).length) fail('name_taken');
     const [seat] = await t`insert into hub.seats (room_id, name, name_key, status) values (${r.id}, ${name}, ${nameKey(name)}, 'pending') returning id`;
-    return enter(seat.id, name, 'pending');
+    return enter(seat.id, name, r.approval === 'open' ? 'admitted' : 'pending');
   });
 }
 /** Somebody who knocked and went away does not keep a name for ever. */

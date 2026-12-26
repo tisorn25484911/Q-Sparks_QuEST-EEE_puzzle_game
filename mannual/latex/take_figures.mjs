@@ -6,6 +6,7 @@
 //   node mannual/latex/take_figures.mjs hub                only one group: hub, cabinet, decoherence, lostcity
 //
 // HUB_URL and HUB_DIR point to another hub, if it is not the one in hub/ on port 3100. Needs Google Chrome.
+// The pictures in the manual come from the real website. HUB_HOST_CODE has its hosting code then, which is never in a picture.
 // It opens a room of its own on that hub, called "Friday at the club", and ends it.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -38,12 +39,12 @@ const file = f => pathToFileURL(path.join(TOP, f)).href, key = (p, k) => p.locat
 
 // ---------------------------------------------------------------- the hub, with a host and five teams
 if (want('hub')) {
-  const { code: mail, host } = JSON.parse(readFileSync(path.join(HUB, '.local/settings.json'), 'utf8')), b = (p, name, exact = false) => p.getByRole('button', { name, exact }), box = p => p.locator('dialog');
+  const hosting = process.env.HUB_HOST_CODE ?? JSON.parse(readFileSync(path.join(HUB, '.local/settings.json'), 'utf8')).code, b = (p, name, exact = false) => p.getByRole('button', { name, exact }), box = p => p.locator('dialog');
   const h = await page(); await h.goto(URL_); await h.waitForTimeout(900);
-  await shot(h, 'hub-landing', [h.getByRole('link', { name: 'Join a room' }), h.getByRole('link', { name: 'Explore freely' }), h.getByRole('link', { name: 'Host sign-in' })]);
-  await h.getByRole('link', { name: 'Host sign-in' }).click(); await h.getByLabel('Email address').fill(host); await b(h, 'Send me a code').click(); await h.getByLabel('The code we sent').fill('123456');
-  await shot(h, 'hub-signin', [h.getByLabel('Email address'), h.getByLabel('The code we sent'), b(h, 'Sign in')], [320, 130, 640, 460]);
-  await h.getByLabel('The code we sent').fill(mail); await b(h, 'Sign in').click();
+  await shot(h, 'hub-landing', [h.getByRole('link', { name: 'Join a room' }), h.getByRole('link', { name: 'Explore freely' }), h.getByRole('link', { name: 'Host a room' })]);
+  await h.getByRole('link', { name: 'Host a room' }).click(); await h.getByLabel('Hosting code').fill('not the real one'); await h.waitForTimeout(400);
+  await shot(h, 'hub-host', [h.getByLabel('Hosting code'), h.locator('.pick'), b(h, 'Go in')], [320, 150, 640, 420]);
+  await h.getByLabel('Hosting code').fill(hosting); await b(h, 'Go in').click();
   { const t = await page(); await t.goto(`${URL_}/table`); await t.waitForTimeout(700); const m = await t.locator('main').boundingBox(); await shot(t, 'hub-table', [b(t, 'Print this page'), t.locator('.lay li').first()], [m.x, m.y, m.width, m.height]); await t.context().close(); }
   await b(h, 'Open a new room').click(); await h.getByLabel('Name of the room').fill('Friday at the club'); await h.setViewportSize({ width: 1280, height: 2000 }); await h.waitForTimeout(400);
   const set = n => h.locator('fieldset').filter({ has: h.locator('legend', { hasText: n }) }), foot = async () => { const r = await b(h, 'Open the room').boundingBox(); return r.y + r.height + 24; };
@@ -51,19 +52,18 @@ if (want('hub')) {
   await h.getByText('More settings').click(); await h.waitForTimeout(500); const top = (await set('At the door').boundingBox()).y - 50;
   await shot(h, 'hub-settings', [set('At the door'), set('Papers'), set('When a team is slow'), set('On the projector'), h.getByLabel(/^Days until/), b(h, 'Open the room')], [80, top, 820, await foot() - top]);
   await h.setViewportSize({ width: 1280, height: 720 }); await b(h, 'Open the room').click(); await h.waitForURL('**/host/rooms/**'); const code = (await h.locator('.big-code').first().innerText()).trim();
-  await b(h, /^Code and doors/).click(); await b(h, 'Turn the projector on').click(); const link = h.getByRole('link', { name: 'Open the projector page' }), href = await link.getAttribute('href'); await h.waitForTimeout(500);
-  await shot(h, 'hub-code', [h.locator('.qr'), b(box(h), 'Make a new code'), b(box(h), 'Close the doors'), b(box(h), 'Lock the list'), b(box(h), 'Set seats aside'), link]);
-  await b(box(h), 'Back', true).click();
-  const wall = await page(); await wall.goto(URL_ + href); await wall.locator('.big-code').waitFor();
+  const [wall] = await Promise.all([h.waitForEvent('popup'), b(h, 'Show it on the projector').click()]); wall.setDefaultTimeout(20000); await wall.locator('.big-code').waitFor();
   const P = {}, names = ['Helix', 'Orion', 'Atlas', 'Nova', 'Lyra'];
   for (const n of names) {
     const p = P[n] = await page(); await p.goto(`${URL_}/join`); await p.getByLabel('Room code').fill(code); await p.getByLabel('Team name').fill(n); await p.getByLabel('How many of you?').fill('8');
     if (n === 'Helix') await shot(p, 'hub-join', [p.getByLabel('Room code'), p.getByLabel('Team name'), b(p, 'Join', true), b(p, 'I have a seat code'), b(p, 'We are changing laptops')], [320, 80, 640, 560]);
-    await b(p, 'Join', true).click(); await p.getByText('Wait at the door').waitFor();
+    await b(p, 'Join', true).click(); await b(p, 'We are ready').waitFor();
   }
-  await b(h, /^Let in/).nth(4).waitFor(); await shot(h, 'hub-door', [h.locator('.big-code').first(), b(h, 'Let in Helix'), b(h, 'Let everybody in'), b(h, 'Set seats aside'), b(h, /^Start the clock/)], [0, 0, 1280, 640]);
-  await b(h, 'Let everybody in').click(); for (const n of names.slice(0, 4)) await b(P[n], 'We are ready').click();
-  await P.Helix.waitForTimeout(2600); await shot(P.Helix, 'hub-lobby', [b(P.Helix, 'We are ready'), P.Helix.locator('.facts'), b(P.Helix, /^The story/).first()]); await shot(wall, 'hub-wall-lobby', [wall.locator('.wall-qr'), wall.locator('.big-code'), wall.locator('.wall-teams')]);
+  for (const n of names.slice(0, 4)) await b(P[n], 'We are ready').click(); await h.getByText('5 of 10 teams are in, 4 ready').waitFor(); await h.bringToFront(); await h.waitForTimeout(600);
+  await shot(h, 'hub-door', [h.locator('.door-sign .qr'), b(h, 'Show it on the projector'), h.locator('.teams'), b(h, /^Start the clock/)], [0, 0, 1280, 690]);
+  await b(h, /^Code and doors/).click(); await h.waitForTimeout(500);
+  await shot(h, 'hub-code', [box(h).locator('.qr'), b(box(h), 'Make a new code'), b(box(h), 'Close the doors'), b(box(h), 'Lock the list'), b(box(h), 'Set seats aside'), b(box(h), 'New projector link')]);
+  await b(box(h), 'Back', true).click(); await P.Helix.waitForTimeout(2600); await shot(P.Helix, 'hub-lobby', [b(P.Helix, 'We are ready'), P.Helix.locator('.facts'), b(P.Helix, /^The story/).first()]); await shot(wall, 'hub-wall-lobby', [wall.locator('.wall-qr'), [wall.locator('.wall-at'), wall.locator('.big-code')], wall.locator('.wall-teams')]);
   await b(h, /^Start the clock/).click(); await b(box(h), 'Start', true).click(); for (const n of names) await P[n].waitForURL('**/terminal'); await P.Lyra.waitForTimeout(1200);
   await shot(P.Lyra, 'hub-stories', [P.Lyra.locator('.door .btn.primary').first(), b(P.Lyra, 'Ask for your host'), P.Lyra.getByRole('link', { name: 'My statistics' }), P.Lyra.locator('.bar .clock, .bar [class*=clock]').first()], [0, 0, 1280, 700]);
   const enter = async (n, g) => { const p = P[n]; await p.locator(`.door[data-era="${g}"] .btn.primary`).click(); await p.waitForURL(`**/play/${g}`); await p.locator('.briefing .btn.primary:not([disabled])').waitFor({ timeout: 60000 }); if (n === 'Helix') { await p.waitForTimeout(800); await shot(p, 'hub-briefing', [p.locator('.briefing video'), p.locator('.briefing .told > div'), b(p, 'Go in')], [0, 0, 1280, 660]); } await b(p, 'Go in').click(); await p.locator('.briefing').waitFor({ state: 'detached' }); await p.waitForTimeout(1200); };

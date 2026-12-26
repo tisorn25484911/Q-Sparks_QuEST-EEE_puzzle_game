@@ -1,106 +1,156 @@
-\newpart{4}{On the internet}{Part 4, on the internet}{Put the website online with Vercel and Supabase, and get it ready for an evening.}
+\newpart{4}{On the internet}{Part 4, on the internet}{Look after the website, change it, hand it to somebody else, or build it again from nothing.}
 
-\section{What you will build}
+\section{What is online}
 \begin{center}\begin{tikzpicture}[font=\sffamily\small,box/.style={draw=edge,line width=0.6pt,rounded corners=2pt,fill=paper!60,align=center,minimum height=15mm,text width=33mm},go/.style={-{Latex[length=2.4mm]},draw=night,line width=0.7pt},lab/.style={font=\sffamily\footnotesize,text=edge,align=center}]
-\node[box](g)at(0,0){\textbf{Your laptop}\\builds the website};\node[box](v)at(6,0){\textbf{Vercel}\\runs the website};\node[box](s)at(12,0){\textbf{Supabase}\\keeps the rooms and sends the codes};\node[box](l)at(6,-3.6){\textbf{The room}\\host, teams, projector};\node[box](h)at(0,-3.6){\textbf{GitHub}\\keeps the code};
+\node[box](g)at(0,0){\textbf{Your laptop}\\builds the website};\node[box](v)at(6,0){\textbf{Vercel}\\runs the website};\node[box](s)at(12,0){\textbf{Supabase}\\keeps the rooms};\node[box](l)at(6,-3.6){\textbf{The room}\\host, teams, projector};\node[box](h)at(0,-3.6){\textbf{GitHub}\\keeps the code};
 \draw[go](g)--node[lab,above]{upload}(v);\draw[go](v)--node[lab,above]{asks}(s);\draw[go](l)--node[lab,right,xshift=1mm]{one address\\with https}(v);\draw[go](g)--node[lab,right,xshift=1mm]{push}(h);
 \end{tikzpicture}\end{center}
-You need an account at each of the three, and somebody who may send mail from an address, for the sign-in codes of the hosts. Take notes of every password in a password manager and never in the repository.
+The website is at \file{https://qsparksquest.vercel.app}. It runs in Singapore, day and night, and needs nobody's laptop. Players and hosts need no account.
 
-\begin{notebox}\textbf{What was tried and what was not.} On 25 December 2026 the website was built from a clean copy, its tables were made in an empty database, and it was started the way a server starts it. The build for Vercel ran too, with an invented project. That was all on a Mac, and nothing was uploaded. The steps at Vercel and Supabase come from their own guides and from \file{hub/docs/staging.md}, and nobody has done them for this project yet. If a button has another name, trust the screen.\end{notebox}
+\begin{tab}{P{28mm}P{50mm}L}\hrow\textbf{Place}&\textbf{What it does}&\textbf{Where to look}\\\midrule
+Vercel&Runs the website and knows its settings&\file{vercel.com}, project \file{qsparks\_quest}\\
+Supabase&Keeps the rooms, the teams and the results&\file{supabase.com}, project QSparks\\
+GitHub&Keeps the games, the source and this manual&The address is in Section~\ref{sec:get}\\\end{tab}
+All three are free plans. A push to GitHub changes nothing online. A new version goes up only when somebody uploads it (Section~\ref{sec:vercel}).
 
-For an event that matters, do it twice, with one project to try things and another one for the evening. They share nothing, and no secret either.
+\begin{notebox}\textbf{What was tried.} The steps in this part put the website online on 26 December 2026, from a Mac. The same day ten invented teams played in a room there for 15 minutes, and every one of their 6,137 questions to the website was answered. Real browsers hosted a room with five teams as well. No real crew has played there yet, and nobody has tried it on the wireless network of the hall.\end{notebox}
 
-\needspace{120mm}\section{Step 1. Put the code on GitHub}\label{sec:push}
-Vercel does not need this step, but everybody who works with you does. Without it the website exists on one laptop only. From the top folder of the repository, look first.
+\needspace{70mm}\section{The hosting code}\label{sec:hosts}
+Whoever types the hosting code is a host. All organisers share the same code and the same desk, so each of them sees every room and can take over from another. Teams have a room code instead, and that one is new for every room.
+
+The hosting code is a setting at Vercel, called \file{HUB\_HOST\_CODE}. The repository and this manual are public, so never write the code into either of them.
+
+\textbf{To change it,} do this while no room is open.
+\begin{steps}
+\item At Vercel, open the project, then \ui{Settings} and \ui{Environment Variables}. Put the new code into \file{HUB\_HOST\_CODE}. Capital letters count. Take one that no player would guess.
+\item Open \ui{Deployments}. At the newest line press the three dots, then \ui{Redeploy}, and confirm it. This takes a few seconds. The new code counts only from then on.
+\item Try the new code. Everybody who came in with the old one is out at once. The rooms stay.
+\end{steps}
+
+\needspace{80mm}\section{The week before an event}
+\begin{checklist}
+\item Open the website, press \ui{Host a room} and open a room. If nothing opens, the database is asleep. Supabase does that to a free project that hardly anybody has used for a week, and it warns the owner by mail first. Open the project at Supabase and press \ui{Resume project}. The rooms are still there.
+\item Tell every host the hosting code, in person.
+\item Join your room with two laptops on the wireless network of the real hall. Some networks at schools and hotels block things. Open all three stories. Does the film play? Does the 3D move?
+\item Raise a hand, send a hint, pause, go on, and end the room. Download both files from the report.
+\item Decide that nobody uploads a new version until the event is over.
+\item Put the three HTML files on every laptop, in case the internet fails.
+\end{checklist}
+
+\needspace{70mm}\subsection{How many can play}
+A room holds ten teams, and you can open several rooms. Plan for five rooms, which is about 250 players with five at a laptop. Ten teams were no trouble for the real website. On one Mac, with a database as narrow as the real one, a hundred teams in ten rooms were no trouble either, and two hundred were too slow. The real website may hold more than that or less, and Vercel does not allow bigger tests on a free plan. So keep the three HTML files at hand, and send only one rehearsal at a time.
+
+\textbf{What it costs.} Nothing, so far. Ten teams ask the website about 30,000 times in 75 minutes, and the free plan of Vercel allows a million in a month. The free plan of Supabase is enough for about 15 such evenings in a month, rehearsals included. It keeps no backup, so download the results on the same evening. Free plans have rules about who may use them and for what, so read those of Vercel and Supabase before you take money for tickets.
+
+\needspace{120mm}\section{Hand it to somebody else}\label{sec:handover}
+The free plan of Vercel lets nobody in beside its owner, so choose one person or one club address to own the website. Everybody else helps through GitHub. The next owner first makes an account at GitHub, Vercel and Supabase.
+\begin{steps}
+\item \textbf{The code.} On the page of the repository, open \ui{Settings}, then \ui{Collaborators}, and press \ui{Add people}.
+\item \textbf{The database.} At Supabase, open \file{supabase.com/dashboard/org/\_/team} and invite the next owner as \ui{Owner}. The invitation holds for 24 hours.
+\item \textbf{The website.} Type this in a terminal where you are signed in at Vercel (Section~\ref{sec:vercel}).
 \begin{term}
-git status
+vercel api /v9/projects/qsparks_quest/transfer-request -X POST
 \end{term}
-The folder \file{hub} and the changed files in the folders of the games belong together. The website does not build without them. Try the build on your own laptop, and send it if it works.
+It answers with a code that holds for 24 hours. The next owner signs in at Vercel and opens this address with that code at the end.
+\begin{plain}
+https://vercel.com/claim-deployment?code=
+\end{plain}
+The website moves with its address and its settings. Teams notice nothing, but do not do it on the day of an event.
+\item \textbf{The private things.} These are the password of the database, the two secrets and the hosting code. Give them in person or through a password manager, and never by mail or chat.
+\item \textbf{Afterwards} the next owner changes the hosting code, opens a room and closes it again. When that works, the old owner can leave.
+\end{steps}
+Nobody has handed this website over yet. The steps come from the guides of the three places, so do it well before an event.
+
+\needspace{100mm}\section{Put a new version online}\label{sec:vercel}
+\textbf{Never upload while a room is open.} A room belongs to the stories as they were when its host started the clock. Open the \ui{SQL Editor} at Supabase and run this line. No row means that you may go on.
+\begin{plain}
+select label, status from hub.rooms where status in ('live', 'paused');
+\end{plain}
+You build the website on your laptop and upload the finished thing. The laptop needs the whole repository, because the website is made from the three game folders beside \file{hub}.
+\begin{steps}
+\item Once on every laptop, install the program of Vercel, sign in, and connect the folder with the project. Choose the project that is there. \textbf{If it offers to connect the Git repository, say no.}
 \begin{term}
-cd hub && npm run build && npm run inspect && npm test && cd ..
-git add hub VISION.md Decoherence "The Lost City"
-git commit -m "Add the website"
-git push
+npm install -g vercel
+vercel login
+cd hub
+vercel link
 \end{term}
-The word \file{inspect} looks through everything that a browser could download, and stops if it finds an answer or a secret. If one of the three stops, nothing after it on that line runs. Read the last lines and repair that first.
+If there is a file \file{.env.local} in \file{hub} afterwards, delete it. A file with settings must not travel along.
+\item Get the newest code, and see that it is well.
+\begin{term}
+git pull && npm install
+npm run typecheck && npm test
+\end{term}
+\item If there is a new file in \file{hub/migrations}, bring the tables up to date first (Section~\ref{sec:tables}).
+\item Build it, look through it and upload it. The second line only uploads if the look finds nothing.
+\begin{term}
+vercel pull --environment=production
+vercel build --prod && npm run inspect && vercel deploy --prebuilt --prod
+\end{term}
+\item Let the inspector knock at every door of the real website as a stranger.
+\begin{term}
+npm run inspect -- --url https://qsparksquest.vercel.app
+\end{term}
+\end{steps}
+The word \file{inspect} looks through everything that a browser could download, and stops if it finds an answer or a secret.
 
-The file \file{.gitignore} in \file{hub} keeps your local database, your settings and the built games out of the repository. Look at the list that \file{git status} shows before you commit. The only file with \file{.env} in its name should be \file{.env.example}, which holds no values.
+\textbf{If a new version is broken,} type \file{vercel rollback} in the folder \file{hub}. You can also open the project at Vercel, find the tile \ui{Production Deployment} and press \ui{Instant Rollback}. The old version is back at once. This does not change the database or the settings. The free plan goes back one version only.
 
-\needspace{60mm}\section{Step 2. Make the database at Supabase}
+\begin{notebox}\textbf{Do not import the repository on the page of Vercel.} It does not know that the website is only one of the folders. It puts every file online as it is, the solution books too. And even with the right settings, every push would go online at once, also in the middle of an evening, and nobody would have looked for answers in it first.\end{notebox}
+
+\needspace{70mm}\subsection{Ten teams that do not exist, on the real website}
+Before a big evening, send ten invented teams for a quarter of an hour. The script asks you for the hosting code.
+\begin{term}
+npm run rehearse -- --url https://qsparksquest.vercel.app --minutes 15
+\end{term}
+At the end it says how many checks passed. The room \ui{Rehearsal} stays in your list for a day.
+
+\needspace{120mm}\section{Build it again from nothing}
+You need this only for a website of your own, for example one to try things on. The two share nothing, and no secret either.
+
+\needspace{60mm}\subsection{1. Make the database at Supabase}\label{sec:tables}
 \begin{steps}
 \item Sign in at \file{supabase.com} and press \ui{New project}.
 \item Choose the region \ui{Southeast Asia (Singapore)} if you play in Singapore. It cannot be changed later.
-\item Let it make a password for the database, with letters and numbers only. Signs such as \file{@} or \file{/} break the address below. Save the password.
-\item Wait until the project is ready, then press \ui{Connect} at the top. You need two addresses from there. Put your password where they say \file{[YOUR-PASSWORD]}.
+\item Let it make a password for the database, with letters and numbers only. Signs such as \file{@} or \file{/} break the address below. Save the password. If it is lost, \ui{Connect} has a link to make a new one.
+\item Wait until the project is ready, then press \ui{Connect} at the top and look for the \textbf{transaction pooler}. Put your password where the address says \file{[YOUR-PASSWORD]}. The second address in the table is the same with another port.
 \end{steps}
 \begin{tab}{P{36mm}P{14mm}L}\hrow\textbf{Name}&\textbf{Port}&\textbf{What for}\\\midrule
-Session pooler&5432&Once, from your laptop, to make the tables\\
-Transaction pooler&6543&All the time, by the website\\\end{tab}
+Transaction pooler&6543&All the time, by the website\\
+Session pooler&5432&From your laptop, to make the tables\\\end{tab}
 \begin{steps}[resume]
 \item Make the tables, from the folder \file{hub}. The first line waits for you to paste the \textbf{session pooler} address, and it shows nothing while you do.
 \begin{term}
 read -rs DATABASE_URL && export DATABASE_URL
 npm run migrate
 \end{term}
-It should end with \emph{The database is up to date}. Run the same command again after every update that brings a new file in \file{hub/migrations}.
-\item Open \ui{Settings}, then \ui{API Keys}, and copy the publishable key. It begins with \file{sb\_publishable\_}. Copy the address of the project too. It looks like \file{https://abcdefgh.supabase.co}.
+It should end with \emph{The database is up to date}. Run the same command after every update that brings a new file in \file{hub/migrations}.
 \end{steps}
 
-\section{Step 3. Let Supabase send the codes}
-Hosts sign in with six digits that come by mail. Players need no mail, unless they want to keep their progress under an address.
-
+\needspace{80mm}\subsection{2. Give Vercel its settings}
 \begin{steps}
-\item \textbf{Connect a mail service.} The built-in one sends two mails an hour, and only to people in your own Supabase project. New free projects cannot change its texts either. Open \ui{Authentication}, then the \ui{SMTP} settings, and type in the server, user and password of the service you use. Ask the club or the school which one you may use.
-\item \textbf{Change two texts.} Under \ui{Email Templates} change both \ui{Magic link or OTP} and \ui{Confirm sign up}. The first goes to people who were here before, and the second to people who are new. Both must show the code and not a link.
-\begin{plain}
-<h2>Your QSparks code</h2>
-<p>{{ .Token }}</p>
-<p>It works for one hour.</p>
-\end{plain}
-\item \textbf{Look at the limit.} With your own mail service the usual limit is 30 mails an hour. That is enough for hosts. Raise it if many players will use their address.
-\end{steps}
-
-\needspace{80mm}\section{Step 4. Put the website on Vercel}\label{sec:vercel}
-You build the website on your laptop and upload the finished thing. The laptop needs the whole repository, because the website is made from the three game folders beside \file{hub}.
-\begin{steps}
-\item Make an account at \file{vercel.com}. Then install their program and sign in with it.
-\begin{term}
-npm install -g vercel
-vercel login
-\end{term}
-\item Go into the folder \file{hub} and make a project. Answer the questions with a new project, a name you like, and the folder you are in. If it offers to connect the Git repository, say no.
-\begin{term}
-cd hub
-vercel link
-\end{term}
+\item Install the program and sign in, as in Section~\ref{sec:vercel}. At \file{vercel link}, make a new project instead.
 \item Make two secrets. Run this line twice, and keep both results in your password manager.
 \begin{term}
 openssl rand -hex 32
 \end{term}
-\item Give the project its five settings. Run this line once for each name in the table. It asks for the value, so no password stays behind in the terminal.
+\item Run this line once for each name in the table. It asks for the value, so no password stays behind in the terminal.
 \begin{term}
 vercel env add DATABASE_URL production
 \end{term}
 \end{steps}
-\begin{tab}{P{56mm}L}\hrow\textbf{Name}&\textbf{Value}\\\midrule
+\begin{tab}{P{44mm}L}\hrow\textbf{Name}&\textbf{Value}\\\midrule
 \file{DATABASE\_URL}&The \textbf{transaction pooler} address, with port 6543 and your password\\
+\file{DATABASE\_POOL}&The number 8. Each copy of the website may hold that many lines to the database, and the free plan of Supabase allows 200\\
+\file{HUB\_HOST\_CODE}&The hosting code\\
 \file{HUB\_SECRET}&The first secret. If you change it later, everybody is signed out and old codes stop working\\
-\file{CRON\_SECRET}&The second secret. Vercel uses it to start the nightly clearing up\\
-\file{SUPABASE\_URL}&The address of the Supabase project\\
-\file{SUPABASE\_PUBLISHABLE\_KEY}&The key that begins with \file{sb\_publishable\_}\\\end{tab}
-The file \file{hub/.env.example} lists every name there is. Leave the others out. \file{HUB\_LOCAL} is for a laptop and never for Vercel.
+\file{CRON\_SECRET}&The second secret. Vercel uses it to start the nightly clearing up\\\end{tab}
+The file \file{hub/.env.example} lists every name there is. Leave the others out. \file{HUB\_LOCAL} is for a laptop and never for Vercel. A new value counts only from the next upload on.
 
-\needspace{60mm}\begin{steps}[resume]
-\item Build it, look through it and upload it. The second line only uploads if the look finds nothing.
-\begin{term}
-vercel pull --environment=production
-vercel build --prod && npm run inspect && vercel deploy --prebuilt --prod
-\end{term}
-\end{steps}
-At the end you get an address that ends in \file{vercel.app}. If you change a setting later, do this step again, because a new value counts only from the next upload on.
+\needspace{70mm}\subsection{3. Upload it and look}
+Upload it as in Section~\ref{sec:vercel}. At the end you get an address that ends in \file{vercel.app}. Open it with \file{/api/health} behind it. It should say \file{\{"ok":true\}}. If it does not, the address of the database is wrong. Then do everything on the list in \emph{The week before an event}.
 
-\begin{notebox}\textbf{Why not let Vercel build from GitHub?} It can, and it saves you the upload. But then every push goes online at once, also in the middle of an evening, and nobody has looked for answers in it first. If you want it anyway, import the repository at Vercel, choose \file{hub} as the \ui{Root Directory}, and leave the files outside that folder included in the build.\end{notebox}
+If you want an address of your own, add it at Vercel under \ui{Settings} and \ui{Domains}.
 
 \needspace{70mm}\subsection{What the file vercel.json already does}
 You find it in \file{hub}, and Vercel reads it by itself.
@@ -116,72 +166,21 @@ You find it in \file{hub}, and Vercel reads it by itself.
 
 \textbf{It clears up every night.} Rooms and names disappear when their days are over. The time is in UTC, so this happens between three and four in the morning in Singapore. Vercel sends the \file{CRON\_SECRET} along, and without that secret nothing is deleted. After the first night, look under \ui{Cron Jobs} in the settings of the project to see that it ran.
 
-You can also clear up by hand from the folder \file{hub}. Paste the second secret when the first line waits, and put in the address of your website.
+You can also clear up by hand from the folder \file{hub}. Paste the second secret when the first line waits.
 \begin{term}
 read -rs CRON_SECRET && export CRON_SECRET
-HUB_URL=https://your-address.vercel.app npm run purge
+HUB_URL=https://qsparksquest.vercel.app npm run purge
 \end{term}
 
-\needspace{70mm}\section{Step 5. Say who may host}\label{sec:hosts}
-Only addresses on a list can sign in as a host. Open the \ui{SQL Editor} at Supabase and run this for each person, with small letters in the address.
-\begin{plain}
-insert into hub.hosts (email, name)
-values ('you@example.com', 'Your name');
-\end{plain}
-To take somebody off the list, run this.
-\begin{plain}
-update hub.hosts set active = false where email = 'you@example.com';
-\end{plain}
-A host sees only the rooms that they opened themselves. For two hosts in one room, sign in with the same address on both laptops.
-
-\section{Step 6. Try it before anybody else does}
-\begin{checklist}
-\item Open \file{https://your-address.vercel.app/api/health}. It should say \file{\{"ok":true\}}. If it does not, the database address is wrong.
-\item Sign in as a host. The code should be in your mail within a minute. Look in the spam folder too.
-\item Let the inspector knock at every door as a stranger. In the folder \file{hub}, type \file{npm run inspect -{}- -{}-url} and your address.
-\item Open a room for two teams and join it with two laptops. Let them in and start.
-\item Open all three stories. Does the film play? Does the 3D move?
-\item Raise a hand, send a hint, pause, go on, and end the room.
-\item Download both files from the report.
-\item Do all of this once more on the wireless network of the real room. Some networks at schools and hotels block things.
-\end{checklist}
-
-Then send ten invented teams for a quarter of an hour. Put in your own address as a host and the address of the website. The script asks you for the code from your mail.
-\begin{term}
-HUB_HOST_EMAIL=you@example.com npm run rehearse -- \
-  --url https://your-address.vercel.app --minutes 15
-\end{term}
-
-\needspace{80mm}\subsection{The week before an event}
-\begin{checklist}
-\item Open the website. A free Supabase project falls asleep after about a week without visitors. If it has, open it at Supabase and press \ui{Resume project}. It can take a few minutes.
-\item Check that every host is on the list and can sign in.
-\item Decide that nobody uploads a new version until the event is over.
-\item Put the three HTML files on every laptop, in case the internet fails.
-\end{checklist}
-
-\needspace{90mm}\section{Changing it later}\label{sec:later}
-\textbf{Never upload while a room is open.} A room belongs to the stories as they were when its host started the clock. This line in the \ui{SQL Editor} shows open rooms. No row means that you may go on.
-\begin{plain}
-select label, status from hub.rooms where status in ('live', 'paused');
-\end{plain}
-\textbf{A new version} goes up as in the last step of Section~\ref{sec:vercel}. Run \file{npm test} first. If there is a new file in \file{hub/migrations}, make the tables before you upload. The full list is in \file{hub/docs/release.md}.
-
-\textbf{If a new version is broken,} type \file{vercel rollback} in the folder \file{hub}. You can also open the project at Vercel, find the tile \ui{Production Deployment} and press \ui{Instant Rollback}. The old version is back at once. This does not change the database or the settings. The free plan goes back one version only.
-
-\textbf{If you want an address of your own,} add it under \ui{Settings} and \ui{Domains}.
-
-\textbf{What it costs.} Each of the three has a free plan, and an evening should fit into it. Ten invented teams asked the website 30,124 times in 75 minutes, and the free plan of Vercel allows a million in a month. The free plan of Supabase is enough for about 15 such evenings in a month, rehearsals included. It keeps no backup, so download the results on the same evening. Free plans have rules about who may use them and for what, so read those of Vercel and Supabase before you take money for tickets.
-
-\needspace{100mm}\section{If it does not work online}
+\needspace{110mm}\section{If it does not work online}
 \begin{tab}{P{60mm}L}\hrow\textbf{What you see}&\textbf{What to do}\\\midrule
-The build cannot find a game or \file{event.json}&Build on a laptop with the whole repository, from the folder \file{hub}, with the three game folders beside it\\
-\file{inspect} finds something&Do not upload. It names the file and what it found there\\
-The build is fine, and every page says that something went wrong&Read the log of the deployment. Most often \file{DATABASE\_URL} is wrong, or \file{HUB\_SECRET} is shorter than 24 letters\\
+It worked last month and is dead now&The database is asleep. Open the project at Supabase and press \ui{Resume project}. After a year asleep it cannot be woken any more\\
+\ui{That is not the hosting code}&Capital letters count. Press \ui{Show it} to see what you typed. If somebody changed it, ask them\\
+\ui{This server has no hosting code yet}&\file{HUB\_HOST\_CODE} is missing at Vercel, or nobody pressed \ui{Redeploy} after setting it\\
+It tells you to slow down&Somebody tried too many codes. Wait ten minutes\\
+Every page says that something went wrong&Read the log of the deployment at Vercel. Most often \file{DATABASE\_URL} is wrong, or \file{HUB\_SECRET} is shorter than 24 letters\\
 The database says that a table does not exist&Run \file{npm run migrate} with the session pooler address\\
 \file{npm run migrate} cannot reach the database&Take the session pooler and not the direct connection. The direct one needs IPv6\\
-No code arrives&Is the address on the list, in small letters? Are both texts changed? Is your own mail service connected? Supabase shows its mails under \ui{Logs}\\
-A link arrives and no code&One of the two texts still has the link in it\\
-It tells you to slow down&Somebody asked for too many codes. Wait some minutes\\
-Everything is slow&Vercel and Supabase should be in the same region\\
-It worked last month and is dead now&The Supabase project is asleep. Press \ui{Resume project}\\\end{tab}
+The build cannot find a game or \file{event.json}&Build on a laptop with the whole repository, from the folder \file{hub}, with the three game folders beside it\\
+\file{inspect} finds something&Do not upload. It names the file and what it found there\\
+Everything is slow&Vercel and Supabase should be in the same region\\\end{tab}

@@ -78,7 +78,7 @@ A cookie says who is asking, and every address checks it by itself. Everything t
 
 | Address | Who | What it does |
 |---|---|---|
-| `POST /api/join` | Anybody with a room code | Knocks. The answer never lists other teams |
+| `POST /api/join` | Anybody with a room code | Comes in, or knocks if the host lets each team in. The answer never lists other teams |
 | `POST /api/seat/claim` | Whoever has a moving code | Takes over a seat on another laptop, once |
 | `POST /api/guest` | Anybody | Begins as an explorer, comes back with a code or an email address |
 | `POST /api/me/sync` | A team | Heartbeat and news in one. Clock, cards, clues, notes, help and the run that is open |
@@ -88,7 +88,8 @@ A cookie says who is asking, and every address checks it by itself. Everything t
 | `POST /api/me/hints` | The tab in charge | Buys the hint that was quoted, or says that it has changed |
 | `POST /api/me/help`, `/ready`, `/receipts`, `/keep`, `/link`, `/leave` | A team | Raises a hand, says it is ready, tells what was shown, keeps or ends the session |
 | `GET /api/me/results` | A team | Its own runs, and with `?file=csv` a file |
-| `POST /api/code`, `/api/host/signin`, `/api/host/leave` | A host on the list | Signing in with a code by mail |
+| `POST /api/host/signin`, `/api/host/leave` | Whoever has the hosting code | Opens the desk that all organisers share, and closes it on this laptop |
+| `POST /api/code` | Anybody | Mails a code to an explorer who wants to keep their stories under an address. Refused unless mails are set up |
 | `GET` and `POST /api/rooms` | A host | Lists the own rooms, opens one |
 | `POST /api/rooms/[id]/roster` | Its host | Lets in, says no, takes out, moves, sets seats aside, opens and closes the doors |
 | `POST /api/rooms/[id]/control` | Its host | Starts, pauses, goes on, adds time, gives back an outage, ends |
@@ -109,7 +110,8 @@ The answer is `{ "error": { "code", "text" } }`. The text is written for the per
 
 | Status | Codes | What the page does |
 |---|---|---|
-| 401 | `signed_out` | Asks to sign in again |
+| 401 | `signed_out` | Asks a host for the hosting code, and takes a team back to the entrance |
+| 403 | `host_bad` | Asks for the hosting code again |
 | 403 | `forbidden`, `bad_origin` | Nothing. It should not happen |
 | 404 | `not_found`, `code_unknown` | Says so. A room that belongs to somebody else looks the same as one that does not exist |
 | 409 | `stale`, `conflict`, `read_only`, `seat_moved`, `room_full`, `name_taken` and others | Shows where things stand now |
@@ -117,6 +119,9 @@ The answer is `{ "error": { "code", "text" } }`. The text is written for the per
 | 423 | `room_paused` | Waits behind the curtain |
 | 429 | `slow_down` | Waits a moment |
 | 500 | `server` | Tries again with the same id |
+| 503 | None, the answer is empty | The database did not answer in time. The page takes it for a lost connection and tries again with the same id |
+
+A whole hall can share one address, so the hub takes 300 tries to join, 300 seat codes and 30 hosting codes from one address in ten minutes. The buttons of a host are counted for each room.
 
 ## Rhythm
 

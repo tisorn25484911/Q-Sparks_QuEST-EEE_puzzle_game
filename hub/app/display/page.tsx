@@ -23,7 +23,7 @@ export default function Display() {
     <main id="main" className="wall" data-status={d.status}>
       <div className="triptych" aria-hidden="true">{GAMES.map(g => <div key={g.id} data-era={g.id}><img src={g.scene.tall} alt="" /></div>)}</div>
       <header><img src={LOGO} alt="" /><h1>{d.label}</h1></header>
-      {lobby ? <section className="wall-join">{d.code ? <><div className="wall-qr" dangerouslySetInnerHTML={{ __html: qr }} /><div><p>Join a room</p><p className="big-code">{d.code}</p><p>One device per team</p></div></> : <p>The doors are closed. We begin soon.</p>}</section>
+      {lobby ? <section className="wall-join">{d.code ? <><div className="wall-qr" dangerouslySetInnerHTML={{ __html: qr }} /><div><p className="wall-at">Join at <b>{location.host}</b></p><p className="big-code">{d.code}</p><p>One device per team</p></div></> : <p>The doors are closed. We begin soon.</p>}</section>
         : over ? <section className="wall-over"><h2>Thank you for playing</h2><p className="story">When did you have enough evidence?</p></section>
         : <section className="wall-clock"><p className="huge">{clock(ms)}</p>{d.status === 'paused' && <p>The clock stands still</p>}</section>}
       {d.announcement && <p className="wall-say">{d.announcement}</p>}

@@ -6,7 +6,7 @@ One host can look after ten teams. A team is one laptop with up to ten people ar
 
 ## The day before
 
-1. Sign in at the hub's address, under **Host sign-in**. The code comes by mail, so do it before you are in a hurry.
+1. Open [the hub](https://qsparksquest.vercel.app), choose **Host a room** and type the hosting code. All organisers share the same one, and capital letters count. Keep it among yourselves, because your desk shows the hints. If hardly anybody has been there for a week, the database behind the hub may be asleep, and nothing opens. It does not wake up by itself. Whoever looks after the website wakes it at Supabase, so find out today and not tomorrow.
 2. Play the first minutes of each story on one of the team laptops, in the hall, on the Wi-Fi of the hall. **Explore freely** is made for that. If a laptop is slow, choose **The story** and then **Use still pictures**. Everything can be solved on those as well.
 3. Print one kit of each story for each team. The entrance shows how, under **Play at a table**.
 4. Copy the offline games to one laptop of the staff. The end of this page says when you need them.
@@ -23,8 +23,11 @@ Papers give away later rooms. With ten teams you cannot hand them out one by one
 ## Before the doors open
 
 1. **Open a new room.** Give it a name and check the number of teams and minutes. The rest is set for a festival of 75 minutes.
-2. Choose **Code and doors**, then **Turn the projector on**. Open the projector page in a window of its own and drag it to the big screen. The projector never needs your desk, and nobody should see your desk on it.
-3. Teams open the hub, choose **Join a room**, and type the code from the big screen. You **Let in** each team.
+2. Choose **Show it on the projector**. A window opens with the web address, the room code and a picture to scan. Drag it to the big screen. The projector never needs your desk, and nobody should see your desk on it.
+3. Teams open that address, choose **Join a room**, and type the code and a name. They are in at once.
+4. Wait. Your desk counts who is in and who is ready. If a name is wrong, the team joins again with the right one. You can take a team out by clicking on it.
+
+If you would rather let each team in yourself, choose that under **More settings** when you open the room.
 
 Most teams do not finish three stories in 75 minutes, and they do not have to.
 
@@ -68,10 +71,11 @@ You see what the server knows. You do not see what a team types, and you cannot 
 | A laptop breaks | Click on the team, then **Move them to another laptop**. On the spare one, choose **Join a room**, then **We are changing laptops**, and type the code. It works once, for ten minutes. The team goes on where it was, and the old laptop is out |
 | A team closed the page | Nothing is lost. The same address brings it back. Its clock ran on in the meantime |
 | A team is shown as offline | Walk over. Its clock goes on, and it catches up by itself |
-| Your own laptop fails | The evening goes on without you. Sign in anywhere else and open the room again |
+| Your own laptop fails | The evening goes on without you. Type the hosting code on any other laptop and open the room again |
 | The projector shows only the name of the event | **Code and doors**, then **New projector link** |
 | A tab says that the team is open somewhere else | **Play here instead** makes this tab the one that plays |
-| A team came late | Open the doors again under **Code and doors**. It gets the time that is left |
+| A team came late | It types the same code and gets the time that is left. If you closed the doors, open them again under **Code and doors** |
+| The room code has run out | It works for three hours. Choose **Code and doors**, then **Make a new code** |
 
 ## When the whole hall is offline
 
@@ -94,7 +98,7 @@ A laptop of the staff can also be the hub for the hall. The README says how. Tha
 
 ## Two halls
 
-Open two rooms with two codes, and let each hall have its own host. One room for both only works with ten teams or fewer, and only if everybody may hear the same announcements.
+Open two rooms with two codes, and let each hall have its own host. All hosts share one desk, so each of you sees both rooms. Look at the name before you press anything. One room for both only works with ten teams or fewer, and only if everybody may hear the same announcements.
 
 ## A best time
 

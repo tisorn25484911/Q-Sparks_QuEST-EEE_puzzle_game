@@ -30,10 +30,13 @@ function answer(r: unknown) {
   for (const c of rep.cookies) res.cookies.set(COOKIE[c.door], c.token ?? '', { httpOnly: true, sameSite: 'lax', secure: env.secureCookies, path: '/', maxAge: c.token ? (c.hours ?? 24) * 3600 : 0 });
   return res;
 }
+/** The line to the database was lost, or nothing came back on it. A page takes an answer without a reason as a lost connection, and asks again with the same id. */
+const LINE = /_TIMEOUT$|^CONNECTION_|^E[A-Z]+$|^(08|53|57P)/;
 function broken(e: unknown, req: NextRequest) {
   if (e instanceof HubError) return NextResponse.json({ error: { code: e.code, text: e.message, ...e.data } }, { status: e.status, headers: PRIVATE });
   // the kind of fault and the place, and nothing that was sent
   console.error('hub fault', req.method, req.nextUrl.pathname.replace(/[0-9a-f-]{36}/gi, ':id'), e instanceof Error ? `${e.name} ${env.local ? e.message : ''} ${(e as { code?: string }).code ?? ''} ${e.stack?.split('\n').slice(1, 4).join(' ')}` : 'unknown');
+  if (LINE.test((e as { code?: string } | null)?.code ?? '')) return NextResponse.json({}, { status: 503, headers: PRIVATE });
   return NextResponse.json({ error: { code: 'server', text: TEXT.server } }, { status: 500, headers: PRIVATE });
 }
 async function params(c: Ctx) { const p = (await c.params) ?? {}; for (const k of ['id', 'seat']) if (p[k] && !uuid.test(p[k])) fail('not_found'); return p; }

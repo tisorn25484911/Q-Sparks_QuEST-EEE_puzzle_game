@@ -3,6 +3,7 @@ import { roomLeft } from '../lib/clock';
 import type { Attempt, Room } from './attempts';
 import type { DisplayWho, HostWho, TeamWho } from './auth';
 import { clockNow, db } from './db';
+import { env } from './env';
 import { fail } from './errors';
 import { ids, info, stageTitle } from './rules';
 import { closeIfDue } from './scene';
@@ -27,7 +28,7 @@ export async function mine(who: TeamWho) {
   const runs = (await db()`select a.* from hub.attempts a join hub.teams t on t.id = a.team_id where (t.id = ${who.teamId} or (t.owner_ref is not null and t.owner_ref = ${me.owner_ref})) and a.started_at is not null order by a.started_at desc limit 200`) as unknown as Attempt[];
   const visits = runs.length ? ((await db()`select * from hub.stage_visits where attempt_id = any(${runs.map(r => r.id)}::uuid[]) order by entered_at`) as unknown as Visit[]) : [];
   const list = runs.map(r => run(r, visits)), best = Object.fromEntries(ids.map(g => { const t = list.filter(r => r.game === g && r.result?.outcome === 'on_time' && !r.continued).map(r => r.result!.usedMs); return [g, t.length ? Math.min(...t) : null]; }));
-  return { name: me.display_name as string, kind: me.kind as string, linked: !!me.owner_ref, runs: list, best };
+  return { name: me.display_name as string, kind: me.kind as string, linked: !!me.owner_ref, mail: env.mail, runs: list, best };
 }
 export async function result(who: TeamWho, id: string) { const m = await mine(who); return m.runs.find(r => r.id === id) ?? fail('not_found'); }
 

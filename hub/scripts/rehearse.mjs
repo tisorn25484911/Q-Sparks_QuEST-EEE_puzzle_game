@@ -2,7 +2,7 @@
 // npm run rehearse -- --minutes 75                       a whole evening in real time, until the clock of the room runs out
 // npm run rehearse -- --own-end                          a short one that also ends by the clock of its room
 // npm run rehearse -- --freeze                           also holds the program of a local hub still for twenty seconds, in the middle of everything
-// npm run rehearse -- --url https://… --minutes 15       against a hub that runs elsewhere. HUB_HOST_EMAIL says who the host is
+// npm run rehearse -- --url https://… --minutes 15       against a hub that runs elsewhere. HUB_HOST_CODE has its hosting code, or it asks you
 //
 // Ten teams, a host and a projector that do not exist play an evening on which a lot goes wrong. Everybody keeps a book, and at the
 // end the books are laid beside the exports. What was found is written to .local/rehearsal. This is a test of the hub. It is no trial in a hall.
@@ -160,7 +160,7 @@ await event(0.89, 'raised hands again', async () => { const a = busy(); await ha
 // ---------- the end, with moves on their way ----------
 let ending; const wait = () => { ending = teams.map(t => t.until(b => b.room?.status === 'ended', 60_000)); };
 if (whole) { let o = await desk.look(); while (!o || o.room.leftMs > 4000) { await sleep(1500); o = await desk.look(); } wait(); await sleep(o.room.leftMs - 250); teams.forEach(t => t.hurry()); say('The time runs out'); }
-else { wait(); await upTo(1); teams.forEach(t => t.hurry()); await sleep(Math.random() * 300); }
+else { await upTo(1); wait(); teams.forEach(t => t.hurry()); await sleep(Math.random() * 300); }
 const last = clock(), ended = whole ? { frozen: null } : await desk.control({ do: 'end' }); if (!whole) say(`The host ends the room, and ${ended.frozen} runs stop where they are`);
 (await Promise.all(ending)).forEach(at => later('the end is on the team’s screen', last, at));
 await Promise.race([Promise.all(evenings), sleep(15_000)]); await sleep(4000); await desk.look(); teams.forEach(t => { t.over = true; }); desk.over = true;

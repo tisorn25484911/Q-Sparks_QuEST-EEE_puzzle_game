@@ -1,7 +1,7 @@
-// Guests, verified accounts, and hosts signing in.
+// Guests, their ways back to what they played, and the hosting code.
 import { cleanName } from '../lib/names';
-import { guestOf, hostByEmail, openSession, requestCode, teamOf, verifyCode, type TeamWho } from './auth';
-import { db, tx } from './db';
+import { guestOf, openSession, teamOf, verifyCode, type TeamWho } from './auth';
+import { db, slowly, tx } from './db';
 import { env } from './env';
 import { fail } from './errors';
 import { hash, lasting, tidyCode } from './secrets';
@@ -26,23 +26,24 @@ export async function byKeepCode(code: string) {
   const [m] = await db()`update hub.teams set ${here()} where keep_code_hash = ${hash(tidyCode(code))} and purged_at is null returning id`;
   return m ? openSession(db(), { kind: 'guest', teamId: m.id, hours: HOURS }) : fail('keep_bad');
 }
-export const sendCode = async (email: string, forHost: boolean) => { if (forHost && !(await hostByEmail(email))) return { sent: true }; return requestCode(email); };   // the page says the same thing either way
 export async function link(who: TeamWho, email: string, code: string) { const ref = await verifyCode(email, code); await db()`update hub.teams set owner_ref = ${ref} where id = ${who.teamId}`; return {}; }
 export async function byAccount(email: string, code: string) {
   const ref = await verifyCode(email, code), [m] = await db()`update hub.teams set ${here()} where id = (select id from hub.teams where owner_ref = ${ref} and kind = 'guest' and purged_at is null order by created_at desc limit 1) returning id`;
   if (m) return openSession(db(), { kind: 'guest', teamId: m.id, hours: HOURS });
   return tx(async t => { const [n] = await t`insert into hub.teams (kind, display_name, view, owner_ref) values ('guest', 'Explorer', 'choosing', ${ref}) returning id`; return openSession(t, { kind: 'guest', teamId: n.id, hours: HOURS }); });
 }
-export async function hostIn(email: string, code: string) {
-  const h = await hostByEmail(email);
-  if (!h) return fail('code_wrong');
-  await verifyCode(email, code);
-  return openSession(db(), { kind: 'host', hostId: h.id, hours: 14 });
+/** The organisers share one code, so they share one desk as well. Each of them sees every room and can take over from another. */
+export async function hostIn(code: string) {
+  if (!env.hostCode) return fail('host_off');
+  if (hash(code.trim()) !== hash(env.hostCode)) return fail('host_bad');
+  await db()`insert into hub.hosts (email, name) select 'host', 'Host' where not exists (select 1 from hub.hosts where active) on conflict do nothing`;
+  const [h] = await db()`select id from hub.hosts where active order by created_at, id limit 1`;
+  return h ? openSession(db(), { kind: 'host', hostId: h.id, hours: 14 }) : fail('host_off');
 }
 /** Removes what a room said it would remove, when it said it would. What is left is a line that says that it happened.
     A team that keeps its runs with an account keeps the results, without the room and without the log of what was done in it. */
 export async function purge() {
-  return tx(async t => {
+  return slowly(async t => {
     // a room that was opened and forgotten goes as well. It gets a month at least, because a careful host opens one early
     const rooms = await t`select id from hub.rooms where case when status in ('ended', 'archived') then ended_at < now() - make_interval(days => retention_days) else coalesce(started_at, created_at) < now() - make_interval(days => greatest(retention_days, 30)) end for update skip locked`, ids = rooms.map(r => r.id);
     const seated = ids.length ? await t`select s.team_id as id, m.owner_ref is not null as linked from hub.seats s join hub.teams m on m.id = s.team_id where s.room_id = any(${ids}::uuid[])` : [], kept = seated.filter(x => x.linked).map(x => x.id), teams = seated.filter(x => !x.linked).map(x => x.id);

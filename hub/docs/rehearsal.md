@@ -1,6 +1,6 @@
 # What the rehearsals showed
 
-All of this happened on 25 December 2026 **on one laptop, by script**. The teams were programs. Nobody sat at a table, nobody used the Wi-Fi of a hall, and nothing went over the internet. The last section says what is still to be tried.
+Most of this happened on 25 December 2026 **on one laptop, by script**. The section *On the internet* is from the day after. The teams were programs. Nobody sat at a table, and nobody used the Wi-Fi of a hall. The last section says what is still to be tried.
 
 There are two kinds of rehearsal. In one, ten simulated teams talk to the server directly, and a lot goes wrong on purpose. In the other, ten real browsers click through the stories with a host's page and a projector beside them.
 
@@ -25,7 +25,7 @@ There are two kinds of rehearsal. In one, ten simulated teams talk to the server
 | Competition, 6 minutes, ends by its own clock | 31 of 31 | 232 timed, half within 0.8 s, 95 of 100 within 2.0 s, slowest 2.2 s | 4,420 requests, 9 MB, 20 s |
 | Festival, 6 minutes, on the finished build | 30 of 30 | 222 timed, half within 1.1 s, 95 of 100 within 2.0 s, slowest 2.2 s | 3,177 requests, 6 MB, 16 s |
 
-The check that failed on the long evening was the stopwatch of the script. It had given up before the evening was over, so it missed how fast the end reached the teams. That was measured in the short competition afterwards, where all ten knew within 2.1 seconds. Three short runs before it also ended with a failed check. Those were mistakes of the script too, and each was corrected and run again.
+The check that failed on the long evening was the stopwatch of the script. It had given up before the evening was over, so it missed how fast the end reached the teams. That was measured in the short competition afterwards, where all ten knew within 2.1 seconds. Since 26 December the stopwatch starts when the end is near. Three short runs before it also ended with a failed check. Those were mistakes of the script too, and each was corrected and run again.
 
 A request to the server took 10 thousandths of a second for half of them and 19 for 95 of 100, on this laptop. The internet will add its own time.
 
@@ -47,6 +47,23 @@ The thinking time of these teams is invented, so their times say nothing about h
 
 Other builds and tests ran on the same laptop during both long evenings, so their times are on the slow side.
 
+## On the internet
+
+On 26 December 2026 the same ten teams, with a host and a projector, played on the real website. `npm run rehearse -- --url https://qsparksquest.vercel.app --minutes 15` ran on one Mac at home.
+
+| Run | Checks | Updates and hints | Load |
+|---|---|---|---|
+| Festival, 15 minutes | 29 of 29 | 221 timed, half within 1.1 s, 95 of 100 within 2.2 s, slowest 2.7 s | 6,137 requests, 11 MB |
+| Festival, 6 minutes, on the version that stayed online | 30 of 30 | 214 timed, half within 1.3 s, 95 of 100 within 2.2 s, slowest 3.2 s | 3,017 requests, 6 MB |
+
+The first try that day lost one request in two hundred. No laptop had shown that. The pooler of Supabase stands between Vercel and the database, and it loses answers when several questions stand on one line at once. Since then the hub asks one question at a time on each line (`max_pipeline` in `server/db.ts`). It also gives up after a few seconds, so that the page can ask again.
+
+In both runs above every request was answered. In the longer one the heartbeat of a team took 139 thousandths of a second for half of them, and 212 for 95 of 100. All ten teams came from one address, as they would in a hall.
+
+**Never send more than one room of simulated teams to the real website.** Vercel permits [load tests](https://vercel.com/docs/production-checklist/load-testing) only on its Enterprise plan, and only with permission. One room is what an ordinary evening asks for.
+
+So nobody knows how many rooms it can carry at once. On one Mac, with the way to its database as narrow as the real one, ten rooms with a hundred teams passed all 300 checks, and 95 of 100 updates took less than 2.1 seconds. Twenty rooms lost nothing, but 95 of 100 updates took up to 9.4 seconds there, and that is too slow to play. Plan for five rooms until a real event has shown more.
+
 ## Which build
 
 Both long evenings used builds of that afternoon. Afterwards small things changed. They were words, the size of the best times on the projector, how clues that come by themselves are counted, and how much the database is asked for. The finished build then went through all 76 unit tests, all 13 browser tests and one more short rehearsal.
@@ -66,7 +83,7 @@ A story is loaded when a team chooses it, and never before. The clock of a story
 
 ## What an evening would use
 
-Worked out from the runs above. Nothing was measured at Vercel or Supabase. What the database sends was counted on its line during six minutes, and then for each kind of request.
+Worked out from the runs on the laptop. The bills of Vercel and Supabase have not been compared with it yet. What the database sends was counted on its line during six minutes, and then for each kind of request.
 
 | | One evening with ten teams | Free each month | So about |
 |---|---|---|---|
@@ -75,13 +92,14 @@ Worked out from the runs above. Nothing was measured at Vercel or Supabase. What
 | Transfer from Vercel | 200 MB, and twice that if every team watches every film | 100 GB | hundreds |
 | Transfer from Supabase | 330 MB | 5 GB | 15 evenings |
 
-So the free plans would carry the event and its rehearsals. The first staging will show the true figures. Whether the free plans are allowed for it, and whether a paused database or missing backups are acceptable, is another question, and [staging.md](staging.md) has it.
+So the free plans would carry the event and its rehearsals. Whether the free plans are allowed for it, and whether a paused database or missing backups are acceptable, is another question, and [staging.md](staging.md) has it.
 
 ## What nobody has tried yet
 
 | What | How | Who |
 |---|---|---|
-| The same over the internet, with 95 of 100 within 3 seconds | `npm run rehearse -- --url https://… --minutes 15`, first from anywhere, then from the hall's Wi-Fi | Whoever has the accounts |
+| The same from the Wi-Fi of the hall | `npm run rehearse -- --url https://… --minutes 15` from there | The host |
+| More than one room at a time on the real website | Only a real event can show it. See *On the internet* | The hosts |
 | Ten real laptops in the hall, with their graphics | One evening of 75 minutes from [host-guide.md](host-guide.md) | A host and volunteers |
 | Whether the stories take as long as planned | The same evening. Afterwards compare the usual times in the report with `event.json` | The host |
 | Safari, Firefox, Windows, a tablet | Play the first room of each story | Anybody |

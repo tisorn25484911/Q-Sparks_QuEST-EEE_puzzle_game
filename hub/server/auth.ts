@@ -12,14 +12,16 @@ export type HostWho = { kind: 'host'; sessionId: string; hostId: string; name: s
 export type DisplayWho = { kind: 'display'; sessionId: string; roomId: string };
 
 type Fresh = { kind: 'guest' | 'seat' | 'host' | 'display'; teamId?: string; seatId?: string; roomId?: string; hostId?: string; hours: number };
+/** A host's session holds for as long as the hosting code does. With a new code, everybody who came in with the old one is out at once. */
+const mark = (kind: Fresh['kind'], raw: string) => hash(kind === 'host' ? `${raw} ${env.hostCode ?? ''}` : raw);
 /** Makes a session and returns the token that goes into the cookie. Only its hash is kept. */
 export async function openSession(t: Q, s: Fresh): Promise<string> {
   const raw = token();
   await t`insert into hub.sessions (token_hash, kind, team_id, seat_id, room_id, host_id, expires_at)
-    values (${hash(raw)}, ${s.kind}, ${s.teamId ?? null}, ${s.seatId ?? null}, ${s.roomId ?? null}, ${s.hostId ?? null}, now() + make_interval(hours => ${s.hours}))`;
+    values (${mark(s.kind, raw)}, ${s.kind}, ${s.teamId ?? null}, ${s.seatId ?? null}, ${s.roomId ?? null}, ${s.hostId ?? null}, now() + make_interval(hours => ${s.hours}))`;
   return raw;
 }
-const find = async (raw: string | undefined) => (raw && raw.length < 100 ? (await db()`select * from hub.sessions where token_hash = ${hash(raw)}`)[0] : undefined);
+const find = async (raw: string | undefined, kind: Fresh['kind'] = 'seat') => (raw && raw.length < 100 ? (await db()`select * from hub.sessions where token_hash = ${mark(kind, raw)}`)[0] : undefined);
 
 export async function teamOf(raw: string | undefined): Promise<TeamWho> {
   const s = await find(raw);
@@ -35,12 +37,10 @@ export async function longer(raw: string | undefined, days: number): Promise<boo
   return (await db()`update hub.sessions set expires_at = now() + make_interval(days => ${days}) where token_hash = ${hash(raw)} and kind = 'guest' and revoked_at is null and expires_at between now() and now() + make_interval(days => ${days - 1}) returning id`).length > 0;
 }
 export async function hostOf(raw: string | undefined): Promise<HostWho> {
-  const s = await find(raw);
+  const s = await find(raw, 'host');
   if (!s || s.kind !== 'host' || s.revoked_at || new Date(s.expires_at) < new Date()) return fail('signed_out');
-  // asked every time, so a host who has been taken off the list is out at once
-  const [h] = await db()`select id, name, email from hub.hosts where id = ${s.host_id} and active`;
-  if (!h) return fail('signed_out');
-  return { kind: 'host', sessionId: s.id, hostId: h.id, name: h.name || h.email };
+  const [h] = await db()`select id, name from hub.hosts where id = ${s.host_id} and active`;
+  return h ? { kind: 'host', sessionId: s.id, hostId: h.id, name: h.name || 'Host' } : fail('signed_out');
 }
 export async function displayOf(raw: string | undefined): Promise<DisplayWho> {
   const s = await find(raw);
@@ -49,8 +49,8 @@ export async function displayOf(raw: string | undefined): Promise<DisplayWho> {
 }
 export const closeSession = async (id: string) => { await db()`update hub.sessions set revoked_at = now(), revoked_why = 'signed_out' where id = ${id} and revoked_at is null`; };
 
-// ---------- who a host is ----------
-// Supabase Auth proves that somebody reads the mail of an address. The list in hub.hosts says whose address may run a room.
+// ---------- an address, for explorers who want to keep their stories under one ----------
+// Supabase Auth proves that somebody reads the mail of an address. Without its settings nobody is offered this, and no mail is ever sent.
 export async function requestCode(email: string): Promise<{ sent: boolean }> {
   if (env.local) { console.log(`\n  Sign-in code for ${email}: ${env.localCode ?? '(HUB_LOCAL_CODE is not set)'}\n`); return { sent: true }; }
   if (!env.supabaseUrl || !env.supabaseKey) return fail('auth_off');
@@ -70,4 +70,3 @@ export async function verifyCode(email: string, code: string): Promise<string> {
   if (error || !data.user) return fail('code_wrong');
   return `supabase:${data.user.id}`;
 }
-export async function hostByEmail(email: string) { return (await db()`select id, name from hub.hosts where lower(email) = lower(${email}) and active`)[0] as { id: string; name: string } | undefined; }

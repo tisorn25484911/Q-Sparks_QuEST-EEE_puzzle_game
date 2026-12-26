@@ -1,6 +1,8 @@
-# Handover, 25 December 2026
+# Handover, 26 December 2026
 
-The entrance to the three stories is built, and it works on one laptop with ten teams, a host and a projector. **It is not on the internet, and no real team has played in it.** Both are the owner's to decide.
+The entrance to the three stories is online at https://qsparksquest.vercel.app. Anybody can explore, and whoever has the hosting code can run a room with ten teams and a projector. **No real team has played in a room yet.**
+
+To take the website over from somebody, read *Hand it to somebody else* in Part 4 of the [manual](../../mannual/qsparks-manual.pdf).
 
 Read this with the plan beside it. The sections have the plan's numbers.
 
@@ -14,10 +16,11 @@ Read this with the plan beside it. The sections have the plan's numbers.
 | | A table of every stage | [stages.md](stages.md) |
 | | No story opens by itself, none is ever locked | Tested |
 | 2 | Entrance, joining, lobby, three stories, briefing with film, result, own statistics, host's desk, projector | Tested in a real browser |
-| | Three modes, 1 to 10 teams, approval or seat codes, late teams, moving to another laptop | Tested |
+| | Three modes, 1 to 10 teams, an open door, approval or seat codes, late teams, moving to another laptop | Tested |
+| | Hosting with one code that the organisers share | Tested, also online |
 | | Exploring without a host, and with the papers on the screen | Tested, all three stories to the end |
 | | Coming back on another device, with a code | Tested |
-| | The same with an email address | Tested with the laptop's own code. **Real mails are waiting** |
+| | The same with an email address | Switched off, because the hub sends no mails. Tested with pretend ones |
 | | Keyboard only, reduced motion, no 3D, words on the films | Tested on this laptop |
 | 3 | Ten rows on one screen, raised hands first, one team in detail, pause, more time, end | Tested |
 | | Projector with a link that can be taken away | Tested |
@@ -26,8 +29,8 @@ Read this with the plan beside it. The sections have the plan's numbers.
 | 5 | Answers, measurements, prices and time only on the server | Tested. The inspection looks at every file that a browser can get |
 | | Private puzzles for an event with prizes | The way is built and tried with an invented variant. **No real variant exists** |
 | 6 | Sessions, one order for simultaneous moves, repeated moves, clocks, outages | Tested against a real Postgres |
-| | On Vercel and Supabase | The build works. **Everything else is waiting** |
-| 7 | Reports, two files for a spreadsheet, best times for each story, deletion after 30 days | Tested. **The nightly start on Vercel is waiting** |
+| | On Vercel and Supabase | Online since 26 December. [staging.md](staging.md) has the figures |
+| 7 | Reports, two files for a spreadsheet, best times for each story, deletion after 30 days | Tested. The clean-up works on the real website when somebody starts it. **Nobody has looked yet whether it starts by itself** |
 | 8 | Ten teams for a whole evening | [rehearsal.md](rehearsal.md) |
 | | One real evening with volunteers | **Waiting** |
 | 9 | The twelve scenarios | Below |
@@ -60,7 +63,7 @@ The offline games are for the staff, for the day when no network works. The hub 
 
 ## The database
 
-One file, `migrations/0001_init.up.sql`, makes 21 tables in a schema of their own. The way back is `0001_init.down.sql`, and it deletes everything. Both have only run against databases on this laptop, never on Supabase. All unit tests pass on Postgres 15, 17 and 19.
+`migrations/0001_init.up.sql` makes 21 tables in a schema of their own, and `0002_open_door.up.sql` adds rooms that let teams straight in. Each has a way back beside it, and the way back of the first one deletes everything. The ways up have run on Supabase, the ways back only on a laptop.
 
 ## Where this differs from the plan
 
@@ -70,16 +73,20 @@ One file, `migrations/0001_init.up.sql`, makes 21 tables in a schema of their ow
 | Supabase Realtime if it is needed | Asking every two seconds | It is fast enough so far. See the figures in [rehearsal.md](rehearsal.md) |
 | Cards that also name the kit and the rules | Place, title, one sentence and the minutes | The owner asked for less on 25 December. The rest stands in the briefing |
 | Q-Sparks | QSparks | The same, after the event's own page |
+| A host proves who they are | One hosting code for all organisers, and one desk | The owner asked for it on 26 December. No mails, no accounts |
+| Teams wait until the host lets them in | They are in as soon as they have typed the code. The host can still choose the other way | The owner asked for it on 26 December |
+| Nothing about large screens | The pages grow with the window and look the same in full screen. The first lines of `app/globals.css` do it | The owner asked for it on 26 December |
 | Hints by the clock are off at first | The host is told when a team is slow, and nothing is sent | The plan names both as the default |
 
 ## Known limits
 
-- Nothing is known about the first visit after a quiet hour, the time on the hall's Wi-Fi, or real mails. [staging.md](staging.md) has the exact tests.
+- Nothing is known about the first visit after a quiet hour or the time on the hall's Wi-Fi. [staging.md](staging.md) has the exact tests.
 - Everything ran in Chrome on one Mac. Windows, Safari, Firefox, a tablet and the hall's projector have not been tried.
 - Two halls need two rooms. A host cannot see both on one screen.
+- The room code works for three hours. After that the host makes a new one.
 - An outage gives the room its minutes back, not the stories. The runs it touched are marked, and the host decides about them.
 - The code of an explorer is always the same and cannot be taken back. Whoever has it can play on in that place.
-- A host is added and removed by a line of SQL. There is no page for it.
+- Whoever guesses the hosting code can open rooms and read the hints. Nobody can be shut out alone, only everybody at once, with a new code.
 - The minutes at which a hint is suggested are planned and not measured.
 
 ## Left out on purpose
@@ -88,6 +95,6 @@ Statistics about single students, rankings beyond a room, live video, an open ch
 
 ## What comes next
 
-1. Decide about accounts and who pays, then go through [staging.md](staging.md).
-2. One evening with volunteers in the real hall. [host-guide.md](host-guide.md) has the procedure.
+1. One evening with volunteers in the real hall. [host-guide.md](host-guide.md) has the procedure.
+2. A shared address for the accounts, so that the next committee can take them over.
 3. Private puzzles, if there will be prizes.

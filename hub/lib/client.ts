@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import type { Synced } from '@/server/play';
 
 export class Trouble extends Error { constructor(public code: string, text: string, public status: number, public data: Record<string, any> = {}) { super(text); } }
-export const LOST = 'The connection dropped. We keep trying.';
+export const LOST = 'The connection dropped. Please try again.';
 export async function api<T = any>(url: string, body?: unknown, o: { timeout?: number; keepalive?: boolean } = {}): Promise<T> {
   let r: Response;
   try { r = await fetch(url, { method: body === undefined ? 'GET' : 'POST', cache: 'no-store', keepalive: o.keepalive, signal: AbortSignal.timeout(o.timeout ?? 12_000), headers: body === undefined ? {} : { 'content-type': 'application/json', 'x-qsparks': '1' }, body: body === undefined ? undefined : JSON.stringify(body) }); }

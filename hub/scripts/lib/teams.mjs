@@ -31,8 +31,9 @@ export class Team {
   async knock(code, seatCode = null) { return this.ask('/api/join', { code, name: this.name, size: this.size, seatCode }); }
   /** One heartbeat, with what a page would say in it. */
   async beat(more = {}) {
-    const s = this.snap, now = [...this.got.keys()].filter(x => !this.told.has(x)).slice(0, 40);
+    const s = this.snap, c = this.c, now = [...this.got.keys()].filter(x => !this.told.has(x)).slice(0, 40);
     const r = await this.ask('/api/me/sync', { tab: this.tab, cards: !s, shown: now, have: s && { attemptId: s.attemptId, revision: s.revision, hintSeq: s.hintSeq, packs: [...this.known] }, ...(s && this.last && Math.random() < 0.4 ? { draft: this.last } : {}), after: 0, ...more });
+    if (c !== this.c) return null;   // the team changed laptops while this was on its way, and it was the old one that asked
     if (!r.ok) { if (['seat_moved', 'seat_closed', 'signed_out'].includes(r.code)) this.gone = r.code; return null; }
     const b = r.data, at = clock(); this.beats++; this.heardAt = at; now.forEach(x => this.told.add(x));
     this.room = b.room; this.seat = b.seat; this.id = b.team.id; this.gen = b.hand.generation; this.mine = b.hand.mine; this.hands = b.help; this.clock = b.active?.clock ?? null;
@@ -143,7 +144,7 @@ export class Team {
   /** All stories in the order that this team likes, until they are done or the evening is over. */
   async evening(order, o = {}) {
     this.walking = true;
-    try { for (const g of order) { const r = await this.open(g); if (!r.ok) { if (r.code !== 'room_ended') this.fault(`${g} did not open: ${r.code}`); break; } await this.walk(g, o); await this.save(); } this.said('finished', { team: this }); }
+    try { for (const g of order) { let r = await this.open(g); while (r.code === 'room_paused' && !this.over && !this.gone) { await sleep(500); r = await this.open(g); } if (!r.ok) { if (r.code !== 'room_ended') this.fault(`${g} did not open: ${r.code}`); break; } await this.walk(g, o); await this.save(); } this.said('finished', { team: this }); }
     catch (e) { if (e !== STOP) this.fault(e.stack ?? String(e)); }
     this.walking = false; for (const f of this.todo.splice(0)) await f();
   }

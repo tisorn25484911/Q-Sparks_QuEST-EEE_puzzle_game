@@ -381,14 +381,14 @@ Stay honest here as well. The prices in the game are prices in a game. An ordina
 
 % ------------------------------------------------------------------------------------------------
 \clearpage\section{Running it with the website}
-You need a laptop for yourself, one for each team, internet, and a projector if you have one. Your address has to be on the list of hosts. Whoever set up the website puts it there (Section~\ref{sec:hosts}).
+You need a laptop for yourself, one for each team, internet, and a projector if you have one. You also need the hosting code. All organisers share the same one, and nobody else should have it (Section~\ref{sec:hosts}). It is not in this manual, because anybody can read this manual.
 
-\subsection{Sign in and open a room}
-\begin{shown}\screen[.6\textwidth]{hub-signin}
+\subsection{Open a room}
+\begin{shown}\screen[.6\textwidth]{hub-host}
 \begin{legend}
-\item Press \ui{Host sign-in} on the first page, type your address and press \ui{Send me a code}.
-\item The code comes by mail. It works for an hour. On your own computer it is printed in the terminal instead.
-\item Press \ui{Sign in}. You stay signed in for 14 hours.
+\item Press \ui{Host a room} on the first page and type the hosting code. Capital letters count.
+\item You see only dots, because your laptop may already be on the projector. This shows what you typed.
+\item Press \ui{Go in}. This laptop stays in for 14 hours.
 \end{legend}\end{shown}
 
 \begin{shown}\screen[.8\textwidth]{hub-new-room}
@@ -402,7 +402,7 @@ You need a laptop for yourself, one for each team, internet, and a projector if 
 
 \begin{shown}\screen[.74\textwidth]{hub-settings}
 \begin{legend}
-\item Let teams in one by one, or give each a seat code of its own beforehand.
+\item Teams come straight in with the room code. If you want to look at each one first, choose \ui{You let each team in}. With seat codes, every team gets a code of its own beforehand.
 \item Choose \ui{On the screen} if you have nothing printed. The papers then appear in the game.
 \item What happens when a team is stuck. \ui{Tell me} is best. \ui{Send the next hint} does it for you, but never in Decoherence. The team then reads \ui{A free clue}.
 \item What the projector shows.
@@ -419,33 +419,34 @@ Under \ui{Papers} there is a link, \ui{How to lay the tables}. The same page is 
 \end{legend}\end{shown}
 With ten teams you cannot run to every table when a new sheet is due, and the later papers give rooms away. Put each later set into an envelope and write on it when to open it. The tables called \emph{When you see this} in Sections \ref{sec:cabinet-host} and \ref{sec:city-host} have the moments. Decoherence needs no envelopes, because its packets are already closed.
 
-\needspace{110mm}\subsection{Let the teams in}
-\begin{shown}\screen[.92\textwidth]{hub-code}
+\needspace{110mm}\subsection{Show the code and wait}
+\begin{shown}\screen[.92\textwidth]{hub-door}
 \begin{legend}
-\item Press \ui{Code and doors}. Teams scan this or type the code beside it. It works for three hours.
-\item A new code, if the old one got out.
-\item Closed doors let nobody new knock.
-\item A locked list lets no further team in at all.
-\item Seat codes, one for each team that you expect.
-\item Turn the projector on, open its page and drag that window to the big screen. Never show your desk there, because it has hints on it.
+\item The address, the room code, and a picture to scan. Below it you see how many teams are in and how many are ready.
+\item Press this first. A window opens for the big screen, and you drag it there. Never show your desk, because it has hints on it.
+\item The teams that are in. Click on one to write to it or to take it out.
+\item Wait until everybody is there. Then press \ui{Start the clock}, and then \ui{Start}.
 \end{legend}\end{shown}
 
 \begin{shown}\screen[.92\textwidth]{hub-wall-lobby}
 \begin{legend}
 \item The projector before the start. Phones can scan this, but teams should play on a laptop.
-\item The room code.
-\item The teams that are in.
+\item The address and the room code.
+\item The teams that are in. A new one appears by itself.
+\end{legend}\end{shown}
+A team that comes late types the same code and gets the time that is left.
+
+\begin{shown}\screen[.92\textwidth]{hub-code}
+\begin{legend}
+\item \ui{Code and doors} has the same code. You also find it here when the clock runs.
+\item A new code, if the old one got out. A code works for three hours.
+\item Closed doors let nobody new in.
+\item A locked list lets no further team in at all.
+\item Seat codes, one for each team that you expect.
+\item A new link for the projector, if its window was closed or shows only the name of the event.
 \end{legend}\end{shown}
 
-\begin{shown}\screen[.92\textwidth]{hub-door}
-\begin{legend}
-\item The code, and how many teams are in and ready.
-\item Let one team in.
-\item Let all of them in at once.
-\item Seat codes again.
-\item When everybody sits, press \ui{Start the clock}, and then \ui{Start}.
-\end{legend}\end{shown}
-A team that comes late can still knock after the start. It gets the time that is left.
+If you chose \ui{You let each team in}, teams wait at the door instead. Your desk then shows \ui{Let in} and \ui{Say no} beside each name, and \ui{Let everybody in} above them.
 
 \needspace{130mm}\subsection{Your desk}
 \begin{shown}\screen{hub-desk}
@@ -539,9 +540,10 @@ The film in the slides does not play&Open \file{story-film.mp4} from the same fo
 The laptop died, with the file&Decoherence can load a checkpoint. In the other two, start again on a new laptop and lead them quickly to where they were\\
 The laptop died, with the website&Open the team on your desk and press \ui{Move them to another laptop}\\
 The internet is gone&Say stop, write down the time and wait five minutes. If it comes back, give the room its minutes back. If not, go on with the files. Teams keep their papers and what they know, and play for the story and not for a time\\
-Your desk says that the stories on the server were changed&Somebody put a new version online in the middle of your evening. Ask them to take it back (Section~\ref{sec:later})\\
+Your desk says that the stories on the server were changed&Somebody put a new version online in the middle of your evening. Ask them to take it back (Section~\ref{sec:vercel})\\
 The projector shows only the name of the event&Press \ui{Code and doors}, then \ui{New projector link}\\
-Your own laptop died&Sign in on another one. The room is still there\\
+Your own laptop died&Type the hosting code on another one. The room is still there\\
+A team hears that the code has run out&Press \ui{Code and doors}, then \ui{Make a new code}. A code works for three hours\\
 One team is done long before the others&Give them the questions for afterwards\\\end{tab}
 
 \needspace{60mm}\section{Watching a first crew}

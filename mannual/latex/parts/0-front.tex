@@ -1,7 +1,7 @@
 \thispagestyle{empty}\includegraphics[height=17mm]{logo-light.png}\par\vspace{9mm}
 {\sffamily\bfseries\fontsize{34}{38}\selectfont\color{night}QSparks\par}\vspace{2mm}
 {\sffamily\LARGE How to play, host, run and continue\\the three escape rooms\par}\vspace{6mm}\rule{\textwidth}{0.5pt}\par
-{\sffamily\small QuEST@EEE\hfill First edition, 25 December 2026\par}\vspace{6mm}
+{\sffamily\small QuEST@EEE\hfill Second edition, 26 December 2026\par}\vspace{6mm}
 \begin{notebox}\textbf{This manual gives the games away.} Part 1 is safe for anybody who still wants to play. From Part 2 on it tells how each story ends, and the appendix has every answer. Print Part 1 alone for players, which is pages \pageref{p:players} to \pageref{p:playersend}, and keep the rest with the organisers.\end{notebox}
 
 \vspace{2mm}{\sffamily\bfseries\large\color{night}Which part is yours?\par}
@@ -9,7 +9,7 @@
 Play&Part 1. It takes five minutes\\
 Run an evening for other people&Part 1, then Part 2. The answers are in Appendix A\\
 Try the games or the website on your own computer&Part 3\\
-Put the website on the internet&Part 3 once, then Part 4\\
+Look after the website, or take it over&Part 4\\
 Change a game or add one&Part 5\\
 Look something up on the day&The tables at the end of Part 2, and the appendix\\\end{tab}
 \begin{notebox}\textbf{No crew has played these games yet.} They have been tested by machine and by the people who made them. Every number of minutes in here is a plan and not a measurement. Let one friendly crew play before you invite strangers, and write down what really happened.\end{notebox}
@@ -29,22 +29,22 @@ The last column has the welcome, the talk afterwards and the clearing up in it.
 
 \subsection{There are two ways to play}
 \begin{tab}{P{31mm}LL}\hrow&\textbf{The three files}&\textbf{The website}\\\midrule
-What it is&One HTML file for each game. Double-click it and it opens in the browser&One address for everybody. In the repository it is the folder \file{hub}\\
+What it is&One HTML file for each game. Double-click it and it opens in the browser&One address for everybody, \file{qsparksquest.vercel.app}. In the repository it is the folder \file{hub}\\
 Internet&Not needed&Needed, unless one of your laptops is the server (Section~\ref{sec:lan})\\
 The host&Walks between the tables&Has a desk on the screen, with every team, its clock and its next hint\\
 Progress&Stays in that browser on that laptop&Stays on the server, so a team can change laptops\\
 Good for&One to three teams, a stand, a room with bad internet&Many teams at once, an event with results at the end\\
-What to set up&Nothing&Part 4, once\\\end{tab}
+What to set up&Nothing&Nothing. It is online. Part 4 says how it got there\\\end{tab}
 The games are the same in both, with the same rooms, puzzles, clocks and papers.
 
 \needspace{60mm}\subsection{Three quick starts}
-\textbf{I want to play one now.} Get the folder from GitHub (Section~\ref{sec:get}). Open \file{The Cabinet of Light}, then \file{developer}, then \file{html}, and double-click \file{cabinet-of-light.html}. If you can, print the stage sheets first. They are in \file{players} of the same game.
+\textbf{I want to play one now.} Open \file{qsparksquest.vercel.app}, press \ui{Explore freely}, give yourselves a name and choose a story. You need no account and no host. If you can, print the papers first. They are in the folder \file{players} of each game. Without internet, double-click the file of a game (Section~\ref{sec:files}).
 
-\textbf{I want to see the website on my laptop.} You need Node.js. Then type this in a terminal, from the top folder of the repository, and open \file{http://localhost:3100}.
+\textbf{I want to run the website on my own laptop.} You need Node.js. Then type this in a terminal, from the top folder of the repository, and open \file{http://localhost:3100}.
 \begin{term}
 cd hub
 npm install
 npm run dev
 \end{term}
 
-\textbf{I have an event next week.} Read Part 2. Choose the files or the website today, because the website has to be set up and tried out before the day. Play each game once yourself, print the papers, and book one friendly crew before the real day.
+\textbf{I have an event next week.} Read Part 2. Choose the files or the website today. For the website, ask the organisers for the hosting code and open a room once, to see what you will see on the day. Play each game once yourself, print the papers, and book one friendly crew before the real day.

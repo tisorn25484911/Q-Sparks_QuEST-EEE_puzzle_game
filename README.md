@@ -8,7 +8,7 @@ Each story gives the crew a different reason to ask the same question. **When do
 
 The games follow quantum physics from the first surprising observations, through the difficulty of controlling a quantum system, to a future where people rely on quantum computers. They can be played independently or in chronological order. No prior quantum physics is required.
 
-One crew can play offline from a single file. For a hall full of crews, the QSparks hub puts all three games behind one page and shows the host how every team is doing. [How to run](#how-to-run) covers both.
+**Play now at [qsparksquest.vercel.app](https://qsparksquest.vercel.app).** Press **Explore freely**, give yourselves a name and choose a story. For a hall full of crews, a host opens a room and every team joins with a code. One crew can also play offline from a single file. [How to run](#how-to-run) covers it all.
 
 ## Choose a game
 
@@ -72,9 +72,31 @@ The main challenge for a large group is keeping the people away from the screen 
 
 ## How to run
 
-There are two ways. A file is enough for one game and a few teams. The hub is for a hall full of them.
+There are three ways. The website is the quickest, a file works without the internet, and your own computer is the place to try things out.
 
-**Read the details, with screenshots, in the [QSparks manual](mannual/qsparks-manual.pdf).** Part 1 is for players and Part 2 for hosts. Part 3 helps you run everything on your own computer, and Part 4 puts the hub on the internet. Players should stop after Part 1, because the rest gives the stories away.
+**Read the details, with screenshots, in the [QSparks manual](mannual/qsparks-manual.pdf).** Part 1 is for players and Part 2 for hosts. Part 3 helps you run everything on your own computer, and Part 4 is for whoever looks after the website. Players should stop after Part 1, because the rest gives the stories away.
+
+### On the website
+
+Open **[qsparksquest.vercel.app](https://qsparksquest.vercel.app)**. Nobody needs an account or an email address.
+
+| You want to | Press | You need |
+|---|---|---|
+| Play without a host | **Explore freely** | A name for your team |
+| Play at an event | **Join a room** | The room code from the big screen |
+| Run an event | **Host a room** | The hosting code, which the organisers share |
+
+To run an event:
+
+1. Press **Host a room** and type the hosting code.
+2. Press **Open a new room**, give it a name and press **Open the room**.
+3. Press **Show it on the projector**. The big screen now shows the web address, the room code and a picture to scan.
+4. Teams type the code and a name, and they are in. Your desk counts them while you wait.
+5. When everybody is there, press **Start the clock**.
+
+A room holds up to ten teams, and every team needs one laptop. Each team chooses its own story. You see where they stand and who has raised a hand, and one press sends every team its own next hint. Print the papers beforehand, or choose **On the screen** under **More settings**.
+
+[Watch an evening in 78 seconds](mannual/qsparks-demo-evening.mp4). In the film the host still lets each team in by hand, which is now a choice under **More settings**.
 
 ### One game from a file
 
@@ -91,14 +113,12 @@ There are two ways. A file is enough for one game and a few teams. The hub is fo
 
 **Keep the inspector off the shared screen.** Files ending in `-inspector.html` expose answers and controls for rehearsal. For The Cabinet of Light, use the player file above instead of the older December demo.
 
-### All three games with the hub
+### The website on your own computer
 
-The [hub](hub/) is a website for up to ten teams. Every team opens the same page, joins with a code and chooses its own story. The printed papers stay on the table. The host sees where each team stands and who has raised a hand, and one press sends every team its own next hint.
+The website is built from the folder [hub](hub/). Run it yourself to practise, to change something, or to play in a hall without internet.
 
-[Watch an evening in 78 seconds](mannual/qsparks-demo-evening.mp4), or try it on your own computer.
-
-1. Install [Node.js](https://nodejs.org/) 20.9 or newer. The hub brings its own database.
-2. Open a terminal in the top folder of the repository and start the hub.
+1. Install [Node.js](https://nodejs.org/) 20.9 or newer. The website brings its own database.
+2. Open a terminal in the top folder of the repository and start it.
 
    ```sh
    cd hub
@@ -106,14 +126,14 @@ The [hub](hub/) is a website for up to ten teams. Every team opens the same page
    npm run dev
    ```
 
-3. Open `http://localhost:3100` to see what a team sees. The host’s page is `http://localhost:3100/host`, and the terminal shows the address and the code to sign in with.
+3. Open `http://localhost:3100` to see what a team sees. The host’s page is `http://localhost:3100/host`, and the terminal shows its hosting code.
 4. Open a second terminal in `hub/` and type `npm run seed`. Eight pretend teams knock at a practice room. Let them in, start the clock, and some of them will soon need you.
 
-Only your own computer can open these pages. The manual shows how to let other laptops in, with one laptop as the server in Part 3 or over the internet in Part 4. To stop, press Control and C in the terminal.
+Only your own computer can open these pages, and nothing you do there reaches the website. Part 3 of the manual shows how to let other laptops in. To stop, press Control and C in the terminal.
 
-**Rehearse before the day.** The hub is not on the internet yet, and only simulated teams have played in it so far. Try it with volunteers in the real hall, and keep the game files at hand in case the network fails. This repository also holds the answers, so write private puzzles if there will be prizes.
+**Rehearse before the day.** Only simulated teams have played in a room so far. Try it with volunteers in the real hall, open the website the day before, and keep the game files at hand in case the network fails. This repository also holds the answers, so write private puzzles if there will be prizes.
 
-[Host’s guide](hub/docs/host-guide.md) / [Put the hub online](hub/docs/staging.md) / [Private puzzles](hub/docs/release.md#private-puzzles-for-an-event-that-counts) / [What is tested](hub/docs/handover.md)
+[Host’s guide](hub/docs/host-guide.md) / [Put it online or take it over](hub/docs/staging.md) / [Private puzzles](hub/docs/release.md#private-puzzles-for-an-event-that-counts) / [What is tested](hub/docs/handover.md)
 
 ## Find your way around the repository
 

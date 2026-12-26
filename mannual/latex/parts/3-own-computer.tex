@@ -27,7 +27,6 @@ ls
 \end{term}
 You should see \file{The Cabinet of Light}, \file{Decoherence}, \file{The Lost City} and \file{hub}.
 \end{steps}
-\begin{notebox}\textbf{Is there no \file{hub} folder?} On 25 December 2026 the website was finished on one laptop and not yet on GitHub. Until somebody pushes it, a clone has the three games and not the website. Section~\ref{sec:push} says how to push it.\end{notebox}
 Without Git, open the page of the repository in a browser, press \ui{Code} and then \ui{Download ZIP}. You can play from that folder, but you cannot get updates or send changes back.
 
 To get the newest version later, go into the folder and type this.
@@ -35,7 +34,7 @@ To get the newest version later, go into the folder and type this.
 git pull
 \end{term}
 
-\section{Open a game}
+\section{Open a game}\label{sec:files}
 Double-click one of these files, or type the line on a Mac.
 \begin{term}
 open "The Cabinet of Light/developer/html/cabinet-of-light.html"
@@ -64,13 +63,13 @@ npm run dev
 The first start takes longer, because it puts the three games together and makes a database in the folder \file{hub/.local}. At the end you see something like this.
 \begin{plain}
   Teams   http://localhost:3100
-  Host    http://localhost:3100/host   host@hub.local   code 123456
+  Host    http://localhost:3100/host   hosting code 123456
 \end{plain}
 \item Open the first address in a browser. This is what a team sees.
-\item Open the second one for the host. The address of the host is \file{host@hub.local}, and the six digits stand in your own terminal. No mail is sent.
+\item Open the second one for the host, and type the hosting code from your terminal. Your own computer has a code of its own. It is not the one of the website.
 \item When you are done, go back to the terminal and press Control and C.
 \end{steps}
-Leave the terminal open while you use the website. Your rooms are still there when you start it again.
+Leave the terminal open while you use it. Your rooms are still there when you start it again. Nothing you do here reaches the website on the internet.
 
 \needspace{60mm}\subsection{The finished build}
 While you change things, \file{npm run dev} is right, because pages reload by themselves. For a rehearsal take the finished build. It is faster, and it is what the internet will get.
@@ -87,10 +86,10 @@ npm run dev -- --built
 
 \section{Rehearse with several teams on one laptop}
 \begin{steps}
-\item Open the host's page in your normal window, sign in and open a room.
+\item Open the host's page in your normal window, type the hosting code and open a room.
 \item Open a private window and join as the first team. Windows of the same kind share their memory, so the second team needs another browser or another browser profile.
-\item Let the teams in, start the clock, raise a hand, send a hint and add two minutes.
-\item Drag the projector page to the side, and see that it changes.
+\item Press \ui{Show it on the projector}, put that window to the side, and see how it changes.
+\item Start the clock, raise a hand, send a hint and add two minutes.
 \item End the room and look at the report.
 \end{steps}
 
@@ -124,18 +123,18 @@ npm run dev -- --built --lan
 \item If nothing comes, look at the firewall of the laptop that is the server. On a Mac it is in \ui{System Settings} under \ui{Network} and \ui{Firewall}. The switch that blocks all incoming connections has to be off, and \file{node} has to be allowed. Put it back afterwards.
 \item If it still does not work, the Wi-Fi may not let laptops talk to each other. Many at schools do not. Use a small router of your own.
 \end{steps}
-The host signs in with the code from the terminal, as in a rehearsal. Keep that laptop on its cable and awake, because the evening is on it.
+The host types the hosting code from the terminal, as in a rehearsal. Keep that laptop on its cable and awake, because the evening is on it.
 
 \begin{notebox}\textbf{Not tried with a second laptop yet.} A whole evening with five teams worked at such an address inside one Mac. The firewall of that Mac let nobody in from outside. Try it with two laptops, in the real room, before you count on it.\end{notebox}
 
 \needspace{95mm}\section{If it does not start}
 \begin{tab}{P{62mm}L}\hrow\textbf{What you see}&\textbf{What to do}\\\midrule
 \file{command not found: npm}&Install Node.js and open a new terminal\\
-\file{no such file or directory: hub}&You are in the wrong folder, or your clone has no website yet. See Section~\ref{sec:get}\\
+\file{no such file or directory: hub}&You are in the wrong folder. Go to the top folder of the repository first\\
 \ui{The hub is running already}&It still runs in another terminal. Use the addresses that it prints, or stop the other one first\\
 \ui{Another program is using port} and a number&Type the line that it suggests. It is the same start with another number\\
 \ui{Another hub is using this database}&Stop the other one. Two websites cannot share their rooms\\
 It complains that \file{event.json} and a game disagree&A number was changed in one place and not in the other. Section~\ref{sec:event} says where\\
 \file{-{}-built} says that there is no build&Run \file{npm run build} first\\
 You want to begin with empty rooms&Stop the website and add \file{-{}-data} with a new name\\
-You lost the code of the host&It is printed at every start. It also stands in \file{hub/.local/settings.json}\\\end{tab}
+You lost the hosting code of your computer&It is printed at every start. It also stands in \file{hub/.local/settings.json}\\\end{tab}

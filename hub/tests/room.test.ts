@@ -39,6 +39,23 @@ describe('coming in', () => {
     await db()`update hub.rooms set code_expires_at = now() - interval '1 minute' where id = ${r.id}`; expect(await code(knock(r, 'Vega'))).toBe('code_expired');
     await roster(h, r.id, { do: 'rotate' }); expect(await code(knock(r, 'Vega'))).toBe('code_unknown'); const { room: { code: fresh } } = await overview(h, r.id); expect(await code(knock({ code: fresh! }, 'Vega'))).toBe('ok');
   });
+  it('lets teams straight in through an open door, up to the last seat', async () => {
+    const r = await room(h, { approval: 'open', capacity: 3 }), first = await knock(r, 'Ibis'); expect(first.status).toBe('admitted'); expect(await code(knock(r, ' IBIS'))).toBe('name_taken');
+    const got = await Promise.all(['Heron', 'Egret', 'Stork', 'Crane'].map(n => code(knock(r, n)))); expect(got.sort()).toEqual(['ok', 'ok', 'room_full', 'room_full']);
+    const o = await overview(h, r.id); expect(o.teams.map(t => t.status)).toEqual(['admitted', 'admitted', 'admitted']); expect((await order(h, r.id, { do: 'start' })).status).toBe('live');
+    // whoever is late comes in as well while there is a seat, and nobody comes in when the host has closed the door
+    await roster(h, r.id, { do: 'remove', seat: o.teams[1].seat }); await roster(h, r.id, { do: 'admissions', open: false }); expect(await code(knock(r, 'Late'))).toBe('room_closed'); await roster(h, r.id, { do: 'admissions', open: true });
+    const late = new Crew(await teamOf((await knock(r, 'Late')).token), 'Late'); await late.beat(); await late.play({ do: 'open', game: 'decoherence' }); expect(late.snap.kind).toBe('official');
+  });
+  it('counts a laptop once when it comes in again before the start, and never takes a seat away after it', async () => {
+    const r = await room(h, { approval: 'open' }), again = async (from: any, name: string) => { const token = (await join({ code: r.code, name, size: 4, seatCode: null, from })).token; return { token, who: await teamOf(token) }; }, names = async () => (await overview(h, r.id)).teams.map(t => t.name);
+    const a = await again(null, 'Pufin'), b = await again(a.who, 'Puffin'); expect(await names()).toEqual(['Puffin']); expect(await code(teamOf(a.token))).toBe('signed_out'); expect((await again(b.who, 'Puffin')).who.teamId).not.toBe(b.who.teamId);
+    // a name that is taken costs nobody the seat they have
+    const c = await again(null, 'Gannet'); expect(await code(again(c.who, 'Puffin'))).toBe('name_taken'); expect(await code(teamOf(c.token))).toBe('ok'); expect((await names()).sort()).toEqual(['Gannet', 'Puffin']);
+    await order(h, r.id, { do: 'start' }); await again(c.who, 'Second'); expect((await names()).sort()).toEqual(['Gannet', 'Puffin', 'Second']); expect(await code(teamOf(c.token))).toBe('ok');
+    // the report has no ghosts in it
+    expect((await report(h, r.id)).grid.map(x => x.name).sort()).toEqual(['Gannet', 'Puffin', 'Second']);
+  });
   it('lets a seat code in once', async () => {
     const r = await room(h, { approval: 'seat_code' }), { seats } = (await roster(h, r.id, { do: 'reserve', names: ['Lyra', 'Draco'] })) as any; expect(await code(knock(r, 'Lyra'))).toBe('seat_code_needed');
     const j = () => join({ code: r.code, name: '', size: 5, seatCode: seats[0].code }); expect((await j()).status).toBe('admitted'); expect(await code(j())).toBe('seat_code_bad');

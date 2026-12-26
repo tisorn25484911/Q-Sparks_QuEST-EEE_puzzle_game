@@ -29,7 +29,8 @@ export const TEXT = {
   attempt_over: 'This run is finished. You can play it again.',
   official_used: 'You have played this one for the event. You can still play it again for fun.',
   not_allowed: 'That cannot be done at this point in the story.',
-  host_unknown: 'That address is not on the list of hosts.',
+  host_bad: 'That is not the hosting code.',
+  host_off: 'This server has no hosting code yet.',
   code_wrong: 'That code is not right, or it has run out.',
   auth_off: 'Signing in is not set up on this server yet.',
   preview_expired: 'That preview is too old. Look again before you send.',
@@ -38,7 +39,7 @@ export const TEXT = {
 } as const;
 export type ErrorCode = keyof typeof TEXT;
 const STATUS: Partial<Record<ErrorCode, number>> = {
-  signed_out: 401, forbidden: 403, bad_origin: 403, not_found: 404, code_unknown: 404, bad_input: 400, name_bad: 400, slow_down: 429, seat_moved: 409, read_only: 409, stale: 409, conflict: 409,
+  signed_out: 401, forbidden: 403, bad_origin: 403, host_bad: 403, host_off: 403, not_found: 404, code_unknown: 404, bad_input: 400, name_bad: 400, slow_down: 429, seat_moved: 409, read_only: 409, stale: 409, conflict: 409,
   room_ended: 410, room_paused: 423, server: 500, auth_off: 503
 };
 export class HubError extends Error {

@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
-import { Crew, hostPage, settings } from './crew';
+import { Crew, hostPage } from './crew';
 import { Slow } from './walk';
 // The ways that an ordinary evening does not take
 const b = (p: Page | Locator, name: string | RegExp) => p.getByRole('button', { name }), panel = (p: Page) => p.locator('dialog.panel').last(), shot = (p: Page, n: string, fullPage = false) => p.screenshot({ path: `test-results/ways-${n}.png`, fullPage });
@@ -38,8 +38,19 @@ test('a competition with seat codes, run from the keyboard', async ({ browser })
   await b(h, 'End').click(); await b(panel(h), 'End it for everybody').click(); await p.waitForURL('**/terminal'); await expect(p.getByRole('heading', { name: 'The event is over' })).toBeVisible({ timeout: 8000 }); await shot(p, 'over');
 });
 
+test('an open door, with the code on the wall and a host who waits', async ({ browser }) => {
+  // a stranger is asked for the hosting code, and what they type stays hidden until they want to see it
+  const s = await fresh(browser); await s.goto('/'); await s.getByRole('link', { name: 'Host a room' }).click(); const box = s.getByLabel('Hosting code'); await expect(box).toBeFocused(); await expect(box).toHaveAttribute('type', 'password'); await box.fill('let me in'); await s.getByText('Show it').click(); await expect(box).toHaveAttribute('type', 'text'); await shot(s, 'host'); await b(s, 'Go in').click(); await expect(s.getByText('That is not the hosting code.')).toBeVisible(); await expect(b(s, 'Open a new room')).toHaveCount(0); expect(await s.getByText(/mail/i).count()).toBe(0);
+  const { h, code } = await desk(browser, 'Quiz night'), [wall] = await Promise.all([h.waitForEvent('popup'), b(h, 'Show it on the projector').click()]); await expect(wall.locator('.big-code')).toHaveText(code, { timeout: 8000 }); await expect(wall.locator('.wall-join')).toContainText(`Join at ${new URL(h.url()).host}`); expect(wall.url()).toMatch(/\/display$/); await expect(b(h, 'Start the clock')).toBeDisabled();
+  // nobody has to be let in. A second click brings the code back into the same window
+  const [a, c] = [await knock(browser, code, 'Rook'), await knock(browser, code, 'Wrn')]; for (const p of [a, c]) await expect(p.getByRole('heading', { name: 'Your host starts the clock' })).toBeVisible({ timeout: 8000 }); await expect(h.locator('.door-sign')).toContainText('2 of 10 teams are in, 0 ready', { timeout: 8000 }); await expect(h.getByRole('heading', { name: 'At the door' })).toHaveCount(0); await expect(wall.locator('.wall-teams > li')).toHaveCount(2, { timeout: 8000 }); await b(h, 'Show it on the projector').click(); await expect(wall.locator('.big-code')).toHaveText(code, { timeout: 8000 }); await wall.waitForTimeout(3000); await expect(wall.locator('.wall-teams > li')).toHaveCount(2); expect(h.context().pages()).toHaveLength(2);
+  // a name with a mistake in it is put right by joining again
+  await c.goto(`/join#room=${code}`); await c.getByLabel('Team name').fill('Wren'); await b(c, 'Join').click(); await expect(c.getByRole('heading', { name: 'Your host starts the clock' })).toBeVisible({ timeout: 8000 }); await expect(h.locator('.teams .t-name b')).toHaveText(['Rook', 'Wren'], { timeout: 8000 }); await b(a, 'We are ready').click(); await expect(h.locator('.door-sign')).toContainText('2 of 10 teams are in, 1 ready', { timeout: 8000 }); await shot(h, 'open-desk'); await shot(wall, 'open-wall'); await shot(c, 'open-team');
+  await b(h, 'Start the clock').click(); await b(panel(h), 'Start').click(); for (const p of [a, c]) await p.waitForURL('**/terminal', { timeout: 8000 }); const late = await knock(browser, code, 'Late'); await late.waitForURL('**/terminal', { timeout: 8000 }); await expect(h.locator('.teams > li')).toHaveCount(3, { timeout: 8000 });
+});
+
 test('a door with a host at it', async ({ browser }) => {
-  const { h, code } = await desk(browser, 'Open evening'), [a, c, d] = [await knock(browser, code, 'Rook'), await knock(browser, code, 'Wren'), await knock(browser, code, 'Not a team')];
+  const { h, code } = await desk(browser, 'Open evening', async h => { await h.getByText('More settings').click(); await h.getByRole('radio', { name: 'You let each team in' }).check(); await expect(h.locator('.plain')).toContainText('You let each one in.'); }), [a, c, d] = [await knock(browser, code, 'Rook'), await knock(browser, code, 'Wren'), await knock(browser, code, 'Not a team')];
   for (const p of [a, c, d]) await p.waitForURL('**/lobby'); await expect(b(h, /^Let in/)).toHaveCount(3, { timeout: 8000 });
   await b(h, 'Say no to Not a team').click(); await expect(d.getByRole('heading', { name: 'Your host said no' })).toBeVisible({ timeout: 8000 }); await shot(d, 'no');
   await b(h, 'Let everybody in').click(); for (const p of [a, c]) await expect(p.getByRole('heading', { name: 'Your host starts the clock' })).toBeVisible({ timeout: 8000 }); await expect(h.locator('.teams > li')).toHaveCount(2);
@@ -53,7 +64,7 @@ test('an explorer goes on at another device, and keeps the place while the lapto
   // two places at once, and one of them leads
   await p.goto('/terminal'); await expect(p.getByRole('heading', { name: 'Your team is open somewhere else' })).toBeVisible({ timeout: 8000 }); await shot(p, 'two'); await b(p, 'Play here instead').click(); await expect(p.locator('dialog.panel')).toHaveCount(0); await expect(q.getByRole('heading', { name: 'Your team is open somewhere else' })).toBeVisible({ timeout: 8000 });
   // the same laptop joins a room, and goes back to being Magpie afterwards
-  const { h, code: room } = await desk(browser, 'Visitors'); await p.goto(`/join#room=${room}`); await p.getByLabel('Team name').fill('Jays'); await b(p, 'Join').click(); await p.waitForURL('**/lobby'); await b(h, 'Let in Jays').click({ timeout: 8000 }); await expect(p.getByRole('heading', { name: 'Your host starts the clock' })).toBeVisible({ timeout: 8000 });
+  const { h, code: room } = await desk(browser, 'Visitors'); await p.goto(`/join#room=${room}`); await p.getByLabel('Team name').fill('Jays'); await b(p, 'Join').click(); await p.waitForURL('**/lobby'); await expect(p.getByRole('heading', { name: 'Your host starts the clock' })).toBeVisible({ timeout: 8000 });
   await p.goto('/explore'); await expect(p.getByRole('heading', { name: 'You have a seat' })).toBeVisible(); await shot(p, 'seated'); await p.goto('/me'); await b(p, 'Sign out').click(); await b(panel(p), 'Sign out').click(); await p.waitForURL('**/'); await p.goto('/explore'); await b(p, 'Continue as Magpie').click(); await p.waitForURL('**/terminal'); await expect(c.door('cabinet-of-light')).toContainText('left');
   expect(c.faults).toEqual([]);
 });
@@ -72,7 +83,7 @@ test('the best times stand on the wall when a competition is over, and not a mom
   await b(h, 'Code and doors').click(); await b(h, 'Turn the projector on').click(); const href = await h.getByRole('link', { name: 'Open the projector page' }).getAttribute('href'); await b(panel(h), 'Back').click();
   const wall = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage(); await wall.goto(href!); await expect(wall.locator('.big-code')).toHaveText(code);
   const crews: Slow[] = []; for (const [i, n] of ['Osprey', 'Merlin', 'Harrier'].entries()) { const p = await knock(browser, code, n); await p.waitForURL('**/lobby'); await p.addInitScript(() => localStorage.setItem('qs-still', '1')); crews.push(new Slow(p, i * 120)); }
-  await expect(b(h, /^Let in /)).toHaveCount(3, { timeout: 8000 }); await b(h, 'Let everybody in').click(); await expect(h.locator('.teams > li')).toHaveCount(3, { timeout: 8000 }); await b(h, 'Start the clock').click(); await b(panel(h), 'Start').click();
+  await expect(h.locator('.teams > li')).toHaveCount(3, { timeout: 8000 }); await b(h, 'Start the clock').click(); await b(panel(h), 'Start').click();
   // two of them finish, and the third one only begins
   await Promise.all(crews.map(async (c, i) => { await c.p.waitForURL('**/terminal', { timeout: 10_000 }); await c.ready(); if (i < 2) await c.play('decoherence'); else { await c.enter('decoherence'); await c.key('take'); } }));
   await expect(wall.locator('.wall-teams')).toContainText('Osprey'); await expect(wall.locator('.wall-places')).toHaveCount(0); await expect(wall.locator('.wall-teams')).not.toContainText(/\d/);
@@ -85,7 +96,7 @@ test('the best times stand on the wall when a competition is over, and not a mom
 
 test('a room that sends the next hint by itself, and tells the crew where it comes from', async ({ browser }) => {
   const { h, code } = await desk(browser, 'Quiet evening', async h => { await h.getByText('More settings').click(); await h.getByRole('radio', { name: /Send the next hint/ }).check(); await h.getByLabel('Minutes between two hints').fill('1'); await expect(h.locator('.plain')).toContainText('Slow teams get hints by themselves.'); });
-  const p = await knock(browser, code, 'Dipper'); await p.waitForURL('**/lobby'); await b(h, 'Let in Dipper').click({ timeout: 8000 }); await b(h, 'Start the clock').click(); await b(panel(h), 'Start').click(); await p.waitForURL('**/terminal', { timeout: 10_000 });
+  const p = await knock(browser, code, 'Dipper'); await p.waitForURL('**/lobby'); await b(h, 'Start the clock').click(); await b(panel(h), 'Start').click(); await p.waitForURL('**/terminal', { timeout: 10_000 });
   await p.evaluate(() => localStorage.setItem('qs-still', '1')); await p.reload(); const c = new Slow(p, 0); await c.enter('cabinet-of-light'); await c.key('begin'); await c.skip(); await c.calm(); await c.key('enter'); await c.calm(); await c.key('room-filters'); await c.skip('skip', 700); await c.calm(); const from = Date.now();
   // the dark window is due after two minutes, and the next step of the same hint a minute later
   const slip = p.locator('.slip').first(); await expect(slip).toBeVisible({ timeout: 150_000 }); const waited = (Date.now() - from) / 1000; expect(waited).toBeGreaterThan(100); const first = await slip.innerText(); expect(first).toContain('A free clue'); expect(first).not.toContain('host'); await p.waitForTimeout(500); await shot(p, 'by-itself'); await slip.getByRole('button', { name: 'Put away' }).click();
@@ -96,10 +107,11 @@ test('a room that sends the next hint by itself, and tells the crew where it com
 });
 
 test('an explorer keeps the stories with an email address', async ({ browser }) => {
+  const look = await fresh(browser); await look.goto('/explore'); await b(look, 'I have a code').waitFor(); test.skip(!(await b(look, 'Use my email').count()), 'this hub has no mails');
   const c = await Crew.explore(browser, 'Siskin'), p = c.p, mail = `siskin-${Date.now()}@example.test`; await c.enter('decoherence'); await c.key('take'); await p.waitForTimeout(1500); await c.back(); await p.waitForURL('**/terminal'); await expect(c.door('decoherence')).toContainText('left');
   await p.goto('/me'); await b(p, 'Play on another device').click(); await b(panel(p), 'Use my email instead').click(); await panel(p).getByLabel('Email address').fill(mail); await b(panel(p), 'Send me a code').click(); await panel(p).getByLabel('The code we sent').fill('000000'); await b(panel(p), 'Save').click(); await expect(panel(p).getByText('That code is not right')).toBeVisible(); await shot(p, 'mail');
-  await panel(p).getByLabel('The code we sent').fill(settings().code); await b(panel(p), 'Save').click(); await expect(p.locator('dialog.panel')).toHaveCount(0); expect(p.url()).not.toContain(mail);
+  await panel(p).getByLabel('The code we sent').fill('424242'); await b(panel(p), 'Save').click(); await expect(p.locator('dialog.panel')).toHaveCount(0); expect(p.url()).not.toContain(mail);
   // a browser that has never been here
-  const q = await fresh(browser); await q.goto('/explore'); await b(q, 'Use my email').click(); await q.getByLabel('Email address').fill(mail.toUpperCase()); await b(q, 'Send me a code').click(); await q.getByLabel('The code we sent').fill(settings().code); await b(q, 'Continue').click(); await q.waitForURL('**/terminal'); await expect(q.locator('.door[data-era="decoherence"]')).toContainText('left'); await expect(q.locator('.who')).toContainText('Siskin');
+  const q = await fresh(browser); await q.goto('/explore'); await b(q, 'Use my email').click(); await q.getByLabel('Email address').fill(mail.toUpperCase()); await b(q, 'Send me a code').click(); await q.getByLabel('The code we sent').fill('424242'); await b(q, 'Continue').click(); await q.waitForURL('**/terminal'); await expect(q.locator('.door[data-era="decoherence"]')).toContainText('left'); await expect(q.locator('.who')).toContainText('Siskin');
   await q.goto('/me'); await expect(b(q, 'Keep with my email')).toHaveCount(0); await b(q, 'Sign out').click(); await expect(panel(q)).toContainText('You can come back with your email.'); await b(panel(q), 'Sign out').click(); await q.waitForURL('**/'); expect(c.faults).toEqual([]);
 });

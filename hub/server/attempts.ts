@@ -7,7 +7,7 @@ import type { Adapter, GameId, HintEntry } from './rules/types';
 
 export type Room = RoomClock & {
   id: string; host_id: string; label: string; mode: 'festival' | 'competition'; capacity: number; started_at: Date | null; ended_at: Date | null; end_reason: string | null; revision: number; code: string | null; code_expires_at: Date | null;
-  admissions_open: boolean; roster_locked: boolean; approval: 'approval' | 'seat_code'; paper_edition: 'printed' | 'digital'; edition: string; honour_system: boolean; ranking: boolean;
+  admissions_open: boolean; roster_locked: boolean; approval: 'open' | 'approval' | 'seat_code'; paper_edition: 'printed' | 'digital'; edition: string; honour_system: boolean; ranking: boolean;
   display_policy: { names: boolean; progress: boolean }; hint_policy: { scheduled: 'off' | 'suggest' | 'automatic'; cooldownSeconds: number }; retention_days: number; created_at: Date; purged_at: Date | null;
 };
 export type Team = { id: string; kind: 'guest' | 'event'; display_name: string; group_size: number | null; active_attempt_id: string | null; view: string; view_game: string | null; controller_tab: string | null; controller_generation: number; controller_until: Date | null; last_seen: Date | null };

@@ -26,7 +26,7 @@ When it is finished:
 | Player papers, manual, solution book, briefing slides and film | Written for all three |
 | Progress reports from the games | Working in all three. Each game posts its state to any page that embeds it |
 | The contract, stage lists and hint times | Written, in `event-hub/` and in each game's `game.json`, for all three |
-| The event hub: linking page, organiser screen, projector, hints from the host | Built in `hub/` and tested by script on one laptop. It is not on the internet, and no host has used it with real teams yet. `hub/docs/handover.md` has the details |
+| The event hub: linking page, organiser screen, projector, hints from the host | Built in `hub/` and online at [qsparksquest.vercel.app](https://qsparksquest.vercel.app) since 26 December 2026. Tested by script, also on the internet. No host has used it with real teams yet. `hub/docs/handover.md` has the details |
 
 ## How the 90 minutes are divided
 

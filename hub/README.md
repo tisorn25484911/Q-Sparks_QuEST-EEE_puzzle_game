@@ -4,7 +4,7 @@ One entrance to the three escape rooms. Teams open one page, choose a story and 
 
 The hub replaces nothing. The offline games stay as they are in the folders beside this one, and the hub is put together from their source. If the hub fails on the day, the event still runs.
 
-It has run on one laptop only so far, with simulated teams, and it is not on the internet yet. [docs/handover.md](docs/handover.md) says what is done, what is tested and what is still open.
+It has been online since 26 December 2026, at [qsparksquest.vercel.app](https://qsparksquest.vercel.app). No real team has played in a room yet. [docs/handover.md](docs/handover.md) says what is done, what is tested and what is still open.
 
 ## Try it on this laptop
 
@@ -16,7 +16,7 @@ npm install
 npm run dev
 ```
 
-The terminal then shows an address for teams, an address for the host, and the code the host signs in with. Only this laptop can open them.
+The terminal then shows an address for teams, an address for the host, and the hosting code of this laptop. Only this laptop can open them.
 
 To see the host's desk with life on it, leave that running and type `npm run seed` in a second terminal. Eight pretend teams knock at a practice room, and they will need you.
 
@@ -68,7 +68,7 @@ The answers of the public edition can be found on the internet, because this rep
 | want every step in detail, with screenshots | the [QSparks manual](../mannual/qsparks-manual.pdf). It gives the stories away after Part 1 |
 | run an evening | [docs/host-guide.md](docs/host-guide.md) |
 | want to see what works and what is open | [docs/handover.md](docs/handover.md) |
-| put the hub on the internet | [docs/staging.md](docs/staging.md) |
+| put the hub on the internet, or take it over | [docs/staging.md](docs/staging.md) |
 | change it, release it or take it back | [docs/release.md](docs/release.md) |
 | change a story or a rule | [docs/stages.md](docs/stages.md) and [docs/contract.md](docs/contract.md) |
 | want the figures of the rehearsals | [docs/rehearsal.md](docs/rehearsal.md) |

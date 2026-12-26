@@ -26,16 +26,14 @@ export class Caller {
   async must(where, body, o) { const r = await this.ask(where, body, o); if (!r.ok) throw new Error(`${where} answered ${r.status} ${r.code ?? r.text.slice(0, 120)}`); return r.data; }
 }
 
-/** A host who is signed in. On this laptop the code stands in .local. Anywhere else it comes by mail and is asked for here. */
+/** A host at the desk. On this laptop the hosting code stands in .local. For any other hub HUB_HOST_CODE has it, or it is asked for here. */
 export async function hostCaller(url, o = {}) {
   const h = new Caller(url, { name: 'host', ...o }), local = isLocal(url), fine = async () => (await h.ask('/api/rooms')).ok;
   if (local && existsSync(KEPT)) { const c = JSON.parse(readFileSync(KEPT, 'utf8')).cookies.find(x => x.name === 'qs_host'); if (c) { h.jar.set('qs_host', c.value); if (await fine()) return h; h.jar.clear(); } }
-  const here = local && existsSync(SETTINGS) ? JSON.parse(readFileSync(SETTINGS, 'utf8')) : {}, email = here.host ?? process.env.HUB_HOST_EMAIL;
-  if (!email) throw new Error('Say who the host is with HUB_HOST_EMAIL.');
-  await h.must('/api/code', { email, host: true });
-  let code = here.code;
-  if (!code) { const q = createInterface({ input: process.stdin, output: process.stdout }); code = (await q.question(`The code that was sent to ${email}: `)).trim(); q.close(); }
-  await h.must('/api/host/signin', { email, code });
+  const here = local && existsSync(SETTINGS) ? JSON.parse(readFileSync(SETTINGS, 'utf8')) : {};
+  let code = process.env.HUB_HOST_CODE?.trim() || here.code;
+  if (!code) { const q = createInterface({ input: process.stdin, output: process.stdout }); code = (await q.question('The hosting code: ')).trim(); q.close(); }
+  await h.must('/api/host/signin', { code });
   if (local) writeFileSync(KEPT, JSON.stringify({ cookies: [{ name: 'qs_host', value: h.jar.get('qs_host'), domain: new URL(url).hostname, path: '/', expires: Date.now() / 1000 + 13 * 3600, httpOnly: true, secure: false, sameSite: 'Lax' }], origins: [] }), { mode: 0o600 });
   return h;
 }

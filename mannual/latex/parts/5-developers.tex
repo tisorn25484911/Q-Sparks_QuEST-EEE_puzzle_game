@@ -88,7 +88,7 @@ The website is a Next.js program in TypeScript, with Postgres behind it. It does
 \begin{tab}{P{44mm}L}\hrow\textbf{In the folder hub}&\textbf{What is in it}\\\midrule
 \file{app}&The pages, and under \file{app/api} everything a page can ask for\\
 \file{components}&The parts of the pages. \file{desk.tsx} is the host's desk, \file{play.tsx} is the frame around a game\\
-\file{server}&Rooms, seats, runs, hints, reports and sign-in\\
+\file{server}&Rooms, seats, runs, hints, reports and the hosting code\\
 \file{server/rules}&One file for each game. It asks the game's own \file{engine.js} and \file{content.js}\\
 \file{games/<id>/client.mjs}&How the hosted page differs from the offline one\\
 \file{games/<id>/gates.mjs}&Which words the browser may hold, and from when\\
@@ -115,7 +115,7 @@ Some rules hold everywhere. Keep them.
 \file{npm run games}&Makes the three hosted games again\\
 \file{npm run build}&The games and then the finished website\\
 \file{npm run typecheck}&Looks for mistakes in types\\
-\file{npm test}&The rules, against a database of its own. 76 checks on the day of this manual\\
+\file{npm test}&The rules, against a database of its own. 83 checks on the day of this manual\\
 \file{npm run inspect}&Looks for answers and secrets in everything a browser can download, and for the names of the people whose work is borrowed. Needs a build first. 16 checks. With \file{-{}- -{}-url} and an address it also knocks at a running website\\
 \file{npm run seed}&Eight pretend teams for a host to practise with\\
 \file{npm run rehearse}&Ten invented teams play for six minutes on a website that is already running. See Section \ref{sec:invented}\\
@@ -168,16 +168,16 @@ No crew has played any of the games, on paper or on the website&Every minute and
 The slides were never opened in PowerPoint&A font or a film may behave differently there\\
 Nothing was printed&Margins and the folding of the packets are untested\\
 No Windows, no tablet, no real Safari, no projector&Most guests will not bring a Mac with Chrome\\
-The website was never put online&Part 4 is written from the guides and from the source. Correct it when you have done it once\\
-No test with ten teams at once on a real server&Ten invented teams have played on one Mac. Let them play on the real address before the first big evening (Section \ref{sec:invented})\\\end{tab}
-\textbf{A good first week.} Play all three games. Get the website onto a test address. Print everything once. Then find six people who know nothing about any of this, and watch them.
+The website was never handed over&Section \ref{sec:handover} is written from the guides of the three places. Correct it when you have done it once\\
+No test on the wireless network of the hall&Invented teams have played on the real website, but from one Mac at home\\\end{tab}
+\textbf{A good first week.} Play all three games. Open a room on the website and join it from a second laptop. Print everything once. Then find six people who know nothing about any of this, and watch them.
 
 \section{Change this manual}
 The text is in \file{mannual/latex/parts}, one file for each part. The style comes from the games and is copied into \file{mannual/latex/shared}, so this folder needs nothing from outside.
 \begin{term}
 sh mannual/latex/build.sh
 \end{term}
-The pictures are taken by a script. It opens the games and the website, plays to the right moment, and measures where every button is. The yellow numbers are drawn from those measurements, so they still fit when a page has changed. Start the finished build of the website first, and then type this from the top of the repository.
+The pictures are taken by a script. It opens the games and the website, plays to the right moment, and measures where every button is. The yellow numbers are drawn from those measurements, so they still fit when a page has changed. Start the finished build of the website first, and then type this from the top of the repository. For pictures of the real website, put \file{HUB\_URL} and \file{HUB\_HOST\_CODE} in front, as the first lines of the script explain.
 \begin{term}
 node mannual/latex/take_figures.mjs
 \end{term}
