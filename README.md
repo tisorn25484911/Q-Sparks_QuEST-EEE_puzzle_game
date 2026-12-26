@@ -1,30 +1,99 @@
-# QSparks Quantum Escape Rooms
+<p align="center"><em>QuEST@EEE at Nanyang Technological University presents</em></p>
 
-**Three cooperative browser games by QuEST@EEE at Nanyang Technological University**
+<h1 align="center">QSparks Quantum Escape Rooms</h1>
 
-At a quarter to midnight in Brussels, a caretaker stands guard over a covered experiment. Nearly a century later, a student boards the first ferry with six weekends of work in a sample case. In 2102, a signal from a ruined Earth is still repeating.
+<p align="center">Three nights, spread over a hundred and seventy-five years.<br>One begins with a letter, one with a phone call, and one with a signal from a deserted Earth.<br>All of them are meant for you.</p>
 
-Each story gives the crew a different reason to ask the same question. **When do you have enough evidence to trust what a machine tells you?**
+<p align="center"><a href="https://qsparksquest.vercel.app"><strong>Play QSparks</strong></a> / <a href="https://qsparksquest.vercel.app/table">Prepare a table</a></p>
 
-The games follow quantum physics from the first surprising observations, through the difficulty of controlling a quantum system, to a future where people rely on quantum computers. They can be played independently or in chronological order. No prior quantum physics is required.
+<a href="https://qsparksquest.vercel.app"><img src="mannual/trailer/1927.jpg" width="100%" alt="Brussels on a wet night. Behind an open gate, stone steps lead up to a red door with a lamp beside it."></a>
 
-**Play now at [qsparksquest.vercel.app](https://qsparksquest.vercel.app).** Press **Explore freely**, give yourselves a name and choose a story. For a hall full of crews, a host opens a room and every team joins with a code. One crew can also play offline from a single file. [How to run](#how-to-run) covers it all.
+<p align="center"><strong>BRUSSELS, 1927</strong></p>
 
-## Choose a game
+The letter was written standing up, by a man who already had his coat on. Theo Maes builds instruments for physicists. Tonight his daughter is having her first child, and the night train would not wait. So he wrote to whoever will show his experiments in the morning. That is you.
 
-| Game | Setting | Crew | Mission clock | Main challenge |
-|---|---|---|---:|---|
-| [The Cabinet of Light](The%20Cabinet%20of%20Light/) | Brussels, 1927 | 6–10 | 15 min | Question an observation |
-| [Decoherence](Decoherence/) | A harbour laboratory, present day | 10, in five pairs | 20 min | Diagnose a fading signal |
-| [The Lost City](The%20Lost%20City/) | Earth, 2102 | 6–10 | 60 min | Decide how much evidence is enough |
+Albert Einstein will be there, and so will Marie Curie, who asks questions. Theo’s notes are locked in a glass cabinet. His finest experiment stands under a sheet. On Thursday it showed him the prettiest thing he ever built. On Friday it was gone. He cleaned everything twice, and it did not come back.
 
-Each team shares one computer and a set of printed papers. The three clocks total **95 minutes**. Allow extra time for introductions, changing materials and discussion.
+It is a quarter to midnight, and at midnight the caretaker locks the hall. Nobody in Brussels knows it yet, but under that sheet a new kind of machine begins.
+
+<h3 align="center"><em>What did humanity discover about nature<br>that made quantum computing possible?</em></h3>
+
+<p align="center"><strong>The Cabinet of Light</strong><br>An observational escape room</p>
+
+<br>
+
+<a href="https://qsparksquest.vercel.app"><img src="mannual/trailer/today.jpg" width="100%" alt="A dark harbour before sunrise, seen from the deck of a ferry. One window is lit on the far side. A hand holds a phone that is calling the Harbour Materials Lab."></a>
+
+<p align="center"><strong>A HARBOUR, TODAY</strong></p>
+
+The phone rings at twenty to six, while it is still dark. “I can see your window from the water,” says a voice on the first ferry.
+
+Her name is Nok. She has six weekends of work in a small green case, and one hour at an instrument on the far shore. She must choose what to look for there. An ordinary computer has already given up on her question.
+
+A hundred years after Brussels, there is a machine that could answer her. It stands in the room behind you, colder than outer space, and its signal is fading. At six, somebody switches off the cold.
+
+<h3 align="center"><em>If quantum computing is possible,<br>why is it so difficult to build a reliable machine?</em></h3>
+
+<p align="center"><strong>Decoherence</strong><br>A cooperative diagnostic escape room</p>
+
+<br>
+
+<a href="https://qsparksquest.vercel.app"><img src="mannual/trailer/2102.jpg" width="100%" alt="The scout ship Wayfarer above the night side of Earth. Below it a signal pulses in the dark."></a>
+
+<p align="center"><strong>EARTH, 2102</strong></p>
+
+The signal has been repeating for two years. It comes from Earth, and nobody has called Earth home for a generation.
+
+We did learn to build those machines in the end. Then came a war, and it has not stopped. You are the scouts who were sent back. Under a ruined city you find a laboratory where the power still runs, with four molecules waiting in glass. Behind them stands a marble door that looks far older than everything around it, and what lies beyond it could end the war.
+
+Somebody hid the key in this room, and was sure that you would come for it. Your landing window closes in an hour.
+
+<h3 align="center"><em>If humanity finally succeeds in building one,<br>what problems would we use it to solve?</em></h3>
+
+<p align="center"><strong>The Lost City</strong><br>An investigative science-fiction escape room</p>
+
+<br>
+
+<h3 align="center">Three nights, one question.<br>Can you trust the answer?</h3>
+
+<p align="center">Now playing at <a href="https://qsparksquest.vercel.app">qsparksquest.vercel.app</a></p>
+
+<p align="center"><sub>The pictures come from the games. Earth and Moon imagery by <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, based on NASA imagery, cropped and recoloured, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</sub></p>
+
+<br>
+
+
+**QSparks is a trilogy of cooperative escape rooms that you play in a browser.** Gather your team around one screen, divide up the clues and race the clock. The person holding the clue may be sitting across the table from the person who knows what it means. Nobody needs to know any quantum physics.
+
+## Choose your room
+
+| Escape room | Setting | Your mission | Mission clock |
+|---|---|---|---:|
+| [The Cabinet of Light](The%20Cabinet%20of%20Light/) | Brussels, 1927 | Work through four experiments and open Theo’s cabinet before the caretaker locks the hall. | 15 min |
+| [Decoherence](Decoherence/) | A harbour laboratory, today | Trace a fading signal across five sets of clues, repair the simulator and get a recommendation to Nok before her ferry docks. | 20 min |
+| [The Lost City](The%20Lost%20City/) | Earth, 2102 | Decipher a code hidden in four molecules and reach the source of a transmission before your landing window closes. | 60 min |
+
+Play in any order. For the full story, travel from past to present to future.
+
+## How the puzzles work
+
+The instruments are part of the puzzle. Why did the pattern on the screen disappear overnight? Can five readings agree while the machine is still wrong? And with the clock running down, would you spend another minute checking a result or use it to try the door?
+
+In Brussels, you discover why physicists had to rethink how light and matter behave. At the harbour, you find out how hard it is to keep a quantum machine working. In the ruined city, you get to choose between classical and quantum tools and discover where each can help. The debrief puts names to the ideas you used to escape.
+
+## Play together
+
+Use **one laptop per team**. A team is six to ten people, and Decoherence is at its best with ten. On the website all three rooms work on the screen alone. For a group of ten, print the player papers and split into five pairs, so that everyone can work on the clues.
+
+Choose **Explore freely** to play independently or **Join a room** for a hosted event. You can also play offline from a single file. [How to run](#how-to-run) covers it all.
+
+The three clocks add up to **95 minutes**. Allow extra time for briefings, changing materials and talking about the ending.
 
 ## The Cabinet of Light
 
 *The past / A mystery in an exhibition hall*
 
-Theo Maes has left on the night train. His daughter is about to have her first child, and he has entrusted the hall to its caretaker. Four experiment benches stand between the crew and a glass cabinet. Theo has left a warning about the last one.
+This is the most traditional escape room of the three, and the most physical. Players work the instruments, find what is hidden in them, collect the numbers and piece a man’s story together to open one last lock. The phenomena of light are the mechanisms of the room.
 
 The opening game makes a virtue of its small setting. A line of colour, a loose filter and a twitch of a meter are enough to start an argument. The first three benches can be tackled in any order, giving groups time to compare notes on paper while someone else operates the apparatus. By the time the crew gathers at the fourth bench, the question has changed. What exactly did Theo see?
 
@@ -38,9 +107,9 @@ The most satisfying touch is the way his notebook brings the family story back i
 
 *The present / The last run before dawn*
 
-Nok has one hour booked at a beamline across the harbour. By the time her ferry docks, she needs to know which scan to try first. Her colleagues have a model of the magnetic film she has made. Their workstation cannot hold the full calculation, and the quantum simulator has started giving readings they no longer trust.
+This is the strongest of the three for playing together. The clues are dealt out among the players, so they really need one another. As a team they have to work out what a failing machine is doing before time runs out.
 
-This is the quietest of the three games and the strongest for a team of ten. Each pair holds part of the calibration record. At the phase bridge, everyone can have a convincing explanation for their own reading and still disagree about the machine as a whole. A reference signal that seemed incidental suddenly matters.
+It is also the quietest of the three games. Each pair holds part of the calibration record. At the phase bridge, everyone can have a convincing explanation for their own reading and still disagree about the machine as a whole. A reference signal that seemed incidental suddenly matters.
 
 The most revealing moment comes after the crew makes a repair. Somebody still has to ask whether the old reading is any good. That question gives the title its meaning and the closing experiment its purpose.
 
@@ -52,9 +121,9 @@ The most revealing moment comes after the crew makes a repair. Somebody still ha
 
 *The future / An expedition beneath a ruined Earth*
 
-In 2102, scouts from the *Wayfarer* follow a repeating signal into a buried laboratory. They find four molecular specimens, a marble doorway and an archive whose index has disappeared. Someone went to considerable trouble to leave a message. The crew has an hour to learn how to read it.
+This is the most ambitious of the three, and the most demanding. Players meet unfamiliar machines, abandoned records, hidden messages and evidence that contradicts itself. The quantum computer is only one of the instruments they can use to solve the mystery.
 
-The longest game asks the most of its players. Early on, a more precise energy estimate looks irresistible until the crew sees what it costs. Later, inscriptions and conflicting accounts demand a different kind of attention. Details that one person dismissed can become the evidence another person needs.
+It is also the longest. Early on, a more precise energy estimate looks irresistible until the crew sees what it costs. Later, inscriptions and conflicting accounts demand a different kind of attention. Details that one person dismissed can become the evidence another person needs.
 
 The standout sequence is *The Last Shift*. A damaged search machine can give an unreliable result even when its controls look right. Another sample might settle the argument, but every minute spent at the machine is a minute the crew will no longer have at the inner door. The best part of the scene is the conversation around the keyboard.
 
@@ -151,7 +220,7 @@ The rest of the repository belongs to all three games.
 | Place | Who it is for | What you will find |
 |---|---|---|
 | `hub/` | Hosts and contributors | The website for all three games, with its server, tests and guides |
-| `mannual/` | Everyone | The QSparks manual and the film of an evening |
+| `mannual/` | Everyone | The QSparks manual, the film of an evening and the pictures of this page |
 | `VISION.md` | Contributors | What the event should become and what is still to do |
 
 Contributors should start with the game’s `HANDOFF.md` and `game.json` under `developer/behind-the-scenes/games/`. Change the source and rebuild the release files. If a clue changes, check the printed copy, hints and solution book against the same build. Then run `npm run build` in `hub/`, because the hub takes its rules and words from the same source.
