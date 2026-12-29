@@ -6,7 +6,7 @@ import { StoryPanel } from './cards';
 import { Hand, Link_, useClocks, Voice } from './team';
 import { Clock, Panel } from './ui';
 import { api, insist, newId, Trouble, useTeamed } from '@/lib/client';
-import { clock, MODES, story, type GameId } from '@/lib/stories';
+import { about, clock, inline, MODES, story, type GameId } from '@/lib/stories';
 import type { Snapshot } from '@/server/attempts';
 import type { Moved } from '@/server/play';
 
@@ -108,7 +108,7 @@ export function Play({ game }: { game: GameId }) {
       </header>
       <iframe ref={frame} src={still == null ? undefined : `/scene/${game}${still ? '?still' : ''}`} title={g.title} allow="fullscreen" inert={!showing || undefined} />
       {!showing && <section className="briefing"><div><p className="when">{g.where}</p><h1>{g.title}</h1><StoryPanel id={game} paper={!!room && room.paper === 'printed'} />
-        {c.room != null && g.clockMinutes * 60_000 > c.room && <p className="fine">{clock(c.room)} left in the room. You can still begin.</p>}
+        {c.room != null && g.clockMinutes * 60_000 > c.room && <p className="fine">This story takes {inline(about(g))}, and the room has {clock(c.room)} left. You can still begin.</p>}
         <div className="row"><button className="btn primary" disabled={share < 1} onClick={() => setInside(true)}>{share < 1 ? 'One moment' : 'Go in'}</button><span className="load" aria-hidden="true"><i style={{ transform: `scaleX(${share})` }} /></span></div></div></section>}
       {(trying > 1 || (team.offline > 1 && !!team.savedAt)) && <p className="banner float" role="status">Reconnecting. {team.savedAt ? `Saved at ${new Date(team.savedAt).toLocaleTimeString('en-GB')}.` : ''}</p>}
       {e && <p className="banner float" role="alert">{e} <button className="link" onClick={() => setE(null)}>Close</button></p>}

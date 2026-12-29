@@ -29,6 +29,7 @@ To see the host's desk with life on it, leave that running and type `npm run see
 | `npm run dev -- --built` | The finished build on this laptop, as fast as it would be in the hall |
 | `npm run dev -- --built --lan` | The same, and other laptops in this Wi-Fi may come in |
 | `npm run seed` | The practice room |
+| `npm run games` | Puts the games together. `npm test` and `npm run typecheck` need it on a fresh copy, and after every change in a game |
 | `npm test` | The rules, rooms, clocks, hints and reports against a real database |
 | `npm run typecheck` | The types |
 | `npm run test:e2e` | Whole evenings in a real Chrome. It needs a finished build |

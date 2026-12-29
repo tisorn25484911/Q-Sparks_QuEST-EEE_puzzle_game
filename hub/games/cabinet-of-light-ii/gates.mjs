@@ -16,7 +16,7 @@ export default {
     opened: ['cabinet.open', 'morning', 'morning.named', 'last', 'last.named']
   },
   never: ['The letter in it is an S', 'two strokes meet at the bottom', 'hangs the right way up', 'turn the paper round', 'the very thing that you need', 'one of them stands at 54 degrees', 'a low bump that you may have missed', 'The rail is longer than the colours are',
-    'You do not want the light in the middle', 'Then there are only whole numbers left', 'Eleven curves on this page', 'put a hairpin through the hinge', 'Throw sand at a wall', 'DID THEY PUT HER NAME', 'has a name written on it', 'In her own hand', 'drops to level 6', 'hand one over each time a drawer opens', 'dg:5,', 'dg: 5,'],
+    'You do not want the light in the middle', 'After that there are only whole numbers left', 'I drew eleven curves for this lens', 'put a hairpin through the hinge', 'Throw sand at a wall', 'DID THEY PUT HER NAME', 'has a name written on it', 'In her own hand', 'Guess a level for the red line', 'hand one over each time a drawer opens', 'dg:5,', 'dg: 5,'],
   // the four marks, the bumps, the lines and the outlines of both letters are numbers and no words. No file for a browser may have them in this order
   numbers: ({ ENGINE: E, DATA }) => ({ 'the four marks': E.CODE, 'the bumps': E.PEAKS.slice(0, 2), 'the lines': E.LINES.slice(0, 2).flat(), ...Object.fromEntries([...DATA.card.map(s => s.pts.slice(0, 3).flat()), ...DATA.window.map(a => a.slice(0, 4))].map((l, i) => [`the letters, part ${i + 1}`, l])) })
 };

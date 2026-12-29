@@ -1049,12 +1049,12 @@ const CHART = (() => {
     for (let i = 0; i < 4; i++) screw(c, m + Math.cos(rad(45 + i * 90)) * k * 20, m + Math.sin(rad(45 + i * 90)) * k * 20, k * 1.05, i);
   }
   // The label in the lantern on the next morning, thrown on the cloth: ring, words and name in warm light, the linen showing through
-  function cloth(el, words, name, k = 1) {
+  function cloth(el, words, name) {
     const c = el.getContext('2d'),
       w = el.width,
       h = el.height;
     c.drawImage(
-      once(k ? 'cloth, lit' : 'cloth', w, h, (c, w, h) => {
+      once('cloth', w, h, (c, w, h) => {
         c.fillStyle = '#B9B3A2';
         c.fillRect(0, 0, w, h);
         if (STUFF.linen) {
@@ -1073,7 +1073,6 @@ const CHART = (() => {
           c.fillStyle = lay(c.createLinearGradient(x - q, 0, x + q, 0), [[0, 'rgba(40,28,10,0)'], [0.42, `rgba(40,28,10,${a})`], [0.58, `rgba(255,250,236,${a})`], [1, 'rgba(255,250,236,0)']]);
           c.fillRect(x - q, 0, q * 2, h);
         }
-        if (!k) return;
         // the lantern: a pool of light with a soft edge, darker outside
         c.globalCompositeOperation = 'multiply';
         c.fillStyle = lay(c.createRadialGradient(w / 2, h / 2, h * 0.1, w / 2, h / 2, w * 0.62), [[0, '#C4A878'], [0.62, '#8D7146'], [0.86, '#4C3A20'], [1, '#2C2010']]);
@@ -1082,7 +1081,6 @@ const CHART = (() => {
       0,
       0
     );
-    if (!k) return;
     c.save();
     c.globalCompositeOperation = 'lighter';
     c.fillStyle = lay(c.createRadialGradient(w / 2, h * 0.36, h * 0.03, w / 2, h * 0.36, h * 0.5), [[0, 'rgba(255,214,140,.05)'], [0.42, 'rgba(255,214,140,.16)'], [0.5, 'rgba(255,220,150,.42)'], [0.6, 'rgba(255,206,130,.16)'], [1, 'rgba(255,200,120,0)']]);

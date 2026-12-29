@@ -17,7 +17,7 @@ What you need on the day:
 1. The game for teams: `developer/html/cabinet-of-light-ii.html`
 2. The game with answers and a control desk, for you: `developer/html/cabinet-of-light-ii-inspector.html`
 3. The papers to print: `players/`
-4. Four pencils, four rulers, an eraser, a calculator and scrap paper for each team
+4. Four pencils, four rulers, an eraser, scissors, a calculator and scrap paper for each team
 5. A speaker for the film. The game itself makes no sound
 
 Plan 55 minutes for each team: 4 for the briefing, 2 for the papers and the letter, 40 for the game, 6 for the debrief and 3 to reset the room. No crew has played it yet, so these minutes are planned and not measured.

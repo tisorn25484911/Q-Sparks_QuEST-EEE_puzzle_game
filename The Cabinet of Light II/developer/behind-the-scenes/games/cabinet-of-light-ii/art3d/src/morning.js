@@ -1,7 +1,7 @@
 // The morning after. All night a white cloth hangs rolled up on its pole under the roof beam. At nine it has been let down, chairs stand before it,
 // and a lantern throws the label of her lens on it. The page paints what stands on the cloth (pictures.cloth).
 import * as THREE from 'three';
-import {V, rng} from './core.js';
+import {V, rng, toward} from './core.js';
 import {Kit, piece, stock, glass, halo} from './kit.js';
 import {surface, many} from './models.js';
 import {lantern, beam} from './bench.js';
@@ -102,8 +102,8 @@ export class Morning {
     top.add(tilt);
     tilt.position.set(0.02, 0.012, 0);
     const lamp = lantern(tilt, [0, 0, 0], {y: 0.3});
-    lamp.lens.material.emissiveIntensity = 3.4;
-    lamp.halo.material.opacity = 0.3;
+    this.lamp = lamp;
+    this.k = this.to = 1; // how bright the lantern is, and how bright it is going to be
     const bk = new Kit(top);
     book(bk, [-0.1, 0, 0], 0.14, 0.03, 0.2, 0.05, G.leather);
     bk.done();
@@ -134,8 +134,15 @@ export class Morning {
   set(on) {
     this.night.visible = !on;
     this.g.visible = on;
+    this.k = this.to = 1;
   }
-  update(t) {
+  // The lantern goes down fast and comes up slowly, and the cloth with it. In between the page changes what stands on the cloth
+  update(t, dt) {
+    const k = (this.k = toward(this.k, this.to, dt, this.to ? 3 : 7));
+    this.linen.emissiveIntensity = 1.05 * k;
+    this.lamp.lens.material.emissiveIntensity = 0.1 + 3.3 * k;
+    this.lamp.halo.material.opacity = 0.3 * k;
+    this.beam.m.material.uniforms.uK.value = 0.05 * k;
     this.beam.time(t);
   }
 }

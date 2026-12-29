@@ -27,7 +27,7 @@ export const SHOTS = [
   {from: 13.8, to: 21.8, lines: [[T, 'I promised I’d be there.', 0.7], [C, 'Look what the printer sent.', 3.5]], make: proof},
   {from: 21.8, to: 30.6, lines: [[T, 'They’ve put my name on it.', 0.7], [C, 'Élise made that lens.', 4.0]], make: label},
   {from: 30.6, to: 36.3, lines: [[T, 'She signed the glass herself.', 0.5], [null, 'It’s in the upstairs cabinet.', 2.5]], make: (P, long) => [turn(P, 2.2), {...doors(P, long - 2.2), at: 2.2}]},
-  {from: 36.3, to: 43.7, cut: true, lines: [[C, 'She left a page at each of the four benches.', 0.4], [null, 'You can start at any one.', 3.4]], make: four},
+  {from: 36.3, to: 43.7, cut: true, lines: [[C, 'She left a note at each of the four benches.', 0.4], [null, 'You can start at any one.', 3.4]], make: four},
   {from: 43.7, to: 47.3, lines: [[C, 'I lock up at midnight.', 0.6]], make: strip},
   {from: 47.3, to: 52.7, lines: [[C, 'Let’s give her back her name.', 1.0]], make: pencil},
   {from: 52.7, to: 60, title: 'BEFORE MIDNIGHT', end: true, lines: [[null, 'Recover one mark at each bench and open her cabinet.', 1.9]], make: last}
@@ -138,7 +138,7 @@ function draw(i, check, plain) {
     take = -1;
     // the two words of the end card stand under each other
     const [low, high] = (s.title || '').split(' ').reverse();
-    letters.set(low, s.end ? 0.96 : YEAR.height);
+    letters.set(low, s.end ? 0.9 : YEAR.height);
     if (high) letters.mesh.add(new THREE.Mesh(solid(high), letters.face).translateY(1.42));
   }
   // several takes share one shot when the picture jumps and the words stay

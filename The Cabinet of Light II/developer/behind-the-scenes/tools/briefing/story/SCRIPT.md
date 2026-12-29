@@ -12,10 +12,10 @@ It is made like the film of The Cabinet of Light I: the same letters, the same g
 | 0:21.8 | The printer's label, Projection lens, T. Maes. His thumb covers the T. Beside it lies a page of sums in another hand | Close, along the label | Theo: They've put my name on it. Caretaker: Élise made that lens. | Nothing |
 | 0:30.6 | He lifts the label and turns it face down | Still, looking down as it falls | Theo: She signed the glass herself. | A page turns |
 | 0:32.8 | The tall cabinet. Behind its glass doors stand four plates in green felt. The lock stays below the picture | Slow push | It's in the upstairs cabinet. | Steps go down the stairs |
-| 0:36.3 | Four switches, four benches, 1.85 seconds each: the brass cup, the projector, the bulb on its rail, the empty clamp. On each bench the same folded page under a brass weight | Four slow pushes, hard cuts | Caretaker: She left a page at each of the four benches. You can start at any one. | Four switches |
+| 0:36.3 | Four switches, four benches, 1.85 seconds each: the brass cup, the projector, the bulb on its rail, the empty clamp. On each bench the same folded note under a brass weight | Four slow pushes, hard cuts | Caretaker: She left a note at each of the four benches. You can start at any one. | Four switches |
 | 0:43.7 | A label without a name comes to lie beside her notebook | From above, slow push | Caretaker: I lock up at midnight. | Paper |
 | 0:47.3 | A hand holds out a pencil, blunt end first | Low, at the eyes of somebody who sits at the desk | Caretaker: Let's give her back her name. | Nothing |
-| 0:52.7 | The workshop, with the cabinet at its end. The lamps go out one after the other | Slow pull back | Before midnight. Recover one mark at each bench and open her cabinet. | Rain, until the last chord is gone |
+| 0:52.7 | Her cabinet at the end of the workshop, with the words on the bare wall over it. The lamps go out one after the other, and the one in the picture goes last | Slow pull back | Before midnight. Recover one mark at each bench and open her cabinet. | Rain, until the last chord is gone |
 
 ## What has to stay the same
 
@@ -25,14 +25,14 @@ It is made like the film of The Cabinet of Light I: the same letters, the same g
 - **The caretaker.** A dark dress with a narrow hem at the wrist. Smaller hands. She stands across the desk from him.
 - **The label.** Cream paper, folded once, a double frame. It says *Projection lens, T. Maes*, and small beside the frame *Proof*, *Please correct and return* and *Fifth Council of Physics, Brussels, October 1927*. The empty label has the same frame, the same first line and a rule for the name.
 - **The notebook.** Brown cloth, a paper label, *Élise Maes, workshop, 1927* in her own hand. The page of sums is in the same hand.
-- **Her pages.** The same page on every bench, folded, blank on the outside, under the same brass weight.
+- **Her notes.** The same note on every bench, folded, blank on the outside, under the same brass weight.
 - **What is never seen.** A mark, a needle, a line on the board, a lifted blind, a glass in the clamp. Both slates are wiped, and the long board at bench II shows only its scale and its question, as every crew sees them in the first minute. The dials in the last shot stand as the crew will find them.
 
 ## Words for other places
 
 **Ready card.** The signed glass is locked away. Recover one mark at each bench and open the upstairs cabinet before midnight. Begin wherever you like.
 
-**When the film cannot play.** Theo took the train to be with his daughter, Élise. Tomorrow's demonstration carries his name, although she made the lens. Her signature is on a glass plate inside the upstairs cabinet. She left a page at every bench. The caretaker has agreed to wait until midnight.
+**When the film cannot play.** Theo took the train to be with his daughter, Élise. Tomorrow's demonstration carries his name, although she made the lens. Her signature is on a glass plate inside the upstairs cabinet. She left a note at every bench. The caretaker has agreed to wait until midnight.
 
 **One line for a web page.** A name is missing from tomorrow's demonstration. Recover the signed glass in the upstairs workshop.
 

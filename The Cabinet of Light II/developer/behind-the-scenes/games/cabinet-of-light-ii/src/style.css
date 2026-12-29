@@ -213,6 +213,7 @@ main#app { position: relative; max-width: 1440px; margin: 0 auto; padding: 28px 
 .tests-say { margin: 12px 0; font: 600 15px/1.45 var(--sans); color: var(--rust); }
 .tests-say:empty { display: none; }
 .tests + .tests-say:empty + * { margin-top: 14px; }
+.tests ~ .btn + .fine, .tests ~ .fine + .fine { margin-top: 10px; }
 /* every corner of the glass in millimetres */
 .piece { margin: 14px 0 0; padding: 0; border: 0; }
 .piece legend { padding: 0; margin-bottom: 6px; font-weight: 640; font-size: 15px; }

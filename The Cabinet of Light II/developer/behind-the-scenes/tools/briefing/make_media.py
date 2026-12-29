@@ -48,10 +48,10 @@ SEEN = ['Rain runs down a tall window at night. A man’s hands struggle with th
         'A coat is pulled across a desk. A printed sheet slides out and falls open, and a hand presses it flat.',
         'It is a label for a lens. It says Projection lens, T. Maes. A thumb comes to rest on the T. Beside it lies a page of sums in another hand.',
         'He turns the label face down. Behind the glass doors of a tall cabinet stand four plates in green felt.',
-        'Four switches, four benches. A crystal and a brass cup, a projector, a glass bulb on a rail, an empty clamp in front of a lantern. On each bench lies a folded page under a brass weight.',
+        'Four switches, four benches. A crystal and a brass cup, a projector, a glass bulb on a rail, an empty clamp in front of a lantern. On each bench lies a folded note under a brass weight.',
         'A label without a name comes to lie beside a notebook. The notebook says Élise Maes, workshop, 1927.',
         'A hand holds out a pencil, blunt end first.',
-        'The workshop, with the cabinet at its end. The lamps go out one after the other.']
+        'Her cabinet at the end of the workshop. The lamps go out one after the other, and the one beside it goes last.']
 
 
 def page(folder):

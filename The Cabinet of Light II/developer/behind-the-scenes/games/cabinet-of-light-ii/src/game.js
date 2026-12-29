@@ -57,7 +57,7 @@ const GAME = (() => {
     const d = x => [...x].map(c => `<span class="d">${c}</span>`).join('');
     return `${over ? `<span class="over-label">${C.bar.late}</span>` : ''}${d(m)}<span class="colon">:</span>${d(s)}`;
   }
-  function status(id, text) { const el = $('#' + id); if (el) el.textContent = text; }
+  function status(id, text) { const el = $('#' + id); if (el) { el.textContent = text; fit(); } }
   // Writes a part of the page only when it has changed, and keeps the keyboard where it was
   function put(id, html) {
     const el = $('#' + id);
@@ -67,7 +67,7 @@ const GAME = (() => {
     el.innerHTML = html;
     const again = key && el.querySelector(`[data-key="${key}"]`);
     if (again) again.focus({preventScroll: true});
-    if (id === 'note') fit();
+    if (id === 'note' || id === 'plate') fit();   // what the plate gains in height, the paper above it loses
   }
   // a long note is written a little smaller, so that the whole of it lies on the paper, and the four pages at the cabinet do the same
   function fit() {
@@ -178,7 +178,7 @@ const GAME = (() => {
       const T = B.tests, L = S.lens, now = L.tests[L.tests.length - 1], was = L.tests.length > 1 ? L.tests[0] : null, f = now && E.fits(now), a = now && E.shown(now), z = was && E.shown(was);
       const row = k => `<tr><th scope="row">${T.rows[k]}</th><td>${T.need[k]}</td><td class="${now ? (f[k] ? 'fits' : 'off') : ''}">${now ? `${T.unit[k](a[k])}<em>${f[k] ? T.yes : T.no}</em>` : ''}</td><td>${was ? T.unit[k](z[k]) : ''}</td></tr>`;
       const best = L.best && JSON.stringify(L.best.shapes) !== JSON.stringify(L.shapes) ? button('best', T.best, {cls: 'btn small'}) : L.best && L.lit ? `<p class="fine">${T.bestIs}</p>` : '';
-      return `<table class="tests${now && !L.lit ? ' stale' : ''}"><thead><tr>${T.head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${['radius', 'width', 'share'].map(row).join('')}</tbody></table><p class="tests-say">${!now ? T.none : L.lit ? '' : T.stale}</p>${best}`;
+      return `<table class="tests${now && !L.lit ? ' stale' : ''}"><thead><tr>${T.head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${['radius', 'width', 'share'].map(row).join('')}</tbody></table><p class="tests-say">${!now ? T.none : L.lit ? '' : T.stale}</p>${best}${now ? `<p class="fine">${T.how}</p>` : ''}`;
     },
     corners(B) {
       const T = B.corners, mm = x => (x * E.FRAME.MM).toFixed(1), box = (s, i, k, v, label) => `<input type="number" step="0.2" value="${mm(v)}" data-corner="${s},${i},${k}" data-key="c${s},${i},${k}" aria-label="${label}">`;
@@ -489,16 +489,16 @@ const GAME = (() => {
     ]);
   }
 
-  // The strip in the label is changed. The cloth goes dark for a moment and comes back with her name on it
+  // The strip in the label is changed. The lantern goes down for it, and when it comes up again her name stands on the cloth
   function named() {
     if (S.named) return;
     S.named = true; save();
-    const on = () => { paintCloth(); tell(); render(true); place(); if (!ART) still(); $('#label').classList.add('new'); $('[data-act="end"]').focus({preventScroll: true}); };
+    const on = () => { if (!S.named) return; paintCloth(); tell(); render(true); place(); if (!ART) still(); $('#label').classList.add('new'); $('[data-act="end"]').focus({preventScroll: true}); };
     if (!ART || reduced()) return on();
-    paintCloth(0);
-    setTimeout(on, 700);
+    ART.cue('lantern', 0);
+    setTimeout(() => { on(); ART.cue('lantern', 1); }, 700);
   }
-  function paintCloth(k = 1) { const M = C.morning; CHART.cloth(PAINT.cloth, M.label, S.named ? M.is : M.was, k); if (ART) ART.fresh('cloth'); }
+  function paintCloth() { const M = C.morning; CHART.cloth(PAINT.cloth, M.label, S.named ? M.is : M.was); if (ART) ART.fresh('cloth'); }
 
   // ---------- lines of the story, on the picture ----------
   let lineT = 0;

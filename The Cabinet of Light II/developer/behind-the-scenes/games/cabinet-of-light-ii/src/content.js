@@ -37,7 +37,7 @@ const CONTENT = {
   passage: {
     skip: 'Skip',
     way: ['It is twenty past eleven, and still raining.', 'The caretaker already has the door open. “Up the stairs,” she says.', '“That is her cabinet,” she says. “And this is for you.”'],
-    open: ['“So that is where she keeps it,” says the caretaker. She holds the glass up to the lamp.', '“Élise Maes,” she reads. “In her own hand.”']
+    open: ['“So that is where she keeps it,” says the caretaker. She holds the lamp up to the glass.', '“Élise Maes,” she reads. “In her own hand.”']
   },
 
   letter: {
@@ -104,7 +104,7 @@ const CONTENT = {
         'To do. Focus the projector.'
       ],
       papers: {note: 'Her note', sum: 'Her formula'},
-      sum: ['The long number is the same for every line, and nobody has told me what it is. I got there without it.'],
+      sum: ['The long number A is the same for every line, and nobody has told me what it is. I got there without it.'],
       sumList: [['λ', 'where the line stands on the scale'], ['n₁', 'the lower level, a whole number'], ['n₂', 'the upper level, a whole number'], ['A', 'a number that is the same for every line']],
       sumSay: 'One over lambda is A times the difference between one over n one squared and one over n two squared.',
       pins: {coil: on => (on ? 'Coil on' : 'Coil off'), ring: 'Ring', board: 'Board', formula: 'Formula'},
@@ -142,6 +142,7 @@ const CONTENT = {
       tests: {
         rows: {radius: 'From the middle', width: 'Width of the ring', share: 'Through the slot'}, need: {radius: '26 to 36 mm', width: '9 mm or less', share: '60 in 100 or more'},
         head: ['', 'Needed', 'This glass', 'The one before'], unit: {radius: v => `${v} mm`, width: v => `${v} mm`, share: v => `${v} in 100`}, yes: 'fits', no: 'not yet',
+        how: 'The width counts where most of the light falls, not the last stray ray.',
         none: 'The lantern has not been lit yet.', stale: 'The glass has changed since this test. Light the lantern again.', best: 'Bring back your best glass', bestIs: 'This is your best glass so far.'
       },
       corners: {
@@ -173,19 +174,19 @@ const CONTENT = {
   // What lies in the drawers. The pages can be read in any order, and none of them holds a mark.
   pages: {
     dg: {
-      life: 'I drew this arc in pencil, and Papa scratched the lines from my drawing. He held the rule and I told him where.',
+      life: 'I drew the arc on the bench in pencil, and Papa scratched the four lines. He held the rule and I told him where.',
       work: 'Throw sand at a wall and it goes everywhere. Throw electrons at a crystal and they choose a few directions. Sand cannot do that. A wave can, and the faster the electron the shorter the wave.'
     },
     helium: {
-      life: 'Papa added this up three times and got three answers. I did it once and then went over it in ink.',
-      work: 'I never learned what the long number is. Divide one line by another and it is gone. After that there are only whole numbers left to try.'
+      life: 'Papa did the sum three times and got three answers. I did it once and then went over it in ink.',
+      work: 'I never learned what the long number A is. Divide one line by another and it is gone. After that there are only whole numbers left to try.'
     },
     photo: {
       life: 'The blind stuck every morning until I put a hairpin through the hinge. It has not stuck since March.',
       work: 'A candle is bright and does nothing. One small spark does everything, with light that nobody can see. It is not how much light you have. It is what each grain of it carries.'
     },
     lens: {
-      life: 'Eleven curves on this page, and ten of them crossed out. Papa kept the page. He says the crossed ones are the lesson.',
+      life: 'I drew eleven curves for this lens and crossed out ten. Papa kept them all. He says the crossed ones are the lesson.',
       work: 'Everybody wants a lens to make a point. But light only follows the glass, and glass can be thick wherever you like it. So I asked for a ring.'
     }
   },
@@ -307,8 +308,8 @@ const CONTENT = {
       'helium.level': {
         name: 'Where the red line starts',
         tiers: [
-          'Which part of the formula is the same for every line?',
-          'Read two lines off the scale and divide one by the other. The long number is gone, and only the levels are left.',
+          'One line alone will not tell you its level. There are four on the board, so compare two of them.',
+          'Read two lines off the scale and divide one by the other. The long number A is gone, and only the levels are left.',
           'Guess a level for the red line and one level more for the green line. Work out what the two lines should divide to and compare it with what you read. Then try the next guess. A third line will tell you whether you are right.'
         ]
       },

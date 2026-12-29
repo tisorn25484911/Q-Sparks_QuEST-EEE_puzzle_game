@@ -380,6 +380,10 @@ class Picture {
     } else if (name === 'dark') this.darkTo = x;
     else if (name === 'day') this.setDay(x);
     else if (name === 'blank') signs(!!x);
+    else if (name === 'lantern') {
+      this.after.to = x;
+      this.wake(2);
+    }
     this.wake(0.3);
   }
   // The night and the morning after. The lamps are the same ones: the big one becomes the daylight from the windows in the roof, the lamp of the
@@ -395,6 +399,7 @@ class Picture {
     }
     for (const b of Object.values(this.bench)) b.day = on;
     this.after.set(on);
+    this.bench.lens.lamp.g.visible = !on; // somebody has carried the lantern over to the cloth
     for (const n of ['key', 'up', 'cool']) {
       this[n].color.set(L[n].colour);
       this[n].intensity = L[n].k;
@@ -449,7 +454,7 @@ class Picture {
     this.room.yard.material.uniforms.uArc.value = this.day ? 0 : this.bench.photo.open * (0.93 + 0.07 * Math.sin(t * 37) * Math.sin(t * 5.1));
     this.room.clock.minute.to(this.day ? 0 : s.minutes * 6 * DEG);
     this.room.clock.hour.to((this.day ? 9 : 11 + s.minutes / 60) * 30 * DEG);
-    if (this.day) this.after.update(t);
+    if (this.day) this.after.update(t, dt);
     this.away = toward(this.away ?? 1, this.active ? 0 : 1, dt, 3);
     this.room.lamps.forEach((l, i) => {
       const on = this.day || i >= 4 - s.lampsOut ? 0 : 1;
@@ -537,7 +542,7 @@ class Picture {
     if (this.place === 'outside') return o;
     if (this.name === 'hall') {
       for (const id in this.bench) add(id, V(PLACES[id].at[0], TOP + 0.62, PLACES[id].at[2]));
-      add('cabinet', V(0, 2.3, ROOM.n + 0.4));
+      add('cabinet', V(0, 1.93, ROOM.n + 0.4));
       add('board', V(-1.72, 3.38, ROOM.n + 0.1));
       return o;
     }

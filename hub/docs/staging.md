@@ -43,6 +43,7 @@ CABINET_II_ENABLED=
 
 ```
 cd hub
+npm install
 set -a; source ~/qsparks-staging.env; set +a
 npm run migrate
 ```

@@ -171,6 +171,12 @@ async def passages(p):
         for at in (120, 1500, 3600):
             await p.js('GAME.restart()'); await p.at(scene, first, 500); await p.js(start); await p.wait(at); await p.pg.keyboard.press('Escape'); await p.wait(800); end = await p.js(LANDED)
             check({**end, 'dark': 0, 'words': 1} == {**ends[name], 'dark': 0, 'words': 1} and end['words'] > .98 and end['dark'] < .01, f'{name}: Skip after {at / 1000} s lands where the passage would have ended ({end})')
+    # The strip in the label is changed. The lantern goes down for it, and her name stands on the cloth when it comes up again
+    WATCH = "(() => { window.light = []; const M = CABINET3D.picture().after, q = () => { light.push([M.k, document.querySelector('#label').textContent.includes(CONTENT.morning.is)]); if (light.length < 200) requestAnimationFrame(q); }; q(); GAME.ACT.name(); })()"
+    await p.js('GAME.restart()'); await p.at('morning', DAY, 900); await p.js(WATCH); await p.wait(3600); light = await p.js('light'); down = min(k for k, _ in light); at = next((k for k, new in light if new), 1)
+    check(down < .03 and at < .12 and max(k for k, _ in light) <= 1 and light[-1][0] > .97, f'the lantern goes down, her name comes while it is dark ({at:.2f}), and it comes up again ({light[-1][0]:.2f})')
+    await p.js('GAME.restart()'); await p.at('morning', DAY, 900); await p.js('GAME.ACT.name()'); await p.wait(250); await p.js('GAME.restart()'); await p.wait(1200)
+    check(await p.js("GAME.S.scene === 'title' && !GAME.S.named && CABINET3D.picture().after.to === 1"), 'a reset in the middle of it leaves nothing behind')
     # a page that is loaded again in the middle of a passage comes back to the place where it would have ended
     await p.js('GAME.restart()'); await p.at('title', '', 400); await p.js("GAME.ACT.begin()"); await p.wait(2000); await p.pg.reload(); await p.pg.wait_for_function(READY, timeout=120000); await p.wait(600)
     check(await p.js('GAME.S.scene') == 'letter' and not await p.js('GAME.moving'), 'a reload on the way in comes back to her letter')

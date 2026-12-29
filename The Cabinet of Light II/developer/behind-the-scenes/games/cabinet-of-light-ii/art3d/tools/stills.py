@@ -39,6 +39,8 @@ FOCUS = "{ let best = 0; for (let r = 0; r <= 100; r++) if (E.blur(r) < E.blur(b
 PRISM = "[[[120, 0], [150, 0], [150, 150], [120, 150]]]"
 SOUND = "[[[110, 0], [125, 0], [146, 67], [160, 122], [162, 157], [150, 178], [110, 178]]]"
 CARD = "{{ const P = CABINET3D.picture(), b = P.bench.lens; b.view('card', {0}); P.views['lens.card'] = b.views.card; }}"
+# the old contacts of the desk lamp spit a spark now and then. The still is taken at such a moment, or nobody without 3D would ever see one
+SPARK = "{ const at = t => Math.sin(t * 5.3) * Math.sin(t * 2.9 + 1); let best = 0; for (let t = 0; t < 60; t += 0.01) if (at(t) > at(best)) best = t; CABINET3D.picture().t = best; }"
 # the windows of the four wheels in parts of the picture
 DRUMS = '''([w, h]) => { const P = CABINET3D.picture(); return P.cab.wheels.map((_, i) => {
   const c = P.cab.opening(i).map(v => { const p = v.project(P.cam); return [(p.x + 1) / 2 * P.W / w, (1 - p.y) / 2 * P.H / h]; }), x = c.map(p => p[0]), y = c.map(p => p[1]);
@@ -96,7 +98,7 @@ async def main():
             if name in ('lens.lit', 'lens.glow'):
                 await page.evaluate('GAME.light()')
             await page.wait_for_timeout(2600)
-            url, spots, full = await page.evaluate('[CABINET3D.shot(0.95), CABINET3D.spots(), [CABINET3D.picture().W, CABINET3D.picture().H]]')
+            url, spots, full = await page.evaluate(f"(() => {{ {SPARK if name == 'photo.lamp' else ''} return [CABINET3D.shot(0.95), CABINET3D.spots(), [CABINET3D.picture().W, CABINET3D.picture().H]]; }})()")
             im = Image.open(io.BytesIO(base64.b64decode(url.split(',')[1]))).convert('RGB')
             k = im.width / full[0]
             im = im.crop((0, 0, round(w * k), round(h * k)))

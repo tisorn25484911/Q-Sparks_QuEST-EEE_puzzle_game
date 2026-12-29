@@ -308,6 +308,15 @@ async def sizes(c):
             await c.goto(scene, before); found = await c.pg.evaluate(WHOLE)
             if found: bad[scene] = found[:4]
         await c.js('GAME.restart()'); check(not bad, f'at {w} by {h} every page is whole and every button can be hit {bad or ""}')
+    # The drawer is tried too early. Its plate says why it holds and grows with that, and her note above it still lies whole on the paper
+    cut = []; told = 0
+    for w, h in ((1440, 900), (1536, 730), (1366, 768), (1280, 720)):
+        await c.pg.set_viewport_size({'width': w, 'height': h})
+        for b in ('dg', 'helium', 'photo', 'lens'):
+            await c.js('GAME.restart()'); await c.goto(b); await c.key('try', 300); told += await c.js("document.querySelector('#plate-status').textContent === CONTENT.drawer.fast")
+            n = await c.js("(() => { const e = document.querySelector('.note'); return Math.round([...e.querySelectorAll('.hand')].pop().getBoundingClientRect().bottom - e.getBoundingClientRect().bottom); })()")
+            if n > 0: cut.append((w, h, b, n))
+    check(told == 16 and not cut, f'her note stays whole when the drawer has been tried too early, at four sizes of a laptop {cut or ""}'); await c.js('GAME.restart()')
 
 # what a crew can do at a bench, and the still that shows it
 STATES = [('dg', '', 'dg'), ('dg', 'S.dg.gun = true', 'dg.on'), ('helium', '', 'helium'), ('helium', 'S.helium.coil = true', 'helium.on'), ('helium', 'S.helium.ring = 63', 'helium.sharp'),
