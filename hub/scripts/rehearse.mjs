@@ -11,11 +11,11 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Caller, hostCaller } from './lib/caller.mjs';
-import { around, clock, Desk, GAMES, NAMES, sleep, table, Team } from './lib/teams.mjs';
+import { around, clock, Desk, GAMES, NAMES, ORDERS, sleep, table, Team } from './lib/teams.mjs';
 
 const HUB = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1]; };
 const url = new URL(arg('url', 'http://localhost:3100')).origin, minutes = Number(arg('minutes', '6')), whole = minutes >= 60 || process.argv.includes('--own-end'), mode = arg('mode', 'festival'), local = /\/\/(localhost|127\.0\.0\.1)/.test(url), freeze = local && process.argv.includes('--freeze');
-const registry = JSON.parse(readFileSync(path.join(HUB, 'lib/generated/registry.json'), 'utf8')), titleOf = Object.fromEntries(registry.games.flatMap(g => g.stages.map(s => [`${g.id} ${s.id}`, s.title])));
+const registry = JSON.parse(readFileSync(path.join(HUB, 'lib/generated/registry.json'), 'utf8')), titleOf = Object.fromEntries(registry.games.flatMap(g => g.stages.map(s => [`${g.id} ${s.id}`, s.title.replace(/^The (.)/, (_, c) => c.toUpperCase())])));
 if (!(minutes >= 4 && minutes <= 240)) { console.error('Between 4 and 240 minutes, please.'); process.exit(1); }
 
 // ---------- the notebook ----------
@@ -36,9 +36,9 @@ const heard = {
     const w = sent.get(team.name)?.find(s => !s.at && s.item.text && x.text.some(t => s.item.text.includes(t) || t.includes(s.item.text)));
     if (!w) return void leaks.push(`${team.name} was shown a clue that was not meant for it`);
     w.at = at; later('a clue is on the team’s screen', w.from, at);
-    // a clue may only be shown while its task is still open. A task can outlast a stage, and in the Cabinet three benches stand open at once
+    // a clue may only be shown while its task is still open. A task can outlast a stage, and in both Cabinets several benches stand open at once
     const q = team.snap?.hint.quote, solved = team.book(team.game).solved.map(s => titleOf[`${team.game} ${s}`]);
-    if (team.game === 'cabinet-of-light' ? solved.includes(w.item.stage) : q && q.scope !== w.item.scope) stale.push(`${team.name} was shown a clue for ${w.item.stage}, ${w.item.scope}, while it stood at ${q?.scope}`);
+    if (team.game.startsWith('cabinet') ? solved.includes(w.item.stage) : q && q.scope !== w.item.scope) stale.push(`${team.name} was shown a clue for ${w.item.stage}, ${w.item.scope}, while it stood at ${q?.scope}`);
   },
   note({ team, x, at }) { const w = notes.find(n => n.text === x.text); if (w) { later(w.all ? 'an announcement is on the team’s screen' : 'a note is on the team’s screen', w.from, at); w.got.push(team.name); } },
   stage({ team, game, solved, at }) { void desk.until(o => (o.teams.find(t => t.name === team.name)?.games.find(g => g.game === game)?.done ?? 0) >= solved).then(t => later('a solved stage is on the host’s desk', at, t)); }
@@ -54,7 +54,7 @@ say(`A ${mode} room for ten teams at ${url}, ${whole ? `for ${minutes} minutes` 
 const program = () => { try { const pid = execFileSync('lsof', ['-nP', `-iTCP:${new URL(url).port}`, '-sTCP:LISTEN', '-t'], { encoding: 'utf8' }).trim().split('\n')[0], [time, rss] = execFileSync('ps', ['-o', 'time=,rss=', '-p', pid], { encoding: 'utf8' }).trim().split(/\s+/); return { pid: +pid, cpu: time.split(':').reduce((n, x) => n * 60 + Number(x), 0), mb: Math.round(rss / 1024) }; } catch { return null; } };
 const before = local ? program() : null;
 
-let wallNow = null, wallBad = [], over = false; const wallWaits = new Set(), KEYS = ['label', 'mode', 'status', 'leftMs', 'serverTime', 'code', 'joined', 'capacity', 'announcement', 'teams', 'standings'];
+let wallNow = null, wallBad = [], over = false; const wallWaits = new Set(), KEYS = ['label', 'mode', 'status', 'leftMs', 'serverTime', 'code', 'joined', 'capacity', 'announcement', 'games', 'teams', 'standings'];
 const wallUntil = (test, ms = 20_000) => new Promise(done => { const w = { test, done }; wallWaits.add(w); setTimeout(() => { if (wallWaits.delete(w)) done(null); }, ms).unref(); });
 await wall.must('/api/display', { key: (await h.must(`/api/rooms/${R.id}/display`, { on: true })).key });
 const projector = (async () => { while (!over) { const r = await wall.ask('/api/display').catch(() => null); if (r?.ok) { wallNow = r.data; const extra = Object.keys(r.data).filter(k => !KEYS.includes(k)); if (extra.length) wallBad.push(...extra); for (const [m, t] of marks) if (m !== t.name && r.text.includes(m)) wallBad.push(`a number of ${t.name}`); for (const w of [...wallWaits]) if (w.test(r.data)) { wallWaits.delete(w); w.done(clock()); } } await sleep(around(2500, 0.05)); } })();
@@ -77,10 +77,12 @@ const loops = [desk.stay(), desk.watch(), projector];
   await Promise.all(teams.map(async t => { await sleep(Math.random() * 1500); await t.ready(); }));
   check('all ten say that they are ready', await desk.until(o => o.teams.filter(t => t.ready).length === 10));
 }
+const shut = GAMES.filter(g => !teams[0].cards.some(c => c.game === g)); for (const g of shut) say(`${registry.games.find(x => x.id === g).title} is closed on this hub, so nobody plays it`);
+check('every team finds the same stories', teams.every(t => GAMES.every(g => shut.includes(g) !== t.cards.some(c => c.game === g))));
 const start = await (async () => { const w = teams.map(t => t.until(b => b.room?.status === 'live')), v = wallUntil(d => d.status === 'live'), from = clock(); await desk.control({ do: 'start' }); for (const x of w) void x.then(at => later('the start is on the team’s screen', from, at)); void v.then(at => later('the start is on the projector', from, at)); await Promise.all(w); return from; })();
 say('The host starts the room');
-const length = minutes * 60_000, upTo = async f => sleep(start + f * length - clock()), base = Math.min(1, minutes / 75), PACE = [0.62, 0.7, 0.8, 0.85, 0.95, 1, 1.1, 1.2, 1.35, 1.5], ORDERS = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [0, 2, 1], [1, 0, 2], [2, 1, 0]];
-const evenings = teams.map((t, i) => { t.pace = PACE[i] * base; return sleep(Math.random() * 4000).then(() => t.evening(ORDERS[i % 6].map(n => GAMES[n]), { slip: 1 + (i % 2) })); });
+const length = minutes * 60_000, upTo = async f => sleep(start + f * length - clock()), base = Math.min(1, minutes / 75), PACE = [0.62, 0.7, 0.8, 0.85, 0.95, 1, 1.1, 1.2, 1.35, 1.5];
+const evenings = teams.map((t, i) => { t.pace = PACE[i] * base; return sleep(Math.random() * 4000).then(() => t.evening(ORDERS[i], { slip: 1 + (i % 2) })); });
 const soon = (t, fn, ms = whole ? 240_000 : 45_000) => Promise.race([t.soon(fn), sleep(ms).then(() => undefined)]);
 const busy = (test = () => true, not = []) => teams.find(t => t.walking && t.game && t.snap?.status === 'running' && !t.silent && !not.includes(t) && test(t));
 const event = async (f, name, fn) => { await upTo(f); try { await fn(); } catch (e) { check(name, false, e.message); } };
@@ -142,7 +144,7 @@ await event(0.47, 'a pause', async () => {
 });
 await event(0.55, 'saving and switching', async () => {
   const two = [busy()]; two.push(busy(() => true, two));
-  await Promise.all(two.filter(Boolean).map(async t => { const other = GAMES.find(g => g !== t.game && !t.book(g).done); if (!other) return; const was = t.snap.revision, d = await soon(t, () => t.detour(other)); if (!d) return check('a story waits while a team looks into another', false, `${t.name} never came back`); say(`${t.name} left ${d.game} for ${d.other} and came back`); check('a story waits while a team looks into another', t.snap?.revision >= was, t.name); }));
+  await Promise.all(two.filter(Boolean).map(async t => { const other = GAMES.find(g => g !== t.game && !t.book(g).done && t.cards.some(c => c.game === g)); if (!other) return; const was = t.snap.revision, d = await soon(t, () => t.detour(other)); if (!d) return check('a story waits while a team looks into another', false, `${t.name} never came back`); say(`${t.name} left ${d.game} for ${d.other} and came back`); check('a story waits while a team looks into another', t.snap?.revision >= was, t.name); }));
 });
 if (freeze) await event(0.64, 'the hub stands still', async () => {
   const { pid } = program(), from = clock(); process.kill(pid, 'SIGSTOP'); say('The hub stands still for twenty seconds'); teams.forEach(t => t.hurry());
@@ -172,12 +174,13 @@ const wrong = [], beside = (name, a, b, by = 0) => { if (Math.abs(Number(a) - Nu
 const offset = Date.parse(desk.now.serverTime) - (performance.timeOrigin + clock()), at = iso => Date.parse(iso) - offset - performance.timeOrigin;
 for (const t of teams) for (const g of GAMES) {
   const row = results.find(r => r.team === t.name && r.game === g), k = t.books.get(g), name = `${t.name} in ${g}`;
+  if (!row) { if (shut.includes(g) ? k?.begun : true) wrong.push(`${name}: there is no row`); continue; }
   if (!k?.begun) { if (row.outcome !== 'unplayed') wrong.push(`${name}: never played, and the export says ${row.outcome}`); continue; }
   if (row.attempt_id !== k.attempt) wrong.push(`${name}: another run was exported`);
   // no solved stage may be missing. One more is right where a crew was stopped between the deciding move and the last one
   if (+row.stages_solved < k.solved.length || +row.stages_solved > k.solved.length + (k.done ? 0 : 1)) wrong.push(`${name}: the team solved ${k.solved.length} stages, the export says ${row.stages_solved}`);
   beside(`${name}, wrong answers`, row.wrong_answers, k.wrong); beside(`${name}, hints asked`, row.hints_asked, k.asked); beside(`${name}, charged seconds`, row.charged_seconds, k.costMs / 1000, 0.6);
-  beside(`${name}, hints from the host`, row.hints_host, sent.get(t.name).filter(s => s.item.game === row.game_title).length);
+  beside(`${name}, hints from the host`, row.hints_host, sent.get(t.name).filter(s => s.item.id === g).length);
   const end = row.ended_at ? at(row.ended_at) : clock(), spans = [...k.spans, ...(k.from != null ? [[k.from, end]] : [])].map(([a, b]) => [a, Math.min(b, end)]);
   const held = spans.reduce((n, [a, b]) => n + pauses.reduce((m, [x, y]) => m + Math.max(0, Math.min(b, y) - Math.max(a, x)), 0), 0), own = (spans.reduce((n, [a, b]) => n + Math.max(0, b - a), 0) - held) / 1000;
   if (row.mission_seconds_used) { const d = row.mission_seconds_used - row.charged_seconds - own; drift.push(d); if (Math.abs(d) > 3) wrong.push(`${name}: the team's own stopwatch says ${own.toFixed(1)} s, the export ${row.mission_seconds_used - row.charged_seconds} s`); }

@@ -8,7 +8,9 @@ export async function hostPage(browser: Browser, more: BrowserContextOptions = {
   if (await h.getByLabel('Hosting code').count()) { await h.getByLabel('Hosting code').fill(code); await h.getByRole('button', { name: 'Go in' }).click(); await h.getByRole('button', { name: 'Open a new room' }).waitFor(); await ctx.storageState({ path: kept }); }
   return h;
 }
-export const ERA = { 'cabinet-of-light': 'The Cabinet of Light', decoherence: 'Decoherence', 'lost-city': 'The Lost City' };
+/** A laptop without 3D. The page shows its pictures instead. */
+export const FLAT = () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, k: string, ...a: unknown[]) { return /webgl/.test(k) ? null : (g as any).call(this, k, ...a); } as never; };
+export const ERA = { 'cabinet-of-light': 'The Cabinet of Light I', 'cabinet-of-light-ii': 'The Cabinet of Light II', decoherence: 'Decoherence', 'lost-city': 'The Lost City' };
 export type Game = keyof typeof ERA;
 /** A crew at one laptop. Every click is a real one. */
 export class Crew {

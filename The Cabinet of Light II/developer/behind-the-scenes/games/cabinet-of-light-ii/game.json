@@ -1,0 +1,64 @@
+{
+  "id": "cabinet-of-light-ii",
+  "title": "The Cabinet of Light II",
+  "edition": "1.0",
+  "play": "cabinet-of-light-ii.html",
+  "inspector": "cabinet-of-light-ii-inspector.html",
+  "bridge": 1,
+  "players": {
+    "min": 6,
+    "max": 10,
+    "screens": 1
+  },
+  "clockMinutes": 40,
+  "hintSource": "src/content.js",
+  "hintCostSeconds": 30,
+  "note": "plannedMinutes sum to 34. The other six minutes of the clock are for what hints and wrong marks cost, and for a crew that needs more than one try at its glass. The four benches can be done in any order, and small groups can prepare them on paper at the same time. Every figure is an estimate until a timed playtest.",
+  "stages": [
+    {
+      "id": "dg",
+      "title": "The nickel crystal",
+      "plannedMinutes": 6,
+      "endsWhen": "The first drawer opens",
+      "hintSteps": ["dg.gun", "dg.swing", "dg.count"],
+      "handouts": ["Stage sheets, pages 3 and 4"],
+      "idea": "Electrons travel like waves"
+    },
+    {
+      "id": "helium",
+      "title": "The helium tube",
+      "plannedMinutes": 8,
+      "endsWhen": "The second drawer opens",
+      "hintSteps": ["helium.light", "helium.focus", "helium.level"],
+      "handouts": ["Stage sheets, pages 5 and 6"],
+      "idea": "The energy of an atom comes in steps"
+    },
+    {
+      "id": "photo",
+      "title": "The quartz bulb",
+      "plannedMinutes": 5,
+      "endsWhen": "The third drawer opens",
+      "hintSteps": ["photo.beyond", "photo.more", "photo.read"],
+      "handouts": ["Stage sheets, pages 7 and 8"],
+      "idea": "The colour of light decides, not how much there is"
+    },
+    {
+      "id": "lens",
+      "title": "The ring lens",
+      "plannedMinutes": 11,
+      "endsWhen": "The fourth drawer opens",
+      "hintSteps": ["lens.draw", "lens.ring", "lens.sharp", "lens.read"],
+      "handouts": ["Stage sheets, pages 9 and 10"],
+      "idea": "Light follows the shape of the glass"
+    },
+    {
+      "id": "cabinet",
+      "title": "The cabinet",
+      "plannedMinutes": 4,
+      "endsWhen": "The cabinet opens",
+      "hintSteps": ["cabinet.order"],
+      "handouts": ["Stage sheets, pages 11 and 12"],
+      "idea": "None"
+    }
+  ]
+}

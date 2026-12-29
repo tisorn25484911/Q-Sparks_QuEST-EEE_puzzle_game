@@ -3,24 +3,33 @@
 //
 //   cd hub && npm install && npm run dev -- --built        in one terminal, and leave it running
 //   node mannual/latex/take_figures.mjs                    in another one, from the top of the repository
-//   node mannual/latex/take_figures.mjs hub                only one group: hub, cabinet, decoherence, lostcity
+//   node mannual/latex/take_figures.mjs hub                only one group: hub, cabinet, cabinet2, decoherence, lostcity
 //
 // HUB_URL and HUB_DIR point to another hub, if it is not the one in hub/ on port 3100. Needs Google Chrome.
-// The pictures in the manual come from the real website. HUB_HOST_CODE has its hosting code then, which is never in a picture.
-// It opens a room of its own on that hub, called "Friday at the club", and ends it.
+// HUB_SHOWN=https://qsparksquest.vercel.app takes the pictures from the hub on this computer while its pages show that address, so the
+// manual can be ready before a new version is online. Nothing reaches the real website then. Without it the pages show the address of HUB_URL.
+// For pictures of the real website put its address into HUB_URL and the hosting code into HUB_HOST_CODE. The code is never in a picture.
+// The script opens a room of its own on that hub, called "Friday at the club", and ends it.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const HERE = path.dirname(fileURLToPath(import.meta.url)), TOP = path.join(HERE, '../..'), HUB = process.env.HUB_DIR ?? path.join(TOP, 'hub'), URL_ = process.env.HUB_URL ?? 'http://localhost:3100';
+const HERE = path.dirname(fileURLToPath(import.meta.url)), TOP = path.join(HERE, '../..'), HUB = process.env.HUB_DIR ?? path.join(TOP, 'hub'), REAL = process.env.HUB_URL ?? 'http://localhost:3100', SHOWN = process.env.HUB_SHOWN, URL_ = SHOWN ?? REAL;
 const { chromium } = createRequire(path.join(HUB, 'package.json'))('@playwright/test');
 const OUT = path.join(HERE, 'figures'), BOOK = path.join(OUT, 'marks.json'), only = process.argv.slice(2), want = g => !only.length || only.includes(g);
 mkdirSync(OUT, { recursive: true });
 const marks = existsSync(BOOK) ? JSON.parse(readFileSync(BOOK, 'utf8')) : {};
 process.on('uncaughtException', e => { console.error(e.message); process.exit(1); });
-const br = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal', '--enable-gpu', '--allow-file-access-from-files'] });
-const page = async (w = 1280, h = 720) => { const p = await (await br.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1.6 })).newPage(); p.setDefaultTimeout(20000); p.on('pageerror', e => console.log('   page error:', e.message)); return p; };
+const br = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal', '--enable-gpu', '--allow-file-access-from-files', ...(SHOWN ? [`--host-resolver-rules=MAP ${new URL(SHOWN).host} ~NOTFOUND`] : [])] });
+/** With HUB_SHOWN every request goes to the hub on this computer. Whatever slips past this finds no address at all. */
+async function relay(route) {
+  const q = route.request(), h = await q.allHeaders(); for (const k of Object.keys(h)) if (k[0] === ':' || k === 'host') delete h[k]; else h[k] = h[k].replaceAll(SHOWN, REAL);
+  const a = await route.fetch({ url: q.url().replace(SHOWN, REAL), headers: h, maxRedirects: 0, timeout: 60000 }).catch(() => null); if (!a) return route.abort().catch(() => {});
+  const b = a.headers(); if (b.location) b.location = b.location.replace(REAL, SHOWN);
+  await route.fulfill({ response: a, headers: b }).catch(() => {});
+}
+const page = async (w = 1280, h = 720) => { const c = await br.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1.6 }); if (SHOWN) await c.route(`${SHOWN}/**`, relay); const p = await c.newPage(); p.setDefaultTimeout(20000); p.setDefaultNavigationTimeout(240000); p.on('pageerror', e => console.log('   page error:', e.message)); return p; };
 
 /** what: a list of things to number. Each is a locator, a list of locators that share one box, or a box [x, y, width, height]. clip: which part of the page to keep. */
 async function shot(p, name, what = [], clip) {
@@ -50,7 +59,7 @@ if (want('hub')) {
   const set = n => h.locator('fieldset').filter({ has: h.locator('legend', { hasText: n }) }), foot = async () => { const r = await b(h, 'Open the room').boundingBox(); return r.y + r.height + 24; };
   await shot(h, 'hub-new-room', [h.getByLabel('Name of the room'), [h.getByLabel('Teams', { exact: true }), h.locator('.presets')], set('When a team leaves a story'), h.getByText('More settings'), b(h, 'Open the room')], [80, 64, 820, await foot() - 64]);
   await h.getByText('More settings').click(); await h.waitForTimeout(500); const top = (await set('At the door').boundingBox()).y - 50;
-  await shot(h, 'hub-settings', [set('At the door'), set('Papers'), set('When a team is slow'), set('On the projector'), h.getByLabel(/^Days until/), b(h, 'Open the room')], [80, top, 820, await foot() - top]);
+  await shot(h, 'hub-settings', [set('At the door'), set('Papers'), h.getByLabel('Suggest a story'), set('When a team is slow'), set('On the projector'), h.getByLabel(/^Days until/), b(h, 'Open the room')], [80, top, 820, await foot() - top]);
   await h.setViewportSize({ width: 1280, height: 720 }); await b(h, 'Open the room').click(); await h.waitForURL('**/host/rooms/**'); const code = (await h.locator('.big-code').first().innerText()).trim();
   const [wall] = await Promise.all([h.waitForEvent('popup'), b(h, 'Show it on the projector').click()]); wall.setDefaultTimeout(20000); await wall.locator('.big-code').waitFor();
   const P = {}, names = ['Helix', 'Orion', 'Atlas', 'Nova', 'Lyra'];
@@ -61,12 +70,12 @@ if (want('hub')) {
   }
   for (const n of names.slice(0, 4)) await b(P[n], 'We are ready').click(); await h.getByText('5 of 10 teams are in, 4 ready').waitFor(); await h.bringToFront(); await h.waitForTimeout(600);
   await shot(h, 'hub-door', [h.locator('.door-sign .qr'), b(h, 'Show it on the projector'), h.locator('.teams'), b(h, /^Start the clock/)], [0, 0, 1280, 690]);
-  await b(h, /^Code and doors/).click(); await h.waitForTimeout(500);
-  await shot(h, 'hub-code', [box(h).locator('.qr'), b(box(h), 'Make a new code'), b(box(h), 'Close the doors'), b(box(h), 'Lock the list'), b(box(h), 'Set seats aside'), b(box(h), 'New projector link')]);
+  await b(h, /^Code and doors/).click(); await h.setViewportSize({ width: 1280, height: 900 }); await h.waitForTimeout(500);   // tall enough for the whole window
+  await shot(h, 'hub-code', [box(h).locator('.qr'), b(box(h), 'Make a new code'), b(box(h), 'Close the doors'), b(box(h), 'Lock the list'), b(box(h), 'Set seats aside'), box(h).getByLabel('Suggest a story'), b(box(h), 'New projector link')]); await h.setViewportSize({ width: 1280, height: 720 });
   await b(box(h), 'Back', true).click(); await P.Helix.waitForTimeout(2600); await shot(P.Helix, 'hub-lobby', [b(P.Helix, 'We are ready'), P.Helix.locator('.facts'), b(P.Helix, /^The story/).first()]); await shot(wall, 'hub-wall-lobby', [wall.locator('.wall-qr'), [wall.locator('.wall-at'), wall.locator('.big-code')], wall.locator('.wall-teams')]);
   await b(h, /^Start the clock/).click(); await b(box(h), 'Start', true).click(); for (const n of names) await P[n].waitForURL('**/terminal'); await P.Lyra.waitForTimeout(1200);
   await shot(P.Lyra, 'hub-stories', [P.Lyra.locator('.door .btn.primary').first(), b(P.Lyra, 'Ask for your host'), P.Lyra.getByRole('link', { name: 'My statistics' }), P.Lyra.locator('.bar .clock, .bar [class*=clock]').first()], [0, 0, 1280, 700]);
-  const enter = async (n, g) => { const p = P[n]; await p.locator(`.door[data-era="${g}"] .btn.primary`).click(); await p.waitForURL(`**/play/${g}`); await p.locator('.briefing .btn.primary:not([disabled])').waitFor({ timeout: 60000 }); if (n === 'Helix') { await p.waitForTimeout(800); await shot(p, 'hub-briefing', [p.locator('.briefing video'), p.locator('.briefing .told > div'), b(p, 'Go in')], [0, 0, 1280, 660]); } await b(p, 'Go in').click(); await p.locator('.briefing').waitFor({ state: 'detached' }); await p.waitForTimeout(1200); };
+  const enter = async (n, g) => { const p = P[n]; await p.locator(`.door[data-era="${g}"] .btn.primary`).click(); await p.waitForURL(`**/play/${g}`); await p.locator('.briefing .btn.primary:not([disabled])').waitFor({ timeout: 240000 }); if (n === 'Helix') { await p.waitForTimeout(800); await shot(p, 'hub-briefing', [p.locator('.briefing video'), p.locator('.briefing .told > div'), b(p, 'Go in')], [0, 0, 1280, 660]); } await b(p, 'Go in').click(); await p.locator('.briefing').waitFor({ state: 'detached' }); await p.waitForTimeout(1200); };
   const press = (n, k) => P[n].frameLocator('iframe').locator(`[data-key="${k}"]`).first().click();
   await enter('Helix', 'cabinet-of-light'); await enter('Orion', 'decoherence'); await enter('Atlas', 'lost-city'); await enter('Nova', 'decoherence');
   for (const n of ['Orion', 'Nova']) { await press(n, 'take'); await P[n].waitForTimeout(900); await P[n].frameLocator('iframe').locator('body').press('Escape'); }
@@ -89,11 +98,17 @@ if (want('hub')) {
 }
 
 // ---------------------------------------------------------------- the offline games. Each picture sets up its own moment with the game's own state
+const TOLD = 'S.started=S.told.gate=S.told.door=S.told.hall=true;';
+/** Opens a Cabinet and stands it still at one place. state runs before the move there and after runs behind it. */
+const cabinet = U => async (scene, state = '', after = '') => {
+  const p = await page(1280, 800); await p.goto(U); await p.waitForFunction('typeof GAME!=="undefined"&&GAME.ready===true', null, { timeout: 240000 });
+  if (scene) await p.evaluate(`(()=>{GAME.halt();const S=GAME.S,E=ENGINE;S.frozen=true;${TOLD}${state} GAME.tell();CABINET3D.cue("board");GAME.go("${scene}",{cut:true,force:true});${after} CABINET3D.redraw()})()`);
+  await p.waitForTimeout(2200); return p;
+};
 if (want('cabinet')) {
-  const U = file('The Cabinet of Light/developer/html/cabinet-of-light.html'), IN = 'S.started=S.told.gate=S.told.door=S.told.hall=true;', THREE = "for(const b of ['tubes','filters','plate'])Object.assign(S.drawers[b],{open:true,taken:true});";
+  const at = cabinet(file('The Cabinet of Light/developer/html/cabinet-of-light.html')), THREE = "for(const b of ['tubes','filters','plate'])Object.assign(S.drawers[b],{open:true,taken:true});";
   const BARE = THREE + "S.bare=true;CABINET3D.cue('bare');", ALL = "for(const b of ENGINE.BENCHES)Object.assign(S.drawers[b],{open:true,taken:true});S.bare=true;CABINET3D.cue('bare');";
   const CLOUD = '{let z=1927;const r=()=>(z=z*16807%2147483647)/2147483647;Object.assign(S.slits,{gun:0,a:true,b:true,lamp:3});GAME.screen.wipe();for(let i=0;i<3000;i++)GAME.screen.add(ENGINE.land(S.slits,r));}';
-  const at = async (scene, state) => { const p = await page(1280, 800); await p.goto(U); await p.waitForFunction('typeof GAME!=="undefined"&&GAME.ready===true', null, { timeout: 60000 }); if (scene) await p.evaluate(`(()=>{GAME.halt();const S=GAME.S;S.frozen=true;${IN}${state} GAME.tell();CABINET3D.cue("board");GAME.go("${scene}",{cut:true,force:true});CABINET3D.redraw()})()`); await p.waitForTimeout(2200); return p; };
   let p = await at(); await shot(p, 'c-title', [key(p, 'begin')]);
   p = await at('hall', ''); await shot(p, 'c-hall', [[key(p, 'room-hall'), key(p, 'room-cabinet')], key(p, 'hint'), key(p, 'pause'), [1110, 10, 134, 50], key(p, 'pin-tubes')]);
   await key(p, 'hint').click(); await p.waitForTimeout(900); await shot(p, 'c-hint-window'); await p.keyboard.press('Escape'); await p.waitForTimeout(500); await key(p, 'pause').click(); await p.waitForTimeout(900); await shot(p, 'c-pause-window');
@@ -102,6 +117,23 @@ if (want('cabinet')) {
   p = await at('plate', "Object.assign(S.plate,{filter:'red',bright:5});"); await shot(p, 'c-plate', [[key(p, 'pin-filter:orange-f'), key(p, 'pin-filter:violet-f')], key(p, 'bright'), key(p, 'pin-meter')]);
   p = await at('slits', BARE + CLOUD); await shot(p, 'c-slits', [[866, 156, 366, 420], key(p, 'pin-watch'), key(p, 'pin-screen'), key(p, 'pin-wipe-f'), key(p, 'pin-gun')]);
   p = await at('cabinet', ALL); await shot(p, 'c-cabinet', [[858, 220, 384, 512], [key(p, 'pin-dial:0'), key(p, 'pin-dial:3-f')], key(p, 'pin-pull-f')]);
+}
+if (want('cabinet2')) {
+  const at = cabinet(file('The Cabinet of Light II/developer/html/cabinet-of-light-ii.html')), column = (p, n) => [p.locator(`.tests tr:first-child th:nth-child(${n})`), p.locator(`.tests tr:last-child td:nth-child(${n})`)];
+  // a glass that sends the light through its middle, and then one that makes the ring
+  const THICK = '[[110,0],[165,0],[158,60],[140,120],[112,178]]', RING = '[[110,0],[125,0],[146,67],[160,122],[162,157],[140,178],[110,178]]';
+  let p = await at(); await shot(p, 'c2-title', [key(p, 'begin')]);
+  p = await at('dg', 'S.dg.gun=true;for(let a=5;a<=67.5;a+=.5){S.dg.angle=a;E.swing(S.dg);}', 'GAME.tabTo("strip");');
+  await shot(p, 'c2-nickel', [key(p, 'pin-gun'), p.locator('#rail'), p.locator('canvas.meter'), key(p, 'pin-slate'), p.locator('canvas.strip'), p.locator('#plate')]);
+  p = await at('helium', 'Object.assign(S.helium,{coil:true,ring:0,looked:true});while(E.blur(S.helium.ring)>E.SHARP&&S.helium.ring<100)S.helium.ring++;', 'GAME.tabTo("sum");');
+  await shot(p, 'c2-helium', [key(p, 'pin-coil'), p.locator('#rail'), key(p, 'pin-board'), p.locator('#formula')]);
+  p = await at('photo', 'Object.assign(S.photo,{lamp:true,candle:true,x:.5});');
+  await shot(p, 'c2-quartz', [[key(p, 'pin-lamp'), key(p, 'pin-candle'), key(p, 'pin-curtain')], key(p, 'pin-contacts-f'), p.locator('#rail'), key(p, 'pin-box')]);
+  p = await at('lens.close', `S.lens.shapes=[${THICK}];E.light(S);S.lens.shapes=[${RING}];GAME.rays=E.light(S).rays;`, 'GAME.tabTo("tests");');
+  const g = await p.locator('canvas.glass').boundingBox();
+  await shot(p, 'c2-lens', [p.locator('canvas.glass'), key(p, 'light'), [...column(p, 3), ...column(p, 4)], [g.x + .915 * g.width, g.y + 8, .075 * g.width, g.height - 16]]);
+  p = await at('cabinet', 'for(const b of E.BENCHES)Object.assign(S.drawers[b],{open:true,taken:true});');
+  await shot(p, 'c2-cabinet', [[key(p, 'pin-dial:0'), key(p, 'pin-dial:3-f')], p.locator('.leaves'), key(p, 'pin-pull-f')]);
 }
 if (want('decoherence')) {
   const crew = readFileSync(path.join(TOP, 'Decoherence/developer/behind-the-scenes/games/decoherence/tests/crew.py'), 'utf8'), REACH = /REACH\s*=\s*r?"""([\s\S]*?)"""/.exec(crew)[1], p = await page(1280, 800);

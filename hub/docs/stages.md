@@ -4,22 +4,27 @@ For whoever changes a story or a rule. It gives away the shape of the stories an
 
 The rules are the games' own. `npm run build` puts `engine.js` and `content.js` of each offline game, unchanged, behind the server, and `server/rules/<story>.ts` only says which move calls which rule. So a change to a game reaches the hub with the next build, and the two editions cannot drift apart unseen.
 
-| | The Cabinet of Light | Decoherence | The Lost City |
-|---|---|---|---|
-| Edition | 1.0 | 1.2 | 3.1 |
-| Clock | 15 minutes | 20 minutes | 60 minutes |
-| At zero | Goes on, and counts as late | Stops. The result is written first, and then the crew may go on for practice from the same evidence | Goes on, and counts as late |
-| A hint | 30 seconds | Free | 120 seconds |
-| Order inside | The first three benches in any order | One way | One way. In the laboratory four trays stand open at once |
-| When a hint is suggested to the host | After the minutes in the last column of its table | The same, and after 75 seconds without progress. It is never sent by itself | After the minutes in the last column of its table |
+| | The Cabinet of Light I | The Cabinet of Light II | Decoherence | The Lost City |
+|---|---|---|---|---|
+| Id | `cabinet-of-light` | `cabinet-of-light-ii` | `decoherence` | `lost-city` |
+| Edition | 1.0 | 1.0 | 1.2 | 3.1 |
+| Clock | 15 minutes | 40 minutes | 20 minutes | 60 minutes |
+| At zero | Goes on, and counts as late | The same | Stops. The result is written first, and then the crew may go on for practice from the same evidence | Goes on, and counts as late |
+| A hint | 30 seconds | 30 seconds | Free | 120 seconds |
+| Order inside | The first three benches in any order | All four benches in any order | One way | One way. In the laboratory four trays stand open at once |
+| When a hint is suggested to the host | After the minutes in the last column of its table | The same | The same, and after 75 seconds without progress. It is never sent by itself | After the minutes in the last column of its table |
+
+The two rooms in Brussels are two stories. Neither needs the other, and nothing goes from one to the other. The minutes of The Cabinet of Light II are a first guess for forty minutes of play, because no crew has tried it yet.
 
 ## How to read the tables
 
 *Moves* are the commands that the server accepts, each with a schema of its own. *First* is what the server wants to have seen before it accepts them. *Costs* are seconds that the server takes off the clock. *Earned* is what leaves the server only then, and `games/<story>/gates.mjs` lists it line by line. *Hints* are the steps, with three hints each unless it says otherwise. Under *Pages* stands the paper that belongs to the stage.
 
-What a crew sets without committing itself is a draft, such as a lamp that is moved or a word that is half typed. Drafts travel with the heartbeat, cost nothing and are never judged.
+What a crew sets without committing itself is a draft, such as a lamp that is moved or a word that is half typed. Drafts travel with the heartbeat, cost nothing and are never judged. The server keeps only values that the controls of the page can produce.
 
-## The Cabinet of Light
+**One press counts once.** In both Cabinets and in The Lost City the same wrong try within half a second is a key that is held down or a double click. The page lets only the first one through, and `server/rules/again.ts` catches what gets past it. The second one gets the same words and costs nothing. In Decoherence a try costs nothing anyway.
+
+## The Cabinet of Light I
 
 Rules in `server/rules/cabinet-of-light.ts`. Wrong numbers cost 15 seconds, right ones nothing.
 
@@ -32,6 +37,20 @@ Rules in `server/rules/cabinet-of-light.ts`. Wrong numbers cost 15 seconds, righ
 | `cabinet`, The cabinet | `pull` | Four drawers are open | A wrong pull 15, and the crew hears how many dials have caught | The ending | `cabinet.order` | 11, 12 | 1, 2, 3 |
 
 The page may not claim more electrons on the screen of the fourth bench than the gun had time for. In the hall, where three benches stand open, the server does not guess which one a crew means. The host chooses.
+
+## The Cabinet of Light II
+
+Rules in `server/rules/cabinet-of-light-ii.ts`. Wrong marks cost 15 seconds, right ones nothing.
+
+| Stage | Moves | First | Costs | Earned | Hints | Pages | Minutes |
+|---|---|---|---|---|---|---|---|
+| `dg`, The nickel crystal | `look`, `try` | The letter has been read | A wrong mark 15. A drawer that holds fast, because the bench has shown nothing yet, 0 | What the needle shows each way, once the gun has been on. The page in the drawer when it opens | `dg.gun`, `dg.swing`, `dg.count` | 3, 4 | 6, 8, 10 |
+| `helium`, The helium tube | `look`, `try` | The same | The same | The lines, once somebody has looked at the lit tube. The page | `helium.light`, `helium.focus`, `helium.level` | 5, 6 | 8, 10, 12 |
+| `photo`, The quartz bulb | `look`, `try` | The same | The same | How far the blind lifts, for the lights that are on and for no others. The card, only as far as it has come into view. The page | `photo.beyond`, `photo.more`, `photo.read` | 7, 8 | 5, 7, 9 |
+| `lens`, The ring lens | `light`, `try` | The same | The same | The three readings of a glass, each time one is lit. The window on the box when the light is sharp enough. The page | `lens.draw`, `lens.ring`, `lens.sharp`, `lens.read` | 9, 10 | 11, 13, 15 |
+| `cabinet`, The cabinet | `pull` | Four drawers are open | A wrong pull 15, and the crew hears how many dials have caught | The ending | `cabinet.order` | 11, 12 | 4, 5, 6 |
+
+The page sends the way of the cup and the corners of the glass. The server goes the same way once more and traces every ray itself, with the engine of the offline game, and only its own result counts. In the workshop, where four benches stand open, it does not guess either. The host chooses.
 
 ## Decoherence
 
@@ -65,16 +84,18 @@ A hint for a tray belongs to that tray, so `cert:B` is not `cert:C`. Which sampl
 
 | What | Where |
 |---|---|
-| The whole way through, move by move, against the game's own engine | `tests/cabinet.test.ts`, `tests/decoherence.test.ts`, `tests/lost-city.test.ts` |
-| Readings, curves and patterns are the same as on the page of the offline game | The same three. For the bridge every setting is compared, and for the missing contrast every case |
-| Every price | *charges fifteen seconds for every wrong number*, *charges what the offline game charges* |
+| The whole way through, move by move, against the game's own engine | `tests/cabinet.test.ts`, `tests/cabinet-two.test.ts`, `tests/decoherence.test.ts`, `tests/lost-city.test.ts` |
+| Readings, curves and patterns are the same as on the page of the offline game | The same four. For the bridge every setting is compared, for the missing contrast every case, and for the blind every set of lights along the whole rail |
+| Every price | *charges fifteen seconds for every wrong number*, *charges fifteen seconds for every wrong mark*, *charges what the offline game charges* |
+| One press counts once | *charges once for a key that is held down* in both Cabinets, *counts a held key or a double click once …* in The Lost City |
+| The two rooms in Brussels know nothing of each other | `tests/two-rooms.test.ts` |
 | Nobody skips ahead, and a draft stays a draft | *lets nobody skip ahead*, *ignores a draft that tries to be more than a draft* |
 | No answer leaves before it is earned | *has no answer in it before the crew has found it*, `npm run inspect` |
-| The first bench can be any of the three | *opens in any order of the first three benches* |
+| The first bench can be any | *opens in any order of the first three benches*, *opens in all twenty-four orders of the benches* |
 | At zero | *stops at zero, once, and practice goes on from the same evidence*, *goes on after midnight*, *goes on after the landing window* |
 | A lost answer | *gives back the same evidence for a paid run, with one charge and one event* |
 | Hints in the words of the games, one step at a time | *gives hints rung by rung with the original words*, *offers one task for each tray* |
-| Real clicks in a real browser, with 3D and without | `tests/e2e/cabinet.spec.ts`, `decoherence.spec.ts`, `lost-city.spec.ts` |
+| Real clicks in a real browser, with 3D and without | `tests/e2e/cabinet.spec.ts`, `cabinet-two.spec.ts`, `decoherence.spec.ts`, `lost-city.spec.ts` |
 | The papers | Not by a test. The hosted stories use the same words as the offline ones, and those are compared with the papers by the games' own tests |
 
 ## If you change a story

@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { expect, type Page } from '@playwright/test';
 import { Crew, type Game } from './crew';
+import { GLASS } from '../lib/ways.mjs';
 const LONG = { timeout: 300_000 };   // a pause or a hint may come in between, and then a crew simply waits
 const MASKS = ['000101', '100111', '010000', '110111'], STARTS = ['-287.7', '-281.6', '-289.4', '-284.2'], QUBITS = [25, 29, 26, 28];
 
@@ -11,7 +12,7 @@ export class Slow extends Crew {
   solved: Partial<Record<Game, number>> = {}; late: Game[] = []; clicks = 0; over = false;
   constructor(p: Page, public pace: number) { super(p); }
   async ready() { await this.p.addLocatorHandler(this.p.locator('.slip').first(), async l => { await this.p.waitForTimeout(Math.min(6000, 1200 + this.pace * 0.4)); await l.getByRole('button', { name: 'Put away' }).first().click({ timeout: 3000 }).catch(() => {}); }, { noWaitAfter: true }); }
-  /** Only Decoherence stops at zero. The other two let a crew finish late. */
+  /** Only Decoherence stops at zero. The others let a crew finish late. */
   async inTime() { if (this.over) throw new Error('the evening is over'); if ((await this.js<string>('GAME.S.phase').catch(() => '')) === 'timeout') throw new Late(); }
   async think() { await this.inTime(); await this.p.waitForTimeout(this.pace * (0.3 + Math.random() * 1.4)); await this.inTime(); }
   async key(...ks: string[]) { for (const k of ks) { await this.think(); for (let n = 1; ; n++) { try { await this.f.locator(`[data-key="${k}"]`).first().click({ timeout: 20_000 }); break; } catch (e) { await this.inTime(); if (n === 15) throw e; } } this.clicks++; } }
@@ -20,11 +21,11 @@ export class Slow extends Crew {
   async skip(k = 'skip', ms = 1500) { const b = this.f.locator(`[data-key="${k}"]`); await b.waitFor({ timeout: ms }).catch(() => {}); if (await b.isVisible()) await b.click({ timeout: 5000 }).catch(() => {}); }
   async calm() { await this.p.waitForTimeout(500); await this.until('GAME.moving', false); await this.p.waitForTimeout(300); }
   done(g: Game) { this.solved[g] = (this.solved[g] ?? 0) + 1; }
-  /** From the three doors into a story, and out of it again. */
+  /** From the doors into a story, and out of it again. */
   async play(g: Game) {
     await this.think(); await this.door(g).locator('.btn.primary').click(LONG); await this.p.waitForURL(`**/play/${g}`, LONG);
     await this.p.getByRole('button', { name: 'Go in' }).click(LONG); await this.p.waitForTimeout(1200);
-    try { if (g === 'decoherence') await this.decoherence(); else if (g === 'cabinet-of-light') await this.cabinet(); else await this.city(); } catch (e) { if (!(e instanceof Late)) throw e; this.late.push(g); }
+    try { if (g === 'decoherence') await this.decoherence(); else if (g === 'cabinet-of-light') await this.cabinet(); else if (g === 'cabinet-of-light-ii') await this.workshop(); else await this.city(); } catch (e) { if (!(e instanceof Late)) throw e; this.late.push(g); }
     await this.p.waitForTimeout(this.pace); await this.p.getByRole('button', { name: 'Back to the stories' }).first().click(LONG).catch(() => {}); await this.p.waitForURL('**/results/**', LONG);
     await this.p.waitForTimeout(this.pace); await this.p.goto('/terminal');
   }
@@ -49,6 +50,18 @@ export class Slow extends Crew {
     await into('slits'); await this.until('GAME.S.scene', 'slits'); await this.key('pin-b', 'pin-gun', 'pin-gun'); await this.p.waitForTimeout(1500); await this.key('pin-watch', 'pin-wipe-f'); await yes('slits.seen'); await this.key('pin-screen'); await this.calm(); await this.p.waitForTimeout(2500); await dial(5); await shut('slits');
     await into('cabinet'); for (const [i, n] of [4, 2, 8, 5].entries()) { await this.think(); await this.f.locator(`[data-dial="dial${i}"]`).fill(String(n), LONG); }
     await this.key('pull'); await this.until('GAME.S.scene', 'opened'); this.done('cabinet-of-light'); await this.skip(); await this.calm(); await this.key('morning'); await this.calm(); await this.until('GAME.S.scene', 'morning'); await this.key('reply-dirt', 'reply-nothing', 'end'); await this.calm();
+  }
+  async workshop() {
+    const g: Game = 'cabinet-of-light-ii', slide = (k: string) => this.f.locator(`[data-slide="${k}"]`), set = async (k: string, v: number) => { await this.think(); await slide(k).fill(String(v), LONG); }, mark = async (v: string) => { await this.think(); await this.f.locator('[data-dial="drawer"]').fill(v, LONG); await this.key('try'); }, seen = (b: string) => this.until(`GAME.S.${b}.seen`, true);
+    const into = async (b: string) => { await this.key(`room-${b}`); await this.skip('skip', 700); await this.calm(); }, shut = async (b: string) => { await this.until(`GAME.S.drawers.${b}.open`, true); this.done(g); await this.calm(); await this.key('try'); await this.calm(); };
+    await this.key('begin'); await this.skip(); await this.calm(); await this.key('enter'); await this.calm();
+    await into('dg'); await this.key('gun-true'); await set('angle', 50); await this.key('tab-strip'); for (let n = 0; n < 12 && !(await this.js('GAME.S.dg.seen')); n++) { await slide('angle').focus(LONG); for (let k = 0; k < 10; k++) await this.p.keyboard.press('ArrowLeft'); } await seen('dg'); await mark('5'); await shut('dg');
+    await into('helium'); await this.key('coil-true'); await set('ring', 63); await seen('helium'); await mark('6'); await shut('helium');
+    await into('photo'); await this.key('lamp-true', 'contacts-true'); await set('x', 1.6); for (let x = 1.7; x < 2.65; x += 0.1) { await slide('x').fill(x.toFixed(1), LONG); await this.p.waitForTimeout(60); } await seen('photo'); await this.p.waitForTimeout(1500); await mark('A'); await shut('photo');
+    await into('lens'); await this.key('tab-corners', 'new'); for (let n = 4; n < GLASS.length; n++) await this.key('a0');
+    for (const [i, q] of GLASS.entries()) for (const k of [0, 1]) { const b = this.f.locator(`[data-key="c0,${i},${k}"]`); await b.fill((q[k] * 0.2).toFixed(1), LONG); await b.press('Tab'); } await this.key('light'); await seen('lens'); await this.p.waitForTimeout(2000); await mark('S'); await shut('lens');
+    await into('cabinet'); for (const [i, v] of [...'56AS'].entries()) { await this.think(); await this.f.locator(`[data-dial="dial${i}"]`).fill(v, LONG); }
+    await this.key('pull'); await this.until('GAME.S.scene', 'opened'); this.done(g); await this.skip(); await this.calm(); await this.key('morning'); await this.calm(); await this.until('GAME.S.scene', 'morning'); await this.key('name'); await this.p.waitForTimeout(1500); await this.key('end'); await this.calm();
   }
   async city() {
     const S = <T = any>(what: string) => this.js<T>(`GAME.S.${what}`), j = async (k: string) => { await this.think(); await this.f.locator(`#job [data-j="${k}"]:visible`).first().click(LONG); }, g: Game = 'lost-city', at = (s: string) => this.until('GAME.S.scene', s);

@@ -4,21 +4,23 @@ import { randomUUID } from 'node:crypto';
 import { SLIP, WAYS } from '../../tests/lib/ways.mjs';
 import { Caller } from './caller.mjs';
 
-/** Names that stand nowhere in the three stories, so one that turns up in the wrong place is a leak and nothing else. */
+/** Names that stand nowhere in the four stories, so one that turns up in the wrong place is a leak and nothing else. */
 export const NAMES = ['Basalt', 'Cinnabar', 'Feldspar', 'Gypsum', 'Jasper', 'Malachite', 'Olivine', 'Pumice', 'Rhyolite', 'Tourmaline', 'Umber', 'Zircon'].map(n => `Crew ${n}`);
-export const GAMES = ['decoherence', 'cabinet-of-light', 'lost-city'];
+export const GAMES = ['decoherence', 'cabinet-of-light', 'cabinet-of-light-ii', 'lost-city'];
+/** Ten orders in which all four stories are played from the first minute on, and in which the two Cabinets follow each other both ways. */
+export const ORDERS = [[0, 1, 2, 3], [1, 2, 3, 0], [2, 1, 0, 3], [3, 0, 1, 2], [2, 3, 1, 0], [1, 0, 3, 2], [0, 2, 3, 1], [2, 0, 1, 3], [3, 1, 2, 0], [1, 2, 0, 3]].map(o => o.map(n => GAMES[n]));
 export const sleep = ms => new Promise(r => setTimeout(r, Math.max(0, ms)));
 export const around = (ms, by) => ms * (1 - by + Math.random() * 2 * by);
 export const clock = () => performance.now();
-const FIRST = { 'cabinet-of-light': 'enter', decoherence: 'begin', 'lost-city': 'begin' }, OVER = ['finished', 'timed_out', 'frozen'];
+const FIRST = { 'cabinet-of-light': 'enter', 'cabinet-of-light-ii': 'enter', decoherence: 'begin', 'lost-city': 'begin' }, OVER = ['finished', 'timed_out', 'frozen'];
 /** Seconds that a middling team thinks about one move when a whole evening of 75 minutes is played. */
-const THINK = { 'cabinet-of-light': 42, decoherence: 52, 'lost-city': 84 };
+const THINK = { 'cabinet-of-light': 42, 'cabinet-of-light-ii': 150, decoherence: 52, 'lost-city': 84 };
 export const STOP = Symbol('stop');
 
 export class Team {
   /** said(what, detail) hears everything that somebody outside may want to measure. */
   constructor(url, name, { seen, said = () => {}, size = 5, pace = 1, runsOn = false } = {}) {
-    Object.assign(this, { url, name, size, said, seen, pace, runsOn, tab: randomUUID(), gen: 0, snap: null, room: null, seat: null, id: null, hands: null, known: new Set(), got: new Map(), told: new Set(), books: new Map(), todo: [], waits: new Set(), faults: [], drops: 0, lost: 0, twice: 0, beats: 0, quiet: false, silent: false, gone: false, game: null, last: null });
+    Object.assign(this, { url, name, size, said, seen, pace, runsOn, tab: randomUUID(), gen: 0, snap: null, room: null, seat: null, id: null, hands: null, known: new Set(), got: new Map(), told: new Set(), books: new Map(), todo: [], waits: new Set(), faults: [], drops: 0, lost: 0, twice: 0, beats: 0, quiet: false, silent: false, gone: false, game: null, last: null, cards: [] });
     this.c = new Caller(url, { name, seen });
   }
   fault(text) { this.faults.push(`${this.name}: ${text}`); }
@@ -36,7 +38,7 @@ export class Team {
     if (c !== this.c) return null;   // the team changed laptops while this was on its way, and it was the old one that asked
     if (!r.ok) { if (['seat_moved', 'seat_closed', 'signed_out'].includes(r.code)) this.gone = r.code; return null; }
     const b = r.data, at = clock(); this.beats++; this.heardAt = at; now.forEach(x => this.told.add(x));
-    this.room = b.room; this.seat = b.seat; this.id = b.team.id; this.gen = b.hand.generation; this.mine = b.hand.mine; this.hands = b.help; this.clock = b.active?.clock ?? null;
+    this.room = b.room; this.seat = b.seat; this.id = b.team.id; this.gen = b.hand.generation; this.mine = b.hand.mine; this.hands = b.help; this.clock = b.active?.clock ?? null; this.cards = b.cards ?? this.cards;
     if (b.attempt) this.keep(b.attempt); else if (!b.active && !this.quiet) this.snap = null;
     for (const x of [...b.clues.map(c => ({ ...c, kind: 'clue' })), ...b.notes]) if (!this.got.has(x.id)) {
       this.got.set(x.id, { ...x, at, game: this.game, stage: this.stage }); this.said(x.kind === 'clue' ? 'clue' : 'note', { team: this, x, at });
@@ -141,9 +143,9 @@ export class Team {
     }
     if (k.solved.length === way.length) { k.done = true; k.status = this.snap.status; if (this.snap.status !== 'finished') this.fault(`${game} was solved and is ${this.snap.status}`); }
   }
-  /** All stories in the order that this team likes, until they are done or the evening is over. */
+  /** All stories in the order that this team likes, until they are done or the evening is over. A story that is closed here has no card. */
   async evening(order, o = {}) {
-    this.walking = true;
+    this.walking = true; order = order.filter(g => this.cards.some(c => c.game === g));
     try { for (const g of order) { let r = await this.open(g); while (r.code === 'room_paused' && !this.over && !this.gone) { await sleep(500); r = await this.open(g); } if (!r.ok) { if (r.code !== 'room_ended') this.fault(`${g} did not open: ${r.code}`); break; } await this.walk(g, o); await this.save(); } this.said('finished', { team: this }); }
     catch (e) { if (e !== STOP) this.fault(e.stack ?? String(e)); }
     this.walking = false; for (const f of this.todo.splice(0)) await f();

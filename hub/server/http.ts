@@ -5,6 +5,8 @@ import { COOKIE, displayOf, guestOf, hostOf, longer, teamOf, type Door, type Tea
 import { env } from './env';
 import { fail, HubError, TEXT } from './errors';
 import { limit } from './limits';
+import registry from '../lib/generated/registry.json';
+import type { GameId } from './rules/types';
 
 type Cookie = { door: Door; token: string | null; hours?: number };
 export class Reply { cookies: Cookie[]; constructor(public body: unknown, ...cookies: Cookie[]) { this.cookies = cookies; } }
@@ -67,4 +69,4 @@ export { limit, z };
 export const id = z.string().regex(uuid), words = (max: number) => z.string().trim().min(1).max(max), hand = { tab: id, generation: z.number().int().min(0) };
 export const email = z.string().trim().toLowerCase().max(200).regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/), pin = z.string().trim().regex(/^\d{6,10}$/);
 export const draft = z.record(z.string(), z.unknown()).optional(), known = z.array(z.string().max(40)).max(80).optional();
-export const gameId = z.enum(['cabinet-of-light', 'decoherence', 'lost-city']);
+export const gameId = z.enum(registry.games.map(g => g.id) as [GameId, ...GameId[]]);

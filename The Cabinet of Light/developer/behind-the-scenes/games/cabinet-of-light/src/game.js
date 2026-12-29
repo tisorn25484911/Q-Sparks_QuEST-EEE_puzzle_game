@@ -1,4 +1,4 @@
-// The Cabinet of Light, edition 1.0: scenes, state and interaction.
+// The Cabinet of Light I, edition 1.0: scenes, state and interaction.
 //
 // The picture is one 3D place that never leaves the page. A new scene writes new words around it and keeps an empty slot where the
 // picture belongs. The frame slides to that slot and the camera glides to the next thing, both on the same clock.
@@ -21,7 +21,15 @@ const GAME = (() => {
     const v = JSON.parse(localStorage.getItem(SLOT));
     if (v && v.v === S.v) S = Object.assign(fresh(), v, {paused: false});
   } catch (e) { /* storage unavailable */ }
-  function save() { try { localStorage.setItem(SLOT, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+  // The same game can be open in two tabs. The one that has saved last is the one in use, and the other one keeps quiet: what is saved without the crew
+  // (every five seconds, when a lamp goes out, when the page is closed) would wipe out with its old state what the crew has done in the meantime.
+  // Every step of the crew is saved, so a tab is in use again as soon as somebody does something in it
+  function save(alone) {
+    if (alone && tick.idle) return;
+    tick.idle = false;
+    try { localStorage.setItem(SLOT, JSON.stringify(S)); } catch (e) { /* ignore */ }
+  }
+  addEventListener('storage', e => { if (e.key === SLOT) tick.idle = true; });
 
   // ---------- small pieces ----------
   const line = d => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -650,8 +658,17 @@ const GAME = (() => {
     if (id !== 'drawer') pins();
   }
   const dialOf = id => (id === 'drawer' ? S.drawers[bench()].dial : S.cabinet.dials[+id.slice(4)]);
+  // One press is paid for once. The same try again within half a second is the second half of a double click
+  let pressedAt = {k: '', t: 0};
+  function twice(k) {
+    const now = performance.now(), again = pressedAt.k === k && now - pressedAt.t < 500;
+    pressedAt = {k, t: now};
+    return again;
+  }
   function tryDrawer() {
-    const b = bench(), r = E.tryDrawer(S, b), D = C.drawer;
+    const b = bench();
+    if (twice(b + S.drawers[b].dial)) return;
+    const r = E.tryDrawer(S, b), D = C.drawer;
     if (r === 'fast') return status('plate-status', D.fast);
     if (r === 'wrong') { penalise(E.WRONG_COST); status('plate-status', D.wrong(E.WRONG_COST)); return save(); }
     save();
@@ -662,6 +679,7 @@ const GAME = (() => {
     place();
   }
   function pull() {
+    if (twice(`lever${S.cabinet.dials}`)) return;
     const r = E.pull(S), T = C.cabinet;
     if (r === 'open') return openCabinet();
     if (ART) ART.cue('refuse');
@@ -823,7 +841,7 @@ const GAME = (() => {
     },
     take() {
       const st = E.hintStep(S, screen), def = C.hints.steps[st.key];
-      if (!def || S.done) return;
+      if (!def || S.done || twice('hint')) return;
       const n = S.hints[st.key] || 0, entry = {key: st.key, bench: st.bench, left: Math.round(S.remaining - E.HINT_COST)};
       // one warning for each wrong try, so that nobody pays twice for the same sentence
       const wr = E.firstWrong(S, st.bench), tries = st.bench === 'cabinet' ? S.cabinet.pulls : S.drawers[st.bench].wrong.length;
@@ -870,10 +888,13 @@ const GAME = (() => {
         if (LAMPS[t]) S.lampsOut = LAMPS[t];
         tell();
         say(C.watch[t], 7000);
-        save();
+        save(true);
       }
     }
     S.last = now;
+    if (tick.idle) tick.saved = now;   // another tab is in use
+    // a page that is closed or loaded again gives no time back
+    if (on && now - (tick.saved || 0) > 5000) { tick.saved = now; save(); }
     clock();
     if (S.started) tell(true);
     if (!moving) E.notice(S, S.scene, screen);
@@ -916,6 +937,7 @@ const GAME = (() => {
     const on = e.target.closest ? e.target : document.body, up = e.key === 'ArrowUp', arrow = up || e.key === 'ArrowDown';
     if (e.key === 'Escape' && !$('#modal').open) { if (trip) ACT.skip(); else if (!moving && $('#over .back')) ACT.back(); }
     if (on.dataset.dial && arrow) { e.preventDefault(); ACT.turn({id: on.dataset.dial, by: up ? 1 : -1}); on.select(); }
+    if (e.repeat && e.key === 'Enter' && on.closest('[data-act="try"], [data-act="pull"], [data-dial="drawer"], [data-h="take"]')) return e.preventDefault();   // a key that is held presses once where a press costs time
     if (on.dataset.dial === 'drawer' && e.key === 'Enter') tryDrawer();
     // in front of the lock a number can also be typed, dial after dial
     const lock = on.closest('.pin.arrow');
@@ -963,6 +985,8 @@ const GAME = (() => {
     evidence(true);
     arrive(false);
     setInterval(tick, 250);
+    addEventListener('pagehide', save);
+    addEventListener('beforeunload', save);
     // A page that only gets longer or shorter leaves the picture alone, or the frame would jump in the middle of a glide
     let slim = small(), size = '';
     const resized = () => {

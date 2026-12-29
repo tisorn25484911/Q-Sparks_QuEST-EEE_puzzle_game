@@ -124,7 +124,7 @@ def fade_all():
 
 
 # 1. Title
-s = slide('The Cabinet of Light', 'Have this on screen as teams come in. Seat each team at its own screen. Do not hand out any paper yet.')
+s = slide('The Cabinet of Light I', 'Have this on screen as teams come in. Seat each team at its own screen. Do not hand out any paper yet.')
 bg = picture(s, IMG / 'street.jpg', 0, 0, W, H, 'A wet street in Brussels at night. Behind a park gate, steps lead up to a lit door'); s.shapes._spTree.remove(bg._element); s.shapes._spTree.insert(2, bg._element)
 place_title(s, 0.8, 4.75, 11, 1.2, 60)
 text(s, 'Brussels, the night of 23 October 1927', 0.8, 5.95, 10, 0.7, 30)
@@ -176,6 +176,6 @@ place_title(s, 0.8, 5.3, 11, 1.0, 54)
 text(s, 'The caretaker locks the hall at midnight.', 0.8, 6.35, 11, 0.6, 28)
 
 fade_all()
-prs.core_properties.title, prs.core_properties.author = 'The Cabinet of Light: crew briefing', 'QuEST@EEE'
+prs.core_properties.title, prs.core_properties.author = 'The Cabinet of Light I: crew briefing', 'QuEST@EEE'
 c = prs.core_properties; c.last_modified_by = c.author; c.comments = ''; c.created = c.modified = datetime.now(timezone.utc).replace(tzinfo=None)   # not the template's
 prs.save(OUT / 'cabinet-of-light-briefing.pptx'); print(len(prs.slides), 'slides')

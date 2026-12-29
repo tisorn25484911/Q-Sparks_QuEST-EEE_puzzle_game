@@ -6,7 +6,7 @@ import type { HostWho } from './auth';
 import { clockNow, db, json, tx } from './db';
 import { fail } from './errors';
 import { give, reviewed, target, type Target } from './hints';
-import { adapterOf, edition, info, stageTitle } from './rules';
+import { adapterOf, info, listed, stageShort, unchanged } from './rules';
 import { closeIfDue, type Seat } from './scene';
 
 const STALE = 15_000, PREVIEW_SECONDS = 120;
@@ -40,15 +40,15 @@ export async function overview(host: HostWho, id: string) {
   const links = await db()`select 1 from hub.display_links where room_id = ${id} and revoked_at is null and expires_at > now()`;
   const failed = await db()`select seat_id, count(*) as n from hub.hint_deliveries where room_id = ${id} and expired_at is not null and displayed_at is null and source = 'host' group by seat_id`;
   return {
-    serverTime: now.toISOString(),
-    room: { id: room.id, label: room.label, mode: room.mode, status: room.status, revision: room.revision, capacity: room.capacity, leftMs: Math.round(roomLeft(room, now)), windowMs: room.window_ms + room.extension_ms, code: room.code, codeExpiresAt: room.code_expires_at, open: room.admissions_open, locked: room.roster_locked, approval: room.approval, paper: room.paper_edition, ranking: room.ranking, honour: room.honour_system, hints: room.hint_policy, display: room.display_policy, projector: links.length > 0, changed: ['live', 'paused'].includes(room.status) && room.edition !== edition(), startedAt: room.started_at, endedAt: room.ended_at, retentionDays: room.retention_days },
+    serverTime: now.toISOString(), games: listed({ begun: runs.map(x => x.game as string), pinned: ['ended', 'archived'].includes(room.status) ? room.edition : null }),
+    room: { id: room.id, label: room.label, mode: room.mode, status: room.status, revision: room.revision, capacity: room.capacity, leftMs: Math.round(roomLeft(room, now)), windowMs: room.window_ms + room.extension_ms, code: room.code, codeExpiresAt: room.code_expires_at, open: room.admissions_open, locked: room.roster_locked, approval: room.approval, paper: room.paper_edition, ranking: room.ranking, honour: room.honour_system, hints: room.hint_policy, display: room.display_policy, projector: links.length > 0, changed: ['live', 'paused'].includes(room.status) && !unchanged(room.edition), startedAt: room.started_at, endedAt: room.ended_at, retentionDays: room.retention_days, suggested: room.suggested },
     teams: all.map(r => {
       const { seat, team, a } = r, A = a && adapterOf(a.game), g = a && info(a.game), p = a && isOpen(a) && a.started_at ? A!.place(a.state) : null, here = a ? visits.filter(v => v.attempt_id === a.id && v.stage === a.stage) : [];
       const stageMs = here.reduce((n, v) => n + span(v.active_ms, v.active_from, at), 0), h = helps.find(x => x.seat_id === seat.id), on = online(team, now), quiet = a?.last_progress_at ? now.getTime() - a.last_progress_at.getTime() : 0;
       const passed = a && a.status === 'running' ? reviewed(a.game, a.stage, stageMs) : 0, slow = passed > here.reduce((n, v) => n + v.hints, 0) || (!!g?.quietSeconds && a!.status === 'running' && room.status === 'live' && quiet > g.quietSeconds * 1000);
       return {
         seat: seat.id, name: seat.name, status: seat.status, size: seat.group_size, ready: seat.ready, requestedAt: seat.requested_at, online: on, lastSeen: team?.last_seen ?? null, doing: doing(r, room),
-        game: a?.game ?? null, gameTitle: g?.title ?? null, stage: a && a.stage !== 'complete' ? stageTitle(a.game, a.stage) : null, stageId: a?.stage ?? null, task: p?.label ?? null, stageMs: Math.round(stageMs), clock: a?.started_at ? clockOf(a, room, now) : null, lastProgressAt: a?.last_progress_at ?? null, stepFails: a?.step_fails ?? 0,
+        game: a?.game ?? null, gameTitle: g?.short ?? null, stage: a && a.stage !== 'complete' ? stageShort(a.game, a.stage) : null, stageId: a?.stage ?? null, task: p?.label ?? null, stageMs: Math.round(stageMs), clock: a?.started_at ? clockOf(a, room, now) : null, lastProgressAt: a?.last_progress_at ?? null, stepFails: a?.step_fails ?? 0,
         hintsTeam: a?.hints_team ?? 0, hintsHost: (a?.hints_host ?? 0) + (a?.hints_scheduled ?? 0), help: h ? { status: h.status, since: h.opened_at } : null, suggest: room.status === 'live' && on && room.hint_policy.scheduled !== 'off' && !!slow, missed: failed.find(f => f.seat_id === seat.id)?.n ?? 0,
         games: runs.filter(x => x.team_id === team?.id).map(x => ({ game: x.game, status: x.status, done: x.stages_done.length, over: done.includes(x.status) }))
       };
@@ -68,11 +68,11 @@ export async function detail(host: HostWho, id: string, seatId: string) {
   const a = r.a, A = a && adapterOf(a.game), live = !!a && a.status === 'running', t = target(a, { online: online(r.team, now), room, view: r.team?.view ?? '' });
   return {
     seat: r.seat.id, name: r.seat.name, status: r.seat.status, size: r.seat.group_size, online: online(r.team, now), lastSeen: r.team?.last_seen ?? null, doing: doing(r, room),
-    now: a && { game: a.game, title: info(a.game).title, stage: stageTitle(a.game, a.stage), task: A!.place(a.state).label, standing: a.started_at ? A!.standing(a.state) : [], facts: A!.facts(a.state), clock: a.started_at ? clockOf(a, room, now) : null },
+    now: a && { game: a.game, title: info(a.game).short, stage: stageShort(a.game, a.stage), task: A!.place(a.state).label, standing: a.started_at ? A!.standing(a.state) : [], facts: A!.facts(a.state), clock: a.started_at ? clockOf(a, room, now) : null },
     tasks: live ? A!.tasks(a!.state).map(l => ({ scope: l.scope, name: l.name, read: l.read, size: l.size })) : [], hint: t,
-    runs: runs.map(x => ({ id: x.id, game: x.game, title: info(x.game).title, kind: x.kind, status: x.status, usedMs: x.started_at ? Math.round(x.limit_ms - leftMs(x, at)) : 0, activeMs: Math.round(activeMs(x, at)), debitMs: x.debit_ms, result: x.result, provisional: x.provisional, fails: x.fails, experiments: x.experiments, hintsTeam: x.hints_team, hintsHost: x.hints_host, hintsScheduled: x.hints_scheduled,
-      visits: visits.filter(v => v.attempt_id === x.id).map(v => ({ stage: stageTitle(x.game, v.stage) ?? v.stage, number: v.number, enteredAt: v.entered_at, leftAt: v.left_at, activeMs: Math.round(span(v.active_ms, v.active_from, at)), solved: v.solved, fails: v.fails })) })),
-    moves: moves.map(m => ({ outcome: m.outcome, stage: stageTitle(runs.find(x => x.id === m.attempt_id)!.game, m.stage) ?? m.stage, costMs: m.cost_ms, at: m.at })), hints, notes
+    runs: runs.map(x => ({ id: x.id, game: x.game, title: info(x.game).short, kind: x.kind, status: x.status, usedMs: x.started_at ? Math.round(x.limit_ms - leftMs(x, at)) : 0, activeMs: Math.round(activeMs(x, at)), debitMs: x.debit_ms, result: x.result, provisional: x.provisional, fails: x.fails, experiments: x.experiments, hintsTeam: x.hints_team, hintsHost: x.hints_host, hintsScheduled: x.hints_scheduled,
+      visits: visits.filter(v => v.attempt_id === x.id).map(v => ({ stage: stageShort(x.game, v.stage) ?? v.stage, number: v.number, enteredAt: v.entered_at, leftAt: v.left_at, activeMs: Math.round(span(v.active_ms, v.active_from, at)), solved: v.solved, fails: v.fails })) })),
+    moves: moves.map(m => ({ outcome: m.outcome, stage: stageShort(runs.find(x => x.id === m.attempt_id)!.game, m.stage) ?? m.stage, costMs: m.cost_ms, at: m.at })), hints, notes
   };
 }
 
@@ -94,14 +94,14 @@ export async function message(host: HostWho, id: string, m: { commandId: string;
 }
 
 // ---------- one click, a different hint for every team ----------
-type Item = { seat: string; name: string } & ({ ok: false; why: string; tasks?: { scope: string; name: string }[] } | { ok: true; attempt: string; stepRevision: number; scope: string; tier: number; size: number; game: string; stage: string; task: string; text: string });
+type Item = { seat: string; name: string } & ({ ok: false; why: string; tasks?: { scope: string; name: string }[] } | { ok: true; attempt: string; stepRevision: number; scope: string; tier: number; size: number; id: string; game: string; stage: string; task: string; text: string });
 export async function preview(host: HostWho, id: string, w: { seats: string[] | 'all' | 'help'; focus?: Record<string, string> }) {
   const room = await owned(host, id), now = await clockNow(db()), all = (await rows(room)).filter(r => r.seat.status === 'admitted');
   const up = w.seats === 'help' ? (await db()`select seat_id from hub.help_requests where room_id = ${id} and status in ('open', 'acknowledged')`).map(x => x.seat_id) : [];
   const items: Item[] = all.filter(r => w.seats === 'all' || (w.seats === 'help' ? up : w.seats).includes(r.seat.id)).map(r => {
     const focus = w.focus?.[r.seat.id], t: Target = target(r.a, { online: online(r.team, now), room, view: r.team?.view ?? '', focus }), base = { seat: r.seat.id, name: r.seat.name };
     if (!t.ok) return { ...base, ok: false, why: t.why, ...(t.why === 'Choose a task' ? { tasks: adapterOf(r.a!.game).tasks(r.a!.state).map(l => ({ scope: l.scope, name: l.name })) } : {}) };
-    return { ...base, ok: true, attempt: r.a!.id, stepRevision: r.a!.step_revision, scope: t.ladder.scope, tier: t.tier, size: t.ladder.size, game: info(r.a!.game).title, stage: stageTitle(r.a!.game, t.ladder.stage) ?? '', task: t.ladder.name, text: t.text };
+    return { ...base, ok: true, attempt: r.a!.id, stepRevision: r.a!.step_revision, scope: t.ladder.scope, tier: t.tier, size: t.ladder.size, id: r.a!.game, game: info(r.a!.game).short, stage: stageShort(r.a!.game, t.ladder.stage) ?? '', task: t.ladder.name, text: t.text };
   });
   const [p] = await db()`insert into hub.hint_previews (host_id, room_id, items, expires_at) values (${host.hostId}, ${id}, ${json(db(), items)}, now() + make_interval(secs => ${PREVIEW_SECONDS})) returning id, expires_at`;
   return { id: p.id as string, expiresAt: p.expires_at as Date, items };

@@ -7,7 +7,7 @@
 | `lost-city.html` | Players. Opens in any current desktop browser, with no network or server |
 | `lost-city-inspector.html` | Organisers and testers. Every room open, answers shown, any moment set up from a desk |
 
-These files are built. Change the source and rebuild instead of editing them. New games go here too, and so will the page that links them all.
+These files are built. Change the source and rebuild instead of editing them. Every other game has a folder of its own, and the website that links them all is in `hub/` at the top of the repository.
 
 ## `behind-the-scenes/`: what they are built from
 

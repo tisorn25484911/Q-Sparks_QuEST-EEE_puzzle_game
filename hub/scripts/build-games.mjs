@@ -35,9 +35,9 @@ function put(name, body, type = 'a') { const e = path.extname(name), f = `${path
 const registry = [], licences = new Map();
 /** The licence of a typeface travels with it, and so does the licence of the code that draws. */
 const typeface = (family, from) => licences.set(family, text(path.join(from, `LICENSE-${family.replaceAll(' ', '')}.txt`)));
-for (const { id, folder } of event.games) {
+for (const { id, folder, short } of event.games) {
   const home = path.join(TOP, folder, 'developer/behind-the-scenes/games', id), src = path.join(variants[id]?.folder ?? home, 'src'), game = json(path.join(home, 'game.json'));
-  registry.push(check(id, game, src));
+  registry.push(check(id, short, game, src));
   if (!existsSync(hub('games', id, 'client.mjs')) || (only.length && !only.includes(id))) { console.log(`${id}: not converted yet`); continue; }
   const G = await import(pathToFileURL(hub('games', id, 'client.mjs'))), gates = (await import(pathToFileURL(hub('games', id, 'gates.mjs')))).default, F = G.files(home);
   const data = G.data ? `const DATA = ${JSON.stringify(G.data(src))};\n` : '';
@@ -82,7 +82,7 @@ export default {
   // whatever is left of CONTENT keeps the helpers that its functions lean on
   const shell = `// The words of ${game.title} that a crew has from the start. The others arrive as they are earned.\n'use strict';\nconst CONTENT = (() => {\n${G.helpers ?? ''}\nreturn ${code(prune(open))};\n})();\n`;
   const js = (name, body) => put(`${id}-${name}`, small(name, body));
-  const client = js('engine.js', (G.engine ?? (s => s))(text(hub('games', id, 'engine.client.js')), box.E)), scripts = {
+  const client = js('engine.js', (G.engine ?? (s => s))(text(hub('games', id, 'engine.client.js')), box.E, engine)), scripts = {
     wire: put('wire.js', small('wire.js', text(hub('games/shared/wire.js')))), load: put('load.js', small('load.js', text(hub('games/shared/load.js')))), content: js('content.js', shell),
     art3d: put(`${id}-art3d.js`, (G.art ?? (s => s))(text(path.join(home, 'src/art3d.js'))).replace(/art3d\/THREE-LICENSE\.txt( and art3d\/MESHOPTIMIZER-LICENSE\.txt)?/, 'in full at /credits')), game: js('game.js', G.client(text(path.join(home, 'src/game.js'))).replaceAll('__LOGO__', logo)),
     // the old messages of progress still go out, for a look at what a page believes. Nothing is decided by them
@@ -116,7 +116,7 @@ ${body.trim()}
 /** Comments are written for whoever reads the source, and some of them say too much. None of them goes out. */
 function small(name, body) { const r = minifySync(name, body, { module: false, compress: false, mangle: { toplevel: false } }); if (r.errors.length) throw new Error(`${name}: ${r.errors[0].message}`); new vm.Script(r.code, { filename: name }); return r.code; }
 /** One list of games for everything, checked against the games themselves. */
-function check(id, game, src) {
+function check(id, short, game, src) {
   const bad = m => { throw new Error(`${id}: ${m}`); }, H = event.scheduledHints, ids = game.stages.map(s => s.id), times = H.minutesIntoStage[id], never = H.neverHint[id] ?? bad('neverHint is missing from event.json');
   if (game.id !== id) bad(`game.json calls itself ${game.id}`);
   if (new Set(ids).size !== ids.length) bad('a stage id is used twice');
@@ -127,7 +127,8 @@ function check(id, game, src) {
   for (const k of listed) if (!steps[k]?.tiers?.length && !never.includes(k)) bad(`the step ${k} has no hints`);
   for (const k of Object.keys(steps)) if (!listed.includes(k)) bad(`the hints for ${k} belong to no stage`);
   for (const k of never) if (!listed.includes(k) && !(game.neverHint ?? []).includes(k)) bad(`neverHint names ${k}, which does not exist`);
-  return { id, title: game.title, edition: game.edition, variant: variants[id]?.id ?? 'public', clockMinutes: game.clockMinutes, hintCostSeconds: game.hintCostSeconds, players: game.players, stages: game.stages.map(s => ({ id: s.id, title: s.title, plannedMinutes: s.plannedMinutes, checkInMinutes: times[s.id] })), neverHint: never, automaticHints: H.automatic?.[id] !== false, quietSeconds: H.quietSeconds?.[id] ?? null };
+  if (!short) bad('event.json has no short name for the lists of a host');
+  return { id, title: game.title, short, edition: game.edition, variant: variants[id]?.id ?? 'public', clockMinutes: game.clockMinutes, hintCostSeconds: game.hintCostSeconds, players: game.players, stages: game.stages.map(s => ({ id: s.id, title: s.title, plannedMinutes: s.plannedMinutes, checkInMinutes: times[s.id] })), neverHint: never, automaticHints: H.automatic?.[id] !== false, quietSeconds: H.quietSeconds?.[id] ?? null };
 }
 /** A page needs the folders of its words even while they are empty, because the packs are laid into them. */
 function prune(o) { return o; }
@@ -136,6 +137,7 @@ function bridge(s) { if (!s.includes("state}, '*')")) throw new Error('quest-bri
 // ---- the pictures, the films and the letters of the entrance itself. Every file is named here, so nothing else can come along
 const SCENES = {
   'cabinet-of-light': { home: 'The Cabinet of Light', wide: 'assets/stills/hall.jpg', tall: 'assets/stills/out.street.jpg', poster: 7 },
+  'cabinet-of-light-ii': { home: 'The Cabinet of Light II', wide: 'assets/stills/card.wide.jpg', tall: 'assets/stills/card.tall.jpg', poster: 5 },
   'decoherence': { home: 'Decoherence', wide: 'assets/media/still-shore.webp', tall: 'assets/media/still-shore.webp', poster: 43 },
   'lost-city': { home: 'The Lost City', wide: 'assets/media/orbit-poster.jpg', tall: 'assets/media/orbit-poster.jpg', poster: 18 }
 }, scenes = {}, CACHE = hub('.local/cache');

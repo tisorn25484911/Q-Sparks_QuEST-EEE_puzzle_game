@@ -18,7 +18,19 @@ It is a quarter to midnight, and at midnight the caretaker locks the hall. Nobod
 
 <h3 align="center"><em>What did humanity discover about nature<br>that made quantum computing possible?</em></h3>
 
-<p align="center"><strong>The Cabinet of Light</strong><br>An observational escape room</p>
+<p align="center"><strong>The Cabinet of Light I</strong><br>An observational escape room</p>
+
+<br>
+
+<a href="https://qsparksquest.vercel.app"><img src="mannual/trailer/upstairs.jpg" width="100%" alt="A hand in a white cuff holds up a printed label. It says Projection lens, T. Maes. Beside it lies a page of sums in another hand."></a>
+
+<p align="center"><strong>UPSTAIRS, TWENTY-FIVE MINUTES EARLIER</strong></p>
+
+The printer has sent the label for tomorrow’s lens. *Projection lens, T. Maes.* It is a handsome label, and it is wrong. Theo did not make that lens. His daughter Élise did. She signed the glass with her own hand and locked it in her cabinet, before the stairs got too much for her.
+
+Her four benches are still set up in the workshop. Nobody can ask her how they work, because tonight she has other things to do. By nine in the morning the room will be full, and people believe what is printed.
+
+<p align="center"><strong>The Cabinet of Light II</strong><br>An experimental escape room</p>
 
 <br>
 
@@ -54,7 +66,7 @@ Somebody hid the key in this room, and was sure that you would come for it. Your
 
 <br>
 
-<h3 align="center">Three nights, one question.<br>Can you trust the answer?</h3>
+<h3 align="center">Three nights, four rooms, one question.<br>Can you trust the answer?</h3>
 
 <p align="center">Now playing at <a href="https://qsparksquest.vercel.app">qsparksquest.vercel.app</a></p>
 
@@ -63,37 +75,40 @@ Somebody hid the key in this room, and was sure that you would come for it. Your
 <br>
 
 
-**QSparks is a trilogy of cooperative escape rooms that you play in a browser.** Gather your team around one screen, divide up the clues and race the clock. The person holding the clue may be sitting across the table from the person who knows what it means. Nobody needs to know any quantum physics.
+**QSparks is a set of four cooperative escape rooms that you play in a browser.** Gather your team around one screen, divide up the clues and race the clock. The person holding the clue may be sitting across the table from the person who knows what it means. Nobody needs to know any quantum physics.
 
 ## Choose your room
 
 | Escape room | Setting | Your mission | Mission clock |
 |---|---|---|---:|
-| [The Cabinet of Light](The%20Cabinet%20of%20Light/) | Brussels, 1927 | Work through four experiments and open Theo’s cabinet before the caretaker locks the hall. | 15 min |
+| [The Cabinet of Light I](The%20Cabinet%20of%20Light/) | Brussels, 1927 | Work through four experiments and open Theo’s cabinet before the caretaker locks the hall. | 15 min |
+| [The Cabinet of Light II](The%20Cabinet%20of%20Light%20II/) | Upstairs, the same night | Get four benches to speak, draw a lens of your own and recover the signed glass before midnight. | 40 min |
 | [Decoherence](Decoherence/) | A harbour laboratory, today | Trace a fading signal across five sets of clues, repair the simulator and get a recommendation to Nok before her ferry docks. | 20 min |
 | [The Lost City](The%20Lost%20City/) | Earth, 2102 | Decipher a code hidden in four molecules and reach the source of a transmission before your landing window closes. | 60 min |
 
-Play in any order. For the full story, travel from past to present to future.
+Start anywhere. The two Brussels rooms tell two stories of the same night, and neither needs the other. Take I for a short investigation, or II for a longer one in which you build something yourselves. For the full story, travel from past to present to future.
+
+**The Cabinet of Light II is new.** No crew has played it yet, so its forty minutes are a guess. It opens [from its file](#one-game-from-a-file) today, and the website will show it after its next update.
 
 ## How the puzzles work
 
-The instruments are part of the puzzle. Why did the pattern on the screen disappear overnight? Can five readings agree while the machine is still wrong? And with the clock running down, would you spend another minute checking a result or use it to try the door?
+The instruments are part of the puzzle. Why did the pattern on the screen disappear overnight? Did the needle climb because of the crystal, or because you moved the cup? Can five readings agree while the machine is still wrong? And with the clock running down, would you spend another minute checking a result or use it to try the door?
 
 In Brussels, you discover why physicists had to rethink how light and matter behave. At the harbour, you find out how hard it is to keep a quantum machine working. In the ruined city, you get to choose between classical and quantum tools and discover where each can help. The debrief puts names to the ideas you used to escape.
 
 ## Play together
 
-Use **one laptop per team**. A team is six to ten people, and Decoherence is at its best with ten. On the website all three rooms work on the screen alone. For a group of ten, print the player papers and split into five pairs, so that everyone can work on the clues.
+Use **one laptop per team**. A team is six to ten people, and Decoherence is at its best with ten. On the website every room works on the screen alone. For a group of ten, print the player papers and split into five pairs, so that everyone can work on the clues. Put pencils and scrap paper on the table, and for The Cabinet of Light II a calculator and four rulers.
 
 Choose **Explore freely** to play independently or **Join a room** for a hosted event. You can also play offline from a single file. [How to run](#how-to-run) covers it all.
 
-The three clocks add up to **95 minutes**. Allow extra time for briefings, changing materials and talking about the ending.
+The four clocks add up to **135 minutes**. Allow extra time for briefings, changing materials and talking about the ending. [Plan an evening](#plan-an-evening) says which rooms fit into yours.
 
-## The Cabinet of Light
+## The Cabinet of Light I
 
 *The past / A mystery in an exhibition hall*
 
-This is the most traditional escape room of the three, and the most physical. Players work the instruments, find what is hidden in them, collect the numbers and piece a man’s story together to open one last lock. The phenomena of light are the mechanisms of the room.
+This is the most traditional escape room of the four, and the most physical. Players work the instruments, find what is hidden in them, collect the numbers and piece a man’s story together to open one last lock. The phenomena of light are the mechanisms of the room.
 
 The opening game makes a virtue of its small setting. A line of colour, a loose filter and a twitch of a meter are enough to start an argument. The first three benches can be tackled in any order, giving groups time to compare notes on paper while someone else operates the apparatus. By the time the crew gathers at the fourth bench, the question has changed. What exactly did Theo see?
 
@@ -103,13 +118,27 @@ The most satisfying touch is the way his notebook brings the family story back i
 
 [Player papers](The%20Cabinet%20of%20Light/players/) / [Organiser materials](The%20Cabinet%20of%20Light/organiser/) / [Game files](The%20Cabinet%20of%20Light/developer/html/)
 
+## The Cabinet of Light II
+
+*The past / The workshop upstairs, the same night*
+
+This is the room for people who like to build things. Élise left a note on each of her four benches, but nobody is there to show you how they work. You switch something on, see what it does and argue about what it means.
+
+The heart of it is a lens. The crew draws a slice of glass, lights a lantern behind it and sees where the light goes. The first glass will be no good. Élise crossed out ten of hers before she had one that worked, and she says so in her letter. But a bad glass always tells you something. Do you keep the change, or take it back? That is an argument worth having out loud.
+
+The benches can be done in any order, and small groups can get ahead on paper while somebody else is at the laptop. It is longer and harder than the room downstairs.
+
+**What players should take away.** A reading can change because the instrument moved. Electrons leave a crystal in a few directions only, as waves would. The colours of an atom follow whole numbers. What light can do depends on its colour, and not only on how much of it there is. And a design gets better when you change one thing at a time and test it again.
+
+[Player papers](The%20Cabinet%20of%20Light%20II/players/) / [Organiser materials](The%20Cabinet%20of%20Light%20II/organiser/) / [Game files](The%20Cabinet%20of%20Light%20II/developer/html/)
+
 ## Decoherence
 
 *The present / The last run before dawn*
 
-This is the strongest of the three for playing together. The clues are dealt out among the players, so they really need one another. As a team they have to work out what a failing machine is doing before time runs out.
+This is the strongest of the four for playing together. The clues are dealt out among the players, so they really need one another. As a team they have to work out what a failing machine is doing before time runs out.
 
-It is also the quietest of the three games. Each pair holds part of the calibration record. At the phase bridge, everyone can have a convincing explanation for their own reading and still disagree about the machine as a whole. A reference signal that seemed incidental suddenly matters.
+It is also the quietest of the four games. Each pair holds part of the calibration record. At the phase bridge, everyone can have a convincing explanation for their own reading and still disagree about the machine as a whole. A reference signal that seemed incidental suddenly matters.
 
 The most revealing moment comes after the crew makes a repair. Somebody still has to ask whether the old reading is any good. That question gives the title its meaning and the closing experiment its purpose.
 
@@ -121,7 +150,7 @@ The most revealing moment comes after the crew makes a repair. Somebody still ha
 
 *The future / An expedition beneath a ruined Earth*
 
-This is the most ambitious of the three, and the most demanding. Players meet unfamiliar machines, abandoned records, hidden messages and evidence that contradicts itself. The quantum computer is only one of the instruments they can use to solve the mystery.
+This is the most ambitious of the four, and the most demanding. Players meet unfamiliar machines, abandoned records, hidden messages and evidence that contradicts itself. The quantum computer is only one of the instruments they can use to solve the mystery.
 
 It is also the longest. Early on, a more precise energy estimate looks irresistible until the crew sees what it costs. Later, inscriptions and conflicting accounts demand a different kind of attention. Details that one person dismissed can become the evidence another person needs.
 
@@ -131,11 +160,13 @@ The standout sequence is *The Last Shift*. A damaged search machine can give an 
 
 [Player papers](The%20Lost%20City/players/) / [Organiser materials](The%20Lost%20City/organiser/) / [Game files](The%20Lost%20City/developer/html/)
 
-## Playing the trilogy
+## Plan an evening
 
-Start with **The Cabinet of Light** for the quickest introduction. Choose **Decoherence** for a short workshop where everybody should have evidence to contribute. Give **The Lost City** a session of its own if you want the full narrative and room for debate.
+Start with **The Cabinet of Light I** for the quickest introduction. Take **The Cabinet of Light II** with a crew that likes to try things out, and allow 50 to 55 minutes for it. Choose **Decoherence** for a short workshop where everybody should have evidence to contribute. Give **The Lost City** a session of its own if you want the full narrative and room for debate.
 
-Together, the games work because each one complicates a lesson from the last. In Brussels, the crew discovers that an experiment can change what it reveals. At the harbour, they have to stop unwanted interactions from washing out a signal. By 2102, they must make a decision while some uncertainty remains.
+For an evening of 90 minutes, play The Cabinet of Light II and then Decoherence. The first asks whether your experiment was fair. The second asks whether the machine can be trusted at all. All four rooms together take about three hours.
+
+Together, the games work because each one complicates a lesson from the last. In Brussels, the crew discovers that an experiment can change what it reveals, and that a hand on the instrument can fool everybody at the table. At the harbour, they have to stop unwanted interactions from washing out a signal. By 2102, they must make a decision while some uncertainty remains.
 
 The main challenge for a large group is keeping the people away from the screen involved. Rotate the operator and ask someone holding a paper clue to predict the next result before the team commits.
 
@@ -165,7 +196,7 @@ To run an event:
 
 A room holds up to ten teams, and every team needs one laptop. Each team chooses its own story. You see where they stand and who has raised a hand, and one press sends every team its own next hint. Print the papers beforehand, or choose **On the screen** under **More settings**.
 
-[Watch an evening in 78 seconds](mannual/qsparks-demo-evening.mp4). In the film the host still lets each team in by hand, which is now a choice under **More settings**.
+[Watch an evening in 78 seconds](mannual/qsparks-demo-evening.mp4). It was made when there were three rooms, and the host still lets each team in by hand, which is now a choice under **More settings**.
 
 ### One game from a file
 
@@ -176,11 +207,12 @@ A room holds up to ten teams, and every team needs one laptop. Each team chooses
 
 | Game | Player file inside the game folder | Hint cost |
 |---|---|---:|
-| The Cabinet of Light | `developer/html/cabinet-of-light.html` | 30 seconds |
+| The Cabinet of Light I | `developer/html/cabinet-of-light.html` | 30 seconds |
+| The Cabinet of Light II | `developer/html/cabinet-of-light-ii.html` | 30 seconds |
 | Decoherence | `developer/html/decoherence.html` | Free |
 | The Lost City | `developer/html/lost-city.html` | 2 minutes |
 
-**Keep the inspector off the shared screen.** Files ending in `-inspector.html` expose answers and controls for rehearsal. For The Cabinet of Light, use the player file above instead of the older December demo.
+**Keep the inspector off the shared screen.** Files ending in `-inspector.html` expose answers and controls for rehearsal. For The Cabinet of Light I, use the player file above instead of the older December demo.
 
 ### The website on your own computer
 
@@ -206,7 +238,7 @@ Only your own computer can open these pages, and nothing you do there reaches th
 
 ## Find your way around the repository
 
-Each game has three main folders. The developer folder separates the playable files from their source.
+There is one folder for each game, and the two Cabinets are two separate games. Each has three main folders. The developer folder separates the playable files from their source.
 
 | Folder | Who it is for | What you will find |
 |---|---|---|
@@ -215,11 +247,11 @@ Each game has three main folders. The developer folder separates the playable fi
 | `developer/html/` | Players and testers | Standalone game and inspector builds |
 | `developer/behind-the-scenes/` | Contributors | Game source, artwork, configuration, tests and build tools |
 
-The rest of the repository belongs to all three games.
+The rest of the repository belongs to all four games.
 
 | Place | Who it is for | What you will find |
 |---|---|---|
-| `hub/` | Hosts and contributors | The website for all three games, with its server, tests and guides |
+| `hub/` | Hosts and contributors | The website for all four games, with its server, tests and guides |
 | `mannual/` | Everyone | The QSparks manual, the film of an evening and the pictures of this page |
 | `VISION.md` | Contributors | What the event should become and what is still to do |
 
@@ -229,8 +261,9 @@ Contributors should start with the game’s `HANDOFF.md` and `game.json` under `
 
 Ask someone who spent most of the game away from the keyboard to answer one question from each story.
 
-- **Brussels** — What did the apparatus change when you tried to find out more?
-- **The harbour** — What convinced you that the repaired instrument could be trusted?
-- **Earth** — When would you spend another minute on a measurement, and when would you act?
+- **Brussels, in the hall.** What did the apparatus change when you tried to find out more?
+- **Brussels, upstairs.** How would you know if the instrument itself had changed?
+- **The harbour.** What convinced you that the repaired instrument could be trusted?
+- **Earth.** When would you spend another minute on a measurement, and when would you act?
 
 If the crew can disagree about the last question and defend both choices with evidence, the games have done their job.

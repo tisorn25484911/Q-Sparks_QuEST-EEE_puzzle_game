@@ -7,7 +7,7 @@ import { MailCode } from '@/components/mail';
 import { Figures, Journey, outcome } from '@/components/run';
 import { Panel, Say } from '@/components/ui';
 import { api, Trouble } from '@/lib/client';
-import { clock, GAMES } from '@/lib/stories';
+import { among, clock } from '@/lib/stories';
 import type { Run } from '@/server/reports';
 
 type Mine = { name: string; kind: string; linked: boolean; mail: boolean; runs: Run[]; best: Record<string, number | null> };
@@ -25,7 +25,7 @@ export default function Me() {
       <main id="main" className="mine">
         <div className="head"><h1>My statistics</h1><div className="row">{m.runs.length > 0 && <a className="btn small" href="/api/me/results?file=csv" download>Download</a>}{guest ? <button className="btn small" onClick={move}>Play on another device</button> : m.mail && !m.linked && <button className="btn small" onClick={() => setAsk('mail')}>Keep with my email</button>}<button className="btn small" onClick={() => setAsk('out')}>Sign out</button></div></div>
         <Say text={e} bad />
-        <ul className="bests">{GAMES.map(g => <li key={g.id} data-era={g.id}><h2>{g.title}</h2>{m.best[g.id] != null ? <p><b>{clock(m.best[g.id]!)}</b> <span className="fine">best time</span></p> : <p className="fine">{m.runs.some(x => x.game === g.id) ? 'Not finished in time yet' : 'Not played yet'}</p>}</li>)}</ul>
+        <ul className="bests">{among(Object.keys(m.best)).map(g => <li key={g.id} data-era={g.id}><h2>{g.title}</h2>{m.best[g.id] != null ? <p><b>{clock(m.best[g.id]!)}</b> <span className="fine">best time</span></p> : <p className="fine">{m.runs.some(x => x.game === g.id) ? 'Not finished in time yet' : 'Not played yet'}</p>}</li>)}</ul>
         {['official', 'practice'].map(k => { const list = m.runs.filter(r => r.kind === k); return list.length > 0 && <section key={k}><h2>{k === 'official' ? 'At the event' : events ? 'For practice' : 'Your runs'}</h2>{list.map(r => <details key={r.id} className="run"><summary><b>{r.title}</b><span>{outcome(r)}</span><span className="fine">{r.startedAt && new Date(r.startedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</span></summary><div className="two"><Journey r={r} /><Figures r={r} /></div></details>)}</section>; })}
       </main>
       {ask === 'move' && <Panel title="Play on another device" onClose={back}><p>Choose Explore freely there and enter this code.</p><p className="big-code" role="status">{code ?? '…'}</p><div className="row"><button className="btn primary" onClick={back}>Done</button>{m.mail && !m.linked && <button className="btn" onClick={() => setAsk('mail')}>Use my email instead</button>}</div></Panel>}

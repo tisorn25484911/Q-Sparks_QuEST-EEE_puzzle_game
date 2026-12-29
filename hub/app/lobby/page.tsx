@@ -1,11 +1,11 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Cards, StoryPanel } from '@/components/cards';
+import { Cards, StoryPanel, Suggested } from '@/components/cards';
 import { TeamShell } from '@/components/team';
 import { Panel } from '@/components/ui';
 import { api, useTeamed } from '@/lib/client';
-import { MODES, minutes, story, type GameId } from '@/lib/stories';
+import { count, MODES, minutes, story, type GameId } from '@/lib/stories';
 
 export default function Page() { return <TeamShell><Lobby /></TeamShell>; }
 function Lobby() {
@@ -21,14 +21,15 @@ function Lobby() {
     <main id="main" className="terminal">
       <div className="head"><h1>Your host starts the clock</h1><button className={`btn ${is ? 'up' : 'primary'}`} aria-pressed={is} onClick={() => void set(!is)}>We are ready</button><p role="status">{room.ready} of {room.joined} teams are ready</p></div>
       <ul className="facts">
-        <li><b>{minutes(room.windowMs)}</b> for all three stories</li>
+        <li><b>{minutes(room.windowMs)}</b> for all {count(room.stories.length)} stories</li>
         <li><b>Leave a story</b> {mode.leave}</li>
         <li><b>A hint costs time</b> asking your host does not</li>
         {room.ranking && <li><b>Your first run counts</b> in the list of times</li>}
-        {printed && <li><b>Papers face down</b> until a story asks</li>}
+        {printed && <li><b>Papers face down</b> until a story names the pages</li>}
       </ul>
       {team.offline > 0 && <p className="banner">The connection is weak.</p>}{gl === false && <p className="fine">This laptop shows still pictures. You can play everything.</p>}{room.honour && <p className="fine">These answers can be found online. Please do not look.</p>}
-      <Cards look={setLook} />
+      <Suggested game={room.suggested} />
+      <Cards show={room.stories} look={setLook} />
       {look && <Panel title={story(look)!.title} wide onClose={() => setLook(null)}><StoryPanel id={look} paper={printed} /><div className="row"><button className="btn primary" onClick={() => setLook(null)}>Back</button></div></Panel>}
     </main>
   );

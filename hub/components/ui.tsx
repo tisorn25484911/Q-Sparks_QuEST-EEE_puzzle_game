@@ -5,8 +5,8 @@ import { clock } from '@/lib/stories';
 /** A window over the page. Escape closes it, unless there is something that has to be answered. */
 export function Panel({ title, children, onClose, firm = false, wide = false }: { title: string; children: ReactNode; onClose?: () => void; firm?: boolean; wide?: boolean }) {
   const d = useRef<HTMLDialogElement>(null), id = useId();
-  // the first key goes to a field if there is one, and otherwise to the main button, never to whatever happens to stand first
-  useEffect(() => { const x = d.current!; if (!x.open) x.showModal(); if (!x.querySelector('input, textarea, select')) x.querySelector<HTMLElement>('.btn.primary:not(:disabled)')?.focus({ focusVisible: false } as FocusOptions); return () => x.close(); }, []);
+  // the first key goes to a field for words if there is one, and otherwise to the main button, never to whatever happens to stand first
+  useEffect(() => { const x = d.current!; if (!x.open) x.showModal(); if (!x.querySelector('input, textarea')) x.querySelector<HTMLElement>('.btn.primary:not(:disabled)')?.focus({ focusVisible: false } as FocusOptions); return () => x.close(); }, []);
   return <dialog ref={d} className={`panel${wide ? ' wide' : ''}`} aria-labelledby={id} onCancel={e => { e.preventDefault(); if (!firm) onClose?.(); }}><h2 id={id}>{title}</h2>{children}</dialog>;
 }
 export function Clock({ label, ms, tone }: { label: string; ms: number | null; tone?: 'low' | 'past' | 'still' }) {

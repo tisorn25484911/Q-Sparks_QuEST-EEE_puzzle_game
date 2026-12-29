@@ -1,4 +1,4 @@
-// Every word the players read in The Cabinet of Light.
+// Every word the players read in The Cabinet of Light I.
 //
 // How the words are written:
 //   Short, plain sentences that a person would say. British English. Sentence case.
@@ -9,9 +9,9 @@
 //   away, or how the pages are ordered. Hints may go near it, never all the way.
 'use strict';
 const CONTENT = {
-  title: 'The Cabinet of Light',
+  title: 'The Cabinet of Light I',
   subtitle: 'Brussels, the night of 23 October 1927',
-  build: 'Edition 1.0 with live 3D art, build of 24 December 2026',
+  build: 'Edition 1.0 with live 3D art, build of 29 December 2026',
   loading: 'The lamps are being lit',
   no3d: 'This browser cannot draw the moving picture, so you see still ones. Nothing else changes.',
 
@@ -222,7 +222,7 @@ const CONTENT = {
     ],
     close: ['The bands on Theo’s screen are the reason a quantum computer works.', 'The lamp is the reason it is so hard to build.'],
     honest: 'Nobody had a bench like the fourth one in 1927. The first true experiment with electrons and slits was done by Claus Jönsson in 1961.',
-    trail: [['The past', 'The Cabinet of Light'], ['The present', 'Decoherence'], ['The future', 'The Lost City']],
+    trail: [['The past', 'The Cabinet of Light I and II'], ['The present', 'Decoherence'], ['The future', 'The Lost City']],
     again: 'Start again for a new crew',
     credits: 'The 3D scenes are drawn with three.js (MIT licence). Some of the furniture and most of the surfaces come from Poly Haven (CC0). The lettering is set in Commissioner, Cardo and Caveat under the SIL Open Font Licence.'
   },

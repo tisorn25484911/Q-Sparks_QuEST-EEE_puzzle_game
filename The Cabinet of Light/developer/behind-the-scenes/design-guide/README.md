@@ -1,10 +1,10 @@
-# How The Cabinet of Light looks and speaks
+# How The Cabinet of Light I looks and speaks
 
 The club's own guide is `developer/behind-the-scenes/design-guide/SKILL.md` in The Lost City's folder, and `VISION.md` at the top of the repository has the lessons about pictures and movement. The Lost City is also the standard for how a finished picture should look. This page holds only what belongs to this game.
 
 ## The place
 
-Brussels, a wet Sunday night in October 1927. One street, one flight of steps, and behind the door one lecture hall. This is the past of our three games, so everything in it could have been made by hand: walnut, mahogany, brass, blown glass, paper and ink.
+Brussels, a wet Sunday night in October 1927. One street, one flight of steps, and behind the door one lecture hall. This is the past of our games, so everything in it could have been made by hand: walnut, mahogany, brass, blown glass, paper and ink. The Cabinet of Light II plays upstairs in the same house, on the same night.
 
 - **The hall is one room and the camera walks through it.** It never cuts between two benches. It only cuts to the next morning, because a night has gone by.
 - **The lamps are the clock.** The caretaker puts one out when ten, five and two minutes are left. The light on the benches stays, so the mood changes and the puzzle does not.

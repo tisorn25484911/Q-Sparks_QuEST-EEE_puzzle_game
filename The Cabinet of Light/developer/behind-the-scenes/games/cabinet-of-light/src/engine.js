@@ -1,4 +1,4 @@
-// The rules of The Cabinet of Light. No page and no picture in here, so tests can run it alone.
+// The rules of The Cabinet of Light I. No page and no picture in here, so tests can run it alone.
 // Every answer stands in this file once. The papers, the inspector and the tests read it from here.
 'use strict';
 const ENGINE = (() => {

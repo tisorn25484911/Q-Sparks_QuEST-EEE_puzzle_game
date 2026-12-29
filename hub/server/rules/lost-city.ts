@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { ENGINE as E, CONTENT as C, DATA } from './generated/lost-city.source.js';
 import packs from './generated/lost-city.packs.js';
 import type { Adapter, HintEntry, Ladder, Outcome, Source } from './types';
+import { again } from './again';
 
 type S = any;
 type Step = { type: string; key: string; i?: number };
@@ -159,6 +160,7 @@ export const city: Adapter<S> = {
         if (!playing(s) || s.qpe) return blocked;
         s.lamps = [...lamps];
         if (lamps.join('') === E.gateCode()) { s.qpe = true; return { outcome: 'right', text: C.lab.gate.opened, progress: true }; }
+        if (again(s, `lamps ${lamps}`, ctx.runMs)) return open(C.lab.gate.wrong);
         s.gateTries++;
         return { outcome: 'wrong', text: C.lab.gate.wrong, costMs: pay(s, P.GATE_COST, ctx.leftMs) };
       }
@@ -171,6 +173,7 @@ export const city: Adapter<S> = {
         s.tray = i; s.trial[i] = value;
         if (!Number.isFinite(x)) return open(T.bad);
         if (E.prepOK(i, x)) { s.prep[i] = Math.round(x * 10) / 10; return { outcome: 'right', text: T.done(E.fix(s.prep[i], 1)), progress: true }; }
+        if (again(s, `angle ${i} ${value}`, ctx.runMs)) return open(T.wrong);
         s.prepTries++;
         return { outcome: 'wrong', text: T.wrong, costMs: pay(s, P.PREP_COST, ctx.leftMs) };
       }
@@ -182,11 +185,12 @@ export const city: Adapter<S> = {
         if (!playing(s) || s.gate) return blocked;
         s.dials = [...dials];
         if (Object.keys(s.certs).length < 4) return open(L.needCerts);
-        s.pulls++;
         // A dial catches only when its digit is right and the certificate on the shelf can show it
-        const right = M.filter((g, j) => dials[j] === String(g.digit) && E.certSound(j, s.certs[j])).length;
+        const right = M.filter((g, j) => dials[j] === String(g.digit) && E.certSound(j, s.certs[j])).length, no = right ? L.some(right) : L.none;
+        if (right < 4 && again(s, `lever ${dials}`, ctx.runMs)) return open(no);
+        s.pulls++;
         if (right === 4) { s.gate = true; s.open = null; return { outcome: 'right', text: L.open, progress: true }; }
-        return { outcome: 'wrong', text: right ? L.some(right) : L.none, costMs: pay(s, P.PULL_COST, ctx.leftMs) };
+        return { outcome: 'wrong', text: no, costMs: pay(s, P.PULL_COST, ctx.leftMs) };
       }
     },
 
@@ -230,6 +234,7 @@ export const city: Adapter<S> = {
         const L = C.chamber.archive.seal;
         if (!inBox(s)) return blocked;
         if (E.sealOk(v)) { s.seal.broken = true; s.seal.tried = ''; return { outcome: 'right', text: L.unlocking, progress: true }; }
+        if (again(s, `seal ${v}`, ctx.runMs)) return open(L.wrong);
         s.seal.tried = v;
         return { outcome: 'wrong', text: L.wrong, costMs: pay(s, P.SEAL_COST, ctx.leftMs, WHAT.seal) };
       }
@@ -308,7 +313,12 @@ export const city: Adapter<S> = {
       input: z.object({ pin: z.string().regex(/^\d{0,12}$/) }).strict(),
       run(s, { pin }, ctx) {
         if (!playing(s) || !s.gate || !found(s) || !s.lit) return blocked;
-        if (pin !== DATA.codes[1]) return { outcome: 'wrong', text: C.door.wrong, costMs: pay(s, P.PIN_COST, ctx.leftMs) };
+        if (pin !== DATA.codes[1]) {
+          // the page empties the keypad after a wrong word, so the second half of a double click comes with nothing in it
+          const last = s.lately?.what ?? '', what = !pin && last.startsWith('keypad ') ? last : `keypad ${pin}`;
+          if (again(s, what, ctx.runMs)) return open(C.door.wrong);
+          return { outcome: 'wrong', text: C.door.wrong, costMs: pay(s, P.PIN_COST, ctx.leftMs) };
+        }
         s.done = true; s.scene = 'dawn'; s.finished = { used: P.SHIFT - ctx.leftMs / 1000 };
         return { outcome: 'right', progress: true };
       }
@@ -351,7 +361,7 @@ export const city: Adapter<S> = {
   stagesDone: s => (s.done ? [...IDS] : IDS.filter((_, n) => [s.qpe, s.gate, s.arch.woke, s.seal.broken, found(s), false][n])),
 
   view(s) {
-    const { hints, hintLog, open: o, shift: h, ...rest } = s;
+    const { hints, hintLog, lately, open: o, shift: h, ...rest } = s;
     // which of its samples have slipped is something the machine does not say, and neither does this
     const run = h.run && (({ own, hits, ...r }) => r)(h.run), trials = h.trials.map(({ q, ...t }: any) => t);
     return {

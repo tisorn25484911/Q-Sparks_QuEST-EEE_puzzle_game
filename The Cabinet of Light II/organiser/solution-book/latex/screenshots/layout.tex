@@ -1,0 +1,44 @@
+% Where each picture goes in cabinet-of-light-ii-solution-book-screenshots.tex. The names on the left are the ones in the book's source.
+% Pictures are printed at the size solution_screens.py gave them, so a width here must match its mm there.
+\definecolor{mark}{HTML}{FFD55E}\sethlcolor{mark}
+\newcommand{\pic}[1]{\includegraphics{screenshots/#1.jpg}}
+\newcommand{\hang}[1]{\raisebox{-\height}{\pic{#1}}}   % for pictures whose tops should line up
+\newcommand{\said}[2]{\begin{minipage}[t]{74mm}\hang{#1}\par\vspace{1.5mm}\sffamily\footnotesize\raggedright #2\end{minipage}}   % a picture with a sentence under it
+\newcommand{\for}[1]{\expandafter\newcommand\csname for #1\endcsname}
+\renewcommand{\shot}[2]{\csname for #1\endcsname}
+\RenewDocumentEnvironment{clue}{O{}m+b}{\def\heading{#2}\def\words{#3}\csname for #1\endcsname}{\ignorespacesafterend}
+\RenewDocumentEnvironment{answer}{O{}+b}{\def\words{#2}\csname for #1\endcsname}{}
+
+% clue boxes: the frame and title of the other book, with less room round a picture. \whole fills the line, \lefthalf and \righthalf share it
+\tcbset{screen/.style={enhanced,colback=white,colframe=edge,boxrule=0.6pt,arc=2pt,boxsep=0pt,left=5pt,right=5pt,top=5pt,bottom=5pt,lefttitle=9pt+1mm,toptitle=1mm,bottomtitle=1mm,
+  title={\heading},coltitle=ink,colbacktitle=paper,fonttitle=\sffamily\bfseries\small,halign=center,valign=center},half/.style={screen,nobeforeafter,box align=bottom,equal height group=\arabic{section},valign=top}}
+\newcommand{\lefthalf}[2]{\par\addvspace{6pt}\noindent\begin{tcolorbox}[half,width=#1+11.2pt]#2\end{tcolorbox}\hfill}
+\newcommand{\righthalf}[2]{\begin{tcolorbox}[half,width=#1+11.2pt]#2\end{tcolorbox}\par\addvspace{6pt}}
+\newcommand{\whole}[1]{\begin{tcolorbox}[screen,before skip=10pt,after skip=10pt]#1\end{tcolorbox}}
+\newcommand{\bench}[1]{\par\noindent\pic{#1}\par\vspace{2mm}}
+% tables stay in one piece
+\let\xltabular\tabularx\let\endxltabular\endtabularx\renewcommand{\endhead}{}
+\AddToHook{env/xltabular/before}{\par\addvspace{9pt}}\AddToHook{env/tsf/after}{\par\addvspace{9pt}}
+% answer boxes: the same words, with the solved screen beside or below
+\tcbset{solved/.style={enhanced,halign=flush left,colback=confirm!8,colframe=confirm,boxrule=0.9pt,arc=2pt,left=9pt,right=9pt,top=6pt,bottom=6pt,fontupper=\sffamily,before skip=6pt,after skip=6pt}}
+\newcommand{\beside}[2]{\begin{tcolorbox}[solved,sidebyside,sidebyside align=center,righthand width=#1,sidebyside gap=6mm,lower separated=false]\words\tcblower#2\end{tcolorbox}}
+\newcommand{\below}[1]{\begin{tcolorbox}[solved]\words\par\vspace{1.5mm}#1\end{tcolorbox}}
+
+\for{bench-dg}{\bench{bench-dg}}
+\for{dg}{\lefthalf{79mm}{\pic{dg-note}}}
+\for{slate}{\righthalf{79mm}{\pic{dg-slate}}}
+\for{five}{\beside{84mm}{\pic{strip}}}
+\for{bench-helium}{\bench{bench-helium}}
+\for{helium}{\lefthalf{79mm}{\pic{helium-note}}}
+\for{sum}{\righthalf{79mm}{\pic{helium-sum}}}
+\for{six}{\below{\said{board-sharp}{With the ring in the right place the lines are thin enough to read.}\hfill\said{board-smear}{This is how the crew finds the board.}}}
+\for{bench-photo}{\bench{bench-photo}}
+\for{photo}{\whole{\pic{photo-note}}}
+\for{card}{\below{\said{card-up}{The sparks lift the blind all the way. The card hangs upside down.}\hfill\said{card-little}{The light from the yard lifts it a little.}}}
+\for{bench-lens}{\bench{bench-lens}}
+\for{lens}{\whole{\pic{lens-note}}}
+\for{ring}{\below{\said{frame-ring}{The first of the six glasses. The ring goes through the slot.}\hfill\said{frame-point}{The fourth, a burning glass. The window stays dark.}\par\vspace{3mm}{\centering\pic{readings}\par}}}
+\for{cabinet}{\bench{cabinet}}
+\for{letter}{\whole{\pic{letter}}}
+\for{dials}{\beside{80mm}{\pic{lock}}}
+\for{name}{\beside{100mm}{\pic{morning}}}

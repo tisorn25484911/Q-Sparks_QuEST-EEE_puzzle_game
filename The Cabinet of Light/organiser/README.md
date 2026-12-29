@@ -2,6 +2,8 @@
 
 **Everything here spoils the game. Keep it away from players.**
 
+These are the papers of **The Cabinet of Light I**. The folder and its files keep the name they had before there was a second one.
+
 | Folder | File | What it is |
 |---|---|---|
 | `manual/` | `cabinet-of-light-organiser-manual.pdf` | **Start here.** The full story, the game stage by stage, set-up, run of show, when to hand over each paper, the clock, hints, the debrief, and a record sheet. 13 pages, without the numbers |

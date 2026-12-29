@@ -6,8 +6,8 @@ import { act, play, sync, type Move, type SyncIn } from '../../server/play';
 import { control, createRoom, join, roster, type NewRoom } from '../../server/rooms';
 import { overview } from '../../server/host';
 import { newGuest } from '../../server/people';
-import { CITY, CL, DC, LC, readLabels } from './ways.mjs';
-export { CITY, CL, DC, LC, readLabels };
+import { CITY, CL, CL2, DC, LC, readLabels } from './ways.mjs';
+export { CITY, CL, CL2, DC, LC, readLabels };
 
 export async function host(name = 'Host'): Promise<HostWho> {
   const [h] = await db()`insert into hub.hosts (email, name) values (${randomUUID() + '@example.test'}, ${name}) returning id`;
@@ -44,6 +44,7 @@ export async function solveCabinet(c: Crew, ...benches: string[]) {
     const r = await c.act(k, i, draft ? { draft } : {}); if (!['right', 'done'].includes(r.outcome)) throw new Error(`${b} ${k}: ${r.outcome} ${r.text}`);
   }
 }
+export async function solveCabinetTwo(c: Crew, ...benches: string[]) { for (const b of benches) for (const [k, i, draft] of CL2[b]) { const r = await c.act(k, i, draft ? { draft } : {}); if (!['right', 'done'].includes(r.outcome)) throw new Error(`${b} ${k}: ${r.outcome} ${r.text}`); } }
 export async function solveCity(c: Crew, ...stages: string[]) {
   for (const x of stages) await CITY[x](async (k, i = {}, draft) => { const r = await c.act(k, i, draft ? { draft } : {}); if (!['right', 'done'].includes(r.outcome)) throw new Error(`${x} ${k}: ${r.outcome} ${r.text}`); return r; }, () => c.snap.view.S);
 }

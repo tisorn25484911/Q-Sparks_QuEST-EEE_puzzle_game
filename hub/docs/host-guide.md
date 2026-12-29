@@ -4,6 +4,8 @@ For whoever runs an evening. It takes ten minutes to read. Names on buttons are 
 
 One host can look after ten teams. A team is one laptop with up to ten people around it. Each team chooses its own story and its own order, and your desk shows where everybody is.
 
+There are four stories. The Cabinet of Light I and The Cabinet of Light II play in the same house on the same night, and a team can begin with either, or play only one. **If your website shows three stories, The Cabinet of Light II is still closed there.** Then leave out its lines on this page.
+
 ## The day before
 
 1. Open [the hub](https://qsparksquest.vercel.app), choose **Host a room** and type the hosting code. All organisers share the same one, and capital letters count. Keep it among yourselves, because your desk shows the hints. If hardly anybody has been there for a week, the database behind the hub may be asleep, and nothing opens. It does not wake up by itself. Whoever looks after the website wakes it at Supabase, so find out today and not tomorrow.
@@ -12,24 +14,25 @@ One host can look after ten teams. A team is one laptop with up to ten people ar
 4. Copy the offline games to one laptop of the staff. The end of this page says when you need them.
 5. Charge one spare laptop.
 
-Papers give away later rooms. With ten teams you cannot hand them out one by one, so put each later set into an envelope and write on it when to open it.
+Papers give away later rooms. With ten teams you cannot hand them out one by one, so put each later set into an envelope and write on it when to open it. The two Cabinets have papers that look alike, so write **I** and **II** on their folders.
 
 | Story | On the table at the start | In envelopes |
 |---|---|---|
-| The Cabinet of Light | Pages 1 to 8 | 9 and 10, when the caretaker uncovers the fourth bench. 11 and 12, when its drawer opens |
+| The Cabinet of Light I | Pages 1 to 8 | 9 and 10, when the caretaker uncovers the fourth bench. 11 and 12, when its drawer opens |
+| The Cabinet of Light II | Pages 1 to 11, because all four benches are open from the start | 12, when the cabinet opens |
 | Decoherence | The welcome card, the crew log and five closed packets | Nothing. Each section stays closed until the screen names it |
 | The Lost City | Pages 1 to 6 | 7 and 8, when the estimator wakes. 9 and 10, when the marble doors open. 11, when the terminal wakes. 12, 13 and the sheet with letters, when the lock box opens. 14 and 15, when three figures stand up. 16, when the machine asks for its settings. 17 and 18, when the maker's record appears |
 
 ## Before the doors open
 
-1. **Open a new room.** Give it a name and check the number of teams and minutes. The rest is set for a festival of 75 minutes.
+1. **Open a new room.** Give it a name and check the number of teams and minutes. The rest is set for a festival of 75 minutes. Beside it stand 55 minutes for one story and 150 for all four.
 2. Choose **Show it on the projector**. A window opens with the web address, the room code and a picture to scan. Drag it to the big screen. The projector never needs your desk, and nobody should see your desk on it.
 3. Teams open that address, choose **Join a room**, and type the code and a name. They are in at once.
 4. Wait. Your desk counts who is in and who is ready. If a name is wrong, the team joins again with the right one. You can take a team out by clicking on it.
 
-If you would rather let each team in yourself, choose that under **More settings** when you open the room.
+If you would rather let each team in yourself, choose that under **More settings** when you open the room. There you can also **suggest a story**. The teams read it in one line above the stories, and every story stays open to them. You can change it later under **Code and doors**.
 
-Most teams do not finish three stories in 75 minutes, and they do not have to.
+The clocks of the stories are 15, 40, 20 and 60 minutes, in their order. Together that is 135, so nobody finishes all four in 75 minutes, and nobody has to. A team that begins The Cabinet of Light II or The Lost City late will not see its end. Its page says how much of the room is left before it goes in, and it stops nobody. So say it aloud too.
 
 ## The evening
 
@@ -37,7 +40,7 @@ These are the times of the plan for Singapore. Move them as you like.
 
 | Time | What happens |
 |---|---|
-| 11:00 | Say that there are three stories and two clocks. The clock of the room is the same for everybody. Each story has one of its own, and it waits when a team goes back to the stories. Ask every team to press **We are ready** |
+| 11:00 | Say that there are four stories and two clocks. The clock of the room is the same for everybody. Each story has one of its own, and it waits when a team goes back to the stories. Ask every team to press **We are ready** |
 | 11:05 | **Start the clock** |
 | In between | Raised hands first. Then teams that are offline. Then teams that take long |
 | 12:15 | Say that five minutes are left. Say nothing about any puzzle |
@@ -55,7 +58,7 @@ Whoever needs you stands at the top. While you have a team open or chosen, nobod
 | **Say something** | S | The same words for every team, and on the projector. Keep clues out of it |
 | **Pause** | P | Every clock stops and nobody can play. **Go on** starts them again |
 | **Add time** | T | The room gets longer. The stories keep their own clocks |
-| **Code and doors** | C | A new code, closed doors, seats set aside, the projector |
+| **Code and doors** | C | A new code, closed doors, seats set aside, the story you suggest, the projector |
 | **End** | | Stops everybody where they are. It cannot be undone |
 
 Tick a few teams, and the hint goes to those only. Click on a team to see its way so far, write it a note, or send one hint. Escape closes that again.
@@ -88,7 +91,8 @@ The hub cannot hear you then, so you have to stop the evening with your voice. T
 
 | Story | The file for a team | Its page for the staff |
 |---|---|---|
-| The Cabinet of Light | `The Cabinet of Light/developer/html/cabinet-of-light.html` | the inspector beside it |
+| The Cabinet of Light I | `The Cabinet of Light/developer/html/cabinet-of-light.html` | the inspector beside it |
+| The Cabinet of Light II | `The Cabinet of Light II/developer/html/cabinet-of-light-ii.html` | the inspector beside it |
 | Decoherence | `Decoherence/developer/html/decoherence.html` | the inspector beside it |
 | The Lost City | `The Lost City/developer/html/lost-city.html` | the inspector beside it |
 
@@ -102,6 +106,6 @@ Open two rooms with two codes, and let each hall have its own host. All hosts sh
 
 ## A best time
 
-**Its clock runs on** makes the room a competition. A team that leaves a story pays for it, and only its first run counts. The best times can go on the projector when everything is over. Say so before the start. Teams that had a clue from you are marked in your list.
+**Its clock runs on** makes the room a competition. A team that leaves a story pays for it, and only its first run counts. The best times can go on the projector when everything is over. Each story has a list of its own, the two Cabinets too, because a minute in one says nothing about a minute in another. Say so before the start. Teams that had a clue from you are marked in your list.
 
 The answers of the public stories can be found on the internet. For prizes, ask the developers for private puzzles first.

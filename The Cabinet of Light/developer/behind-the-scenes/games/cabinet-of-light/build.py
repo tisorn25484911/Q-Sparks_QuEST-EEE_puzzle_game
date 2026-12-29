@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts the two builds of The Cabinet of Light together, edition 1.0.
+"""Puts the two builds of The Cabinet of Light I together, edition 1.0.
 
     python3 build.py
 

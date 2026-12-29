@@ -1,5 +1,7 @@
 # For developers
 
+This is **The Cabinet of Light I**. The folder and its files keep the name they had before there was a second one.
+
 ## `html/`: the game
 
 | File | For |

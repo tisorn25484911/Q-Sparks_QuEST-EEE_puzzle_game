@@ -1,0 +1,57 @@
+% Who was there: one sheet to take home after The Cabinet of Light II, two sides. It tells the turn of the game, so hand it out at the end.
+% Sources are in developer/behind-the-scenes/CREDITS.md. Numbers come from the game by tools/make_figures.cjs. Build: sh developer/behind-the-scenes/tools/build_papers.sh
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=20mm,bottom=17mm,left=18mm,right=18mm,headheight=15pt,headsep=6mm]{geometry}
+\newcommand{\shared}{../../../developer/behind-the-scenes/shared/latex}
+\input{\shared/quest}
+\hypersetup{pdftitle={The Cabinet of Light II, who was there},pdfsubject={Edition 1.0}}
+\input{\shared/figures}
+\questheader{QuEST@EEE, The Cabinet of Light~II}{To take home}
+\newcommand{\tit}[1]{{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{night} #1\par}\vspace{2mm}}
+% \tale{bench}{people, places and years}{the story}
+\newcommand{\tale}[3]{\midrule\hrow\multicolumn{2}{l}{\textbf{#1}}\\\midrule {\RaggedRight #2}&\rmfamily\fontsize{11}{14.6}\selectfont\setlength{\parskip}{0.3em}#3\\[1.4mm]}
+\begin{document}
+\tit{Who was there}
+{\sffamily Not one of these people ever saw Élise's workshop. But each of them stood at a bench like one of hers, and not every name ended up where it belonged.\par}
+\vspace{1mm}
+\begin{tsf}\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\textwidth}{P{37mm}L}
+\tale{I\quad The nickel crystal}{Clinton Davisson\par Lester Germer\par\vspace{1.2mm}New York, 1925 to 1927}{In February 1925 a glass tube broke in a laboratory in New York. Air rushed in and spoiled the piece of nickel inside. Clinton Davisson and Lester Germer baked it clean, and the heat made a few large crystals out of many small ones. From then on electrons left it only in certain directions, and nobody knew why.\par
+The next summer Davisson took his wife to England, went to a lecture in Oxford and heard his own old curves called a sign that electrons are waves. He spent the voyage home trying to understand it. On 6 January 1927 somebody wrote in their notebook that a bump had come up.}
+\tale{II\quad The helium tube}{Williamina Fleming\par Edward Pickering\par Alfred Fowler\par Niels Bohr\par\vspace{1.2mm}Harvard, 1896\par London, 1912\par Copenhagen, 1913}{Williamina Fleming came from Scotland and was a maid in the house of Edward Pickering, who ran the Harvard observatory. He gave her his photographs of the stars to sort. In 1896 she found lines on one of them that nobody knew. They are called the Pickering series, and he took them for a strange kind of hydrogen.\par
+In 1912 Alfred Fowler made the lines in a tube in London, and still everybody said hydrogen. Niels Bohr was twenty-seven when he wrote that they came from helium with one electron left. Albert Einstein heard about it at a meeting and said that the whole theory must then be right.}
+\tale{III\quad The quartz bulb}{Johann Wilhelm Ritter\par Heinrich Hertz\par Albert Einstein\par\vspace{1.2mm}Jena, 1801\par Karlsruhe, 1887\par Bern, 1905}{In 1801 Johann Wilhelm Ritter laid a salt of silver under a rainbow. Light turns that salt dark, and it went dark fastest beyond the violet end, where there was nothing to see.\par
+In 1887 Heinrich Hertz was looking for radio waves. He put one of his sparks into a dark case to see it better, and it grew shorter. A pane of glass in front of it did the same, and a slab of quartz did not. The ultraviolet light of his other spark had been helping all the time.\par
+Albert Einstein explained it in 1905. Light comes in grains, and a grain of red is too small to knock an electron out of metal, however many there are.}
+\tale{IV\quad The ring lens}{John McLeod\par\vspace{1.2mm}Rochester, 1954}{John McLeod worked for a maker of cameras. In 1954 he wrote about a lens shaped like a cone. An ordinary lens gathers light in a point. His draws it out into a line, and behind the line it opens into a ring. He called it an axicon, and he put his name under the paper.\par
+In 1927 nobody had heard of such a lens. Élise was twenty-seven years early, which is easy for somebody who never lived.}
+\bottomrule\end{tabularx}\end{tsf}
+\clearpage
+\tit{What the benches showed}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{7mm}P{42mm}LP{46mm}}\toprule\hrow&\textbf{The idea}&\textbf{Who found it}&\textbf{Where you meet it}\\\midrule
+I&Electrons travel like waves&Louis de Broglie said so in 1924. Clinton Davisson and Lester Germer saw it in New York in 1927, and George Thomson saw it in Aberdeen&Electron microscopes, and knowing where the atoms sit in a crystal\\
+II&An atom has only certain steps of energy&Niels Bohr in 1913, with the lines that Williamina Fleming had found in 1896&Reading what a star is made of, and how hot it is\\
+III&Light comes in grains, and the size of the grain decides&Heinrich Hertz met it in 1887. Albert Einstein explained it in 1905&Sunburn, and the lamps that make water safe to drink\\
+IV&Light goes where the glass sends it&Ibn Sahl wrote the rule down in 984, and Willebrord Snellius found it again in 1621. John McLeod made a ring with it in 1954&Eye surgery, drilling, and microscopes for living cells\\\bottomrule\end{tabularx}\end{tsf}
+\subsection*{The same four ideas in a quantum computer}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{7mm}L}\toprule
+I&A qubit behaves like a wave too. The ways to a wrong answer cancel, and the ways to the right one add up.\\
+II&Many quantum computers are rows of charged atoms. Each has lost one electron, and the one left on the outside holds the qubit.\\
+III&Only light of the right colour moves that electron from one step to the next. A brighter lamp of the wrong colour does nothing.\\
+IV&A lens gathers the light of one single atom, and a camera behind it sees whether the atom says 0 or 1.\\\bottomrule\end{tabularx}\end{tsf}
+\subsection*{Numbers worth knowing}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{52mm}L}\toprule
+54 volts and 50 degrees&The setting and the place of the best bump that Davisson and Germer found.\\
+{\rmfamily\large$\lambda = 1.226\,/\,\sqrt{V}$}&The wavelength of an electron in nanometres, after it has been through $V$ volts. It is 0.17 at 54 volts. Faster electrons have shorter waves, and shorter waves make more bumps.\\
+\val{long} per nanometre&The long number that Élise never needed. It is four times the one for hydrogen.\\
+\val{cut} nanometres&The longest light that knocks electrons out of the metal in the bulb. One grain of it has \val{cut.ev} electronvolts, and a grain of red has less than 2.\\
+1.5&Light is one and a half times slower in glass than in air. That bends it.\\\bottomrule\end{tabularx}\end{tsf}
+\subsection*{Facts worth knowing}
+\begin{enumerate}
+\item The Nobel Prize for the waves went to Clinton Davisson and George Thomson in 1937. Lester Germer was not named. He took up rock climbing at the age of 49 and was still at it at 74.
+\item Williamina Fleming looked through more than ten thousand stars and found the Horsehead Nebula in 1888. The first catalogue that listed it gave the credit to Pickering.
+\item The rule for how glass bends light is called Snell's law. Ibn Sahl had it in Baghdad more than six hundred years before Snell.
+\item Window glass stops the ultraviolet light that burns skin, and quartz lets it through. That is why you hardly get sunburnt behind a window, and why Papa could not have the cheaper glass.
+\item The bumps on the first bench were worked out for this game and were never measured. Theo and Élise Maes and the caretaker never lived. Everybody else on this sheet did.
+\end{enumerate}
+\end{document}

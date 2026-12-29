@@ -6,6 +6,7 @@
 import { z } from 'zod';
 import { ENGINE as E, CONTENT as C, DATA } from './generated/cabinet-of-light.source.js';
 import packs from './generated/cabinet-of-light.packs.js';
+import { again } from './again';
 import type { Adapter, HintEntry, Ladder, Source } from './types';
 
 type S = any;
@@ -105,11 +106,12 @@ export const cabinet: Adapter<S> = {
     },
     try: {
       input: z.object({ bench: z.enum(BENCHES as [Bench]), n: digit }).strict(),
-      run(s, { bench: b, n }: { bench: Bench; n: number }) {
+      run(s, { bench: b, n }: { bench: Bench; n: number }, ctx) {
         const d = s.drawers[b], D = C.drawer;
         if (!playing(s) || d.open || (b === 'slits' && !s.bare)) return blocked;
         if (benchOf(s.scene) !== b) s.scene = b;
         s.at = b; observe(s); d.dial = n;
+        if (again(s, `${b} ${n}`, ctx.runMs) && d.wrong.at(-1) === n) return { outcome: 'open', text: D.wrong(E.WRONG_COST) };
         const r = E.tryDrawer(s, b);
         if (r === 'fast') return { outcome: 'open', text: D.fast };
         if (r === 'wrong') { s.penalty += E.WRONG_COST; return { outcome: 'wrong', text: D.wrong(E.WRONG_COST), costMs: E.WRONG_COST * 1000 }; }
@@ -122,7 +124,9 @@ export const cabinet: Adapter<S> = {
       run(s, { dials }, ctx) {
         if (!playing(s)) return blocked;
         s.cabinet.dials = [...dials];
-        const r = E.pull(s), T = C.cabinet;
+        const T = C.cabinet;
+        if (again(s, `cabinet ${dials}`, ctx.runMs) && s.cabinet.pulls) return { outcome: 'open', text: T.wrong(s.cabinet.caught, E.WRONG_COST) };
+        const r = E.pull(s);
         if (r === 'fast') return { outcome: 'open', text: T.fast };
         if (r === 'wrong') { s.penalty += E.WRONG_COST; return { outcome: 'wrong', text: T.wrong(s.cabinet.caught, E.WRONG_COST), costMs: E.WRONG_COST * 1000 }; }
         s.done = true; s.scene = 'opened'; s.remaining = ctx.leftMs / 1000; s.finished = { left: s.remaining, penalty: s.penalty, hints: s.hintCount };
@@ -154,7 +158,7 @@ export const cabinet: Adapter<S> = {
   stagesDone: s => [...BENCHES.filter(b => s.drawers[b].open), ...(s.done ? ['cabinet'] : [])],
 
   view(s) {
-    const { hints, hintLog, slits, ...rest } = s, { marks, since, ...q } = slits, open = BENCHES.filter(b => s.drawers[b].open), key = keyOf(slits), shown = s.filters.best;
+    const { hints, hintLog, lately, slits, ...rest } = s, { marks, since, ...q } = slits, open = BENCHES.filter(b => s.drawers[b].open), key = keyOf(slits), shown = s.filters.best;
     return {
       S: { ...rest, slits: q, hints: {}, hintLog: [] },
       K: {

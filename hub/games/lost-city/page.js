@@ -57,13 +57,16 @@
 
 //# acts
     async gate() {
+      if (twice('lamps' + S.lamps)) return;
       const r = await send('gate', {lamps: S.lamps}); if (!r) return;
       if (r.outcome === 'right') { render(); status('lab-status', r.text, true); return; }
-      penalise(GATE_COST); status('gate-status', r.text);
+      if (r.costMs) penalise(GATE_COST);
+      status('gate-status', r.text);
     },
     async prep() {
       const i = S.tray, P = C.lab.prep, inp = $('.trial'), raw = inp ? inp.value : S.trial[i], x = parseFloat(String(raw).trim().replace(/[\u2212\u2013]/g, '-').replace(',', '.'));
       S.trial[i] = raw;
+      if (twice('angle' + i + raw)) return;
       if (!Number.isFinite(x)) return status('prep-status', P.bad);
       const r = await send('prep', {i, value: raw}); if (!r) return;
       if (r.outcome === 'right') { render(); status('lab-status', r.text, true); return; }
@@ -71,6 +74,7 @@
       status('prep-status', r.text);
     },
     async pull() {
+      if (twice('lever' + S.dials)) return;
       if (Object.keys(S.certs).length < 4) return status('lock-status', C.lab.lock.needCerts);
       const r = await send('pull', {dials: S.dials}); if (!r) return;
       if (r.outcome !== 'right') { if (r.outcome === 'wrong') penalise(PULL_COST); status('lock-status', r.text); return; }
@@ -98,6 +102,7 @@
 //# restore
     async restore() {
       if (!padLive()) return status('pad-status', C.door.dead);
+      if (twice('keypad' + S.pin)) return;
       const r = await send('open', {pin: S.pin}); if (!r) return;
       if (r.outcome === 'right') {
         // the word holds: the mission is over from this moment, and the door opens on the round chamber
@@ -108,13 +113,15 @@
         if (live3d) MG3D.cue('open'); else doorwayOpens();
         LS.passage(head, C.passage.opens, live3d ? 3000 : 2300, () => go('dawn')); return;
       }
-      penalise(PIN_COST); S.pin = ''; const o = $('#pin'); if (o) o.innerHTML = '&nbsp;'; status('pad-status', r.text);
+      pressedAt.k = 'keypad';   // the wrong word empties the keypad, so the second half of a double click finds it empty
+      if (r.costMs) penalise(PIN_COST);
+      S.pin = ''; const o = $('#pin'); if (o) o.innerHTML = '&nbsp;'; status('pad-status', r.text);
     },
 
 //# seal
     async breakSeal() {
       const L = C.chamber.archive.seal, v = String(($('#seal-in') || {}).value || '').trim();
-      if (!v) return;
+      if (!v || twice('seal' + v)) return;
       const r = await send('seal', {v}); if (!r) return;
       if (r.outcome === 'right') {
         // the lock box turns its lock, and the last shift begins where the light goes
@@ -123,7 +130,9 @@
         if (box && !reduced()) { box.classList.add('unlocking'); status('seal-status', L.unlocking, true); setTimeout(done, 1100); } else done();
         return;
       }
-      penalise(SEAL_COST); S.seal.sealDraft = v; render(); status('seal-status', r.text);
+      S.seal.sealDraft = v;
+      if (!r.costMs) return status('seal-status', r.text);
+      penalise(SEAL_COST); render(); status('seal-status', r.text);
       const d = $('.seal-dial'); if (d && !reduced()) { d.classList.remove('wrong'); void d.offsetWidth; d.classList.add('wrong'); }
     },
 
@@ -167,6 +176,7 @@
       const last = dlg.querySelector('.hint-list > li:last-child'); if (last) last.scrollIntoView({block: 'nearest'});
     },
     async take(b) {
+      if (twice('hint')) return;
       b.disabled = true;
       const r = await HUB.hint(drafts());
       if (!r) { b.disabled = false; return; }

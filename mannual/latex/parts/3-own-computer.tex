@@ -4,7 +4,7 @@
 \begin{tab}{P{38mm}LP{52mm}}\hrow\textbf{Program}&\textbf{What for}&\textbf{Do you have it?}\\\midrule
 A current browser&Playing. Chrome is the one we tested&Open it\\
 Git&Getting the repository and its updates&\file{git -{}-version}\\
-Node.js 20.9 or newer&The website. The three files do not need it&\file{node -{}-version}\\
+Node.js 20.9 or newer&The website. The games in their files do not need it&\file{node -{}-version}\\
 ffmpeg, if you like&Makes the films of the website smaller&\file{ffmpeg -version}\\\end{tab}
 Type the words on the right into a terminal. If you see a number, you have it. If you see \emph{command not found}, get the program from \file{git-scm.com}, \file{nodejs.org} or \file{ffmpeg.org}. On a Mac the terminal is called Terminal. On Windows take PowerShell, but know that nobody has tried any of this on Windows yet.
 
@@ -25,7 +25,7 @@ cd Q-Sparks_QuEST-EEE_puzzle_game
 \begin{term}
 ls
 \end{term}
-You should see \file{The Cabinet of Light}, \file{Decoherence}, \file{The Lost City} and \file{hub}.
+You should see \file{The Cabinet of Light}, \file{The Cabinet of Light II}, \file{Decoherence}, \file{The Lost City} and \file{hub}.
 \end{steps}
 Without Git, open the page of the repository in a browser, press \ui{Code} and then \ui{Download ZIP}. You can play from that folder, but you cannot get updates or send changes back.
 
@@ -38,6 +38,7 @@ git pull
 Double-click one of these files, or type the line on a Mac.
 \begin{term}
 open "The Cabinet of Light/developer/html/cabinet-of-light.html"
+open "The Cabinet of Light II/developer/html/cabinet-of-light-ii.html"
 open "Decoherence/developer/html/decoherence.html"
 open "The Lost City/developer/html/lost-city.html"
 \end{term}
@@ -60,10 +61,10 @@ npm install
 \begin{term}
 npm run dev
 \end{term}
-The first start takes longer, because it puts the three games together and makes a database in the folder \file{hub/.local}. At the end you see something like this.
+The first start takes longer, because it puts the games together and makes a database in the folder \file{hub/.local}. At the end you see something like this.
 \begin{plain}
   Teams   http://localhost:3100
-  Host    http://localhost:3100/host   hosting code 123456
+  Host    http://localhost:3100/host   and here the hosting code
 \end{plain}
 \item Open the first address in a browser. This is what a team sees.
 \item Open the second one for the host, and type the hosting code from your terminal. Your own computer has a code of its own. It is not the one of the website.

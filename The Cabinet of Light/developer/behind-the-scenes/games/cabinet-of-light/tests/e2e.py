@@ -1,6 +1,7 @@
 # End-to-end playthrough of the player build (edition 1.0) with screenshots, without live 3D.
 # Run: python3 tests/e2e.py             one crew from the street to the ending, then the hints, the clock and the keyboard
-#      python3 tests/e2e.py crew        or a part by itself: crew, hints, clock, keys (the whole game without a mouse) or stills. They do
+#      python3 tests/e2e.py crew        or a part by itself: crew, hints, clock, press (what one press costs), away (a page that is loaded again), tabs (the same game
+#                                       open twice), keys (the whole game without a mouse) or stills. They do
 #                                       not depend on each other and can run side by side
 # Needs Playwright. Set CHROME to use an installed browser.
 import asyncio, os, pathlib, sys
@@ -19,6 +20,7 @@ class Crew:
         pg.on('pageerror', lambda e: self.logs.append(f'pageerror: {e}'))
     async def open(self):
         await self.pg.goto(PAGE.as_uri() + '?no3d'); await self.pg.wait_for_function('typeof GAME !== "undefined" && GAME.ready === true')
+    async def again(self): await self.pg.reload(); await self.pg.wait_for_function('typeof GAME !== "undefined" && GAME.ready === true')
     async def click(self, sel, wait=120): await self.pg.locator(sel).first.click(); await self.pg.wait_for_timeout(wait)
     async def key(self, name, wait=120): await self.click(f'[data-key="{name}"]', wait)
     async def slide(self, name, v): await self.pg.locator(f'[data-slide="{name}"]').fill(str(v)); await self.pg.wait_for_timeout(300)
@@ -30,7 +32,7 @@ class Crew:
 
 async def crew(c):
     # 1. the street and his letter. The clock waits until the crew looks round the hall
-    check(await c.text('h1') == 'The Cabinet of Light' and not await c.has('.clock') and not await c.has('.rooms'), 'the title page has a letter, a button and no clock yet')
+    check(await c.text('h1') == 'The Cabinet of Light I' and not await c.has('.clock') and not await c.has('.rooms'), 'the title page has a letter, a button and no clock yet')
     await c.shot('title')
     await c.key('begin', 300)
     check(await c.js('GAME.S.scene === "letter" && !GAME.S.started && GAME.S.told.door'), 'the crew goes in and reads his letter, and the clock still waits')
@@ -129,7 +131,7 @@ async def hints(c):
     asked = 0
     async def ask():
         nonlocal asked; asked += 1
-        await c.key('hint', 100); before = await c.js('GAME.S.penalty'); await c.click('[data-h="take"]', 100)
+        await c.key('hint', 550); before = await c.js('GAME.S.penalty'); await c.click('[data-h="take"]', 100)   # two hints within half a second would be one press
         out = await c.text('.hint-list li:last-child'); paid = await c.js('GAME.S.penalty') - before; name = await c.text('.hint-step-name')
         await c.click('[data-h="close"]'); return out, paid, name
     tiers = await c.js("Object.fromEntries(Object.entries(CONTENT.hints.steps).map(([k, v]) => [k, v.tiers]))")
@@ -178,6 +180,78 @@ async def clock(c):
         words = await c.text('#page'); await c.pg.reload(); await c.pg.wait_for_function('typeof GAME !== "undefined" && GAME.ready === true')
         check(await c.js('GAME.S.scene') == scene and await c.text('#page') == words, f'a reload comes back to {scene} with the same words')
     check('1 minute and 2 seconds after midnight' in await c.text('.scene-head'), 'the ending says how long after midnight')
+
+async def press(c):
+    # one press is paid for once, however long the key is held and however fast the mouse clicks. The same try again later is a new one
+    pg = c.pg
+    async def cost(act):
+        was = await c.js('GAME.S.penalty'); await act(); await pg.wait_for_timeout(700); return await c.js('GAME.S.penalty') - was
+    async def once(sel): await pg.locator(sel).first.focus(); await pg.keyboard.press('Enter')
+    async def held(sel, n=10):   # as a keyboard does it: a pause longer than half a second, then the repeats
+        await pg.locator(sel).first.focus(); await pg.keyboard.down('Enter'); await pg.wait_for_timeout(600)
+        for _ in range(n): await pg.keyboard.down('Enter'); await pg.wait_for_timeout(30)
+        await pg.keyboard.up('Enter')
+    async def double(sel): await pg.locator(sel).first.dblclick()
+    async def later(sel): await once(sel); await pg.wait_for_timeout(700); await once(sel)
+    async def goto(scene, before=''):
+        await c.js("void (() => { const S = GAME.S; S.started = S.told.gate = S.told.door = S.told.hall = true; S.last = Date.now(); %s; GAME.go('%s', {cut: true, force: true}); })()" % (before, scene))
+        await pg.wait_for_function('!GAME.moving'); await pg.wait_for_timeout(300)
+    dial, go, lever = '[data-dial="drawer"]', '[data-act="try"]', '[data-act="pull"]'
+    await goto('tubes', 'S.tubes.seen = true'); bad = [n for n in range(10) if n != await c.js('ENGINE.DIGITS.tubes')]
+    await pg.locator(dial).fill(str(bad[0]))
+    for name, act in (('one press of Enter on the button', lambda: once(go)), ('Enter held on the button for ten repeats', lambda: held(go)), ('Enter held in the dial for ten repeats', lambda: held(dial)), ('a double click', lambda: double(go))):
+        s = await cost(act); check(s == 15, f'a wrong number at a drawer, {name}: 15 seconds ({s})')
+    check(await c.js('GAME.S.drawers.tubes.wrong.length') == 4, 'the hints know of four wrong numbers and not of every repeat')
+    s = await cost(lambda: later(go)); check(s == 30, f'the same number tried again on purpose, a little later, is paid for again ({s})')
+    async def change(): await once(dial); await pg.locator(dial).fill(str(bad[1])); await pg.keyboard.press('Enter')
+    s = await cost(change); check(s == 30, f'another number is paid for at once, however quick it comes ({s})')
+    await goto('cabinet', 'for (const b of ENGINE.BENCHES) { S[b].seen = true; Object.assign(S.drawers[b], {open: true, taken: true}); } S.order = ENGINE.BENCHES.slice(); S.bare = true; S.cabinet.dials = [0, 0, 0, 0]')
+    for name, act in (('one press of Enter', lambda: once(lever)), ('Enter held for ten repeats', lambda: held(lever)), ('a double click', lambda: double(lever))):
+        s = await cost(act); check(s == 15, f'a wrong order at the lever, {name}: 15 seconds ({s})')
+    s = await cost(lambda: later(lever)); n = await c.js('GAME.S.cabinet.pulls'); check(s == 30 and n == 5, f'the same order pulled again on purpose, a little later, is paid for again ({s}, and {n} pulls in all)')
+    s = await cost(lambda: held('[data-key="dial01"]', 7)); check(s == 0 and await c.js('GAME.S.cabinet.dials[0]') == 8, 'a held key still turns a dial on and on, free of charge')
+    # the hint window: opening it is free, and taking a hint needs a press of its own. Every check begins with a crew that has no hint yet
+    hint, take = '[data-act="hint"]', '#modal[open] [data-h="take"]'
+    async def paid(act): n = await c.js('GAME.S.hintCount'); s = await cost(act); return s, await c.js('GAME.S.hintCount') - n
+    async def none():
+        if await c.js("document.querySelector('#modal').open"): await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
+        await goto('tubes', 'Object.assign(S, {hints: {}, hintLog: []}); Object.assign(S.drawers.tubes, {open: false, taken: false, wrong: []})'); await pg.wait_for_timeout(300)
+    async def two(): await pg.evaluate("sel => { for (let i = 0; i < 2; i++) document.querySelector(sel).click(); }", take)
+    for name, act in (('one press of Enter', lambda: once(hint)), ('Enter held for ten repeats', lambda: held(hint)), ('a double click', lambda: double(hint))):
+        await none(); got = await paid(act); check(got == (0, 0) and await c.has(take), f'on Hint, {name} opens the window and nothing more {got}')
+    for name, act, due in (('one press of Enter', lambda: once(take), 1), ('Enter held for ten repeats', lambda: held(take), 1), ('a double click', lambda: double(take), 1), ('two clicks that both meet the button', two, 1), ('a second press a little later', lambda: later(take), 2)):
+        await none(); await c.click(hint, 600); got = await paid(act); check(got == (30 * due, due), f'on the button in the window, {name}: {due} for {30 * due} seconds {got}')
+
+async def away(c):
+    # thinking costs time, and a page that is loaded again or closed for a while gives none of it back and takes none
+    pg = c.pg; ready = 'typeof GAME !== "undefined" && GAME.ready === true'
+    await c.key('begin', 300); await c.key('enter', 300); await c.key('pin-tubes', 600); left = lambda: c.js('GAME.S.remaining')
+    await pg.wait_for_timeout(7000); a = await left(); kept = await c.js('Math.min(...Object.values(localStorage).map(v => { try { return JSON.parse(v).remaining ?? 1e9; } catch (e) { return 1e9; } }))')
+    check(0 <= kept - a < 6, f'while a crew only thinks, the browser keeps the clock every five seconds ({kept - a:.1f} behind)')
+    await pg.wait_for_timeout(3000); a = await left(); await pg.reload(); await pg.wait_for_function(ready); b = await left()
+    check(-5 < b - a < .6 and await c.js('GAME.S.scene') == 'tubes', f'a reload gives back no time ({b - a:+.1f})')
+    await pg.wait_for_timeout(3000); a = await left(); url = pg.url; await pg.goto('about:blank'); await pg.wait_for_timeout(9000); await pg.goto(url); await pg.wait_for_function(ready); b = await left()
+    check(-5 < b - a < .6, f'nine seconds on another page cost nothing and give nothing back ({b - a:+.1f})')
+
+async def tabs(c):
+    # The same game open twice. The tab that nobody uses must not write its old state over what the crew does in the other one.
+    # What the browser has saved is watched all the time and not only at the end, because two tabs that both save take turns
+    a = c.pg; await c.js("void (() => { const S = GAME.S; S.started = S.told.gate = S.told.door = S.told.hall = S.tubes.seen = true; S.last = Date.now(); GAME.tell(); GAME.go('tubes', {cut: true, force: true}); })()"); await a.wait_for_timeout(400)
+    pg = await a.context.new_page(); d = Crew(pg); await d.open()
+    kept = lambda what, ms: pg.evaluate("""async ([what, ms]) => {
+        const slot = Object.keys(localStorage).find(k => k.startsWith('cabinet-of-light-10-') && k.endsWith('player')), read = () => JSON.parse(localStorage.getItem(slot));
+        for (const t = Date.now(); Date.now() - t < ms; await new Promise(ok => setTimeout(ok, 40))) if (what === 'open' ? !read().drawers.tubes.open : read().scene !== what) return false;
+        return true; }""", [what, ms])
+    await d.drawer(await d.js('ENGINE.DIGITS.tubes')); check(await kept('open', 100) and not await c.js('GAME.S.drawers.tubes.open'), 'the crew opens a drawer in a second tab, and the first one does not know it')
+    check(await kept('open', 8000), 'for eight seconds the drawer stays open in what the browser has saved')
+    await c.js('void (GAME.S.remaining = 300.4)'); check(await kept('open', 900) and await c.js('GAME.S.told.t300 && GAME.S.lampsOut > 0'), 'also when a lamp goes out in the tab that nobody uses')
+    await a.click('#page h1, #page h2'); await a.keyboard.press('F5'); await a.keyboard.press('Meta'); check(await kept('open', 5600), 'and when somebody only clicks into it or presses a key of the browser')
+    await c.again(); check(await c.js('GAME.S.drawers.tubes.open') and await kept('open', 600), 'loaded again, that tab has the open drawer too')
+    await d.key('try', 700); await d.key('room-filters', 300); check(await kept('filters', 5600), 'the crew walks on, and the other tab keeps quiet again')
+    await a.close(run_before_unload=True); check(await kept('filters', 700), 'also when it is closed')
+    await d.again(); check(await d.js("GAME.S.drawers.tubes.open && GAME.S.scene === 'filters'"), 'the crew loads its page again, and everything is there')
+    e = Crew(await pg.context.new_page()); await e.open(); await e.key('room-plate', 300); check(await kept('plate', 5600), 'whoever goes on in another tab saves there, and now the first one keeps quiet')
+    check(not d.logs + e.logs, f'no errors in the other tabs ({(d.logs + e.logs)[:3]})')
 
 async def keys(c):
     # the whole game with Tab, Enter, the arrows and the number keys. Every stop has to show where the keyboard is
@@ -238,7 +312,7 @@ async def stills(c):
       at = (x, y) => [i.left + (i.width - q.w * k) / 2 + x * k, i.top + (i.height - q.h * k) / 2 + y * k], p = q.at.screen; return [GAME.screen.count, r && [r.left, r.top, r.right, r.bottom], at(p[0], p[1]), at(p[2], p[3])]; })()''')
     check(n > 500 and r and r[0] < top[0] < r[2] and abs(r[1] - top[1]) < .12 * (r[3] - r[1]) and r[1] < (top[1] + foot[1]) / 2 < r[3], f'the electrons arrive on the glass in the still too ({n} of them, screen {r and [round(v) for v in r]}, its name hangs at {[round(v) for v in top]})')
 
-PARTS = {'crew': crew, 'hints': hints, 'clock': clock, 'keys': keys, 'stills': stills}
+PARTS = {'crew': crew, 'hints': hints, 'clock': clock, 'press': press, 'away': away, 'tabs': tabs, 'keys': keys, 'stills': stills}
 async def main(names):
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None)

@@ -103,7 +103,7 @@ test('a room that sends the next hint by itself, and tells the crew where it com
   await expect(slip).toBeHidden(); await expect(slip).toBeVisible({ timeout: 80_000 }); expect(await slip.innerText()).not.toBe(first); expect((Date.now() - from) / 1000).toBeGreaterThan(160);
   // nothing was taken off the clock for either of them
   expect(await c.js('GAME.S.penalty')).toBe(0);
-  await h.locator('.teams > li', { hasText: 'Dipper' }).locator('.team-open').click(); await expect(h.locator('.side')).toContainText('The dark window'); await expect(h.locator('.teams > li', { hasText: 'Dipper' })).toContainText('2hints, 2 sent'); await shot(h, 'by-itself-desk', true); await h.getByRole('button', { name: 'End', exact: true }).click(); await b(panel(h), 'End it for everybody').click();
+  await h.locator('.teams > li', { hasText: 'Dipper' }).locator('.team-open').click(); await expect(h.locator('.side')).toContainText('Dark window'); await expect(h.locator('.teams > li', { hasText: 'Dipper' })).toContainText('2hints, 2 sent'); await shot(h, 'by-itself-desk', true); await h.getByRole('button', { name: 'End', exact: true }).click(); await b(panel(h), 'End it for everybody').click();
 });
 
 test('an explorer keeps the stories with an email address', async ({ browser }) => {

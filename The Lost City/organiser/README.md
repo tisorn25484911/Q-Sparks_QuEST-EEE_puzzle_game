@@ -4,7 +4,7 @@
 
 | Folder | File | What it is |
 |---|---|---|
-| `manual/` | `organiser-manual.pdf` | **Start here.** The event, the full story, the game stage by stage, set-up, run of show, when to hand over each paper, the clock, hints, and a record sheet. 13 pages, no codes |
+| `manual/` | `organiser-manual.pdf` | **Start here.** The event, the full story, the game stage by stage, set-up, run of show, when to hand over each paper, the clock, hints, and a record sheet. 14 pages, no codes |
 | `manual/` | `lost-city-coordinator-manual.pdf` | The Lost City in every detail: each hint, warning and screen message, word for word, what every run costs, and what to watch while a first crew plays. 58 pages, with answers |
 | `solution-book/` | `lost-city-solution-book.pdf` | Keep this in your hand during play. The words in each clue that carry the hint are highlighted and numbered, with what they lead to and what to say when players ask. 12 pages |
 | `solution-book/` | `lost-city-solution-book-screenshots.pdf` | The same book with pictures of the game's own screens, highlighted, in place of the clue text. 18 pages, best in colour or on a tablet |

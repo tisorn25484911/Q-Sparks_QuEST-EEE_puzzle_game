@@ -33,10 +33,10 @@ A game sends a message within half a second of any change, and at least every fi
 1. Accept a message only if `event.source` is the iframe it opened and `quest` is 1.
 2. Work out when each stage began from the first message that names it.
 3. Send each team's latest state to the organiser's screen. A team counts as out of touch after 15 seconds of silence.
-4. Rank teams as `scoreboard.rankBy` in `event.json` says. `used` already includes penalties.
+4. Rank teams within one story only, as `scoreboard.rankBy` in `event.json` says. `used` already includes penalties. Never compare or add up the times of two stories, also not those of the two Cabinets.
 5. Release scheduled hints by `scheduledHints` in `event.json`: once a team has spent the listed minutes in a stage, not counting pauses, show the next unread hint for its current `step`. The part of `step` before the colon is the key in the game's `hints.steps`, and the part after it is the sample. Leave out any step the game lists under `neverHint`.
 
-An earlier version of this page had a sixth point, to open the next game when a game reports `done`. **That is no longer so.** Every story is open from the start, their order is only a suggestion, and a team that finishes one goes back to all three.
+An earlier version of this page had a sixth point, to open the next game when a game reports `done`. **That is no longer so.** Every story is open from the start, their order is only a suggestion, and a team that finishes one goes back to all four.
 
 The page draws hints over the iframe itself, so a game needs no code for them.
 
@@ -44,8 +44,9 @@ The page draws hints over the iframe itself, so a game needs no code for them.
 
 | Question | Answer |
 |---|---|
-| Does one screen serve a team or a single player? | A team. The Cabinet of Light and The Lost City are written for six to ten people on one screen. |
+| Does one screen serve a team or a single player? | A team. All four games are written for six to ten people on one screen. |
 | Does Decoherence join the hub? | Yes, since 25 December 2026. |
+| Is The Cabinet of Light II a second part of The Cabinet of Light I? | No. It is a game of its own since 28 December 2026, with its own id, clock and saves. The id of the first one is still `cabinet-of-light`. |
 | Do scheduled hints cost time? | No. Hints a team asks for keep the cost they have in that game. Nothing is sent by the clock alone unless the host of a room has asked for it, and never in Decoherence. |
 | How do screens reach the organiser? | Through a server, either on the internet or on one laptop in the hall. The offline games stay as they are for the day when neither works. |
 | May the organiser pause all teams at once? | Yes, in version 2. Version 1 only sends from game to page. |

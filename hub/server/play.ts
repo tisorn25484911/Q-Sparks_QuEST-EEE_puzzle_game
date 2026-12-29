@@ -6,7 +6,7 @@ import { db, json } from './db';
 import { fail } from './errors';
 import { give, record, reviewed } from './hints';
 import { mediaFile, packOf } from './media';
-import { adapterOf, GAMES, ids, info, stageTitle } from './rules';
+import { adapterOf, GAMES, info, listed, open as openStories, released, stageTitle } from './rules';
 import type { GameId } from './rules/types';
 import { free, inCharge, mustBeLive, mustLead, renew, scene, type Hand, type Scene } from './scene';
 import { fingerprint } from './secrets';
@@ -25,9 +25,10 @@ async function cards(s: Scene): Promise<Card[]> {
   const inRoom = !!s.room && !['ended', 'archived'].includes(s.room.status);
   // a clock that ran on in the background may have reached zero without anybody looking
   for (const a of rows) if (a.id !== s.attempt?.id && (await expire(s.t, a, s.at(a), s.now))) await store(s.t, a);
-  return ids.map(game => {
-    const g = info(game), mine = rows.filter(a => a.game === game), official = mine.find(a => a.kind === 'official'), a = mine.filter(isOpen).pop() ?? official ?? mine[mine.length - 1];
-    const can: Card['can'] = !GAMES[game] ? [] : !a ? ['start'] : isOpen(a) ? [a.started_at ? 'resume' : 'start'] : ['replay', ...(a.status === 'timed_out' || a.status === 'frozen' ? ['continue' as const] : [])];
+  // a story that is held back is there only for a team that has begun it, and nothing new begins in it
+  return listed({ begun: rows.filter(a => a.started_at).map(a => a.game) }).map(game => {
+    const g = info(game), on = released(game), mine = rows.filter(a => a.game === game && (on || a.started_at)), official = mine.find(a => a.kind === 'official'), a = mine.filter(isOpen).pop() ?? official ?? mine[mine.length - 1];
+    const can: Card['can'] = !on ? (a && isOpen(a) ? ['resume'] : []) : !a ? ['start'] : isOpen(a) ? [a.started_at ? 'resume' : 'start'] : ['replay', ...(a.status === 'timed_out' || a.status === 'frozen' ? ['continue' as const] : [])];
     return { game, title: g.title, clockMinutes: g.clockMinutes, hintSeconds: g.hintCostSeconds, status: (a?.status ?? 'new') as Card['status'], attemptId: a?.id ?? null, kind: a?.kind ?? null, stage: a && a.stage !== 'complete' ? stageTitle(a.game, a.stage) : null, stagesDone: a?.stages_done.length ?? 0, stages: g.stages.length, leftMs: a?.started_at ? Math.round(leftMs(a, s.at(a))) : null, onTime: a?.result ? a.result.outcome === 'on_time' : null, can: inRoom && s.room!.status === 'lobby' ? [] : can };
   });
 }
@@ -62,6 +63,7 @@ export function play(who: TeamWho, hand: Hand, what: PlayDo, draft?: unknown): P
       if (roomId) mustBeLive(s, null);
       if (what.do === 'open') {
         const [open] = (await s.t`select * from hub.attempts where team_id = ${s.team.id} and game = ${what.game} and status in ('ready', 'running', 'saved') order by (kind = 'official') desc, created_at desc limit 1 for update`) as unknown as Attempt[];
+        if (open && !open.started_at && !released(what.game)) fail('story_closed');
         if (s.attempt && open && s.attempt.id === open.id) { await enter(s.attempt); return { attempt: show(s, s.attempt), cards: await cards(s) }; }
         // the first run of a game in a room is the one that counts, and it is never started again by accident
         const [used] = roomId && !open ? await s.t`select 1 from hub.attempts where team_id = ${s.team.id} and room_id = ${roomId} and game = ${what.game} and kind = 'official'` : [];
@@ -108,6 +110,7 @@ export function act(who: TeamWho, hand: Hand, attemptId: string, m: Move): Promi
     if (old) { if (old.request_hash !== print) fail('conflict'); return { ...old.response, repeated: true, attempt: show(s, a, m.known) }; }
     if (s.attempt?.id !== a.id) fail('no_attempt');
     mustBeLive(s, a);
+    if (!a.started_at && !released(a.game)) fail('story_closed');
     const A = adapterOf(a.game), at = s.at(a);
     if (await expire(s.t, a, at, s.now)) { await store(s.t, a); return { outcome: 'blocked', costMs: 0, revision: a.revision, attempt: show(s, a, m.known) }; }
     if (m.expectedRevision !== a.revision) return fail('stale', { attempt: show(s, a, m.known) });
@@ -172,7 +175,7 @@ export type SyncIn = { tab: string; takeOver?: boolean; have?: { attemptId: stri
 export type Clue = { id: string; title: string; text: string[]; source: string };
 export type Synced = {
   serverTime: string; seat: { status: string; ready: boolean; name: string } | null; team: { id: string; name: string; view: string; linked: boolean }; hand: { mine: boolean; generation: number; free: boolean };
-  room: { label: string; mode: string; status: string; leftMs: number; windowMs: number; paper: string; honour: boolean; ranking: boolean; approval: string; joined: number; ready: number; retentionDays: number } | null;
+  room: { label: string; mode: string; status: string; leftMs: number; windowMs: number; paper: string; honour: boolean; ranking: boolean; approval: string; joined: number; ready: number; retentionDays: number; stories: GameId[]; suggested: GameId | null } | null;
   attempt: Snapshot | null; active: { id: string; game: string; status: string; clock: { leftMs: number; running: boolean } } | null; cards?: Card[]; help: { status: string } | null; notes: { id: string; seq: number; kind: string; text: string; read: boolean }[]; clues: Clue[]; savedAt: string | null;
 };
 export function sync(who: TeamWho, i: SyncIn): Promise<Synced> {
@@ -205,7 +208,7 @@ export function sync(who: TeamWho, i: SyncIn): Promise<Synced> {
     const view = a && news ? show(s, a, have?.packs, !mine) : null, live = a && clockOf(a, room, now);
     return {
       serverTime: now.toISOString(), seat: seat && { status: seat.status, ready: seat.ready, name: seat.name }, team: { id: team.id, name: team.display_name, view: team.view, linked }, hand: { mine, generation: hand, free: free(team, now) },
-      room: room && { label: room.label, mode: room.mode, status: room.status, leftMs: Math.round(roomLeft(room, now)), windowMs: room.window_ms + room.extension_ms, paper: room.paper_edition, honour: room.honour_system, ranking: room.ranking, approval: room.approval, joined: count!.joined, ready: count!.ready, retentionDays: room.retention_days },
+      room: room && { label: room.label, mode: room.mode, status: room.status, leftMs: Math.round(roomLeft(room, now)), windowMs: room.window_ms + room.extension_ms, paper: room.paper_edition, honour: room.honour_system, ranking: room.ranking, approval: room.approval, joined: count!.joined, ready: count!.ready, retentionDays: room.retention_days, stories: openStories(), suggested: openStories().find(g => g === room.suggested) ?? null },
       attempt: view, active: a && live && { id: a.id, game: a.game, status: a.status, clock: live }, ...(i.cards && (!seat || seat.status === 'admitted') ? { cards: await cards(s) } : {}), help: help ? { status: help.status } : null, notes: [...notes].reverse() as never, clues, savedAt: mine ? now.toISOString() : null
     };
   }, { waiting: true });

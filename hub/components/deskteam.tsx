@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Field, Panel, Say } from './ui';
 import { api, newId, Trouble, wait } from '@/lib/client';
-import { clock, minutes, OUTCOME } from '@/lib/stories';
+import { clock, minutes, OUTCOME, sameAs } from '@/lib/stories';
 import type { detail } from '@/server/host';
 type D = Awaited<ReturnType<typeof detail>>;
 const time = (d: unknown) => (d ? new Date(d as string).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '–');
@@ -18,7 +18,7 @@ export function TeamPanel({ id, seat, live, over, onClose, onHint, roster }: { i
       <div className="side-head"><h2>{d?.name ?? 'One moment'}</h2><button className="btn small" onClick={onClose}>Close</button></div><Say text={e} bad />
       {d && <>
         <p className="fine">{d.doing}, {d.online ? 'connected' : `last seen at ${time(d.lastSeen)}`}{d.size && `, ${d.size} people`}</p>
-        {d.now && <section><h3>{d.now.title}</h3><p><b>{d.now.stage ?? 'At the end'}</b>{d.now.stage && d.now.task !== d.now.stage && <> {d.now.task}</>}</p>{d.now.standing.map((s, i) => <p key={i}>{s}</p>)}</section>}
+        {d.now && <section><h3>{d.now.title}</h3><p><b>{d.now.stage ?? 'At the end'}</b>{d.now.stage && !sameAs(d.now.task, d.now.stage) && <> {d.now.task}</>}</p>{d.now.standing.map((s, i) => <p key={i}>{s}</p>)}</section>}
         {live && d.tasks.length > 0 && <section>{d.hint.ok ? <><h3>Next hint</h3><p className="fine">{d.hint.ladder.name}, {d.hint.tier + 1} of {d.hint.ladder.size}</p><p>{d.hint.text}</p><button className="btn primary" onClick={() => onHint()}>Look at it and send</button></> : d.hint.why === 'Choose a task' ? <><h3>Which task needs a hint?</h3><div className="row">{d.tasks.map(t => <button key={t.scope} className="btn small" onClick={() => onHint({ [seat]: t.scope })}>{t.name}</button>)}</div></> : <><h3>No hint now</h3><p>{d.hint.why}</p></>}</section>}
         {!over && <form onSubmit={send}><Field label="A note to this team">{p => <textarea {...p} rows={2} maxLength={400} value={note} onChange={x => { setNote(x.target.value); setSaid(null); }} required />}</Field><Say text={said} /><button className="btn small">Send note</button></form>}
         <section><h3>The way so far</h3>{d.runs.map(r => <details key={r.id} open={d.now?.game === r.game && !r.result}><summary><b>{r.title}</b> {r.kind === 'practice' ? 'Practice' : r.result ? OUTCOME[r.result.outcome] : ''} <span className="fine">{clock(r.usedMs)} used{r.debitMs ? `, ${clock(r.debitMs)} of it charged` : ''}</span></summary><ol className="visits">{r.visits.map((v, i) => <li key={i}><b>{v.stage}</b> <span className="fine">{time(v.enteredAt)}, {minutes(v.activeMs)}{v.solved ? ', solved' : ''}{v.fails ? `, ${v.fails} did not work` : ''}</span></li>)}</ol></details>)}{!d.runs.length && <p className="fine">Nothing played yet.</p>}</section>

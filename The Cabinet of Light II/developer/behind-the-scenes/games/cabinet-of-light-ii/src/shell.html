@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+__FONTS__
+__CSS__
+</style>
+</head>
+<body>
+<header id="hud" class="hud"></header>
+<!-- The page changes from scene to scene. The picture stays: its frame slides to the empty slot that the page keeps for it. -->
+<main id="app">
+  <div id="page" tabindex="-1"></div>
+  <div id="picture" class="picture">
+    <div id="clip" class="clip">
+      <div id="view" class="view"></div>
+      <div id="pins" class="pins"></div>
+      <div id="lens" class="lens" hidden></div>
+      <div id="over" class="over"></div>
+      <p id="line" class="stage-line" role="status" aria-live="polite"></p>
+    </div>
+    <div id="frame" class="frame"></div>
+  </div>
+</main>
+<dialog id="modal"></dialog>
+<script>window.FLAGS = __FLAGS__;</script>
+<script>const ART_FILES = __ART__;</script>
+__SCRIPTS__
+</body>
+</html>

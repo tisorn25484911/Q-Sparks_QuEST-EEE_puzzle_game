@@ -2,13 +2,15 @@
 import { axis, missionLeft, missionUsed, span, type RoomClock } from '../lib/clock';
 import { json, type Q, type Tx } from './db';
 import { mediaOf } from './media';
-import { adapterOf, info, sourceOf } from './rules';
+import { fail } from './errors';
+import { adapterOf, info, released, sourceOf } from './rules';
 import type { Adapter, GameId, HintEntry } from './rules/types';
 
 export type Room = RoomClock & {
   id: string; host_id: string; label: string; mode: 'festival' | 'competition'; capacity: number; started_at: Date | null; ended_at: Date | null; end_reason: string | null; revision: number; code: string | null; code_expires_at: Date | null;
   admissions_open: boolean; roster_locked: boolean; approval: 'open' | 'approval' | 'seat_code'; paper_edition: 'printed' | 'digital'; edition: string; honour_system: boolean; ranking: boolean;
   display_policy: { names: boolean; progress: boolean }; hint_policy: { scheduled: 'off' | 'suggest' | 'automatic'; cooldownSeconds: number }; retention_days: number; created_at: Date; purged_at: Date | null;
+  suggested?: GameId | null;   // missing in a database that has not had the third migration yet
 };
 export type Team = { id: string; kind: 'guest' | 'event'; display_name: string; group_size: number | null; active_attempt_id: string | null; view: string; view_game: string | null; controller_tab: string | null; controller_generation: number; controller_until: Date | null; last_seen: Date | null };
 export type Attempt = {
@@ -25,11 +27,13 @@ export const usedMs = (a: Attempt, at: number) => missionUsed(a, at);
 export const leftMs = (a: Attempt, at: number) => missionLeft(a, at);
 export const activeMs = (a: Attempt, at: number) => span(a.active_ms, a.active_from, at);
 
+/** Every run begins here, so this is where a story that is held back stays closed. */
 export async function create(t: Tx, o: { teamId: string; roomId: string | null; game: GameId; kind: 'official' | 'practice'; from?: Attempt }): Promise<Attempt> {
+  if (!released(o.game)) fail('story_closed');
   const A = adapterOf(o.game), src = sourceOf(o.game), S = o.from ? structuredClone(o.from.state) : A.fresh(), p = A.place(S);
   const [{ n }] = await t`select coalesce(max(number), 0) + 1 as n from hub.attempts where team_id = ${o.teamId} and game = ${o.game}`;
   const [a] = await t`insert into hub.attempts (team_id, room_id, game, kind, number, continued_from, game_version, rules_version, variant, state, stage, step, scope, limit_ms, stages_done)
-    values (${o.teamId}, ${o.roomId}, ${o.game}, ${o.kind}, ${n}, ${o.from?.id ?? null}, ${src.edition}, ${src.rules}, ${src.variant}, ${json(t, S)}, ${p.stage}, ${p.step}, ${p.scope}, ${A.limitMs}, ${A.stagesDone(S)}) returning *`;
+    values (${o.teamId}, ${o.roomId}, ${o.game}, ${o.kind}, ${n}, ${o.from?.id ?? null}, ${src.edition}, ${src.rules}, ${src.variant}, ${json(t, S)}, ${p.stage}, ${p.step}, ${p.scope}, ${A.limitMs}, ${A.stagesDone(S)}) returning *`.catch(e => { if (e.code === '23514' && e.constraint_name === 'attempts_game_check') fail('story_closed'); throw e; });   // the database has not heard of this story yet
   return a as unknown as Attempt;
 }
 

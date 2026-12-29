@@ -4,7 +4,7 @@ The club's own guide is `developer/behind-the-scenes/design-guide/SKILL.md` in T
 
 ## The present
 
-The three games are one story told at three times, and each has its own light. The Cabinet of Light is the past: Brussels in 1927, brass and brown lamplight. The Lost City is the future: 2102, green marble under black space. **Decoherence is the present.** Everything in it could be bought or built today, and a crew should be able to believe that somebody works there.
+Our games are one story told at three times, and each time has its own light. The Cabinet of Light I and II are the past: Brussels in 1927, brass and brown lamplight. The Lost City is the future: 2102, green marble under black space. **Decoherence is the present.** Everything in it could be bought or built today, and a crew should be able to believe that somebody works there.
 
 So the present is steel blue and cold white, in the hour before sunrise. It is quiet and wide, and a little lonely: cast concrete, dark glass, long thin lines of light, and a harbour far below that goes on without us. The calm, cold pictures of the series *3 Body Problem* and *Three-Body* were in our minds for the mood. Nothing was copied from them.
 

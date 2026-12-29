@@ -9,9 +9,9 @@ const LIST: [string, string, string?, string?][] = [
   ['The Earth and the Moon', 'Solar System Scope, after NASA, cropped and recoloured', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
   ['The holograms', 'Adapted from “Infinite, 3D Head Scan” by Lee Perry-Smith, based on a work at triplegangers.com', 'CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/'],
   ['Furniture, plants and surfaces', 'Poly Haven and The Base Mesh', 'CC0', CC0],
-  ['The people at the harbour', 'MakeHuman', 'CC0', CC0],
+  ['The people and the hands', 'MakeHuman', 'CC0', CC0],
   ['The music of the films', 'Chopin, played by Jeannette Fang for Musopen. “Lifewave 2k” by The Cynic Project. “Observing the Star” by yd', 'CC0', CC0],
-  ['The small sounds', 'Joseph Sardin, Axeline T. and Denis Chardonnet, BigSoundBank', 'CC0', CC0],
+  ['The small sounds', 'Joseph Sardin, Axeline T., Denis Chardonnet and GlaneurDeSons, BigSoundBank', 'CC0', CC0],
   ['The drawing in three dimensions', 'three.js, meshoptimizer by Arseny Kapoulkine, and simplex noise by Ashima Arts and Stefan Gustavson', 'MIT', MIT],
   ['The letters', 'Cardo, Commissioner, Literata, Tektur, Caveat, GFS Neohellenic and Jost', 'SIL OFL 1.1', OFL]
 ];

@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { Crew } from './crew';
-for (const flat of [false, true]) test(`an explorer plays The Cabinet of Light to the end${flat ? ' on a laptop without 3D' : ''}`, async ({ browser }) => {
+import { Crew, FLAT } from './crew';
+for (const flat of [false, true]) test(`an explorer plays The Cabinet of Light I to the end${flat ? ' on a laptop without 3D' : ''}`, async ({ browser }) => {
   const c = await Crew.explore(browser, flat ? 'Paper Moon' : 'Lamplighters'), shot = (n: string) => c.p.screenshot({ path: `test-results/cl-${flat ? 'flat-' : ''}${n}.png` });
-  if (flat) await c.p.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, k: string, ...a: unknown[]) { return /webgl/.test(k) ? null : (g as any).call(this, k, ...a); } as never; });
+  if (flat) await c.p.addInitScript(FLAT);
   const still = async () => { await c.p.waitForTimeout(500); await expect.poll(() => c.js('GAME.moving'), { timeout: 30_000 }).toBe(false); await c.p.waitForTimeout(300); }, at = (s: string) => expect.poll(() => c.js('GAME.S.scene'), { timeout: 20_000 }).toBe(s), set = (k: string, v: number) => c.f.locator(`[data-slide="${k}"]`).fill(String(v));
   const dial = async (n: number) => { await c.f.locator('[data-dial="drawer"]').fill(String(n)); await c.key('try'); }, seen = (what: string) => expect.poll(() => c.js(`GAME.S.${what}`), { timeout: 15_000 }).toBe(true);
   const skip = async () => { await c.p.waitForTimeout(500); const b = c.f.locator('[data-key="skip"]'); if (await b.count()) await b.click().catch(() => {}); };
-  await c.enter('cabinet-of-light'); await c.key('begin'); await skip(); await still(); await c.key('enter'); await still(); await shot('hall');
+  await c.enter('cabinet-of-light'); await c.key('begin'); await skip(); await still(); await c.key('enter'); await at('hall'); await still(); await shot('hall');
   await expect(c.f.locator('#clock')).toContainText('1');
   // I: a wrong number costs fifteen seconds, a fast drawer costs nothing
   await c.key('room-tubes'); await still(); await dial(3); await expect(c.f.locator('#plate-status')).toContainText('held fast');

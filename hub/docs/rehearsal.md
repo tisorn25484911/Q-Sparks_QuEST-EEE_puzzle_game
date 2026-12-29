@@ -1,10 +1,43 @@
 # What the rehearsals showed
 
-Most of this happened on 25 December 2026 **on one laptop, by script**. The section *On the internet* is from the day after. The teams were programs. Nobody sat at a table, and nobody used the Wi-Fi of a hall. The last section says what is still to be tried.
+The first section is from 29 December 2026 and has all four stories. Most of the rest happened on 25 December, when there were three. All of that was **on one laptop, by script**. The section *On the internet* is from 26 December. The teams were programs. Nobody sat at a table, and nobody used the Wi-Fi of a hall. The last section says what is still to be tried.
 
 There are two kinds of rehearsal. In one, ten simulated teams talk to the server directly, and a lot goes wrong on purpose. In the other, ten real browsers click through the stories with a host's page and a projector beside them.
 
+## With four stories
+
+On 29 December 2026 the version with The Cabinet of Light II was tried on one laptop. It is not online yet.
+
+First the program of 26 December, which knows three stories, was filled with a guest and three saves, a competition that was over, a room that stood still and a room in its lobby. Then its database got the new step, and the new program opened everything.
+
+| Looked at | What came out |
+|---|---|
+| The new program with the new story turned off | Every clock, result, total and line of the files is the same. Only names have changed, The Cabinet of Light I and the shorter ones on the host's desk |
+| The three saves | Each one opens with the same evidence, drawers and hints, and the same time left |
+| The new story turned on | One more door. The competition that was over stays as it was. The guest and a team of the old room played it, and their first Cabinet did not move |
+| Turned off again | Nobody can begin it. Whoever had begun it can read it and go on |
+| The old program with the new tables | No difference, as long as nobody has played the new story |
+| `npm run backup`, and back into an empty database | 21 of 21 tables are the same, with 1,353 rows |
+
+Ten simulated teams then played on these same rows, each with an order of its own.
+
+| Run | Checks | Updates and hints | Moves |
+|---|---|---|---|
+| Festival, 6 minutes | 32 of 32 | 230 timed, half within 1.0 s, 95 of 100 within 1.9 s, slowest 2.2 s | 558, with 44 answers lost and 65 requests doubled on purpose |
+| Competition, 6 minutes, ends by its own clock | 32 of 32 | 264 timed, half within 0.9 s, 95 of 100 within 2.0 s, slowest 2.3 s | 683, with 106 answers lost and 62 requests doubled on purpose |
+| Festival, 6 minutes, the new story turned off | 31 of 31 | 221 timed, half within 0.9 s, 95 of 100 within 1.9 s, slowest 2.2 s | 596, with 71 answers lost and 58 requests doubled on purpose |
+
+The last row is the second try. The first one passed 29 of 31. Three questions to the database took longer than six seconds and were given up, and 95 of 100 updates needed 4.5 s, the slowest 14.5 s. Other heavy work was running on the same laptop in those minutes, which is the likely reason, but nobody has proven it. Nothing was charged twice then either.
+
+After all these runs the saves and rooms of the old program were compared once more. Nothing in them had changed.
+
+A new team also began with The Cabinet of Light II in a browser, solved a bench, looked into The Cabinet of Light I and came back to both. Each had its own clock, drawers, hints and film. Four crews played four stories in one room, and one press gave each its own hint.
+
+**What this does not show.** No long evening has been played with four stories, neither by simulated teams nor by browsers, and no person has played The Cabinet of Light II.
+
 ## In short
+
+This is the long evening of 25 December, with three stories.
 
 | The plan asks for | Simulated, 75 minutes | Ten browsers, 75 minutes |
 |---|---|---|
@@ -68,16 +101,19 @@ So nobody knows how many rooms it can carry at once. On one Mac, with the way to
 
 Both long evenings used builds of that afternoon. Afterwards small things changed. They were words, the size of the best times on the projector, how clues that come by themselves are counted, and how much the database is asked for. The finished build then went through all 76 unit tests, all 13 browser tests and one more short rehearsal.
 
+The first section used builds of that morning. Afterwards the film of The Cabinet of Light II came in once more, and three faults were repaired. The reports were too wide for a phone. The desk named the hall and the workshop twice. And after a finished story the list of stories sometimes opened instead of the result, which could happen in every version before. No result was lost by it. The finished build then went through all 129 unit tests, 21 browser tests and all 29 checks of the inspection.
+
 ## What a laptop loads
 
 | Page | The first time |
 |---|---|
-| Entrance | 0.7 MB |
-| Joining and the three stories | 0.3 MB |
-| The Cabinet of Light | 2.7 MB |
-| Decoherence | 3.4 MB |
-| The Lost City | 1.2 MB, and more with each room |
-| A film | 6.5 to 8.4 MB, only if somebody plays it |
+| Entrance | 1.0 MB |
+| Joining and the four stories | 0.5 MB |
+| The Cabinet of Light I | 2.8 MB |
+| The Cabinet of Light II | 4.0 MB |
+| Decoherence | 3.5 MB |
+| The Lost City | 1.3 MB, and more with each room |
+| A film | 5.1 to 8.4 MB, only if somebody plays it |
 
 A story is loaded when a team chooses it, and never before. The clock of a story starts after it has arrived.
 

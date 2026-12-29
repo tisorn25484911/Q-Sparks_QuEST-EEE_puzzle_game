@@ -35,7 +35,7 @@ const KINDS = { public: /\.(js|css|json|jpg|webp|png|woff2|mp4)$/, static: /\.(j
 check('only the kinds of files that belong to a page', files.filter(f => { const r = path.relative(hub('public'), f).replaceAll('\\', '/'); return !r.startsWith('..') ? !(KINDS.public.test(r) || /^scene\/([a-z-]+\/index\.html|a\/licences\.[0-9a-f]+\.txt)$/.test(r)) : prerendered.includes(f) || vercel.includes(f) ? /\.(map|md|pdf|zip|tex|ts|mjs|env)$/.test(f) : !KINDS.static.test(f); }).map(rel));
 check('no source maps', [...files.filter(f => f.endsWith('.map')).map(rel), ...books.filter(b => /[#@]\s*sourceMappingURL=(?!data:application\/json;base64,$)/.test(b.raw)).map(b => b.f)]);
 
-const names = ['The Cabinet of Light', 'Decoherence', 'The Lost City'], approved = f => /\/behind-the-scenes\/games\/[^/]+\/(assets\/|fonts\/|src\/art3d\.js$)/.test(f) || /\/(briefing-slides\/story-film\.mp4|shared\/brand\/quest-logo-clear\.png)$/.test(f), held = walk(hub('server/rules/generated/media'));
+const names = ['The Cabinet of Light', 'The Cabinet of Light II', 'Decoherence', 'The Lost City'], approved = f => /\/behind-the-scenes\/games\/[^/]+\/(assets\/|fonts\/|src\/art3d\.js$)/.test(f) || /\/(briefing-slides\/story-film\.mp4|shared\/brand\/quest-logo-clear\.png)$/.test(f), held = walk(hub('server/rules/generated/media'));
 const heldSums = new Map(held.map(f => [digest(readFileSync(f)), rel(f)])), staff = new Map(names.flatMap(n => walk(path.join(TOP, n))).filter(f => !approved(f)).map(f => [digest(readFileSync(f)), rel(f)])), sums = files.map(f => [rel(f), digest(readFileSync(f))]);
 check('no file of the staff, of the offline editions or of the tests', sums.filter(([, s]) => staff.has(s)).map(([f, s]) => `${f} is ${staff.get(s)}`), `${staff.size} compared`);
 check('no picture that a crew has to earn', sums.filter(([, s]) => heldSums.has(s)).map(([f, s]) => `${f} is ${heldSums.get(s)}`), `${heldSums.size} compared`);
@@ -43,14 +43,18 @@ check('no picture that a crew has to earn', sums.filter(([, s]) => heldSums.has(
 // ---------------------------------------------------------------- the words of the games
 /** The sentences inside a line of content, which may be a text, a list or a small function. */
 const parts = v => (typeof v === 'string' ? [v] : typeof v === 'function' ? [...v.toString().matchAll(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g)].flatMap(m => (m[1] ?? m[2] ?? m[3]).split(/\$\{[^}]*\}/)).map(unescape) : v && typeof v === 'object' ? Object.values(v).flatMap(parts) : []);
-const LONG = 24, tidy = s => flat(plain(s.replace(/<[^>]+>/g, '\u0000'))).split('\u0000').map(x => x.trim()).filter(x => x.length >= LONG), gated = {}, never = {};
+const LONG = 24, tidy = s => flat(plain(s.replace(/<[^>]+>/g, '\u0000'))).split('\u0000').map(x => x.trim()).filter(x => x.length >= LONG), gated = {}, never = {}, first = {};
 for (const g of json(hub('lib/generated/registry.json')).games) {
-  const { CONTENT } = await import(pathToFileURL(hub('server/rules/generated', `${g.id}.source.js`))), gates = (await import(pathToFileURL(hub('games', g.id, 'gates.mjs')))).default, homes = sort(CONTENT, gates), open = [], shut = [];
+  const source = await import(pathToFileURL(hub('server/rules/generated', `${g.id}.source.js`))), { CONTENT } = source, gates = (await import(pathToFileURL(hub('games', g.id, 'gates.mjs')))).default, homes = sort(CONTENT, gates), open = [], shut = [];
   for (const [p, h] of homes) (h.includes('open') ? open : shut).push(...parts(read(CONTENT, p)).flatMap(tidy).map(s => [s, p, h]));
   const free = open.map(([s]) => s).join('\n');
-  gated[g.id] = shut.filter(([s]) => !free.includes(s)); const own = hub('server/rules/generated', `${g.id}.never.json`); never[g.id] = [...gates.never, ...(existsSync(own) ? JSON.parse(readFileSync(own, 'utf8')) : [])];
+  gated[g.id] = shut.filter(([s]) => !free.includes(s)); first[g.id] = (gates.first ?? []).flatMap(tidy); const own = hub('server/rules/generated', `${g.id}.never.json`); never[g.id] = [...gates.never, ...(existsSync(own) ? JSON.parse(readFileSync(own, 'utf8')) : [])];
   check(`${g.title}: no line that a crew has to earn`, gated[g.id].flatMap(([s, p]) => holds(s).map(f => `${p} stands in ${f}`)), `${gated[g.id].length} lines looked for`);
   check(`${g.title}: nothing from the list of answers`, never[g.id].flatMap(s => holds(flat(s)).map(f => `“${s}” stands in ${f}`)), `${never[g.id].length} looked for`);
+  if (gates.numbers) {
+    const plainly = s => s.replace(/[\s[\](){}]/g, '').replace(/(?<![\d.])0+(?=\.\d)/g, ''), own = books.filter(b => b.f.includes(g.id)).map(b => ({ f: b.f, raw: `,${plainly(b.raw)},` })), looked = Object.entries(gates.numbers(source));
+    check(`${g.title}: no numbers that are answers`, looked.flatMap(([n, l]) => own.filter(b => b.raw.includes(`${plainly(JSON.stringify(l))},`)).map(b => `${n} stand in ${b.f}`)), `${looked.length} looked for in ${own.length} files`);
+  }
 }
 
 // ---------------------------------------------------------------- secrets, names and strays
@@ -71,7 +75,7 @@ check('whatever was borrowed names its makers', [...says(/-art3d\.[0-9a-f]+\.js$
 if (url) {
   console.log(`\n${new URL(url).origin}`);
   const out = new Caller(url), some = '00000000-0000-4000-8000-000000000000', chunks = walk(path.join(DIST, 'static')).filter(f => f.endsWith('.js')).slice(0, 6).map(f => `/_next/static/${path.relative(path.join(DIST, 'static'), f)}.map`);
-  const shut = ['/server/rules/generated/decoherence.source.js', '/server/rules/decoherence.ts', '/games/decoherence/gates.mjs', '/games/lost-city/client.mjs', '/migrations/0001_init.up.sql', '/scripts/build-games.mjs', '/tests/lib/ways.mjs', '/lib/generated/registry.json', '/package.json', '/next.config.ts', '/.env', '/.env.local', '/.env.example', '/.git/config', '/.local/settings.json', '/.next/server/app-paths-manifest.json', '/scene/', '/scene/a/', '/scene/decoherence/../../server/rules/generated/decoherence.source.js', '/scene/%2e%2e/%2e%2e/package.json', '/_next/server/app/page.js', '/_next/image?url=%2F.local%2Fsettings.json&w=640&q=75', ...scene.filter(f => f.endsWith('.js')).slice(0, 4).map(f => `/scene/a/${path.basename(f)}.map`), ...chunks, ...names.map(n => `/${encodeURIComponent(n)}/developer/html/`), '/Decoherence/developer/html/decoherence-inspector.html', '/decoherence-inspector.html', '/lost-city.html'];
+  const shut = ['/server/rules/generated/decoherence.source.js', '/server/rules/generated/cabinet-of-light-ii.source.js', '/server/rules/decoherence.ts', '/server/rules/cabinet-of-light-ii.ts', '/games/decoherence/gates.mjs', '/games/cabinet-of-light-ii/gates.mjs', '/games/lost-city/client.mjs', '/migrations/0001_init.up.sql', '/scripts/build-games.mjs', '/tests/lib/ways.mjs', '/lib/generated/registry.json', '/package.json', '/next.config.ts', '/.env', '/.env.local', '/.env.example', '/.git/config', '/.local/settings.json', '/.next/server/app-paths-manifest.json', '/scene/', '/scene/a/', '/scene/decoherence/../../server/rules/generated/decoherence.source.js', '/scene/%2e%2e/%2e%2e/package.json', '/_next/server/app/page.js', '/_next/image?url=%2F.local%2Fsettings.json&w=640&q=75', ...scene.filter(f => f.endsWith('.js')).slice(0, 4).map(f => `/scene/a/${path.basename(f)}.map`), ...chunks, ...names.map(n => `/${encodeURIComponent(n)}/developer/html/`), '/Decoherence/developer/html/decoherence-inspector.html', '/decoherence-inspector.html', '/lost-city.html'];
   const got = []; for (const p of shut) { const r = await out.ask(p); if (r.ok) got.push(`${p} answered ${r.status}`); } check('private paths lead nowhere', got, `${shut.length} tried`);
 
   const gets = ['/api/rooms', '/api/me/results', '/api/me/results?file=csv', '/api/display', `/api/host/${some}/overview`, `/api/host/${some}/reports`, `/api/host/${some}/reports?file=team-results`, `/api/host/${some}/teams/${some}`, `/api/attempts/${some}/media/label`, '/api/cron/purge'];
@@ -84,15 +88,18 @@ if (url) {
 
   // a guest who opens every story at its first page and asks for more than that
   const g = new Caller(url), tab = crypto.randomUUID(); await g.must('/api/guest', { name: 'Inspection' });
-  let hand = (await g.must('/api/me/sync', { tab })).hand; const words = [], pics = [], claims = [];
+  const met = await g.must('/api/me/sync', { tab, cards: true }), here = met.cards.map(c => c.game); let hand = met.hand; const words = [], pics = [], claims = [], doors = [];
   for (const id of Object.keys(gated)) {
+    // a story that is held back has no card, and nobody can talk the server into opening it
+    if (!here.includes(id)) { const r = await g.ask('/api/me/play', { tab, generation: hand.generation, what: { do: 'open', game: id } }); if (r.code !== 'story_closed') doors.push(`${id} answered ${r.status} ${r.code ?? ''}`); continue; }
     const packs = (await import(pathToFileURL(hub('server/rules/generated', `${id}.packs.js`)))).default, r = await g.ask('/api/me/play', { tab, generation: hand.generation, what: { do: 'open', game: id } }), a = r.data.attempt, all = flat(unescape(r.text));
-    const early = gated[id].filter(([, , h]) => !h.some(x => a.packs.includes(x.replace('pack:', '')))); words.push(...early.filter(([s]) => all.includes(s)).map(([, p]) => `${id}: ${p}`), ...never[id].filter(s => all.includes(flat(s))).map(s => `${id}: ${s}`));
+    const early = gated[id].filter(([s, , h]) => !first[id].includes(s) && !h.some(x => a.packs.includes(x.replace('pack:', '')))); words.push(...early.filter(([s]) => all.includes(s)).map(([, p]) => `${id}: ${p}`), ...never[id].filter(s => all.includes(flat(s))).map(s => `${id}: ${s}`));
     for (const n of packs.names) if (!a.packs.includes(n)) for (const m of packs.media(n)) { const x = await g.ask(`/api/attempts/${a.attemptId}/media/${m}`); if (x.status !== 404) pics.push(`${id}: ${m} answered ${x.status}`); }
     const say = (kind, input = {}, more = {}) => g.ask(`/api/attempts/${a.attemptId}/actions`, { schemaVersion: 1, actionId: crypto.randomUUID(), expectedRevision: a.revision, tab, controllerGeneration: hand.generation, kind, input, ...more });
     for (const [k, i] of [['complete'], ['finish'], ['win'], ['solved'], ['constructor'], ['toString'], ['go', { step: 'count' }], ['open', { pin: '000000' }], ['sign', { counts: [1, 1, 1, 1, 1], booking: 'alternating' }], ['pull', { dials: [0, 0, 0, 0] }]]) { const x = await say(k, i), d = x.data; if (x.status >= 500 || (x.ok && !['blocked', 'wrong'].includes(d.outcome))) claims.push(`${id}: ${k} was ${x.status} ${d?.outcome ?? ''}`); }
     for (const more of [{ correct: true }, { leftMs: 9e9 }, { stage: 'complete' }, { costMs: 0 }, { role: 'host' }]) { const x = await say('begin', {}, more); if (x.status !== 400) claims.push(`${id}: ${Object.keys(more)[0]} was taken, ${x.status}`); }
   }
+  check('every story here is open or shut', doors, `${here.length} open${here.length < Object.keys(gated).length ? `, ${Object.keys(gated).filter(id => !here.includes(id)).join(' ')} closed` : ''}`);
   check('a guest is told nothing early', words); check('a guest gets no picture early', pics); check('no claim is believed', claims);
   const walls = []; for (const p of ['/api/rooms', `/api/host/${some}/overview`, '/api/display']) { const r = await g.ask(p); if (r.ok) walls.push(`${p} answered ${r.status}`); } check('a guest is no host and no projector', walls);
   await g.ask('/api/me/leave', {});

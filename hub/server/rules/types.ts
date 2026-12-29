@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 
-export type GameId = 'cabinet-of-light' | 'decoherence' | 'lost-city';
+export type GameId = 'cabinet-of-light' | 'cabinet-of-light-ii' | 'decoherence' | 'lost-city';
 export type Source = 'team' | 'host' | 'scheduled';
 
 /** What a rule may know about the world. The time and the dice belong to the server. */

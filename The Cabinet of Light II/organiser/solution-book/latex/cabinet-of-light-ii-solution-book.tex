@@ -1,0 +1,238 @@
+% The Cabinet of Light II: organiser solution book. Contains every answer.
+% Clue text is quoted from developer/behind-the-scenes/games/cabinet-of-light-ii/src/content.js; change it there first. The numbers and the drawings come from
+% engine.js through developer/behind-the-scenes/tools/make_figures.cjs. Build: sh developer/behind-the-scenes/tools/build_papers.sh
+% cabinet-of-light-ii-solution-book-screenshots.tex prints this same text with pictures of the screens. The short names in [brackets], \edition, \onscreen and \shot are for it, and change nothing here.
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=19mm,bottom=16mm,left=20mm,right=20mm,headheight=15pt,headsep=6mm,footskip=8mm]{geometry}
+\newcommand{\shared}{../../../developer/behind-the-scenes/shared/latex}
+\input{\shared/quest}
+\input{\shared/words}
+\input{\shared/figures}
+\providecommand{\edition}{}\providecommand{\onscreen}{}\providecommand{\shot}[2]{#2}
+\questheader{The Cabinet of Light~II, solution book\edition}{Organisers only}
+\hypersetup{pdftitle={The Cabinet of Light II, solution book\edition},pdfsubject={Edition 1.0}}
+\sethlcolor{mark}\renewcommand{\arraystretch}{1.06}\titlespacing*{\section}{0pt}{0pt}{0.4em}\setlength{\LTpre}{4pt}\setlength{\LTpost}{5pt}   % close enough for a stage to stand on one page
+\newcommand{\key}[2]{\hl{#2}\,\mk{#1}}
+\newcommand{\mk}[1]{\tikz[baseline=(t.base)]\node[fill=night,text=white,inner sep=1.6pt,rounded corners=1pt,font=\sffamily\bfseries\scriptsize] (t) {#1};}
+\newtcolorbox{clue}[2][]{enhanced,breakable,colback=white,colframe=edge,boxrule=0.6pt,arc=2pt,left=9pt,right=9pt,top=6pt,bottom=6pt,title={#2},coltitle=ink,colbacktitle=paper,fonttitle=\sffamily\bfseries\small,before skip=7pt,after skip=5pt}
+\newtcolorbox{answer}[1][]{enhanced,colback=confirm!8,colframe=confirm,boxrule=0.9pt,arc=2pt,left=9pt,right=9pt,top=6pt,bottom=6pt,fontupper=\sffamily,before skip=6pt,after skip=6pt}
+\NewDocumentEnvironment{leads}{+b}{\begin{tsf}\begin{xltabular}{\textwidth}{P{8mm}P{76mm}L}\toprule\hrow\textbf{Clue}&\textbf{What it tells the crew}&\textbf{What they should do}\\\midrule\endhead #1\bottomrule\end{xltabular}\end{tsf}}{}
+\NewDocumentEnvironment{asks}{+b}{\begin{tsf}\begin{xltabular}{\textwidth}{P{58mm}L}\toprule\hrow\textbf{If they ask or say}&\textbf{You may answer}\\\midrule\endhead #1\bottomrule\end{xltabular}\end{tsf}}{}
+\NewDocumentEnvironment{slips}{+b}{\begin{tsf}\begin{xltabular}{\textwidth}{P{50mm}L}\toprule\hrow\textbf{What you see}&\textbf{What went wrong}\\\midrule\endhead #1\bottomrule\end{xltabular}\end{tsf}}{}
+\newcommand{\hintrow}[1]{{\sffamily\small\textbf{Hint button}\quad #1\par}}
+\newcommand{\shows}[2]{\par\vspace{1mm}{\centering #1\par\nopagebreak\vspace{0.6mm}{\sffamily\footnotesize #2\par}}\vspace{1mm}}   % a drawing with a sentence under it
+\newcommand{\nr}[1]{\makebox[7mm][l]{#1}}   % numerals of different width, so that the names behind them line up
+\newcommand{\trial}[3]{\begin{minipage}[t]{55mm}\centering\scalebox{0.39}{\drawing{glass.#1}}\par\vspace{0.4mm}\sffamily\footnotesize\textbf{#2}\par #3\par\val{glass.#1.radius} mm, \val{glass.#1.width} mm, \val{glass.#1.share} in 100\end{minipage}}
+\renewcommand{\thesection}{\Roman{section}}
+\titleformat{\section}{\sffamily\bfseries\LARGE\color{night}}{Bench \thesection}{0.7em}{}
+\titleformat{name=\section,numberless}{\sffamily\bfseries\LARGE\color{night}}{}{0pt}{}
+\begin{document}
+{\sffamily\bfseries\fontsize{30}{34}\selectfont\color{night} The Cabinet of Light II\par}
+{\sffamily\Large Solution book for organisers\edition\par}\vspace{3mm}
+\begin{notebox}\textbf{This book contains every answer.} Keep it away from players and off shared screens. Edition 1.0 of the game.\end{notebox}
+
+\subsection*{How to use this book}
+Each stage shows the clue as players see it. \key{1}{Highlighted words} carry the hint, and the number leads to the table below: what those words tell the crew, and what they should do next. When a team is stuck, find the clue they have missed and point at the \emph{object} it is on. Ask a question from the last table. Never read out the right-hand column. When a team has read the three hints for a step, the Hint button reports where it stands, as often as they ask.\onscreen
+
+\subsection*{Answer card}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{51mm}P{60mm}L}\toprule\hrow\textbf{Task}&\textbf{Answer}&\textbf{Clue is on}\\\midrule
+\nr{I}The line at 54 degrees & The \textbf{second} of the four & Her slate\\
+\nr{I}The bumps up to that line & \textbf{\val{peaks.54}} & The strip, at a steady distance\\
+\nr{II}Where the red line starts & Level \textbf{\val{from.1}} & Two lines, one divided by the other\\
+\nr{III}The light that lifts the blind & The \textbf{sparks} of the desk lamp, past the violet end of the rail & Her list of things to do\\
+\nr{III}The letter on the card & \textbf{A}, and it hangs upside down & The card, with the blind all the way up\\
+\nr{IV}The glass & \textbf{Any glass} that passes all three readings & Her three measures\\
+\nr{IV}The letter in the window & \textbf{S} & The window on the box\\
+\nr{}The four dials & \textbf{5 6 A S} & Her letter\\\bottomrule\end{tabularx}\end{tsf}
+{\sffamily\small The four benches can be played in any order. A drawer cannot be opened by guessing. It is held fast until the bench has shown the crew what they need, and trying it before then costs nothing.\par}
+
+\subsection*{How each bench stands at the start}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{51mm}L}\toprule\hrow\textbf{Bench}&\textbf{When the crew comes in, and again after a reset}\\\midrule
+\nr{I}The nickel crystal & Gun off, distance free, the cup far out\\
+\nr{II}The helium tube & Coil off, and the projector out of focus\\
+\nr{III}The quartz bulb & Curtain shut, lamp off, candle out, contacts together, the bulb in the orange\\
+\nr{IV}The ring lens & Lantern off, the frame empty\\
+\nr{}The cabinet & 0 0 N N on the dials\\\bottomrule\end{tabularx}\end{tsf}
+
+\clearpage\section{The nickel crystal}\shot{bench-dg}{}
+The crew swings a cup round a crystal, counts the bumps, and has to find out where to stop.
+
+\begin{clue}[dg]{Her note}
+The gun throws electrons at a crystal of nickel. They come off it strongly in some directions and hardly at all in others. \key{1}{Swing the cup round the crystal} and the needle shows how many it catches.\par
+Every time the needle climbs and falls again, that is one bump. \key{2}{Count the bumps from the line of the gun to 54 degrees.} That number opens the drawer.\par
+There are \key{3}{four lines scratched into the bench}. I drew them on my slate, but I never wrote the degrees on either.\par
+Careful. \key{4}{The needle always climbs when the cup comes closer.}
+\end{clue}
+\begin{clue}[slate]{Her slate}
+The same half circle, cut into equal parts. \key{5}{The number in each piece says how many parts it has.}\shot{slate}{}
+\end{clue}
+\begin{leads}
+\mk{4} & The distance moves the needle as well. & Hold the distance and only change the direction.\\
+\mk{1} & The strip keeps what the needle showed. & Gun on, then one slow swing past the second line.\\
+\mk{3} & One of the four stands at 54 degrees, but which? & Take the slate.\\
+\mk{5} & 2, 1, 3, 2 and 2 are ten parts of 18 degrees. & 54 degrees are three parts, so it is the second line.\\
+\mk{2} & What comes after that line does not count. & Count the tops on the strip up to there.\\
+\end{leads}
+\shows{\scalebox{0.94}{\drawing{sweep}}}{The strip at a steady distance. The five bumps stand at \val{peak.1}, \val{peak.2}, \val{peak.3}, \val{peak.4} and \val{peak.5} degrees, and a sixth at \val{peak.6}.}
+\begin{answer}[five]\textbf{\val{peaks.54}}\quad Five bumps up to the second line. The last one is the lowest and stands close to that line.\end{answer}
+\begin{slips}
+The crew wants to dial \val{peaks.36} & They stopped at the first line, which stands at 36 degrees. Clue~5.\\
+The crew wants to dial 4 & They missed the low bump just before the second line. Clue~2.\\
+The crew wants to dial \val{peaks.108} & They counted on, to the third line at 108 degrees or the fourth at 144. Clue~5.\\
+The needle climbs and never falls & The cup is coming closer. Clue~4.\\
+\emph{The drawer is held fast.} & Part of the piece is missing, or the distance changed on the way. Clue~1.\\\end{slips}
+\begin{asks}
+Which line is it? & How many parts does the whole half circle have?\\
+Does the little one count? & Does the needle climb and fall there?\\
+Why is the needle higher now? & What did you change, the direction or the distance?\\
+Do we need a stronger beam? & Do the bumps move when you change the beam?\\\end{asks}
+\hintrow{Three steps with three hints each: getting a reading, a fair swing, and where to stop counting. One of them tells how a burst bottle spoiled Clinton Davisson's piece of nickel and made his name.}
+
+\clearpage\section{The helium tube}\shot{bench-helium}{}
+The crew looks for the level where the red line starts, with a formula in which one number is missing.
+
+\begin{clue}[helium]{Her note}
+This is helium that has lost one of its two electrons. The one that is left can only stand on certain levels. Whenever it drops from a higher level to a lower one it gives off light of one colour.\par
+The projector shows only \key{1}{the drops that end on level 4}. From red to violet none is left out, and \key{2}{each one starts one level higher than the one before}.\par
+\key{3}{From which level does the red line start?} That number opens the drawer.\par
+To do. \key{4}{Focus the projector.}
+\end{clue}
+\begin{clue}[sum]{Her formula}
+\shot{formula}{\begin{minipage}{64mm}\drawing{formula}\end{minipage}\begin{minipage}{92mm}}\key{5}{The long number is the same for every line}, and nobody has told me what it is. I got there without it.\shot{}{\end{minipage}}
+\end{clue}
+\begin{leads}
+\mk{4} & A smear stands nowhere on the scale. & Turn the ring until the lines are thinnest.\\
+\mk{1} & The lower level is 4 for every line. & Put 4 for the first n. That gives 1 over 16.\\
+\mk{2} & Green starts one level higher than red. & There is one whole number to find, and not two.\\
+\mk{5} & Divide two lines, and the long number is gone. & Green by red, \val{nm.2} by \val{nm.1}, gives \val{board.2}.\\
+\mk{3} & Only whole numbers are left. & Try 5, 6 and 7 until the formula gives \val{board.2} too.\\
+\end{leads}
+\shows{\drawing{lines}}{Red \val{nm.1} from level \val{from.1}, green \val{nm.2} from \val{from.2}, blue \val{nm.3} from \val{from.3}, violet \val{nm.4} from \val{from.4}. The scale is in nanometres.}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{27mm}P{36mm}P{42mm}P{27mm}L}\toprule\hrow\textbf{Red starts at}&\textbf{Red, 1/16 less 1/n²}&\textbf{Green, one level higher}&\textbf{Red by green}&\textbf{The board}\\\midrule
+5&\val{bracket.5}&\val{bracket.6}&\val{share.5}&\val{board.2}\\
+\cellcolor{mark}\textbf{\val{from.1}}&\val{bracket.6}&\val{bracket.7}&\cellcolor{mark}\textbf{\val{share.6}}&\cellcolor{mark}\textbf{\val{board.2}}\\
+7&\val{bracket.7}&\val{bracket.8}&\val{share.7}&\val{board.2}\\\bottomrule\end{tabularx}\end{tsf}
+{\sffamily\small The shorter the light, the larger its bracket, so they are divided the other way round. A third line makes sure: blue by red is \val{board.3}, on the board and in the formula for level 6. The long number is \val{long} for each nanometre.\par}
+\begin{answer}[six]\textbf{\val{from.1}}\quad The red line is the drop from level 6 to level 4.\end{answer}
+\begin{slips}
+The crew wants to dial 5 & They took the level above 4. That drop gives light far past the red. Clue~3.\\
+The crew wants to dial 3 & That is the red line of hydrogen, and this is helium. Clue~1.\\
+The crew wants to dial 7 & They found the level of the green line, or turned the division round. Clue~2.\\
+No number fits & They read a line before it was sharp, or forgot a square. Clue~4.\\
+\emph{The drawer is held fast.} & They have not seen the lines sharp yet. Clue~4.\\\end{slips}
+\begin{asks}
+What is A? & Is it the same for both lines? What is left of it when you divide?\\
+How exactly do we have to read? & Try it. Does one nanometre change your answer?\\
+Can we just try numbers? & On paper, yes. That is how she did it.\\\end{asks}
+\hintrow{Three steps with three hints each. One tells of Williamina Fleming, who found such lines in a star.}
+
+\clearpage\section{The quartz bulb}\shot{bench-photo}{}
+No colour lifts the blind, however bright it is. The crew has to look where there is nothing to see.
+
+\begin{clue}[photo]{Her note}
+Light knocks electrons out of the metal in this bulb, and \key{1}{the current they make lifts the blind on the box}. Behind the blind hangs a card with a letter. That letter opens the drawer.\par
+The prism spreads the light along the rail. \key{2}{Slide the bulb to the light you want to try.}\par
+\key{3}{The prism and the bulb are quartz.} Papa asked whether glass would not have been cheaper.\par
+They are mending the tram line in the yard \key{4}{by arc light}, so I keep the curtain shut.\par
+To do. New contacts for the desk lamp. \key{5}{The old ones spit sparks when it is on.} I have put them behind quartz, with a knob to pull them apart.
+\end{clue}
+\begin{leads}
+\mk{1} & The blind shows whether electrons are leaving. & Watch the blind and not the light.\\
+\mk{2} & Nothing happens in any colour, with any lamp. & Slide on, past the violet. The rail goes further.\\
+\mk{3} & She needed a light that glass would have stopped. & Think of light that nobody sees.\\
+\mk{4} & An arc gives such light, and it stands in the yard. & Open the curtain. The blind lifts, but not enough.\\
+\mk{5} & A spark is a small arc, right in front of the prism. & Lamp on, contacts apart, bulb past the violet.\\
+\end{leads}
+\shows{\scalebox{0.94}{\drawing{answer rail}}}{How far the blind lifts along the rail. The full line is for the sparks and the broken one for the light from the yard.}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{34mm}LP{30mm}}\toprule\hrow\textbf{Light}&\textbf{What there is past the violet}&\textbf{The blind}\\\midrule
+Desk lamp&Nothing. Its bulb is glass&Shut\\
+Candle&Nothing that this bulb would notice&Shut\\
+Curtain open&A little, from \val{cut} to \val{yard.low} nanometres. The window stops the rest&Up to \val{yard.most} in 100\\
+\cellcolor{mark}\textbf{Contacts apart}&\textbf{Plenty, from \val{cut} to \val{spark.low} nanometres}&\textbf{All the way up}\\\bottomrule\end{tabularx}\end{tsf}
+{\sffamily\small An electron needs \val{cut.ev} electronvolts to leave this metal, and light has that much only below \val{cut} nanometres. The bench works because she put the worn contacts behind quartz. Glass would have stopped this light.\par}
+\begin{answer}[card]\textbf{A}\quad The card hangs upside down, and the blind has to be all the way up to read it.\end{answer}
+\begin{slips}
+The blind never moves & The bulb is still in the colours. Clue~2.\\
+The blind lifts a little & The place is right, but the light from the yard is weak. Clue~5.\\
+The contacts do not come apart & The lamp is off. They are only warm enough while it is on.\\
+The crew wants to dial V & They read the card before the bar came out from behind the blind. Clue~1.\\
+\emph{The drawer is held fast.} & The blind has not been all the way up yet. Clue~5.\\\end{slips}
+\begin{asks}
+There is no light out there. & How do you know? What on this bench would tell you?\\
+Shall we leave the old contacts alone? & What do they do that new ones would not?\\
+What sort of letter is that? & Which way up does the card hang?\\\end{asks}
+\hintrow{Three steps with three hints each. One tells of Johann Ritter and the paper that turned black.}
+
+\clearpage\section{The ring lens}\shot{bench-lens}{}
+The glass that belongs here is locked in the cabinet. The crew draws a slice through a glass of its own, lights the lantern and changes the glass until the light leaves it as a thin ring that fits the slot. \textbf{There is no right drawing.} Only the three readings count.
+
+\begin{clue}[lens]{Her note}
+My ring lens turns \key{1}{a wide beam into one thin bright ring}. The ring passes through the round slot in the box and lights a window on top of it. There is a letter in the window. That letter opens the drawer.\par
+\key{2}{Draw a slice through your glass in the frame.} You draw the half above the middle line, and the half below is its mirror. Then light the lantern.\par
+\key{3}{The ring must stand 26 to 36 millimetres from the middle.} \key{4}{It may be 9 millimetres wide and no wider.} \key{5}{Of every 100 parts of light, 60 have to go through the slot.}
+\end{clue}
+\begin{leads}
+\mk{2} & Light bends towards the side where the glass is thicker. & Make the glass thin in the middle and thick at the rim. A burning glass does the opposite.\\
+\mk{3} & How much a side leans moves the ring in or out. & Move one corner at a time and light the lantern after each, until the first reading fits.\\
+\mk{1} & A ray near the middle has a long way to go outwards, and a ray at the outside almost none. & Bend the light most near the middle and least at the outside.\\
+\mk{4} & One straight side bends every ray by the same amount, and the ring stays wide. & Click the leaning side to give it more corners. Let it lean most near the middle.\\
+\mk{5} & The slot passes only what meets it. & When the first two readings fit, look at the rays that still miss, and at the side they came through.\\
+\end{leads}
+\subsection*{Six glasses, tried in the game}
+{\sffamily\small Under each one stand its readings in the order of the board: from the middle, width of the ring, through the slot. The slice above the middle line is what the crew draws, and the lantern stands on the left.\par}\vspace{2.5mm}
+{\noindent\trial{A}{Passes}{One side, bent in four steps}\hfill\trial{front}{Passes}{The same, facing the lantern}\hfill\trial{two}{Passes}{Two pieces share the work}\par\vspace{4mm}
+\noindent\trial{burning}{Fails}{Thick in the middle, so a point}\hfill\trial{straight}{Fails}{The right place, and too wide}\hfill\trial{slab}{Fails}{Upright sides bend nothing}\par}\vspace{2mm}
+\begin{answer}[ring]\textbf{S}\quad It shows in the window on the box as soon as a glass passes all three readings, whatever that glass looks like.\end{answer}
+\begin{slips}
+A point in the middle & The glass is thick in the middle. Clue~2.\\
+The right place, and too wide & One straight side for all the rays. Clues~1 and 4.\\
+Light that goes straight on & Both sides stand upright. Clue~2.\\
+The lantern does not light & The sentence under the frame says why. A piece may still be open, or its edge crosses itself.\\
+A good glass is lost & \emph{\word{benches.lens.tests.best}} stands under the readings.\\
+\emph{The drawer is held fast.} & No glass has lit the window yet.\\\end{slips}
+\begin{asks}
+What does the right glass look like? & There are many. What does your ring look like now?\\
+Which corner do we move? & Which ray misses the slot? Where did it come through the glass?\\
+May we use two pieces? & Yes. What would the second one do?\\
+Can we draw a curve? & How near do you get with straight edges?\\
+Is it an S or a 5? & What does this drawer take, a number or a letter?\\\end{asks}
+\hintrow{Four steps with three hints each: a first glass, the place of the ring, its width, and the window on the box.}
+
+\subsection*{A glass to rehearse with}
+{\sffamily\small Before the day, put this one in with \emph{\word{benches.lens.papers.corners}} to see the window light up. For every corner the first number is how far it stands from the lantern and the second how far above the middle, in millimetres. It is the first of the six. \par\vspace{1mm}\val{glass.A.corners}\par}
+
+\clearpage\section*{The cabinet}\shot{cabinet}{}
+All four drawers are open, and the marks stand on the blackboard. Only the order is left, and it is the plainest thing in the game. A crew that has played \emph{The Cabinet of Light~I} may look for it in the pages, because there it was hidden in them.
+
+\begin{clue}[letter]{The letter from Élise Maes, near the end}
+When you have all four marks, set them on the cabinet \key{1}{from bench I to bench IV} and pull the lever.\end{clue}
+\begin{leads}
+\mk{1} & She means the numerals on the benches, and not the order in which the crew played them. & Look at the numerals above the dials, and set each mark under its own.\\
+\end{leads}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{14mm}P{38mm}P{20mm}L}\toprule\hrow\textbf{Dial}&\textbf{Bench}&\textbf{Mark}&\textbf{What it was}\\\midrule
+I&The nickel crystal&\textbf{5}&The bumps up to 54 degrees\\
+II&The helium tube&\textbf{6}&The level where the red line starts\\
+III&The quartz bulb&\textbf{A}&The letter on the card, the right way up\\
+IV&The ring lens&\textbf{S}&The letter in the window\\\bottomrule\end{tabularx}\end{tsf}
+\begin{answer}[dials]\textbf{5 6 A S}\quad Then pull the lever.\end{answer}
+\begin{slips}
+\emph{None of the dials has caught.} & Both pairs have changed places, 6 5 S A. Clue~1.\\
+\emph{Two of the four dials have caught.} & Two marks have changed places, 5 and 6 or A and S. Clue~1.\\
+\emph{Three of the four dials have caught.} & One dial stands one step too far. Compare it with the blackboard.\\
+\emph{The lever does not move.} & A drawer is still shut.\\\end{slips}
+\begin{asks}
+We have all four. What goes first? & What stands above the dials?\\
+Do her pages say anything about it? & Not this time. How does her letter end?\\\end{asks}
+\hintrow{One step with three hints. The third says to set each mark on the dial with the numeral of its bench.}
+
+\subsection*{The morning}
+The clock has stopped. At nine the guests come up the stairs, and the label in the lantern still says T.~Maes. Hand over stage sheet 12. The crew puts in the new strip, or leaves it to the caretaker. There is nothing to solve, and both lead to the same ending.
+\begin{answer}[name]\textbf{Élise Maes}\quad\small The whole room saw it.\end{answer}
+
+\subsection*{What each bench shows, and what it does not}
+\begin{tsf}\begin{tabularx}{\textwidth}{P{76mm}L}\toprule\hrow\textbf{The crew may say}&\textbf{That would be too much}\\\midrule
+\nr{I}\parbox[t]{66mm}{\raggedright Electrons leave the crystal as waves would} & That one electron spreads over the bench. The needle only counts how many arrive\\
+\nr{II}\parbox[t]{66mm}{\raggedright The lines fit drops between whole numbers} & That the formula explains why there are levels\\
+\nr{III}\parbox[t]{66mm}{\raggedright The colour of light decides, and not how much there is} & That the bench proves grains of light. They are how Einstein explained it\\
+\nr{IV}\parbox[t]{66mm}{\raggedright Light goes where the glass sends it} & That this has to do with quanta. It is ordinary optics\\\bottomrule\end{tabularx}\end{tsf}
+\end{document}

@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeDb, db } from '../server/db';
 import { city as A } from '../server/rules/lost-city';
-import { ENGINE as E, CONTENT as C } from '../server/rules/generated/lost-city.source.js';
+import { ENGINE as E, CONTENT as C, DATA } from '../server/rules/generated/lost-city.source.js';
 // @ts-expect-error a plain script
 import gates from '../games/lost-city/gates.mjs';
 // @ts-expect-error a plain script
@@ -16,10 +16,10 @@ afterAll(closeDb);
 const STAGES = Object.keys(CITY), HOUR = 3600;
 /** Dice that fall the same way on every run of these tests. */
 const dice = (seed = 7) => { const next = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; }; for (let i = 0; i < 9; i++) next(); return next; };
-/** One mission without a room around it. The clock is only what has been charged, because no time goes by here. */
+/** One mission without a room around it. The clock is only what has been charged, because no time goes by here. Between two moves lie ten seconds, unless later says otherwise. */
 function mission(o: { left?: number; random?: () => number } = {}) {
-  const S = A.fresh(), start = o.left ?? HOUR, random = o.random ?? dice(), left = () => (start - S.penalty) * 1000;
-  const go = (k: string, i: any = {}, draft?: any) => { if (draft) A.draft(S, draft); return A.commands[k].run(S, A.commands[k].input.parse(i), { leftMs: left(), usedMs: (HOUR - start + S.penalty) * 1000, runMs: 0, random }); };
+  const S = A.fresh(), start = o.left ?? HOUR, random = o.random ?? dice(), left = () => (start - S.penalty) * 1000; let runMs = 0;
+  const go = (k: string, i: any = {}, draft?: any, later = 10_000) => { if (draft) A.draft(S, draft); runMs += later; return A.commands[k].run(S, A.commands[k].input.parse(i), { leftMs: left(), usedMs: (HOUR - start + S.penalty) * 1000, runMs, random }); };
   const solve = async (...stages: string[]) => { for (const x of stages) await CITY[x]((k, i, d) => { const r = go(k, i, d); expect(['done', 'right'], `${x} ${k} ${r.text}`).toContain(r.outcome); return r; }, () => S); return S; };
   go('begin'); return { S, go, solve, left };
 }
@@ -42,6 +42,19 @@ describe('The Lost City follows its own engine', () => {
     for (const [reg, turns, n] of [[40, 820_000, 8], [42, 600_000, 1], [E.ARC.register.max, E.ARC.turns.min, E.ARC.samples.max]]) { expect(cost('grover', { reg, turns, n })).toBe(E.runCost(reg, turns, n).total); if (E.canAdd(S.shift.run)) expect(cost('more', { run: S.shift.run.id })).toBe(E.moreCost(turns)); }
     expect(S.shift.trials.filter((t: any) => t.kind === 'test')).toHaveLength(2);
     const before = S.penalty; expect(A.ask(S, 1_000_000)).not.toBeNull(); expect(S.penalty - before).toBe(120);
+  });
+  it('counts a held key or a double click once at the lamps, the angle, the lever, the seal and the keypad, and a new try anew', async () => {
+    const { S, go, solve } = mission(), P = DATA.price as any, paid = (f: () => void) => { const was = S.penalty; f(); return S.penalty - was; };
+    const once = (k: string, i: any, cost: number, text: string, then: any) => {
+      expect(paid(() => { expect(go(k, i)).toMatchObject({ outcome: 'wrong', text }); for (let n = 0; n < 20; n++) expect(go(k, i, undefined, 90)).toEqual({ outcome: 'open', text }); }), k).toBe(cost);
+      expect(paid(() => go(k, i, undefined, 90)), k).toBe(0); expect(paid(() => go(k, i, undefined, 500)), k).toBe(cost); expect(paid(() => go(k, then, undefined, 90)), k).toBe(cost);
+    };
+    const L = C.lab, dials = ['9', '9', '9', '9']; once('gate', { lamps: [1, 1, 1, 1, 1, 1] }, P.GATE_COST, L.gate.wrong, { lamps: [1, 1, 1, 1, 1, 0] }); expect(S.gateTries).toBe(3); await solve('laboratory');
+    once('prep', { i: 0, value: '-999' }, P.PREP_COST, L.prep.wrong, { i: 0, value: '-998' }); expect(S.prepTries).toBe(3); await CITY['marble-doorway']((k, i, d) => (k === 'pull' ? { outcome: 'done' } : go(k, i, d)), () => S); expect(S.gate).toBe(false);
+    once('pull', { dials }, P.PULL_COST, L.lock.none, { dials: ['9', '9', '9', '8'] }); expect(S.pulls).toBe(3); expect(go('pull', { dials: LC.dials }).outcome).toBe('right');
+    await solve('hall-of-signs'); go('box'); once('seal', { v: '1111' }, P.SEAL_COST, C.chamber.archive.seal.wrong, { v: '1112' }); await go('look', { n: 289 }); expect(go('seal', { v: '3436' }).outcome).toBe('right'); await solve('last-shift'); for (const [s, l] of Object.entries(LC.letters)) go('letter', { s, l });
+    once('open', { pin: '123456' }, P.PIN_COST, C.door.wrong, { pin: '123457' }); expect(paid(() => { go('open', { pin: '55' }); go('open', { pin: '' }, undefined, 90); go('open', { pin: '' }, undefined, 90); })).toBe(P.PIN_COST); expect(paid(() => go('open', { pin: '' }, undefined, 600))).toBe(P.PIN_COST);
+    expect(go('open', { pin: '744353' }).outcome).toBe('right'); expect(JSON.stringify(A.view(S).S)).not.toContain('lately');
   });
   it('writes into the final report what ran past the landing window, and no fine', () => {
     const { S, go } = mission({ left: 3 }); A.draft(S, { fw: LC.frames, cpl: LC.couplings }); go('gate', { lamps: [1, 1, 1, 1, 1, 1] }); expect(S.overruns).toEqual([]);

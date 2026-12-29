@@ -5,12 +5,13 @@ import type { Room } from './attempts';
 import { openSession, type HostWho, type TeamWho } from './auth';
 import { clockNow, db, json, tx, type Tx } from './db';
 import { fail } from './errors';
-import { edition, honourSystem } from './rules';
+import { edition, honourSystem, open } from './rules';
+import type { GameId } from './rules/types';
 import { closeIfDue, finalise, type Seat } from './scene';
 import { hash, spoken, tidyCode } from './secrets';
 
 export const CODE_MINUTES = 180, TRANSFER_MINUTES = 10, SEAT_HOURS = 24;
-export type NewRoom = { label: string; mode: 'festival' | 'competition'; capacity: number; minutes: number; approval: 'open' | 'approval' | 'seat_code'; paper: 'printed' | 'digital'; ranking: boolean; display: { names: boolean; progress: boolean }; hints: { scheduled: 'off' | 'suggest' | 'automatic'; cooldownSeconds: number }; retentionDays: number };
+export type NewRoom = { label: string; mode: 'festival' | 'competition'; capacity: number; minutes: number; approval: 'open' | 'approval' | 'seat_code'; paper: 'printed' | 'digital'; ranking: boolean; display: { names: boolean; progress: boolean }; hints: { scheduled: 'off' | 'suggest' | 'automatic'; cooldownSeconds: number }; retentionDays: number; suggest?: GameId | null };
 
 const audit = (t: Tx, room: string, host: string, action: string, o: { reason?: string; seats?: string[]; detail?: unknown } = {}) => t`insert into hub.audit (room_id, actor, host_id, action, reason, seat_ids, detail) values (${room}, 'host', ${host}, ${action}, ${o.reason ?? ''}, ${o.seats ?? []}::uuid[], ${json(t, o.detail ?? {})})`;
 async function newCode(t: Tx) { for (;;) { const c = spoken(6); if (!(await t`select 1 from hub.rooms where code = ${c}`).length) return c; } }
@@ -24,11 +25,18 @@ async function own<T>(host: HostWho, id: string, fn: (t: Tx, r: Room, now: Date)
   });
 }
 
+/** A story that the host suggests. It is one line on the pages of the teams, and every other story stays open to them. */
+async function suggest(t: Tx, r: Pick<Room, 'id' | 'suggested'>, game: GameId | null) {
+  if (r.suggested === undefined) fail('not_allowed');
+  if (game && !open().includes(game)) fail('story_closed');
+  await t`update hub.rooms set suggested = ${game} where id = ${r.id}`;
+}
 export async function createRoom(host: HostWho, n: NewRoom) {
   return tx(async t => {
     const code = await newCode(t);
     const [r] = await t`insert into hub.rooms (host_id, label, mode, capacity, window_ms, code, code_expires_at, approval, paper_edition, edition, honour_system, ranking, display_policy, hint_policy, retention_days)
-      values (${host.hostId}, ${n.label}, ${n.mode}, ${n.capacity}, ${n.minutes * 60_000}, ${code}, now() + make_interval(mins => ${CODE_MINUTES}), ${n.approval}, ${n.paper}, ${edition()}, ${honourSystem()}, ${n.ranking && n.mode === 'competition'}, ${json(t, n.display)}, ${json(t, n.hints)}, ${n.retentionDays}) returning id, code, code_expires_at`;
+      values (${host.hostId}, ${n.label}, ${n.mode}, ${n.capacity}, ${n.minutes * 60_000}, ${code}, now() + make_interval(mins => ${CODE_MINUTES}), ${n.approval}, ${n.paper}, ${edition()}, ${honourSystem()}, ${n.ranking && n.mode === 'competition'}, ${json(t, n.display)}, ${json(t, n.hints)}, ${n.retentionDays}) returning *`;
+    if (n.suggest) await suggest(t, r as unknown as Room, n.suggest);
     await audit(t, r.id, host.hostId, 'create', { detail: n });
     return { id: r.id as string, code, codeExpiresAt: r.code_expires_at as Date };
   });
@@ -141,7 +149,7 @@ export const roster = (host: HostWho, id: string, w: RosterDo) => own(host, id, 
 });
 
 // ---------- the clock everybody shares ----------
-export type ControlDo = { do: 'start' | 'pause' | 'resume' | 'archive'; revision: number; reason?: string } | { do: 'end'; revision: number } | { do: 'extend'; revision: number; minutes: number; reason: string } | { do: 'outage'; revision: number; from: string; to: string; reason: string };
+export type ControlDo = { do: 'start' | 'pause' | 'resume' | 'archive'; revision: number; reason?: string } | { do: 'end'; revision: number } | { do: 'extend'; revision: number; minutes: number; reason: string } | { do: 'outage'; revision: number; from: string; to: string; reason: string } | { do: 'suggest'; revision: number; game: GameId | null };
 export const control = (host: HostWho, id: string, w: ControlDo) => own(host, id, async (t, r, now) => {
   // An order that was given while looking at an older room is refused, whatever it says
   if (w.revision !== r.revision) fail('stale', { revision: r.revision, status: r.status });
@@ -162,6 +170,7 @@ export const control = (host: HostWho, id: string, w: ControlDo) => own(host, id
     await t`update hub.rooms set status = 'live', live_since = ${now} where id = ${r.id}`;
     await t`update hub.pauses set ended_at = ${now} where room_id = ${r.id} and ended_at is null`;
   } else if (w.do === 'extend') { need('lobby', 'live', 'paused'); await t`update hub.rooms set extension_ms = extension_ms + ${w.minutes * 60_000} where id = ${r.id}`; }
+  else if (w.do === 'suggest') { need('lobby', 'live', 'paused'); await suggest(t, r, w.game); }
   else if (w.do === 'end') { need('live', 'paused'); frozen = await finalise(t, r, 'host', now); }
   else if (w.do === 'archive') { need('ended', 'lobby'); await t`update hub.rooms set status = 'archived', code = null, admissions_open = false, ended_at = coalesce(ended_at, ${now}) where id = ${r.id}`; }
   else if (w.do === 'outage') {
@@ -176,7 +185,7 @@ export const control = (host: HostWho, id: string, w: ControlDo) => own(host, id
     await t`update hub.rooms set extension_ms = extension_ms + ${credit} where id = ${r.id}`;
     await t`update hub.attempts set provisional = true where room_id = ${r.id} and started_at < ${to} and (finished_at is null or finished_at > ${from})`;
   }
-  if (w.do !== 'end') { await t`update hub.rooms set revision = revision + 1 where id = ${r.id}`; await audit(t, r.id, host.hostId, w.do, { reason: 'reason' in w ? (w.reason ?? '') : '', detail: 'minutes' in w ? { minutes: w.minutes } : {} }); }
+  if (w.do !== 'end') { await t`update hub.rooms set revision = revision + 1 where id = ${r.id}`; await audit(t, r.id, host.hostId, w.do, { reason: 'reason' in w ? (w.reason ?? '') : '', detail: 'minutes' in w ? { minutes: w.minutes } : 'game' in w ? { game: w.game } : {} }); }
   const [f] = (await t`select * from hub.rooms where id = ${r.id}`) as unknown as Room[];
   return { revision: f.revision, status: f.status, leftMs: Math.round(roomLeft(f, now)), serverTime: now.toISOString(), ...(frozen != null ? { frozen } : {}) };
 });

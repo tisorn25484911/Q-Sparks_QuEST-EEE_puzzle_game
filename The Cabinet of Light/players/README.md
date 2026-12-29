@@ -1,5 +1,7 @@
 # For players
 
+These are the papers of **The Cabinet of Light I**. The folder and its files keep the name they had before there was a second one.
+
 Nothing here has a number that opens a drawer. The last sheet does tell how the story turns, so it goes out at the very end.
 
 | Folder | What it is | How to print it |

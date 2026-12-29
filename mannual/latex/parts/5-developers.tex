@@ -2,7 +2,8 @@
 
 \section{Find your way}
 \begin{plain}
-The Cabinet of Light/  Decoherence/  The Lost City/     one folder for each game
+The Cabinet of Light/  The Cabinet of Light II/         one folder for each game
+Decoherence/  The Lost City/
     players/      what players hold in their hands
     organiser/    manual, solution book, slides and film
     developer/
@@ -16,9 +17,9 @@ hub/                                the website
 mannual/                            this manual
 VISION.md                           what all of it is for
 \end{plain}
-The short names of the games are \file{cabinet-of-light}, \file{decoherence} and \file{lost-city}. They are used everywhere, in folders, files, papers and in the database. Do not change them.
+The short names of the games are \file{cabinet-of-light}, \file{cabinet-of-light-ii}, \file{decoherence} and \file{lost-city}. They are used everywhere, in folders, files, papers and in the database. Do not change them. The first one belongs to The Cabinet of Light~I, which had its folder before there was a second. The two Cabinets share neither files nor saved games.
 
-One older thing can lead you astray. \file{The Cabinet of Light/developer/original-demo} is the first demo of that game. It has other numbers than the finished one, so do not use it on the day.
+One older thing can lead you astray. \file{The Cabinet of Light/developer/original-demo} is the first demo of The Cabinet of Light~I. It has other numbers than the finished one, so do not use it on the day.
 
 \needspace{140mm}\section{How a game is made}
 A game is plain JavaScript without a framework. A Python script puts all of it, with pictures, fonts and 3D, into one HTML file. In \file{games/<id>} you find this.
@@ -33,7 +34,7 @@ A game is plain JavaScript without a framework. A Python script puts all of it, 
 \file{src/bridge.js}&Tells a website around the game how the crew is doing\\
 \file{art3d}&The source of the 3D rooms. The result is \file{src/art3d.js}\\
 \file{tests}&Checks of the rules, and scripts that play the game in a browser\\\end{tab}
-The Lost City has three more in \file{src}. They are \file{shift.js} for the last shift, \file{encoding.json} for the puzzle data and \file{fixture-data.json}, a test sample.
+The Cabinet of Light~II has one more in \file{src}, \file{frame.js}, which is the frame for drawing a glass. The Lost City has three more. They are \file{shift.js} for the last shift, \file{encoding.json} for the puzzle data and \file{fixture-data.json}, a test sample.
 
 \needspace{90mm}\subsection{Change something, step by step}
 \begin{steps}
@@ -64,22 +65,23 @@ A number in a puzzle&Stage sheets, solution book, organiser manual, hints, Appen
 The price of a hint or a mistake&The words beside the button, the rules on the slides, the tables in Part 2\\
 A hint&The solution book, which quotes it\\
 The length of a clock or a stage&\file{game.json}, the manuals and the planned hint times in \file{event.json}\\
-A 3D room&\file{npm install} once in \file{art3d}, then \file{node build-art.mjs}, then \file{build.py}. Decoherence also has \file{make\_light.py} and \file{make\_stills.py}\\
+A 3D room&\file{npm install} once in \file{art3d}, then \file{node build-art.mjs}, then \file{build.py}. Decoherence also has \file{make\_light.py} and \file{make\_stills.py}, and The Cabinet of Light~II has \file{stills.py} and \file{plan.py} in \file{art3d/tools}\\
 A slide or the film&\file{tools/briefing/make\_media.py} and \file{make\_deck.py}\\\end{tab}
 
 \needspace{100mm}\section{Tests of the games}\label{sec:tests}
 Go into the folder of the game, for example \file{games/cabinet-of-light}.
-\begin{tab}{P{62mm}LLL}\hrow\textbf{Command}&\textbf{Cabinet}&\textbf{Decoherence}&\textbf{Lost City}\\\midrule
-\file{node tests/check.cjs}&1,576&2,242&2,345\\
-\file{python3 tests/e2e.py}&81&104&147\\
-\file{python3 tests/art3d.py}&142&29&68\\
-\file{python3 tests/inspector.py}&61&28&50\\
-\file{python3 tests/bridge.py}&5&&5\\
-\file{python3 tests/last\_shift.py}&&&152\\\end{tab}
-The numbers say how many checks each script had when the game was handed over. They come from the notes of each game and were not counted again for this manual. The Python scripts need Chrome and Playwright for Python. If you only change words, the first command and the second are enough.
+\begin{tab}{P{56mm}LLLL}\hrow\textbf{Command}&\textbf{Cabinet I}&\textbf{Cabinet II}&\textbf{Decoherence}&\textbf{Lost City}\\\midrule
+\file{node tests/check.cjs}&1,576&1,813&2,242&2,345\\
+\file{python3 tests/e2e.py}&117&168&104&186\\
+\file{python3 tests/art3d.py}&142&170&29&68\\
+\file{python3 tests/inspector.py}&61&59&28&50\\
+\file{python3 tests/bridge.py}&5&7&&5\\
+\file{python3 tests/timing.py}&&14&&\\
+\file{python3 tests/last\_shift.py}&&&&152\\\end{tab}
+The numbers say how many checks each script had in its last run, on 28 or 29 December 2026. The Python scripts need Chrome and Playwright for Python. If you only change words, the first command and the second are enough.
 
 \section{How the website works}
-The website is a Next.js program in TypeScript, with Postgres behind it. It does not copy the games. \file{npm run games} reads the sources of the three offline games and makes a hosted version of each. There the browser draws, and the server decides.
+The website is a Next.js program in TypeScript, with Postgres behind it. It does not copy the games. \file{npm run games} reads the sources of the four offline games and makes a hosted version of each. There the browser draws, and the server decides.
 \begin{center}\begin{tikzpicture}[font=\sffamily\small,box/.style={draw=edge,line width=0.6pt,rounded corners=2pt,fill=paper!60,align=center,minimum height=17mm,text width=35mm},go/.style={-{Latex[length=2.4mm]},draw=night,line width=0.7pt},lab/.style={font=\sffamily\footnotesize,text=edge,align=center}]
 \node[box](a)at(0,0){\textbf{The game}\\in a frame. Draws, and knows no answers};\node[box](b)at(6,0){\textbf{The page around it}\\bar, clock, clues, the raised hand};\node[box](c)at(12,0){\textbf{The server}\\rules, clocks, hints};\node[box](d)at(12,-3.6){\textbf{Postgres}\\rooms, teams, every action};\node[box](e)at(0,-3.6){\textbf{Offline sources}\\\ttfamily\footnotesize content.js engine.js};
 \draw[go](a)--node[lab,above]{asks}(b);\draw[go](b)--node[lab,above]{asks}(c);\draw[go](c)--(d);\draw[go](e)--node[lab,left]{drawing\\part}(a);\draw[go](e)--node[lab,above,sloped]{rules and words, unchanged}(c);
@@ -112,16 +114,17 @@ Some rules hold everywhere. Keep them.
 \needspace{80mm}\subsection{Commands of the website}
 \begin{tab}{P{62mm}L}\hrow\textbf{In the folder hub}&\textbf{What it does}\\\midrule
 \file{npm run dev}&The whole website on this laptop, with pages that reload\\
-\file{npm run games}&Makes the three hosted games again\\
+\file{npm run games}&Makes the hosted games again\\
 \file{npm run build}&The games and then the finished website\\
 \file{npm run typecheck}&Looks for mistakes in types\\
-\file{npm test}&The rules, against a database of its own. 87 checks on the day of this manual\\
-\file{npm run inspect}&Looks for answers and secrets in everything a browser can download, and for the names of the people whose work is borrowed. Needs a build first. 16 checks. With \file{-{}- -{}-url} and an address it also knocks at a running website\\
+\file{npm test}&The rules, against a database of its own. 129 checks on the day of this manual\\
+\file{npm run inspect}&Looks for answers and secrets in everything a browser can download, and for the names of the people whose work is borrowed. Needs a build first. 19 checks. With \file{-{}- -{}-url} and an address it also knocks at a running website\\
 \file{npm run seed}&Eight pretend teams for a host to practise with\\
 \file{npm run rehearse}&Ten invented teams play for six minutes on a website that is already running. See Section \ref{sec:invented}\\
 \file{npm run test:e2e}&Whole evenings in Chrome. Needs a build first, and starts its own website on port 3111\\
 \file{npm run migrate}&Brings the tables of \file{DATABASE\_URL} up to date\\
-\file{npm run migrate -{}- -{}-down}&Goes back one step, \textbf{and deletes the data of that step}\\
+\file{npm run migrate -{}- -{}-down}&Goes back one step. \textbf{The first step is all the tables,} so save every row before you use this\\
+\file{npm run backup -{}- \textit{file}}&Writes every row into one file (Section~\ref{sec:backup})\\
 \file{npm run purge}&Asks a website to delete what is past its date\\\end{tab}
 
 \needspace{85mm}\subsection{The papers of the website}
@@ -130,15 +133,15 @@ Start with \file{hub/README.md}. The others are in \file{hub/docs}.
 \file{handover.md}&What is done, what is tested and what is still open\\
 \file{host-guide.md}&A short guide for the host of a festival\\
 \file{staging.md}&The first time online, step by step\\
-\file{release.md}&Before every new version, how to take one back, other puzzles, and deleting a name\\
-\file{stages.md}&Every stage of the three games, and which rule of the game answers which move\\
+\file{release.md}&Before every new version, the switch of The Cabinet of Light~II, saving every row, going back, other puzzles, and deleting a name\\
+\file{stages.md}&Every stage of the four games, and which rule of the game answers which move\\
 \file{contract.md}&What the pages and the server say to each other\\
 \file{rehearsal.md}&How fast it was with ten invented teams\\\end{tab}
 
 \subsection{Settings shared by games and website}\label{sec:event}
-The file \file{event.json} has the order of the games, their folders and the minutes after which a hint is due. The build compares it with the three \file{game.json} files and stops if they disagree. You find it in The Lost City, in \file{developer/behind-the-scenes/event-hub}. If the build stops there, a stage was renamed or added in one place only.
+The file \file{event.json} has the order of the games, their folders and the minutes after which a hint is due. The build compares it with the four \file{game.json} files and stops if they disagree. You find it in The Lost City, in \file{developer/behind-the-scenes/event-hub}. If the build stops there, a stage was renamed or added in one place only.
 
-\needspace{80mm}\section{Add a fourth game}
+\needspace{80mm}\section{Add another game}
 \begin{steps}
 \item Read \file{VISION.md} and \file{design-guide/SKILL.md}.
 \item Copy the folder \file{games/\_template} of The Lost City and follow the \file{README.md} in it. It has the whole list, with the bar, the clock, the pause and the hint window that every game must have.
@@ -146,7 +149,7 @@ The file \file{event.json} has the order of the games, their folders and the min
 \item Keep all rules in \file{engine.js} and all words in \file{content.js}. The website depends on this split.
 \item Give it a storage key of its own, so that two games in one browser do not write over each other.
 \item Add it to \file{event.json}.
-\item For the website, write \file{hub/server/rules/<id>.ts}, \file{hub/games/<id>/client.mjs}, \file{gates.mjs} and \file{engine.client.js}. Take Decoherence as the model, because the notes at the top of its \file{gates.mjs} explain how that file is read. Then search \file{hub} for \file{decoherence}. Every place that names the three games needs the fourth.
+\item For the website, write \file{hub/server/rules/<id>.ts}, \file{hub/games/<id>/client.mjs}, \file{gates.mjs} and \file{engine.client.js}. Take Decoherence as the model, because the notes at the top of its \file{gates.mjs} explain how that file is read. Then search \file{hub} for \file{cabinet-of-light-ii}. It was the last game to come in, so every place that names it needs yours as well.
 \item Let a crew play it before you polish it.
 \end{steps}
 
@@ -170,15 +173,15 @@ Nothing was printed&Margins and the folding of the packets are untested\\
 No Windows, no tablet, no real Safari, no projector&Most guests will not bring a Mac with Chrome\\
 The website was never handed over&Section \ref{sec:handover} is written from the guides of the three places. Correct it when you have done it once\\
 No test on the wireless network of the hall&Invented teams have played on the real website, but from one Mac at home\\\end{tab}
-\textbf{A good first week.} Play all three games. Open a room on the website and join it from a second laptop. Print everything once. Then find six people who know nothing about any of this, and watch them.
+\textbf{A good first week.} Play all four games. Open a room on the website and join it from a second laptop. Print everything once. Then find six people who know nothing about any of this, and watch them.
 
 \section{Change this manual}
 The text is in \file{mannual/latex/parts}, one file for each part. The style comes from the games and is copied into \file{mannual/latex/shared}, so this folder needs nothing from outside.
 \begin{term}
 sh mannual/latex/build.sh
 \end{term}
-The pictures are taken by a script. It opens the games and the website, plays to the right moment, and measures where every button is. The yellow numbers are drawn from those measurements, so they still fit when a page has changed. Start the finished build of the website first, and then type this from the top of the repository. For pictures of the real website, put \file{HUB\_URL} and \file{HUB\_HOST\_CODE} in front, as the first lines of the script explain.
+The pictures are taken by a script. It opens the games and the website, plays to the right moment, and measures where every button is. The yellow numbers are drawn from those measurements, so they still fit when a page has changed. Start the finished build of the website first, and then type this from the top of the repository. The pictures come from your own laptop, and \file{HUB\_SHOWN} lets them show the address of the real website. The first lines of the script explain the rest.
 \begin{term}
-node mannual/latex/take_figures.mjs
+HUB_SHOWN=https://qsparksquest.vercel.app node mannual/latex/take_figures.mjs
 \end{term}
 If a button has a new name, the script stops and says which picture it was. Change the name in the script and in the text.

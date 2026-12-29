@@ -1,4 +1,4 @@
-/* The Cabinet of Light, edition 1.0: a lecture hall in Brussels, 1927. The past of the three games.
+/* The Cabinet of Light I, edition 1.0: a lecture hall in Brussels, 1927. The past of our games, together with The Cabinet of Light II.
    The page is the one of The Lost City: the same night-sky ground, bar, type and buttons. Its materials belong to 1927. Notes and letters
    stand on paper, handles on walnut, drawers and locks on brass, and the tags in the room are paper on a string.
    Interface in Commissioner, story in Cardo, handwriting in Caveat. */
@@ -261,7 +261,7 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border-radius
 .trail li { padding: 12px 0 0; border-top: 2px solid var(--night-4); }
 .trail .on { border-top-color: var(--brass-1); }
 .trail span { display: block; font-size: 14px; color: var(--lamp-2); }
-.trail b { font-weight: 640; font-size: 20px; font-variation-settings: "FLAR" 100; }
+.trail b { display: block; font-weight: 640; font-size: 20px; text-wrap: balance; font-variation-settings: "FLAR" 100; }
 .credits { margin-top: 18px; max-width: 72ch; color: var(--lamp-3); }
 
 /* ---------- tags tied to the things in the room ---------- */

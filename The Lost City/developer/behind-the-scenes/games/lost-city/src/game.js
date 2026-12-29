@@ -682,6 +682,13 @@ const GAME = (() => {
   }
 
   // ---------- actions ----------
+  // One press is paid for once. The same try again within half a second is the second half of a double click
+  let pressedAt = {k: '', t: 0};
+  function twice(k) {
+    const now = performance.now(), again = pressedAt.k === k && now - pressedAt.t < 500;
+    pressedAt = {k, t: now};
+    return again;
+  }
   // open entry n of the keepers' roll, at five seconds a look
   function openEntry(n, keyed) {
     const L = C.chamber.archive.seal, what = C.time.what.look(n.toLocaleString('en-GB'));
@@ -724,6 +731,7 @@ const GAME = (() => {
     lamp(d) { const k = +d.k; S.lamps[k] = S.lamps[k] ? 0 : 1; render(); },
     gate() {
       const G = C.lab.gate;
+      if (twice('lamps' + S.lamps)) return;
       if (S.lamps.join('') === E.gateCode()) { S.qpe = true; save(true); render(); status('lab-status', G.opened, true); return; }
       S.gateTries++; penalise(GATE_COST); status('gate-status', G.wrong);
     },
@@ -731,12 +739,14 @@ const GAME = (() => {
       const i = S.tray, P = C.lab.prep, inp = $('.trial'), raw = inp ? inp.value : S.trial[i];
       const x = parseFloat(String(raw).trim().replace(/[\u2212\u2013]/g, '-').replace(',', '.'));
       S.trial[i] = raw;
+      if (twice('angle' + i + raw)) return;
       if (!Number.isFinite(x)) return status('prep-status', P.bad);
       if (E.prepOK(i, x)) { S.prep[i] = Math.round(x * 10) / 10; save(true); render(); status('lab-status', P.done(gu(S.prep[i], 1)), true); return; }
       S.prepTries++; penalise(PREP_COST); status('prep-status', P.wrong);
     },
     pull() {
       const L = C.lab.lock;
+      if (twice('lever' + S.dials)) return;
       if (Object.keys(S.certs).length < 4) return status('lock-status', L.needCerts);
       S.pulls++;
       // A dial catches only when its digit is right and the certificate on the shelf can show it.
@@ -773,6 +783,7 @@ const GAME = (() => {
     },
     restore() {
       if (!padLive()) return status('pad-status', C.door.dead);
+      if (twice('keypad' + S.pin)) return;
       if (S.pin === DATA.codes[1]) {
         // the word holds: the mission is over from this moment, and the door opens on the round chamber
         S.done = true; S.finished = {used: SHIFT - S.remaining, at: Date.now()}; save(true); tick();
@@ -782,6 +793,7 @@ const GAME = (() => {
         if (live3d) MG3D.cue('open'); else doorwayOpens();
         LS.passage(head, C.passage.opens, live3d ? 3000 : 2300, () => go('dawn')); return;
       }
+      pressedAt.k = 'keypad';   // the wrong word empties the keypad, so the second half of a double click finds it empty
       penalise(PIN_COST); S.pin = ''; const o = $('#pin'); if (o) o.innerHTML = '&nbsp;'; status('pad-status', C.door.wrong);
     },
     piece(d) {
@@ -804,7 +816,7 @@ const GAME = (() => {
     lookAt(d) { const n = +d.n; if (!E.rollEntry(n)) return; if (S.seal.looks.includes(n)) { S.seal.last = n; ROLLVIEW.show(n); render(); return; } openEntry(n, false); },
     breakSeal() {
       const L = C.chamber.archive.seal, v = String(($('#seal-in') || {}).value || '').trim();
-      if (!v) return;
+      if (!v || twice('seal' + v)) return;
       if (E.sealOk(v)) {
         // the lock box turns its lock, and the last shift begins where the light goes
         const done = () => { S.seal.broken = true; S.seal.tried = ''; S.seal.sealDraft = ''; save(true); if (S.scene === 'chamber') toShift(); };
@@ -846,6 +858,8 @@ const GAME = (() => {
     }
   });
   document.addEventListener('keydown', e => {
+    // a key that is held presses once where a press costs time
+    if (e.repeat && e.key === 'Enter' && e.target.closest && e.target.closest('[data-act="pull"], [data-dial], [data-act="gate"], [data-act="prep"], .trial, [data-act="restore"], [data-act="breakSeal"], #seal-in, [data-h="take"], [data-c="yes"]')) { e.preventDefault(); return e.stopImmediatePropagation(); }
     if (e.key === 'Escape' && !$('dialog[open]') && (LS.skipPassage() || (S.scene === 'shift' && LS.opening() && (LS.ACT.shiftSkip(), true)))) { e.preventDefault(); return; }
     if (e.key === 'Escape' && S.scene === 'chamber' && !$('dialog[open]')) {
       if (S.hall.focus) { e.preventDefault(); ACT.hallBack(); } else if ($('.hall-stage[data-phase="intro"]')) { e.preventDefault(); ACT.hallSkip(); }
@@ -919,7 +933,7 @@ const GAME = (() => {
     // A hint: the first wrong entry if there is one, else the next hint for this step, else where the crew stands in it.
     take() {
       const st = E.hintStep(S), def = C.hints.steps[st.type];
-      if (!def) return;
+      if (!def || twice('hint')) return;
       const wr = E.firstWrong(S), entry = {key: st.key, left: Math.round(S.remaining - HINT_COST)}, n = S.hints[st.type] || 0;
       // The same warning is not sold twice while the step still has hints nobody has read. It stands above them in the list.
       const [text, clue] = wr ? HINT.warning(wr) : [], last = S.hintLog.filter(h => h.kind === 'warn').pop(), said = last && last.text === text && n < def.tiers.length;
@@ -945,9 +959,9 @@ const GAME = (() => {
   };
   const CONFIRM = {
     live: null,
-    // opt.live: the balance in the window follows the clock while it is open. A press that comes while the window is still
-    // opening does not count, so a double tap on the button behind it buys nothing; and if the clock has run so low meanwhile
-    // that the run would now end in overtime, the first press shows that warning and the next one accepts it.
+    // A press that comes while the window is still opening does not count, so a double tap on the button behind it buys nothing.
+    // opt.live: the balance in the window follows the clock while it is open, and if the clock has run so low meanwhile that the
+    // run would now end in overtime, the first press shows that warning and the next one accepts it.
     ask(what, sec, yes, opt = {}) {
       const T = C.time, dlg = $('#modal'); let over = false, seen = '', from = performance.now(), used = false;
       const text = () => {
@@ -959,9 +973,9 @@ const GAME = (() => {
       CONFIRM.live = opt.live ? draw : null; dlg.onclose = () => { if (!dlg.open) { CONFIRM.live = null; dlg.onclose = null; } };
       dlg.onclick = e => {
         const b = e.target.closest('[data-c]'); if (!b || used) return;
-        if (b.dataset.c === 'yes' && opt.live) {
+        if (b.dataset.c === 'yes') {
           const was = over, now = performance.now(); if (now - from < 350) return;
-          draw(); if (over && !was) { from = now; return; }
+          if (opt.live) { draw(); if (over && !was) { from = now; return; } }
         }
         used = true; CONFIRM.live = null; dlg.close(); if (b.dataset.c === 'yes') yes();
       };

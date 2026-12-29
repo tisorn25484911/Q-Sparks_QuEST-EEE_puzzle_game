@@ -1,4 +1,4 @@
-// Checks that the settings, files, papers and links of The Cabinet of Light agree, and that players/ gives nothing away.
+// Checks that the settings, files, papers and links of The Cabinet of Light I agree, and that players/ gives nothing away.
 //   node developer/behind-the-scenes/tools/check_repo.mjs
 import {readFileSync, existsSync, readdirSync, statSync, lstatSync} from 'node:fs';
 import {createRequire} from 'node:module';

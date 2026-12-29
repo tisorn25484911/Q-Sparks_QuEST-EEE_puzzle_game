@@ -9,7 +9,7 @@ const DIRECTOR = (() => {
       'Read the letter on this page aloud, or let a player read it. The clock has not started yet. It starts when the crew leaves the next page, which is Theo’s own letter.',
       'The green button walks the crew through the gate, up the steps and across the hall in twelve seconds. Skip or Esc goes straight to the end of the walk.',
       'Hand out pages 1 to 8 of the stage sheets now. Pages 9 and 10 go out when the sheet comes off bench IV, and pages 11 and 12 when the fourth drawer opens. Keep the sheet called Who was there for the last page of the game.',
-      'This is the first of the three games and it plays in the past. Decoherence plays in the present and The Lost City in the future. The last page of this game names all three.'
+      'There are four games in three eras. This one and The Cabinet of Light II play in the past, on the same night in the same house, and a team can start with either. Decoherence plays in the present and The Lost City in the future. The last page of this game names all four.'
     ],
     letter: [
       'The letter says three things the crew will need. A bench gives a number, the number opens the drawer under that bench, and the four numbers go on the cabinet in the order he lived them. Most crews forget the last one. They can read the letter again from the hall.',

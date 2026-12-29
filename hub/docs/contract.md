@@ -24,7 +24,7 @@ A story runs in a frame inside the page. Both sides send `{ quest: 2, game, type
 | `hello` | | It is ready and wants the crew's own place |
 | `act` | `id`, `kind`, `input`, `draft` | One move |
 | `ask` | `id`, `draft`, `quote` | The next hint, for the price that stood on the button |
-| `draft` | `draft` | What the crew has set. It goes along with the next heartbeat |
+| `draft` | `draft` | What the crew has set. It goes along with the next heartbeat. The page sends it when something was set, and not by the clock |
 | `refresh` | `id` | Tell me again where we are |
 | `pause` | `on` | Only without a room |
 | `leave` | `draft` | The crew wants to go back to the stories |
@@ -68,6 +68,8 @@ The answer has an `outcome`, the words of the game in `text`, what a measurement
 
 **The same id counts once.** Whoever sends a move again with the same `actionId` and the same content gets the first answer again, marked `repeated`. With different content it is refused as a `conflict`. So a page may repeat a move for as long as the line is down.
 
+**The same press counts once.** In both Cabinets and in The Lost City, a wrong try that comes again within half a second with the same values is a key that is held down or a double click, although it has an `actionId` of its own. It comes back as `open`, with the words of the first one and no price. See [stages.md](stages.md).
+
 **An old picture is refused.** A move made on an older revision comes back as `stale`, with the state as it is now. The page shows that and lets the crew decide again. It never sends a changed move by itself.
 
 **One order for everything.** A move and a pause, or a move and the end of the room, take the same lock in the database. One of them is first, and the other one finds out. What arrives after the end is refused, and a repeated move from before the end still gets its old answer.
@@ -90,9 +92,9 @@ A cookie says who is asking, and every address checks it by itself. Everything t
 | `GET /api/me/results` | A team | Its own runs, and with `?file=csv` a file |
 | `POST /api/host/signin`, `/api/host/leave` | Whoever has the hosting code | Opens the desk that all organisers share, and closes it on this laptop |
 | `POST /api/code` | Anybody | Mails a code to an explorer who wants to keep their stories under an address. Refused unless mails are set up |
-| `GET` and `POST /api/rooms` | A host | Lists the own rooms, opens one |
+| `GET` and `POST /api/rooms` | A host | Lists the own rooms, opens one. The answer also names the stories that teams can begin here |
 | `POST /api/rooms/[id]/roster` | Its host | Lets in, says no, takes out, moves, sets seats aside, opens and closes the doors |
-| `POST /api/rooms/[id]/control` | Its host | Starts, pauses, goes on, adds time, gives back an outage, ends |
+| `POST /api/rooms/[id]/control` | Its host | Starts, pauses, goes on, adds time, gives back an outage, suggests a story, ends. A suggestion is one line for the teams and closes nothing |
 | `POST /api/rooms/[id]/display` | Its host | Turns the projector on and off |
 | `GET /api/host/[id]/overview`, `/teams/[seat]` | Its host | Everybody at a glance, one team in detail |
 | `POST /api/host/[id]/hints/preview`, `/hints/send` | Its host | Shows what each team would get, then sends exactly that |
@@ -115,6 +117,7 @@ The answer is `{ "error": { "code", "text" } }`. The text is written for the per
 | 403 | `forbidden`, `bad_origin` | Nothing. It should not happen |
 | 404 | `not_found`, `code_unknown` | Says so. A room that belongs to somebody else looks the same as one that does not exist |
 | 409 | `stale`, `conflict`, `read_only`, `seat_moved`, `room_full`, `name_taken` and others | Shows where things stand now |
+| 409 | `story_closed` | Says that this story is not open. It comes when somebody wants to begin The Cabinet of Light II on a server that keeps it closed |
 | 410 | `room_ended` | Goes to the result |
 | 423 | `room_paused` | Waits behind the curtain |
 | 429 | `slow_down` | Waits a moment |
@@ -122,6 +125,12 @@ The answer is `{ "error": { "code", "text" } }`. The text is written for the per
 | 503 | None, the answer is empty | The database did not answer in time. The page takes it for a lost connection and tries again with the same id |
 
 A whole hall can share one address, so the hub takes 300 tries to join, 300 seat codes and 30 hosting codes from one address in ten minutes. The buttons of a host are counted for each room.
+
+## Which stories there are
+
+The server says so, and no page has a list of its own. `CABINET_II_ENABLED` decides whether The Cabinet of Light II can be begun, and `server/env.ts` reads it again for every request. The cards of a team, the lobby, the host's desk, the reports and the projector name a story when it can be begun there, or when a run of it exists. So a run that has begun can always be played to its end and read, also after the switch was turned off. It cannot be played again then.
+
+In lists for hosts the stories have short names, such as Cabinet II, and the stages too. Both come from `event.json` and the rules. Every run is a row of its own, and times are only compared within one story.
 
 ## Rhythm
 

@@ -18,7 +18,7 @@ So far there is only the real thing. Before a big change, make a staging beside 
 | Supabase Free | 500 MB of data, 5 GB of transfer a month, two projects | An evening with ten teams takes about 330 MB of the transfer, so about 15 evenings a month, rehearsals included. See [rehearsal.md](rehearsal.md) |
 | | 200 lines at the pooler, and 15 to the database behind it | `DATABASE_POOL` says how many lines one copy of the hub may hold. See [sizes](https://supabase.com/docs/guides/platform/compute-and-disk) |
 | | **Paused after a week without use** | Open it the day before, and wake it in the dashboard if it sleeps |
-| | **No backups** | Download the reports straight after the evening |
+| | **No backups** | Download the reports straight after the evening. `npm run backup` writes everything into one file, see [release.md](release.md) |
 
 Sources are [Hobby](https://vercel.com/docs/plans/hobby), [fair use](https://vercel.com/docs/limits/fair-use-guidelines), [function limits](https://vercel.com/docs/functions/limitations), [Supabase prices](https://supabase.com/pricing) and [pausing](https://supabase.com/docs/guides/platform/free-project-pausing). Check with Vercel whether the Hobby plan suits a club at a university. The pages we read do not say.
 
@@ -34,9 +34,10 @@ DATABASE_POOL=8
 HUB_HOST_CODE=
 HUB_SECRET=
 CRON_SECRET=
+CABINET_II_ENABLED=
 ```
 
-`openssl rand -hex 32` makes a good secret. Make two different ones.
+`openssl rand -hex 32` makes a good secret. Make two different ones. `CABINET_II_ENABLED` with the value `1` opens the fourth story. Leave it empty until everything else works, because a server without a value shows three stories.
 
 4. Set up the tables.
 
@@ -67,7 +68,7 @@ vercel link
 vercel env add DATABASE_URL --environment production
 ```
 
-`vercel link` is run inside `hub/`, and it makes the project if there is none. Say no when it offers to connect the Git repository. With `--yes` it connects it without asking. If it leaves a file `.env.local` in `hub/`, delete it before you build. Then add every other name from the file in the same way. The program asks for each value, so none of them ends up in the history of the terminal. A changed setting only counts from the next deployment on.
+`vercel link` is run inside `hub/`, and it makes the project if there is none. Say no when it offers to connect the Git repository. With `--yes` it connects it without asking. If it leaves a file `.env.local` in `hub/`, delete it before you build. Then add every other name from the file that has a value in the same way. The program asks for each value, so none of them ends up in the history of the terminal. A changed setting only counts from the next deployment on.
 
 `HUB_LOCAL` and `HUB_LOCAL_CODE` belong to a laptop. Never set them here. A server would ignore them.
 
@@ -80,7 +81,7 @@ npm run inspect
 vercel deploy --prebuilt --prod
 ```
 
-The build has to happen on a computer that has the three game folders, because they lie outside `hub/`. That is why the finished build is uploaded and not the source. **Upload only if `npm run inspect` found nothing.** Do not connect the repository to Vercel so that it builds by itself, or every push goes live without anybody looking. Do not import it on the page of Vercel either. That puts every file online as it is, the solution books too.
+The build has to happen on a computer that has the four game folders, because they lie outside `hub/`. That is why the finished build is uploaded and not the source. **Upload only if `npm run inspect` found nothing.** Do not connect the repository to Vercel so that it builds by itself, or every push goes live without anybody looking. Do not import it on the page of Vercel either. That puts every file online as it is, the solution books too.
 
 ## 6. See that it works
 
@@ -105,6 +106,10 @@ The first try that day had lost one request in two hundred, which no laptop had 
 | Is it as fast on the Wi-Fi of the hall? | Step 4 from there |
 | Does the clean-up run by itself? | Step 6 |
 | Do the stories run on the laptops of the hall? | One real evening with volunteers |
+
+## Since then
+
+The website still runs the version of 26 December, with three stories. The one with The Cabinet of Light II has only run on a laptop so far. [release.md](release.md) has the steps that bring it online, in an order in which no team notices anything until the switch is turned.
 
 ## Before the real evening
 

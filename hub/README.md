@@ -1,14 +1,14 @@
 # The QSparks hub
 
-One entrance to the three escape rooms. Teams open one page, choose a story and play it in the browser. A host sees where every team stands, and with one click sends each of them its own next hint.
+One entrance to the four escape rooms. Teams open one page, choose a story and play it in the browser. A host sees where every team stands, and with one click sends each of them its own next hint.
 
 The hub replaces nothing. The offline games stay as they are in the folders beside this one, and the hub is put together from their source. If the hub fails on the day, the event still runs.
 
-It has been online since 26 December 2026, at [qsparksquest.vercel.app](https://qsparksquest.vercel.app). No real team has played in a room yet. [docs/handover.md](docs/handover.md) says what is done, what is tested and what is still open.
+It has been online since 26 December 2026, at [qsparksquest.vercel.app](https://qsparksquest.vercel.app). The fourth story, The Cabinet of Light II, is in the program since 28 December. A website shows it only when it has been told to, and [docs/release.md](docs/release.md) says how. No real team has played in a room yet. [docs/handover.md](docs/handover.md) says what is done, what is tested and what is still open.
 
 ## Try it on this laptop
 
-You need Node 20.9 or newer and the three game folders next to `hub/`. The database comes with it. The browser tests use the Google Chrome of this computer.
+You need Node 20.9 or newer and the four game folders next to `hub/`. The database comes with it. The browser tests use the Google Chrome of this computer.
 
 ```
 cd hub
@@ -36,6 +36,7 @@ To see the host's desk with life on it, leave that running and type `npm run see
 | `npm run inspect -- --url https://…` | Also knocks at a running hub, as a stranger and as a guest |
 | `npm run rehearse -- --minutes 75` | Ten simulated teams, a host and a projector, on an evening when a lot goes wrong |
 | `npm run migrate` | Brings the database in `DATABASE_URL` up to date |
+| `npm run backup -- ~/hub.backup` | Writes everything in that database into one file. [docs/release.md](docs/release.md) says how to put it back |
 | `npm run purge` | Asks a running hub to delete what is past its date |
 
 `TEN=75 npm run test:e2e -- ten --trace off` plays the same evening with ten real browsers. It takes as many minutes as it says.
@@ -57,7 +58,7 @@ To see the host's desk with life on it, leave that running and type `npm run see
 
 A line of a game's text goes nowhere by itself. `games/<story>/gates.mjs` says for every single one whether it is open, has to be earned, or stays on the server, and the build stops at a line it does not know.
 
-`.local/` holds the settings of this laptop, with a secret in it. Git ignores it. Settings for a server belong in the settings of the server and never in this folder. `.env.example` lists their names.
+`.local/` holds the settings of this laptop, with a secret in it. Git ignores it. Settings for a server belong in the settings of the server and never in this folder. `.env.example` lists their names. One of them is `CABINET_II_ENABLED`, the switch of the fourth story. On a laptop it needs no value.
 
 The answers of the public edition can be found on the internet, because this repository has been public. The hub says so to every team in the lobby. [docs/release.md](docs/release.md) tells how to build in private puzzles for an event that counts.
 

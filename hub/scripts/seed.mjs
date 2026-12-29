@@ -3,7 +3,7 @@
 //
 // They play the real stories by the published solutions, get things wrong, raise a hand and wait for you. Nothing they do counts anywhere.
 import { hostCaller } from './lib/caller.mjs';
-import { around, clock, GAMES, NAMES, sleep, Team } from './lib/teams.mjs';
+import { around, clock, NAMES, ORDERS, sleep, Team } from './lib/teams.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1]; };
 const url = new URL(arg('url', 'http://localhost:3100')).origin, count = Math.min(10, Math.max(1, Number(arg('teams', '8')) || 8)), pace = Number(arg('pace', '0.35')) || 0.35;
@@ -20,7 +20,7 @@ const before = async t => {
   if (t.got.size > had) console.log(`  ${at()}  ${t.name} has your answer`);
   await sleep(around(7000, 0.5)); await t.raise(false);
 };
-const HOUR = 3_600_000, ORDERS = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [0, 2, 1], [1, 0, 2], [2, 1, 0]];
+const HOUR = 3_600_000;
 await Promise.all(teams.map(async (t, i) => {
   await sleep(i * 1800 + Math.random() * 1200);
   if (!(await t.knock(room.code)).ok) return;
@@ -28,7 +28,7 @@ await Promise.all(teams.map(async (t, i) => {
   if ((await t.until(b => b.seat?.status === 'admitted', 4 * HOUR)) == null) return;
   await sleep(around(6000, 0.6)); await t.ready();
   if ((await t.until(b => b.room?.status === 'live', 4 * HOUR)) == null) return;
-  await t.evening(ORDERS[i % 6].map(n => GAMES[n]), { slip: i % 3, before });
+  await t.evening(ORDERS[i % ORDERS.length], { slip: i % 3, before });
   await t.until(b => b.room?.status === 'ended', 4 * HOUR); t.over = true;
   for (const f of t.faults) console.log(`  ${f}`);
 }));

@@ -1,4 +1,4 @@
-// The Cabinet of Light in 3D. One picture that never leaves the page: the wet street, and behind its door the lecture hall with four benches.
+// The Cabinet of Light I in 3D. One picture that never leaves the page: the wet street, and behind its door the lecture hall with four benches.
 // The page says what the state is (state), where to look (view) and which part of the window is free (room). Everything else happens here.
 import * as THREE from 'three';
 import {finish, V, clamp01, mix, smooth, soften, pace, toward} from './core.js';

@@ -1,12 +1,12 @@
-# The Cabinet of Light | Project handoff
+# The Cabinet of Light I | Project handoff
 
-**QuEST@EEE, Qsparks escape room games, edition 1.0, 24 December 2026**
+**QuEST@EEE, QSparks escape room games, edition 1.0, 24 December 2026**
 
 **For the next collaborator. Contains every answer. Keep this file out of the player packet.**
 
 ## Start here
 
-This is the first of the three games in the event, and the past of the three: Brussels, Sunday 23 October 1927, a quarter of an hour before midnight. Twenty-nine physicists arrive in the morning to argue about light and electrons. The instrument maker Theo Maes has set up four benches for them, locked his notes in a glass cabinet, and left on the night train, because his daughter is having her first child. Six to ten players open the cabinet in his place.
+This is one of the four games in the event. It plays in the past, as The Cabinet of Light II does: Brussels, Sunday 23 October 1927, a quarter of an hour before midnight. Twenty-nine physicists arrive in the morning to argue about light and electrons. The instrument maker Theo Maes has set up four benches for them, locked his notes in a glass cabinet, and left on the night train, because his daughter is having her first child. Six to ten players open the cabinet in his place.
 
 Each bench hides a number. The number opens the drawer under the bench, and in the drawer lies a page of Theo's notebook. The fourth bench is under a sheet, because it stopped working on Friday. Then the story turns: nothing is broken. On Friday Theo hung a lamp over the slits so that everybody could see which way each electron goes, and an electron that has been seen draws no bands.
 
@@ -32,9 +32,14 @@ Benches I to III can be done in any order. Bench IV stays under its sheet until 
 
 ## Decisions to keep
 
+- **The I is only in the title.** It came on 28 December 2026, when The Cabinet of Light II joined the event. The two are rooms of one house on one night, and either can be played first. The folder, the file names, the id `cabinet-of-light` and the key of a saved game stayed as they were, so old links and saved games still work.
 - **A drawer cannot be guessed open.** It is held fast, free of charge, until its bench has shown the crew what they need (`notice` in `src/engine.js`). After that a wrong number costs 15 seconds, and so does a wrong order at the cabinet. The lock says how many dials have caught and never which.
 - **Trying things is free.** Only a number that the crew commits to can cost time, and its price stands beside the button.
-- **A quarter of an hour.** The three games together should take about 90 minutes, so this one has a 15-minute clock and is planned for 13. The tall clock in the hall shows the same time. One line in `src/engine.js` sets it, `CLOCK`, and `clockMinutes` in `game.json` has to say the same.
+- **One press is paid for once.** Until 28 December 2026 a held Enter cost 15 seconds for every repeat, and a double click cost 30. Now each of them costs 15, at the drawers and at the lever. The same number tried again after half a second is a new try and is paid for again, and another number is paid for at once. In the hint window a held Enter on *Hint* only opens the window, and a double click takes one hint and not two. `twice()` and the line with `e.repeat` in `src/game.js` see to that. The Cabinet of Light II has the same lines, and The Lost City has them for its own prices, so change them together.
+- **A reload gives back no time.** The game is saved every five seconds and whenever the page is left. Until 28 December 2026 it was saved only when the crew did something, so a crew that thought for a minute and loaded the page again got that minute back. The time while the page is closed is not counted.
+- **Two tabs of one game leave each other alone.** The tab that has saved last is the one in use. The other one saves nothing by itself until the crew does something in it, because its old state would undo what the crew has done meanwhile. `save(alone)` and `tick.idle` in `src/game.js` see to that, with the same lines in The Cabinet of Light II.
+- **The build line on the title page says 29 December 2026,** so the repaired page can be told from the old one. The edition is still 1.0.
+- **A quarter of an hour.** When the event had three games, they were meant to take about 90 minutes together, so this one has a 15-minute clock and is planned for 13. The tall clock in the hall shows the same time. One line in `src/engine.js` sets it, `CLOCK`, and `clockMinutes` in `game.json` has to say the same.
 - **Midnight is not the end.** The caretaker sits down, the clock counts on behind the word *Overtime*, and the ending is the same but for one sentence.
 - **The hall gets darker, the benches do not.** At ten, five and two minutes the caretaker puts out a lamp.
 - **The turn stays a secret.** No hint, no paper before the end and no slide says that the lamp takes the bands away, or that nothing is broken.
@@ -49,7 +54,7 @@ The demo of 17 December is in `developer/original-demo/`, unchanged. The hall, t
 
 | In the demo | Now | Why |
 |---|---|---|
-| 35 minutes, and the game ends at zero | 15 minutes, with overtime | The three games together should take about 90 minutes, and nobody should miss the ending |
+| 35 minutes, and the game ends at zero | 15 minutes, with overtime | The three games of that time were meant to take about 90 minutes together, and nobody should miss the ending |
 | 3 2 7 5 | 4 2 8 5 | 3725 opens a door in The Lost City. The same four figures would look like a clue. The window now shows 8 and the right filter says 4. The tubes and the slits kept their 2 and 5 |
 | The slits come first | The slits come last, under a sheet | The best surprise belongs at the end |
 | The order follows the years of the discoveries, which stand on a card at each bench | The order follows the life of Theo's daughter, in four pages from the drawers | The last puzzle needs reading and listening instead of dates, and it ties the benches together |
@@ -107,7 +112,7 @@ Run them from the game's folder. All but the first need Playwright, and `CHROME`
 | Command | What it checks | 24 December 2026 |
 |---|---|---|
 | `node tests/check.cjs` | Rules, answers, hints and words | 1,576 checks |
-| `python3 tests/e2e.py` | A whole game without live 3D: one crew, the hints, the clock, once more with the keyboard alone, and that every still shows what the crew has done | 81 checks |
+| `python3 tests/e2e.py` | A whole game without live 3D: one crew, the hints, the clock, what one press costs, that a reload gives back no time, that two tabs of one game leave each other alone, once more with the keyboard alone, and that every still shows what the crew has done | 117 checks. 36 of them came with the repairs of 28 and 29 December |
 | `python3 tests/art3d.py` | The live picture: every place, everything a hand can take, the name tags after every click and after a reload, every passage, sizes, a busy computer, a graphics card that gives up, and how smooth it runs | 142 checks. Of 2,905 pictures drawn while something moved, 2 came late |
 | `python3 tests/inspector.py` | Every button of the desk, and every passage again. It also prints `players/props/` | 61 checks |
 | `python3 tests/bridge.py` | What the game tells a page that embeds it | 5 checks |

@@ -1,0 +1,227 @@
+% The Cabinet of Light II: stage sheets for players. Two pages for the whole crew, then for each of the four benches a story page with her note
+% and a page to work on, then the shared notebook, and last the sealed page for the morning. Contains no answers.
+% Her words come from games/cabinet-of-light-ii/src/content.js and the drawings from the game's own numbers, both by tools/make_figures.cjs.
+% Print single-sided, page 10 at its true size. Hand the pages over as the organiser manual says. Build: sh developer/behind-the-scenes/tools/build_papers.sh
+\documentclass[12pt,a4paper]{article}
+\usepackage[a4paper,top=20mm,bottom=20mm,left=22mm,right=22mm,headheight=15pt,headsep=7mm]{geometry}
+\newcommand{\shared}{../../../developer/behind-the-scenes/shared/latex}
+\input{\shared/quest}
+\hypersetup{pdftitle={The Cabinet of Light II, stage sheets},pdfsubject={Edition 1.0}}
+\input{\shared/words}
+\input{\shared/figures}
+\questheader{The Cabinet of Light II}{\topright}
+\newcommand{\topright}{Brussels, the night of 23 October 1927}
+\newcommand{\stagename}{Before you begin}
+\fancyfoot[C]{}\fancyfoot[L]{\sffamily\footnotesize \stagename}\fancyfoot[R]{\sffamily\footnotesize Page \thepage\ of \pageref*{LastPage}}
+\tcbset{card/.style={enhanced,coltext=night,colback=white,colframe=edge,boxrule=0.6pt,arc=2pt,left=5mm,right=5mm,top=3mm,bottom=3mm}}
+
+% \story{small label}{title}{image}{width}{shift right, shift up}: the image is cropped to the banner, never stretched
+\newcommand{\story}[5]{\clearpage\hyphenpenalty=50
+  {\centering\begin{tikzpicture}\clip (0,0) rectangle (\textwidth,\banner);\fill[night] (0,0) rectangle (\textwidth,\banner);\IfFileExists{\shared/img/#3.jpg}{\node[inner sep=0] at ($(0.5\textwidth,0.5*\banner)+(#5)$) {\includegraphics[width=#4]{#3}};}{}\end{tikzpicture}\par}\vspace{7mm}
+  {\sffamily\large\color{edge} #1\par}\vspace{1mm}
+  {\sffamily\bfseries\fontsize{28}{32}\selectfont\color{night} #2\par}\vspace{6mm}
+  \fontsize{14.5}{21}\selectfont\setlength{\parskip}{0.7em}}
+\newlength{\banner}\setlength{\banner}{62mm}
+\newcommand{\bench}[5]{\clearpage\renewcommand{\stagename}{Bench #1}\story{Bench #1, the story}{#2}{#3}{#4}{#5}\fontsize{13.4}{19}\selectfont\setlength{\parskip}{0.55em}}
+% \sheet{small label}{title}: a new page for the game
+\newcommand{\sheet}[2]{\clearpage\hyphenpenalty=10000 \normalsize\setlength{\parskip}{0.5em}\setlength{\tabcolsep}{6pt}%
+  {\sffamily\large\color{edge} #1\par}\vspace{1mm}
+  {\sffamily\bfseries\fontsize{24}{28}\selectfont\color{night} #2\par}\vspace{3mm}}
+\newcommand{\goal}[1]{\begin{tcolorbox}[enhanced,colback=paper!60,colframe=edge,boxrule=0.6pt,arc=2pt,fontupper=\sffamily]\textbf{Your goal}\quad #1\end{tcolorbox}}
+\newcommand{\head}[1]{\par\vspace{3.5mm}{\sffamily\bfseries\large\color{night} #1\par}\vspace{1mm}}
+\newcommand{\say}[1]{{\sffamily #1\par}}
+% \pen{size}{leading}: her handwriting, inside a card
+\newcommand{\pen}[2]{\hand\color{bluepen}\fontsize{#1}{#2}\selectfont\RaggedRight\hyphenpenalty=10000\exhyphenpenalty=10000\setlength{\parskip}{0.35em}}
+% \frc{1}{9}: a fraction as she writes it
+\newcommand{\frc}[2]{\tikz[baseline=0mm]{\node[inner sep=0,anchor=base,font=\hand\fontsize{10.5}{10}\selectfont,text=bluepen] at (0,1.55mm) {#1};\draw[bluepen,line width=0.55pt,line cap=round] (0.35mm,-0.35mm) -- (2.25mm,3.5mm);\node[inner sep=0,anchor=base,font=\hand\fontsize{10.5}{10}\selectfont,text=bluepen] at (2.75mm,-0.75mm) {#2};}}
+% \hd: a heading cell of a ruled table. The heading band has no rules, so none can half show
+\newcommand{\hd}[1]{\multicolumn{1}{l}{\textbf{#1}}}
+\newcommand{\bx}[1][10mm]{\tikz[baseline=(b.base)]{\node[inner sep=0] (b) {\strut};\draw[line width=0.7pt] ($(b.center)+(-0.5*#1,-0.5*#1)$) rectangle ($(b.center)+(0.5*#1,0.5*#1)$);}}
+\newcommand{\cost}[1]{\par\vfill\say{\textbf{Cost}\quad #1}}
+\newcommand{\blank}[1]{\foreach \n in {1,...,#1}{\par\vspace{7.6mm}\rule{\linewidth}{0.3pt}}}
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Before you begin
+\story{Before you begin, the story}{The wrong name}{street}{\textwidth}{0mm,-11mm}
+It is twenty past eleven, and Brussels has not been dry since noon. Downstairs in the great hall they are setting out chairs for tomorrow. Nobody looks up at the windows under the roof.
+
+The caretaker is waiting for you with a printed label in her hand. It is meant for the lens that will be shown up there at nine in the morning, and it says that T. Maes made it.
+
+He would be the first to tell you that he did not. His daughter Élise drew that lens, ground it and signed it, all in one winter. Then the stairs got too much for her. Tonight she is having her first child, and her father is on the night train, because he promised.
+
+So nobody is left who knows, except the caretaker and now you. The signed glass stands upstairs in a locked cabinet. Open it before midnight, and she can put the right name on the label.
+
+Mind the stairs. They creak.
+
+\sheet{Before you begin, for the whole crew}{Midnight is close}
+\goal{Open her cabinet before the caretaker locks the house at midnight.}
+\head{The letter she left with the caretaker}
+\begin{tcolorbox}[card]\pen{14}{17.4}
+\words{letter.text}\par
+\vspace{1.5mm}{\fontsize{19}{21}\selectfont \word{letter.sign}\par}\end{tcolorbox}
+\vspace{2mm}
+\noindent\begin{minipage}[t]{69mm}\vspace{0pt}\drawing{floor}\end{minipage}\hfill
+\begin{minipage}[t]{88mm}\vspace{0pt}\sffamily\setlength{\parskip}{0.6em}
+Begin at any bench. The order makes no difference.
+
+You all share one screen. While one bench is on it, the others get theirs ready on paper. Whoever has prepared a bench plays it.
+
+\vspace{2.5mm}\textbf{Who does what}\par\vspace{1mm}
+{\small\renewcommand{\arraystretch}{1.42}\begin{tabularx}{\linewidth}{|P{27mm}|L|L|}\hrow\hd{}&\hd{Ten people}&\hd{Six people}\\\hline
+Each bench&Two&One\\\hline The screen&One&One\\\hline The notebook&One&One\\\hline\end{tabularx}}\par\vspace{1.5mm}
+Seven to nine people put the extra ones on bench IV first. Change places at the screen each time a drawer opens.
+\end{minipage}
+\cost{A wrong mark takes 15 seconds off the clock, and a hint takes 30.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Bench I
+\bench{I}{The nickel crystal}{nickel}{\textwidth}{0mm,0mm}
+The first bench stands on your left as you come up the stairs. A brass arm turns about a small bright crystal, and on the arm stands a cup. An electron gun points straight at the crystal.
+
+Throw a handful of gravel at a wall and it flies everywhere. Most people would expect the same of electrons. Élise was not so sure. She went round the crystal a hair at a time and let a strip of paper write down what the needle did.
+
+Four lines are scratched into the wood. She knew by heart which line was which, so she never wrote it down. That is the trouble with things one knows by heart.
+\head{Her note}
+\begin{tcolorbox}[card]\pen{14}{17.4}\words{benches.dg.note}\end{tcolorbox}
+
+\sheet{Bench I, for one group}{Count the bumps}
+\goal{Count the bumps up to the right line, and open the drawer under bench I.}
+\vspace{-2.5mm}
+\noindent\begin{minipage}[t]{78mm}\vspace{0pt}\head{Her slate}\vspace{1mm}\drawing{slate}\end{minipage}\hfill
+\begin{minipage}[t]{84mm}\vspace{0pt}\head{What the numbers count}
+\say{\word{benches.dg.slate}}
+\head{The bench from above}
+\say{The same four lines again, this time where they are on the bench. Make a short stroke wherever the needle stands at the top of a climb.}\end{minipage}
+\vspace{4mm}
+
+{\centering\resizebox{131mm}{!}{\drawing{swing}}\par}
+\vspace{-3mm}\head{What the needle did}
+\vspace{1mm}{\setlength{\parskip}{0pt}\hfill\drawing{strip}\hspace*{1mm}\par}
+\vspace{2.5mm}\say{\textbf{Bumps we counted}\quad First swing\quad\bx[8mm]\quad\enspace Second swing\quad\bx[8mm]\quad\enspace Once more\quad\bx[8mm]}
+\head{Talk about it}
+\say{You move the cup closer and the needle climbs. What have you learned about the crystal?}
+\cost{A wrong mark takes 15 seconds. You can swing the cup as often as you like.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Bench II
+\bench{II}{The helium tube}{helium}{\textwidth}{0mm,0mm}
+The second bench stands under the window beside the blackboard. When the thin glass tube on it glows, a projector throws its light on a board, sorted by colour.
+
+Élise had a formula for those colours. There is a long number in it, and nobody had ever told her what it was. She could have written to somebody and asked. She looked at the sum a little longer instead, and then she did not need to.
+\head{Her note}
+\begin{tcolorbox}[card]\pen{14}{17.4}\words{benches.helium.note}\par\vspace{3.5mm}
+\noindent\begin{minipage}[c]{61mm}\drawing{formula}\end{minipage}\hfill\begin{minipage}[c]{86mm}\fontsize{13}{16}\selectfont\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1}\begin{tabular}{p{8mm}p{76mm}}
+\drawing{lambda}&where the line stands on the scale\\n\textsubscript{1}&the lower level, a whole number\\n\textsubscript{2}&the upper level, a whole number\\A&a number that is the same for every line\end{tabular}\end{minipage}\end{tcolorbox}
+
+\sheet{Bench II, for one group}{Find the level}
+\goal{Find the level where the red line starts, and open the drawer under bench II.}
+\head{Two lines of hydrogen, to try the formula on}
+\begin{tcolorbox}[card]\pen{14}{17.4}Both drop to level 1. One starts at level 2 and the other at level 3.\par\vspace{1.5mm}
+{\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.3}\begin{tabular}{p{36mm}p{57mm}p{56mm}}
+From level 2&1 − \frc{1}{4} = 0.750&It stands at 121.6\\From level 3&1 − \frc{1}{9} = 0.889&It stands at 102.6\\
+One by the other&0.750 ÷ 0.889 = 0.844&102.6 ÷ 121.6 = 0.844\end{tabular}}\end{tcolorbox}
+\head{What stands on the board}
+\say{Draw every line where you see it, and write down where it stands.}
+\vspace{2.5mm}
+{\setlength{\parskip}{0pt}\centering\drawing{waves}\par}
+\vspace{1mm}\say{\textbf{In nanometres}\quad Red \rule{20mm}{0.4pt}\quad Green \rule{20mm}{0.4pt}\quad Blue \rule{20mm}{0.4pt}\quad Violet \rule{20mm}{0.4pt}}
+\head{Try your levels}
+\begin{tsf}\normalsize\renewcommand{\arraystretch}{1.72}\begin{tabularx}{\textwidth}{|P{34mm}|P{34mm}|L|L|}\hrow
+\hd{Red starts at}&\hd{Green starts at}&\hd{From the formula}&\hd{From the board}\\\hline
+&&&\\\hline&&&\\\hline&&&\\\hline&&&\\\hline&&&\\\hline\end{tabularx}\end{tsf}
+\head{Talk about it}
+\say{Nobody told her the long number. Why does it not matter?}
+\cost{A wrong mark takes 15 seconds. You may use a calculator, and sums are free.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Bench III
+\bench{III}{The quartz bulb}{quartz}{\textwidth}{0mm,0mm}
+The third bench stands under the window with the curtain. Light goes in at one end, and a blind goes up at the other. Visitors love it.
+
+They all begin in the same way. They slide the bulb into the brightest colour they can find and wait for the blind. Then they look round for a stronger lamp.
+
+Élise let them try for as long as they liked. It had cost her most of a winter.
+\head{Her note}
+\begin{tcolorbox}[card]\pen{13.4}{17.2}\words{benches.photo.note}\end{tcolorbox}
+
+\sheet{Bench III, for one group}{Lift the blind}
+\goal{Lift the blind, read the letter behind it, and open the drawer under bench III.}
+\head{What has to be mended}
+\begin{tcolorbox}[card,left=2mm,right=2mm,top=1.8mm,bottom=1.2mm]\centering\resizebox{154mm}{!}{\drawing{repairs}}\end{tcolorbox}
+\head{Where you have been}
+\say{This is the rail with the colours on it. Mark every place where you have tried the bulb.}
+\vspace{1.5mm}{\setlength{\parskip}{0pt}\centering\drawing{rail}\par}
+\head{What you have tried}
+\begin{tsf}\normalsize\renewcommand{\arraystretch}{1.34}\begin{tabularx}{\textwidth}{|P{50mm}|P{54mm}|L|}\hrow
+\hd{Which light}&\hd{Where the bulb stood}&\hd{What the blind did}\\\hline
+&&\\\hline&&\\\hline&&\\\hline&&\\\hline&&\\\hline&&\\\hline\end{tabularx}\end{tsf}
+\head{Talk about it}
+\say{The desk lamp is much brighter than the candle. Does the blind care?}
+\cost{A wrong mark takes 15 seconds. Every light and every place on the rail is free.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Bench IV
+\bench{IV}{The ring lens}{lens}{\textwidth}{0mm,0mm}
+The clamp on the last bench is empty, for its glass is locked in the cabinet.
+
+Élise never began with glass. She began with a sharp pencil, and followed the light through the drawing with a ruler. Most evenings it went somewhere else.
+
+There is more than one glass that does it. Nobody will ask you for hers.
+\head{Her note}
+\begin{tcolorbox}[card]\pen{14}{17.4}\words{benches.lens.note}\par\vspace{0.5mm}{\centering\resizebox{105mm}{!}{\drawing{wish}}\par}\end{tcolorbox}
+
+\sheet{Bench IV, for one group}{Draw a glass}
+\goal{Light the window on the box, and open the drawer under bench IV.}
+\head{The drawing frame, true to size}
+\say{Draw a slice through your glass above the middle line. The small squares are 2 millimetres wide.}
+\vspace{1mm}
+{\setlength{\parskip}{0pt}\noindent\drawing{frame}\par}
+\vspace{-4mm}
+\noindent\begin{minipage}[t]{75mm}\vspace{0pt}\head{The ring you need, true to size}\vspace{1.5mm}\drawing{ring}\end{minipage}\hfill
+\begin{minipage}[t]{87mm}\vspace{0pt}\head{Your tests}\vspace{1mm}
+\begin{tsf}\small\renewcommand{\arraystretch}{1.44}\setlength{\tabcolsep}{4pt}\begin{tabularx}{\linewidth}{|L|P{15.5mm}|P{13.5mm}|P{17mm}|}\hrow
+\hd{We changed}&\hd{Middle}&\hd{Width}&\hd{Slot}\\\hline
+\textbf{Needed}&26 to 36&up to 9&from 60\\\hline
+&&&\\\hline&&&\\\hline&&&\\\hline&&&\\\hline&&&\\\hline&&&\\\hline&&&\\\hline\end{tabularx}\end{tsf}
+\vspace{1.5mm}{\sffamily\footnotesize Middle and width are in millimetres, the slot in parts of 100.\par}
+\end{minipage}
+\vspace{-1mm}
+\head{Talk about it}
+\say{You moved one corner. Which of the three readings changed, and which did not?}
+\cost{A wrong mark takes 15 seconds. You can light the lantern as often as you like.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% The cabinet
+\clearpage\renewcommand{\stagename}{The cabinet}
+\sheet{The cabinet, for the whole crew}{The shared notebook}
+\goal{Set the four marks on the cabinet from bench I to bench IV, and pull the lever.}
+\head{The marks}
+\say{Write down each mark when its drawer opens, and how you know that it is right.}\vspace{1.5mm}
+\newcommand{\entry}[2]{\parbox[c][28.6mm][c]{18mm}{\centering\sffamily\bfseries\LARGE #1\par}&\parbox[c][28.6mm][c]{30mm}{\centering\begin{tikzpicture}\draw[line width=0.7pt] (-7.5mm,0) rectangle (7.5mm,15mm);\node[inner sep=0,anchor=north,font=\sffamily\footnotesize] at (0,-2mm) {#2};\end{tikzpicture}\par}&&\\\hline}
+\begin{tsf}\normalsize\renewcommand{\arraystretch}{1.3}\begin{tabularx}{\textwidth}{|p{18mm}|p{30mm}|L|P{24mm}|}\hrow
+\hd{Bench}&\hd{Its mark}&\hd{How you know}&\hd{Clock}\\\hline
+\entry{I}{A number}\entry{II}{A number}\entry{III}{A letter}\entry{IV}{A letter}\end{tabularx}\end{tsf}
+\head{The lever}
+\begin{tsf}\normalsize\renewcommand{\arraystretch}{1.55}\begin{tabularx}{\textwidth}{|L|P{42mm}|P{24mm}|}\hrow
+\hd{What you set}&\hd{Dials that caught}&\hd{Clock}\\\hline&&\\\hline&&\\\hline\end{tabularx}\end{tsf}
+\head{Talk about it}
+\say{Which of your four marks would you swear to?}
+\cost{A wrong pull takes 15 seconds. The lever says how many dials have caught, but not which.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% The morning
+\clearpage\renewcommand{\stagename}{The next morning}\renewcommand{\topright}{\textbf{Keep this page face down until the cabinet is open}}
+\sheet{The next morning, for the whole crew}{\word{morning.title}}
+{\fontsize{14.5}{21}\selectfont\word{morning.intro}\par}
+\head{The label}
+\say{This is what the printer sent, and beside it lies the new strip. Cut the strip out and lay it over the wrong name.}
+\vspace{5mm}
+\newcommand{\crops}[2]{\foreach \sx/\sy in {-1/-1,1/-1,-1/1,1/1} {\draw[line width=0.3pt] (\sx*#1+\sx*2mm,\sy*#2) -- ++(\sx*5mm,0) (\sx*#1,\sy*#2+\sy*2mm) -- ++(0,\sy*5mm);}}
+{\setlength{\parskip}{0pt}\noindent\hspace*{7mm}\begin{tikzpicture}[baseline=0]
+\draw[draw=night,line width=0.7pt] (-44mm,-16mm) rectangle (44mm,16mm);\draw[draw=night,line width=0.3pt] (-42.6mm,-14.6mm) rectangle (42.6mm,14.6mm);\crops{44mm}{16mm}
+\node[font=\rmfamily\fontsize{15}{18}\selectfont,text=night,anchor=base] at (0,5mm) {\word{morning.label}};\node[font=\rmfamily\bfseries\fontsize{24}{27}\selectfont,text=night,anchor=base] at (0,-7.6mm) {\word{morning.was}};
+\end{tikzpicture}\hfill\begin{tikzpicture}[baseline=0]
+\draw[line width=0.5pt,color=black!55,dash pattern=on 1.4mm off 1mm] (-26mm,-10.6mm) rectangle (26mm,2.4mm);\node[font=\rmfamily\bfseries\fontsize{24}{27}\selectfont,text=night,anchor=base] at (0,-7.6mm) {\word{morning.is}};
+\end{tikzpicture}\par}
+\vspace{4mm}
+\head{\word{morning.from}}
+\begin{tcolorbox}[card,colback=paper!45,top=4mm,bottom=4mm]{\rmfamily\fontsize{15.5}{21}\selectfont\color{night}\setlength{\parskip}{0.1em}\words{morning.wire}\par}\end{tcolorbox}
+\head{Before you go}
+{\fontsize{14.5}{21}\selectfont\word{end.close.1} \word{end.close.2}\par}
+\blank{3}
+\vfill
+\end{document}

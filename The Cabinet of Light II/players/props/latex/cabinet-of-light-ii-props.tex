@@ -1,0 +1,193 @@
+% The Cabinet of Light II: the props without the story, for spare copies and for a crew that wants something in its hands. Contains no answers.
+% The look is that of the props the first Cabinet prints from its own page: the same margins, the same three hands, the same thin rules.
+% Her words come from games/cabinet-of-light-ii/src/content.js and the drawings from the game's own numbers, both by tools/make_figures.cjs.
+% Print single-sided at full size. Build: sh developer/behind-the-scenes/tools/build_papers.sh
+\documentclass[12pt,a4paper]{article}
+\usepackage[a4paper,top=14mm,bottom=14mm,left=16mm,right=16mm,headheight=0pt,headsep=0pt,footskip=0pt]{geometry}
+\newcommand{\shared}{../../../developer/behind-the-scenes/shared/latex}
+\input{\shared/quest}
+\hypersetup{pdftitle={The Cabinet of Light II, props},pdfsubject={Edition 1.0}}
+\input{\shared/words}
+\input{\shared/figures}
+\pagestyle{empty}
+\definecolor{type}{HTML}{111111}\definecolor{faint}{HTML}{444444}\definecolor{rule}{HTML}{888888}\definecolor{cut}{HTML}{777777}
+\newcommand{\thinrule}{\arrayrulecolor{rule}\setlength{\arrayrulewidth}{0.3mm}}
+\hyphenpenalty=10000 \setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+
+% \prop{title}: a new sheet
+\newcommand{\prop}[1]{\clearpage\color{type}\rmfamily\fontsize{12}{17.4}\selectfont\leavevmode\rule{0pt}{7.4mm}{\bfseries\fontsize{25}{25}\selectfont\smash{#1}\par}\vspace{5.4mm}}
+\newcommand{\lead}[1]{{\rmfamily\fontsize{12}{17.4}\selectfont #1\par}}
+\newcommand{\sub}[1]{\par\vspace{6mm}{\rmfamily\bfseries\fontsize{15}{18}\selectfont #1\par}\vspace{1.5mm}}
+\newcommand{\smallprint}[1]{{\sffamily\fontsize{9.5}{13}\selectfont\color{faint}#1\par}}
+% \pen{size}{leading}: her handwriting on a prop, a little bolder than on the stage sheets
+\newcommand{\pen}[2]{\hand\bfseries\color{bluepen}\fontsize{#1}{#2}\selectfont\RaggedRight\hyphenpenalty=10000\exhyphenpenalty=10000\setlength{\parskip}{3.4mm}}
+\newcommand{\her}{\pen{15.6}{21.7}}
+\newcommand{\hd}[1]{\multicolumn{1}{l}{\sffamily\bfseries\fontsize{10.5}{12}\selectfont\textcolor{black!80}{#1}}}
+\newcommand{\tallrow}{\rule[-3.2mm]{0pt}{9.5mm}}
+% \frc{1}{9}: a fraction as she writes it
+\newcommand{\frc}[2]{\tikz[baseline=0mm]{\node[inner sep=0,anchor=base,font=\hand\bfseries\fontsize{11.5}{11}\selectfont,text=bluepen] at (0,1.75mm) {#1};\draw[bluepen,line width=0.65pt,line cap=round] (0.4mm,-0.4mm) -- (2.55mm,4mm);\node[inner sep=0,anchor=base,font=\hand\bfseries\fontsize{11.5}{11}\selectfont,text=bluepen] at (3.1mm,-0.8mm) {#2};}}
+% \cards{columns}{rows}{cell height}: dashed cutting lines; \cardat{column}{row}{content} fills one cell
+\newlength{\cellw}\newlength{\cellh}
+\newcommand{\cutgrid}[3]{\setlength{\cellw}{\dimexpr178mm/#1\relax}\setlength{\cellh}{#3}%
+  \draw[draw=cut,line width=0.3mm,dash pattern=on 0.9mm off 0.6mm] (0,0) rectangle (178mm,-#2*\cellh);
+  \ifnum#1>1\foreach \c in {1,...,\the\numexpr#1-1\relax} \draw[draw=cut,line width=0.3mm,dash pattern=on 0.9mm off 0.6mm] (\c*\cellw,0) -- (\c*\cellw,-#2*\cellh);\fi
+  \ifnum#2>1\foreach \r in {1,...,\the\numexpr#2-1\relax} \draw[draw=cut,line width=0.3mm,dash pattern=on 0.9mm off 0.6mm] (0,-\r*\cellh) -- (178mm,-\r*\cellh);\fi}
+\newcommand{\cardat}[3]{\node[inner sep=0,anchor=north west] at ({(#1-1)*\cellw+7mm},{-(#2-1)*\cellh-8mm}) {\begin{minipage}[t][\dimexpr\cellh-14mm\relax][t]{\dimexpr\cellw-14mm\relax}#3\end{minipage}};}
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% the letter
+\prop{\word{props.letter}}
+{\her\words{letter.text}\par\vspace{2mm}{\fontsize{19.6}{24}\selectfont \word{letter.sign}\par}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% the label
+\newcommand{\crops}[2]{\foreach \sx/\sy in {-1/-1,1/-1,-1/1,1/1} {\draw[line width=0.3pt] (\sx*#1+\sx*2.5mm,\sy*#2) -- ++(\sx*7mm,0) (\sx*#1,\sy*#2+\sy*2.5mm) -- ++(0,\sy*7mm);}}
+\newcommand{\plate}[2]{\draw[draw=type,line width=0.9pt] (-#1,-#2) rectangle (#1,#2);\draw[draw=type,line width=0.35pt] ($(-#1,-#2)+(1.8mm,1.8mm)$) rectangle ($(#1,#2)-(1.8mm,1.8mm)$);}
+\prop{\word{props.proof}}
+\lead{\word{props.proofLead}}
+\vspace{18mm}
+{\centering\begin{tikzpicture}\plate{69mm}{27mm}\crops{69mm}{27mm}
+\node[font=\rmfamily\fontsize{24}{28}\selectfont,text=type,anchor=base] at (0,8mm) {\word{morning.label}};\node[font=\rmfamily\bfseries\fontsize{40}{44}\selectfont,text=type,anchor=base] at (0,-13mm) {\word{morning.was}};\end{tikzpicture}\par}
+\vspace{14mm}
+\smallprint{First proof, Friday, 21 October 1927}
+\sub{Corrections}
+\foreach \n in {1,...,3}{\par\vspace{9mm}{\color{rule}\rule{178mm}{0.3mm}}}\par
+\vspace{18mm}
+\begin{tikzpicture}[trim left=0,trim right=178mm]\foreach \x/\w in {0/{Right as it stands, signed},94/{To be printed as corrected, signed}} {\draw[draw=rule,line width=0.3mm] (\x mm,0) -- ++(84mm,0);\node[inner sep=0,anchor=north west,font=\sffamily\fontsize{9.5}{13}\selectfont,text=faint] at (\x mm,-1.6mm) {\w};}\end{tikzpicture}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% bench I
+\prop{Her slate}
+\lead{\word{benches.dg.slate}}
+\vspace{4mm}
+{\centering\resizebox{112mm}{!}{\drawing{slate}}\par}
+\sub{The bench from above}\vspace{2mm}
+{\centering\drawing{swing}\par}
+\sub{What the needle did}
+\vspace{2.5mm}{\hfill\drawing{strip}\hspace*{6mm}\par}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% bench II
+\prop{Her formula}
+\begin{minipage}[c]{72mm}\resizebox{70mm}{!}{\drawing{formula}}\end{minipage}\hfill\begin{minipage}[c]{100mm}\pen{14.4}{19.4}\setlength{\tabcolsep}{0pt}\begin{tabular}{p{10mm}p{88mm}}
+\drawing{lambda}&where the line stands on the scale\\n\textsubscript{1}&the lower level, a whole number\\n\textsubscript{2}&the upper level, a whole number\\A&a number that is the same for every line\end{tabular}\end{minipage}\par
+\sub{Two lines of hydrogen, to try the formula on}
+{\her Both drop to level 1. One starts at level 2 and the other at level 3.\par\vspace{2mm}
+\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.12}\begin{tabular}{p{42mm}p{66mm}p{66mm}}
+From level 2&1 − \frc{1}{4} = 0.750&It stands at 121.6\\From level 3&1 − \frc{1}{9} = 0.889&It stands at 102.6\\One by the other&0.750 ÷ 0.889 = 0.844&102.6 ÷ 121.6 = 0.844\end{tabular}\par}
+\sub{What stands on the board}
+\lead{Draw every line where you see it, and write down where it stands.}
+\vspace{3mm}{\centering\drawing{waves}\par}
+\sub{Try your levels}
+{\thinrule\setlength{\tabcolsep}{3mm}\begin{tabularx}{178mm}{|L|L|L|L|}\hd{Red starts at}&\hd{Green starts at}&\hd{From the formula}&\hd{From the board}\\[1.5mm]\hline
+\tallrow&&&\\\hline\tallrow&&&\\\hline\tallrow&&&\\\hline\tallrow&&&\\\hline\tallrow&&&\\\hline\end{tabularx}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% bench III
+\prop{What has to be mended}
+\vspace{3mm}\resizebox{178mm}{!}{\drawing{repairs}}\par
+\sub{Where you have been}
+\lead{This is the rail with the colours on it. Mark every place where you have tried the bulb.}
+\vspace{2.5mm}{\centering\drawing{rail}\par}
+\sub{What you have tried}
+{\thinrule\setlength{\tabcolsep}{3mm}\begin{tabularx}{178mm}{|P{48mm}|P{54mm}|L|}\hd{Which light}&\hd{Where the bulb stood}&\hd{What the blind did}\\[1.5mm]\hline
+\tallrow&&\\\hline\tallrow&&\\\hline\tallrow&&\\\hline\tallrow&&\\\hline\tallrow&&\\\hline\tallrow&&\\\hline\end{tabularx}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% bench IV
+\prop{What she wanted}
+\vspace{3mm}{\centering\resizebox{138mm}{!}{\drawing{wish}}\par}
+\sub{The drawing frame, true to size}
+\lead{Draw a slice through your glass above the middle line. The small squares are 2 millimetres wide.}
+\vspace{3mm}\drawing{frame}\par
+\sub{What you have tried}
+{\thinrule\setlength{\tabcolsep}{3mm}\begin{tabularx}{178mm}{|L|P{36mm}|P{26mm}|P{38mm}|}\hd{We changed}&\hd{From the middle}&\hd{Width}&\hd{Through the slot}\\[1.5mm]\hline
+\tallrow&&&\\\hline\tallrow&&&\\\hline\tallrow&&&\\\hline\tallrow&&&\\\hline\tallrow&&&\\\hline\end{tabularx}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% the pages from the drawers
+\newcommand{\leaf}[4]{\cardat{#1}{#2}{\pen{14.3}{18.2}\word{pages.#3.life}\par\word{pages.#3.work}\par\vfill{\normalfont\sffamily\fontsize{9.5}{12}\selectfont\color{faint}From the drawer of bench #4\par}}}
+\prop{\word{props.pages}}
+\lead{\word{props.pagesLead}}
+\vspace{4mm}
+\begin{tikzpicture}[trim left=0,trim right=178mm]\cutgrid{2}{2}{112mm}\leaf{1}{1}{dg}{I}\leaf{2}{1}{helium}{II}\leaf{1}{2}{photo}{III}\leaf{2}{2}{lens}{IV}\end{tikzpicture}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% the strip and the telegram
+\prop{\word{props.strip}}
+\lead{\word{props.stripLead}}
+\vspace{7mm}
+{\centering\begin{tikzpicture}\draw[draw=cut,line width=0.3mm,dash pattern=on 0.9mm off 0.6mm] (-65mm,-11mm) rectangle (65mm,11mm);\node[font=\rmfamily\bfseries\fontsize{40}{44}\selectfont,text=type,anchor=base] at (0,-4.6mm) {\word{morning.is}};\end{tikzpicture}\par}
+\vspace{5mm}
+\sub{\word{morning.from}}
+\lead{This comes with it. Cut it out along the dashed line.}
+\vspace{5mm}
+\newcommand{\tape}[3]{\node[draw=rule,line width=0.2mm,fill=white,inner xsep=3mm,inner ysep=1.9mm,anchor=west,rotate=#2,font=\sffamily\fontsize{15}{15}\selectfont,text=type] at (12mm,#1) {\addfontfeatures{LetterSpace=6}#3};}
+{\centering\begin{tikzpicture}
+\draw[draw=cut,line width=0.3mm,dash pattern=on 0.9mm off 0.6mm] (0,8mm) rectangle (160mm,108mm);\fill[paper] (3mm,11mm) rectangle (157mm,105mm);\draw[draw=type,line width=0.5pt] (6mm,14mm) rectangle (154mm,102mm);
+\node[anchor=north west,inner sep=0,font=\rmfamily\bfseries\fontsize{22}{24}\selectfont,text=type] at (12mm,96mm) {\addfontfeatures{LetterSpace=8}TELEGRAM};
+\node[anchor=north east,inner sep=0,align=right,font=\sffamily\fontsize{9.5}{13}\selectfont,text=faint] at (148mm,96mm) {Received in Brussels\\Monday, 24 October 1927};
+\draw[draw=type,line width=0.35pt] (12mm,84mm) -- (148mm,84mm);
+\foreach \y/\k/\v in {76.5/To/{The caretaker, Institute of Physiology},67.5/From/{Theo Maes}} {\node[anchor=base west,inner sep=0,font=\sffamily\fontsize{9.5}{12}\selectfont,text=faint] at (12mm,\y mm) {\k};\node[anchor=base west,inner sep=0,font=\rmfamily\fontsize{13}{15}\selectfont,text=type] at (28mm,\y mm) {\v};\draw[draw=rule,line width=0.2mm] (28mm,\y mm-1.8mm) -- (148mm,\y mm-1.8mm);}
+\tape{51mm}{0.35}{\word{morning.wire.1}}\tape{37.5mm}{-0.25}{\word{morning.wire.2}}\tape{24mm}{0.2}{\word{morning.wire.3}}
+\end{tikzpicture}\par}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% work cards
+% \work{column}{row}{numeral}{bench}{before}{at the screen}
+\newcommand{\work}[6]{\cardat{#1}{#2}{\RaggedRight{\rmfamily\bfseries\fontsize{15}{19}\selectfont\color{type}Bench #3\par}{\rmfamily\fontsize{15}{19}\selectfont\color{type}#4\par}\vspace{4mm}\sffamily\fontsize{11.8}{16.6}\selectfont\color{type}\setlength{\parskip}{0mm}%
+  \textbf{Before your turn}\par #5\par\vspace{3.2mm}\textbf{At the screen}\par #6\par\vspace{3.2mm}\textbf{When the drawer opens}\par Write the mark into the shared notebook, and how you know. Then read her page to the others.\par}}
+\prop{Four work cards}
+\lead{Cut these apart and lay one on each bench's papers. Nothing on them gives an answer.}
+\vspace{4mm}
+\begin{tikzpicture}[trim left=0,trim right=178mm]\cutgrid{2}{2}{112mm}
+\work{1}{1}{I}{\word{benches.dg.title}}{Read her slate, and agree which of the four lines you need.}{One of you moves the cup. The other draws what the needle does.}
+\work{2}{1}{II}{\word{benches.helium.title}}{Do her sum for hydrogen again, until you both get what she got.}{One of you turns the ring. The other writes down where each line stands.}
+\work{1}{2}{III}{\word{benches.photo.title}}{Read what has to be mended, and agree what you want to try first.}{One of you slides the bulb. The other writes down the light, the place and what the blind did.}
+\work{2}{2}{IV}{\word{benches.lens.title}}{Draw a first glass, and follow one ray through it with a ruler.}{One of you moves the corners. The other writes down the three readings after every test.}
+\end{tikzpicture}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% role slips
+\newcommand{\role}[4]{\cardat{#1}{#2}{\RaggedRight{\rmfamily\bfseries\fontsize{17}{21}\selectfont\color{type}#3\par}\vspace{3mm}\sffamily\fontsize{12.6}{18}\selectfont\color{type}#4\par}}
+\prop{Who does what}
+\lead{Cut these apart and let everybody draw one. For ten people, print the four benches twice.}
+\vspace{4mm}
+\begin{tikzpicture}[trim left=0,trim right=178mm]\cutgrid{2}{3}{66mm}
+\role{1}{1}{Bench I}{You get the nickel crystal ready on paper. When it is on the screen, you lead and the others watch the needle with you.}
+\role{2}{1}{Bench II}{You get the helium tube ready on paper. When it is on the screen, you lead and somebody else checks your sum.}
+\role{1}{2}{Bench III}{You get the quartz bulb ready on paper. When it is on the screen, you lead and the others say what they would try.}
+\role{2}{2}{Bench IV}{You get the ring lens ready on paper. It takes the longest, so begin drawing at once.}
+\role{1}{3}{The screen}{You have the mouse. Do what the people of that bench ask for. Hand the mouse on each time a drawer opens.}
+\role{2}{3}{The notebook}{You keep the shared notebook. Nobody writes a mark into it without telling you how they know. You also watch the clock.}
+\end{tikzpicture}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% tags
+% each card is folded in the middle and stands on the table with the numeral on both sides
+\newcommand{\face}[2]{\plate{37mm}{22mm}\node[font=\rmfamily\bfseries\fontsize{52}{52}\selectfont,text=type,anchor=base] at (0,-3mm) {#1};\node[font=\rmfamily\fontsize{15}{18}\selectfont,text=type,anchor=base] at (0,-15.5mm) {#2};}
+\newcommand{\bench}[4]{\begin{scope}[shift={({(#1-0.5)*\cellw},{-(#2-1)*\cellh-0.75*\cellh})}]\face{#3}{#4}\end{scope}\begin{scope}[shift={({(#1-0.5)*\cellw},{-(#2-1)*\cellh-0.25*\cellh})},rotate=180,transform shape]\face{#3}{#4}\end{scope}
+  \draw[draw=rule,line width=0.25mm,dash pattern=on 0.25mm off 1mm,line cap=round] ({(#1-1)*\cellw+3mm},{-(#2-0.5)*\cellh}) -- ({#1*\cellw-3mm},{-(#2-0.5)*\cellh});}
+\prop{Four cards for the table}
+\lead{Cut along the dashed lines and fold along the dotted ones. Each card stands by itself beside the papers of its bench.}
+\vspace{4mm}
+\begin{tikzpicture}[trim left=0,trim right=178mm]\cutgrid{2}{2}{112mm}\bench{1}{1}{I}{\word{benches.dg.title}}\bench{2}{1}{II}{\word{benches.helium.title}}\bench{1}{2}{III}{\word{benches.photo.title}}\bench{2}{2}{IV}{\word{benches.lens.title}}\end{tikzpicture}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% the notebook
+\prop{The shared notebook}
+\lead{Write down each mark when its drawer opens, and how you know that it is right.}
+\vspace{4mm}
+\newcommand{\entry}[2]{\parbox[c][37mm][c]{16mm}{\centering\rmfamily\bfseries\fontsize{24}{26}\selectfont #1\par}&\parbox[c][37mm][c]{34mm}{\centering\begin{tikzpicture}\draw[line width=0.7pt] (-9mm,0) rectangle (9mm,18mm);\node[inner sep=0,anchor=north,font=\sffamily\fontsize{9.5}{12}\selectfont,text=faint] at (0,-2mm) {#2};\end{tikzpicture}\par}&&\\\hline}
+{\thinrule\setlength{\tabcolsep}{3mm}\begin{tabularx}{178mm}{|p{16mm}|p{34mm}|L|p{22mm}|}\hd{Bench}&\hd{Its mark}&\hd{How you know}&\hd{Clock}\\[1.5mm]\hline
+\entry{I}{A number}\entry{II}{A number}\entry{III}{A letter}\entry{IV}{A letter}\end{tabularx}}
+\sub{The lever}
+{\thinrule\setlength{\tabcolsep}{3mm}\begin{tabularx}{178mm}{|L|P{44mm}|p{22mm}|}\hd{What you set}&\hd{Dials that caught}&\hd{Clock}\\[1.5mm]\hline
+\tallrow&&\\\hline\tallrow&&\\\hline\tallrow&&\\\hline\end{tabularx}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% for the organiser
+\newcommand{\todo}[2]{\tikz[baseline=(b.base)]{\node[inner sep=0] (b) {\strut};\draw[line width=0.6pt] ($(b.center)+(-2mm,-2mm)$) rectangle ($(b.center)+(2mm,2mm)$);}&\textbf{#1}&#2\rule[-4mm]{0pt}{0pt}\\}
+\prop{Between two crews}
+\lead{For the organiser. It takes about two minutes.}
+\vspace{6mm}
+{\sffamily\fontsize{11.5}{16}\selectfont\setlength{\tabcolsep}{0pt}\begin{tabularx}{178mm}{p{9mm}p{52mm}L}
+\todo{The screen}{Press \textit{\word{end.again}} on the last page. The first page comes back, and the clock begins again with the next crew.}
+\todo{New pages}{Stage sheets 4, 6, 8, 10, 11 and 12. Players write on them.}
+\todo{Pages to use again}{Stage sheets 1, 2, 3, 5, 7 and 9, if nobody has written on them.}
+\todo{Her four pages}{Back in your own hand, in the order of the benches.}
+\todo{The strip and the telegram}{Back in your own hand. A new strip if the old one is glued.}
+\todo{The label}{A new one. The old one has been corrected.}
+\todo{The cards}{Work cards, role slips and the four cards for the table.}
+\todo{The table}{Four pencils, four rulers, an eraser, a calculator and scrap paper.}
+\todo{Nothing left behind}{Look under the table and on the back of every page. A mark written down by the last crew spoils the evening for the next.}
+\end{tabularx}}
+\end{document}

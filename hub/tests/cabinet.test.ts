@@ -24,6 +24,13 @@ describe('The Cabinet of Light follows its own engine', () => {
   it('charges fifteen seconds for every wrong number and for no right one', () => {
     for (const b of HALL) for (let n = 0; n < 10; n++) { const S = fresh(); for (const [k, i, d] of CL[b].slice(0, -1)) go(S, k, i, d); const r = go(S, 'try', { bench: b, n }); expect(r.outcome).toBe(n === E.DIGITS[b] ? 'right' : 'wrong'); expect(r.costMs ?? 0).toBe(n === E.DIGITS[b] ? 0 : 15_000); }
   });
+  it('charges once for a key that is held down, and again for a number that is tried anew', () => {
+    const S = fresh(); for (const [k, i, d] of CL.tubes.slice(0, -1)) go(S, k, i, d);
+    const quick = (k: string, i: any) => { ctx.runMs += 90; return A.commands[k].run(S, A.commands[k].input.parse(i), ctx); };
+    expect(go(S, 'try', { bench: 'tubes', n: 3 }).costMs).toBe(15_000); for (let i = 0; i < 20; i++) expect(quick('try', { bench: 'tubes', n: 3 })).toEqual({ outcome: 'open', text: C.drawer.wrong(15) }); expect(S.penalty).toBe(15); expect(S.drawers.tubes.wrong).toEqual([3]);
+    expect(quick('try', { bench: 'tubes', n: 4 }).costMs).toBe(15_000); expect(go(S, 'try', { bench: 'tubes', n: 3 }).costMs).toBe(15_000); expect(S.penalty).toBe(45); expect((A.view(S).S as any).lately).toBeUndefined();
+    solve(S, ...HALL, 'slits'); expect(go(S, 'pull', { dials: [1, 1, 1, 1] }).costMs).toBe(15_000); for (let i = 0; i < 20; i++) expect(quick('pull', { dials: [1, 1, 1, 1] }).costMs).toBeUndefined(); expect(S.cabinet.pulls).toBe(1); expect(quick('pull', { dials: E.CODE }).outcome).toBe('right');
+  });
   it('says at the lever how many dials have caught and nothing more', () => {
     const S = fresh(); solve(S, ...HALL, 'slits'); const right = E.CODE;
     expect(go(S, 'pull', { dials: [...right].reverse() })).toMatchObject({ outcome: 'wrong', costMs: 15_000, text: C.cabinet.wrong(right.filter((d: number, i: number) => d === right[3 - i]).length, 15) }); expect(go(S, 'pull', { dials: right }).outcome).toBe('right');

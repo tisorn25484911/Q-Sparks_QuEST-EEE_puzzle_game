@@ -109,7 +109,9 @@ export function client(src) {
 
   // ---- drawers, the sheet and the lock
   block('  function tryDrawer() {', '  function visit(id) {', `  async function tryDrawer() {
-    const b = bench(), r = await send('try', {bench: b, n: S.drawers[b].dial});
+    const b = bench();
+    if (twice(b + S.drawers[b].dial)) return;
+    const r = await send('try', {bench: b, n: S.drawers[b].dial});
     if (!r) return;
     if (r.outcome === 'open') return status('plate-status', r.text);
     if (r.outcome === 'wrong') { penalise(E.WRONG_COST); return status('plate-status', r.text); }
@@ -120,6 +122,7 @@ export function client(src) {
     place();
   }
   async function pull() {
+    if (twice(\`lever\${S.cabinet.dials}\`)) return;
     const r = await send('pull', {dials: S.cabinet.dials});
     if (!r) return;
     if (r.outcome === 'right') return openCabinet();
@@ -174,6 +177,7 @@ export function client(src) {
       return \`<li class="hint-warn"><p class="warn-line">\${h.text[0]}</p><p>\${h.clue}</p>\${when}</li>\`;
     },
     async take(b) {
+      if (twice('hint')) return;
       b.disabled = true;
       const r = await HUB.hint(drafts());
       if (!r) { b.disabled = false; return; }
@@ -201,6 +205,10 @@ export function client(src) {
 
 `);
   one("const now = Date.now(), on = S.started && !S.done && !S.paused;\n    if (on && !S.frozen) {\n      S.remaining -= clamp((now - (S.last || now)) / 1000, 0, 5);", "const now = Date.now(), on = S.started && !S.done && !S.paused;\n    if (on) {\n      S.remaining = timeLeft();");
+
+  // ---- the hub keeps the clock, so nothing has to be written down every few seconds or when the page closes
+  one("    // a page that is closed or loaded again gives no time back\n    if (on && now - (tick.saved || 0) > 5000) { tick.saved = now; save(); }\n", '');
+  one("    addEventListener('pagehide', save);\n    addEventListener('beforeunload', save);\n", '');
 
   // ---- open the page where the crew left it
   one("    if (S.scene === 'opened') S.told.opened = true;\n", "    adopt();\n    if (S.scene === 'opened') S.told.opened = true;\n");

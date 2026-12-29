@@ -31,16 +31,16 @@ The hosting code is a setting at Vercel, called \file{HUB\_HOST\_CODE}. The repo
 \begin{checklist}
 \item Open the website, press \ui{Host a room} and open a room. If nothing opens, the database is asleep. Supabase does that to a free project that hardly anybody has used for a week, and it warns the owner by mail first. Open the project at Supabase and press \ui{Resume project}. The rooms are still there.
 \item Tell every host the hosting code, in person.
-\item Join your room with two laptops on the wireless network of the real hall. Some networks at schools and hotels block things. Open all three stories. Does the film play? Does the 3D move?
+\item Join your room with two laptops on the wireless network of the real hall. Some networks at schools and hotels block things. Open every story. Does the film play? Does the 3D move?
 \item Raise a hand, send a hint, pause, go on, and end the room. Download both files from the report.
 \item Decide that nobody uploads a new version until the event is over.
-\item Put the three HTML files on every laptop, in case the internet fails.
+\item Put the HTML file of every game on every laptop, in case the internet fails.
 \end{checklist}
 
 \needspace{70mm}\subsection{How many can play}
-A room holds ten teams, and you can open several rooms. Plan for five rooms, which is about 250 players with five at a laptop. Ten teams were no trouble for the real website. On one Mac, with a database as narrow as the real one, a hundred teams in ten rooms were no trouble either, and two hundred were too slow. The real website may hold more than that or less, and Vercel does not allow bigger tests on a free plan. So keep the three HTML files at hand, and send only one rehearsal at a time.
+A room holds ten teams, and you can open several rooms. Plan for five rooms, which is about 250 players with five at a laptop. Ten teams were no trouble for the real website. On one Mac, with a database as narrow as the real one, a hundred teams in ten rooms were no trouble either, and two hundred were too slow. The real website may hold more than that or less, and Vercel does not allow bigger tests on a free plan. So keep the HTML files of the games at hand, and send only one rehearsal at a time.
 
-\textbf{What it costs.} Nothing, so far. Ten teams ask the website about 30,000 times in 75 minutes, and the free plan of Vercel allows a million in a month. The free plan of Supabase is enough for about 15 such evenings in a month, rehearsals included. It keeps no backup, so download the results on the same evening. Free plans have rules about who may use them and for what, so read those of Vercel and Supabase before you take money for tickets.
+\textbf{What it costs.} Nothing, so far. Ten teams ask the website about 30,000 times in 75 minutes, and the free plan of Vercel allows a million in a month. The free plan of Supabase is enough for about 15 such evenings in a month, rehearsals included. It keeps no backup, so download the results on the same evening, or save every row (Section~\ref{sec:backup}). Free plans have rules about who may use them and for what, so read those of Vercel and Supabase before you take money for tickets.
 
 \needspace{120mm}\section{Hand it to somebody else}\label{sec:handover}
 The free plan of Vercel lets nobody in beside its owner, so choose one person or one club address to own the website. Everybody else helps through GitHub. The next owner first makes an account at GitHub, Vercel and Supabase.
@@ -66,7 +66,7 @@ Nobody has handed this website over yet. The steps come from the guides of the t
 \begin{plain}
 select label, status from hub.rooms where status in ('live', 'paused');
 \end{plain}
-You build the website on your laptop and upload the finished thing. The laptop needs the whole repository, because the website is made from the three game folders beside \file{hub}.
+You build the website on your laptop and upload the finished thing. The laptop needs the whole repository, because the website is made from the four game folders beside \file{hub}.
 \begin{steps}
 \item Once on every laptop, install the program of Vercel, sign in, and connect the folder with the project. Choose the project that is there. \textbf{If it offers to connect the Git repository, say no.}
 \begin{term}
@@ -81,7 +81,7 @@ If there is a file \file{.env.local} in \file{hub} afterwards, delete it. A file
 git pull && npm install
 npm run typecheck && npm test
 \end{term}
-\item If there is a new file in \file{hub/migrations}, bring the tables up to date first (Section~\ref{sec:tables}).
+\item If there is a new file in \file{hub/migrations}, save every row and bring the tables up to date first. Section~\ref{sec:switch} has the lines.
 \item Build it, look through it and upload it. The second line only uploads if the look finds nothing.
 \begin{term}
 vercel pull --environment=production
@@ -94,7 +94,7 @@ npm run inspect -- --url https://qsparksquest.vercel.app
 \end{steps}
 The word \file{inspect} looks through everything that a browser could download, and stops if it finds an answer or a secret.
 
-\textbf{If a new version is broken,} type \file{vercel rollback} in the folder \file{hub}. You can also open the project at Vercel, find the tile \ui{Production Deployment} and press \ui{Instant Rollback}. The old version is back at once. This does not change the database or the settings. The free plan goes back one version only.
+\textbf{If a new version is broken,} type \file{vercel rollback} in the folder \file{hub}. You can also open the project at Vercel, find the tile \ui{Production Deployment} and press \ui{Instant Rollback}. The old version is back at once. This does not change the database or the settings. The free plan goes back one version only. If teams have played The Cabinet of Light~II, read Section~\ref{sec:switch} first.
 
 \begin{notebox}\textbf{Do not import the repository on the page of Vercel.} It does not know that the website is only one of the folders. It puts every file online as it is, the solution books too. And even with the right settings, every push would go online at once, also in the middle of an evening, and nobody would have looked for answers in it first.\end{notebox}
 
@@ -104,6 +104,32 @@ Before a big evening, send ten invented teams for a quarter of an hour. The scri
 npm run rehearse -- --url https://qsparksquest.vercel.app --minutes 15
 \end{term}
 At the end it says how many checks passed. The room \ui{Rehearsal} stays in your list for a day.
+
+\needspace{110mm}\section{Show The Cabinet of Light~II}\label{sec:switch}
+On your own laptop you see four stories at once. The website shows the fourth one only when you tell it to, so you can put everything in its place first and let the teams in later. Choose a day without an event, while no room is open.
+\begin{steps}
+\item Get the newest code, save every row, and then bring the tables up to date. The third line waits for you to paste the \textbf{session pooler} address (Section~\ref{sec:tables}), and it shows nothing while you do.
+\begin{term}
+cd hub
+git pull && npm install
+read -rs DATABASE_URL && export DATABASE_URL
+npm run backup -- ~/before-cabinet-ii.backup
+npm run migrate
+\end{term}
+It should say how many rows are in the file, and then \emph{Applied 0003\_cabinet\_two}. The website goes on as before.
+\item Put the new version online, as in Section~\ref{sec:vercel}. It still shows three stories.
+\item At Vercel, open \ui{Settings} and \ui{Environment Variables}, and add \file{CABINET\_II\_ENABLED} with the value 1 for \ui{Production}. Then open \ui{Deployments} and press \ui{Redeploy} at the newest line.
+\item Open the website, press \ui{Explore freely} and look at the stories. Now there are four. Watch the film of the new one and open its first drawer.
+\end{steps}
+\textbf{To close it again,} delete the setting, or write 0, and press \ui{Redeploy}. Nobody can begin the game then. A team that is inside can still finish, and its results stay. The other three games notice nothing.
+
+\textbf{Once a team has begun it, do not go back to an older version of the website.} The older one does not know this game, and the pages of that team would no longer open. Close the game instead.
+
+\needspace{60mm}\subsection{The file with every row}\label{sec:backup}
+Supabase keeps no copy on its free plan. The command \file{npm run backup} writes everything into one file, also while people play. The names of the teams are in it, so keep it to yourself and delete it after two weeks. If the tables are ever lost, make new ones and put the rows back.
+\begin{term}
+npm run backup -- --restore ~/before-cabinet-ii.backup
+\end{term}
 
 \needspace{120mm}\section{Build it again from nothing}
 You need this only for a website of your own, for example one to try things on. The two share nothing, and no secret either.
@@ -144,7 +170,8 @@ vercel env add DATABASE_URL production
 \file{DATABASE\_POOL}&The number 8. Each copy of the website may hold that many lines to the database, and the free plan of Supabase allows 200\\
 \file{HUB\_HOST\_CODE}&The hosting code\\
 \file{HUB\_SECRET}&The first secret. If you change it later, everybody is signed out and old codes stop working\\
-\file{CRON\_SECRET}&The second secret. Vercel uses it to start the nightly clearing up\\\end{tab}
+\file{CRON\_SECRET}&The second secret. Vercel uses it to start the nightly clearing up\\
+\file{CABINET\_II\_ENABLED}&The number 1, if teams may play The Cabinet of Light~II. Without it they see three stories\\\end{tab}
 The file \file{hub/.env.example} lists every name there is. Leave the others out. \file{HUB\_LOCAL} is for a laptop and never for Vercel. A new value counts only after the next upload, or after \ui{Redeploy}.
 
 \needspace{70mm}\subsection{3. Upload it and look}
@@ -181,6 +208,6 @@ It tells you to slow down&Somebody tried too many codes. Wait ten minutes\\
 Every page says that something went wrong&Read the log of the deployment at Vercel. Most often \file{DATABASE\_URL} is wrong, or \file{HUB\_SECRET} is shorter than 24 letters\\
 The database says that a table does not exist&Run \file{npm run migrate} with the session pooler address\\
 \file{npm run migrate} cannot reach the database&Take the session pooler and not the direct connection. The direct one needs IPv6\\
-The build cannot find a game or \file{event.json}&Build on a laptop with the whole repository, from the folder \file{hub}, with the three game folders beside it\\
+The build cannot find a game or \file{event.json}&Build on a laptop with the whole repository, from the folder \file{hub}, with the four game folders beside it\\
 \file{inspect} finds something&Do not upload. It names the file and what it found there\\
 Everything is slow&Vercel and Supabase should be in the same region\\\end{tab}

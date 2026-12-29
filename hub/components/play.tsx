@@ -6,14 +6,14 @@ import { StoryPanel } from './cards';
 import { Hand, Link_, useClocks, Voice } from './team';
 import { Clock, Panel } from './ui';
 import { api, insist, newId, Trouble, useTeamed } from '@/lib/client';
-import { MODES, story, type GameId } from '@/lib/stories';
+import { clock, MODES, story, type GameId } from '@/lib/stories';
 import type { Snapshot } from '@/server/attempts';
 import type { Moved } from '@/server/play';
 
 type FromGame = { quest: number; game: string; type: string; id?: number; kind?: string; input?: unknown; draft?: Record<string, unknown>; quote?: unknown; share?: number; on?: boolean };
 export function Play({ game }: { game: GameId }) {
   const team = useTeamed(), b = team.beat, router = useRouter(), g = story(game)!, frame = useRef<HTMLIFrameElement>(null);
-  const snap = useRef<Snapshot | null>(null), packs = useRef(new Set<string>()), draft = useRef<Record<string, unknown> | undefined>(undefined), opened = useRef(false), sure = useRef(false);
+  const snap = useRef<Snapshot | null>(null), packs = useRef(new Set<string>()), draft = useRef<Record<string, unknown> | undefined>(undefined), opened = useRef(false), sure = useRef(false), going = useRef(false);
   const [inside, setInside] = useState(false), [share, setShare] = useState(0), [trying, setTrying] = useState(0), [ask, setAsk] = useState<'' | 'leave' | 'story'>(''), [e, setE] = useState<string | null>(null), [busy, setBusy] = useState(false), [slow, setSlow] = useState(false), [st, setSt] = useState<{ status: string; id: string; kind: string } | null>(null), c = useClocks(team);
   const [still, setStill] = useState<boolean | null>(null), go = useRef(() => {});
   // still pictures are remembered on this laptop. The frame loads again, and the crew finds its place as it left it
@@ -28,6 +28,8 @@ export function Play({ game }: { game: GameId }) {
   team.ask.current = () => ({ have: snap.current && opened.current ? { attemptId: snap.current.attemptId, revision: snap.current.revision, hintSeq: snap.current.hintSeq, packs: [...packs.current] } : null, draft: draft.current, after: 0 });
   team.heard.current = beat => {
     draft.current = undefined;
+    // the next page is on its way, and no update may send the crew anywhere else
+    if (going.current) return;
     if (beat.active && beat.active.game !== game) { router.replace(`/play/${beat.active.game}`); return; }
     if (!beat.active) { router.replace('/terminal'); return; }
     const s = beat.attempt;
@@ -87,12 +89,12 @@ export function Play({ game }: { game: GameId }) {
   useEffect(() => { const f = (x: BeforeUnloadEvent) => { if (!sure.current && draft.current) x.preventDefault(); }; addEventListener('beforeunload', f); return () => removeEventListener('beforeunload', f); }, []);
 
   const over = !!st && ['finished', 'timed_out', 'frozen'].includes(st.status), room = b?.room && b.room.status !== 'ended' ? b.room : null, runs = room?.mode === 'competition' && st?.kind === 'official';
-  const leave = async () => { setBusy(true); setE(null); try { await api('/api/me/play', { ...hand(), what: { do: 'save' }, draft: draft.current }); sure.current = true; router.push(over ? `/results/${st!.id}` : '/terminal'); } catch (x) { setE((x as Trouble).message); setBusy(false); } };
+  const leave = async () => { setBusy(true); setE(null); going.current = true; try { await api('/api/me/play', { ...hand(), what: { do: 'save' }, draft: draft.current }); sure.current = true; router.push(over ? `/results/${st!.id}` : '/terminal'); } catch (x) { going.current = false; setE((x as Trouble).message); setBusy(false); } };
   // nothing can be lost by leaving a story that is over or has not begun, so nobody is asked
   go.current = () => { if (over || c.mission == null) void leave(); else setAsk('leave'); };
   const showing = inside || (!!st && st.status !== 'ready');
   useEffect(() => { if (showing) frame.current?.focus(); }, [showing]);   // the room gets the keyboard as soon as it is on show
-  useEffect(() => { if (b?.room?.status === 'ended' && st?.kind === 'official' && b.active) { sure.current = true; router.replace(`/results/${b.active.id}`); } }, [b, st, router]);
+  useEffect(() => { if (b?.room?.status === 'ended' && st?.kind === 'official' && b.active) { sure.current = going.current = true; router.replace(`/results/${b.active.id}`); } }, [b, st, router]);
   return (
     <main id="main" className="play" data-era={game}>
       <header className="bar slim">
@@ -106,6 +108,7 @@ export function Play({ game }: { game: GameId }) {
       </header>
       <iframe ref={frame} src={still == null ? undefined : `/scene/${game}${still ? '?still' : ''}`} title={g.title} allow="fullscreen" inert={!showing || undefined} />
       {!showing && <section className="briefing"><div><p className="when">{g.where}</p><h1>{g.title}</h1><StoryPanel id={game} paper={!!room && room.paper === 'printed'} />
+        {c.room != null && g.clockMinutes * 60_000 > c.room && <p className="fine">{clock(c.room)} left in the room. You can still begin.</p>}
         <div className="row"><button className="btn primary" disabled={share < 1} onClick={() => setInside(true)}>{share < 1 ? 'One moment' : 'Go in'}</button><span className="load" aria-hidden="true"><i style={{ transform: `scaleX(${share})` }} /></span></div></div></section>}
       {(trying > 1 || (team.offline > 1 && !!team.savedAt)) && <p className="banner float" role="status">Reconnecting. {team.savedAt ? `Saved at ${new Date(team.savedAt).toLocaleTimeString('en-GB')}.` : ''}</p>}
       {e && <p className="banner float" role="alert">{e} <button className="link" onClick={() => setE(null)}>Close</button></p>}

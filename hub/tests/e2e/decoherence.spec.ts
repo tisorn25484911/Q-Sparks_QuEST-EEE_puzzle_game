@@ -16,6 +16,8 @@ test('an explorer plays Decoherence to the end, with a reload, a hint and a brea
   for (const [i, n] of [6, 6, 5, 7, 5].entries()) { await c.f.locator(`[data-key="more${i}"]`).focus(); await c.p.keyboard.press(String(n)); }
   await c.key('bookingalternating', 'sign'); await expect.poll(() => c.js('GAME.S.phase')).toBe('success'); await expect(c.f.locator('#work')).toContainText('An experiment still to do', { timeout: 45_000 }); await c.key('debrief'); await expect(c.f.locator('.front h1')).toBeVisible();
   await c.p.screenshot({ path: 'test-results/dc-debrief.png' });
-  await c.back(); await c.p.waitForURL('**/results/**'); await expect(c.p.locator('.verdict')).toContainText('Finished on time'); await c.p.screenshot({ path: 'test-results/dc-result.png', fullPage: true });
+  // the result page comes slowly, and a regular update arrives before it. The crew lands on its result all the same
+  await c.p.route(u => u.pathname.startsWith('/results/'), async r => { await c.p.waitForTimeout(6000); await r.continue(); });
+  await c.back(); await c.p.waitForURL('**/results/**', { timeout: 30_000 }); await expect(c.p.locator('.verdict')).toContainText('Finished on time'); await c.p.screenshot({ path: 'test-results/dc-result.png', fullPage: true });
   expect(c.faults).toEqual([]);
 });

@@ -17,11 +17,21 @@ const MIN = 60_000, secs = (ms: number) => Math.round(ms / 1000);
 const knock = (r: { code: string }, name: string) => join({ code: r.code, name, size: 6, seatCode: null });
 const opened = async (o: any = {}, ...names: string[]) => { const r = await room(h, o), teams: Crew[] = []; for (const n of names) teams.push(await crew(h, r, n)); await order(h, r.id, { do: 'start' }); for (const t of teams) await t.beat(); return { r, teams }; };
 const ask = async (c: Crew, id = randomUUID(), quote = c.snap.hint.quote) => { const x = await askHint(c.who, c.hand, c.id, { actionId: id, quote }); c.keep(x.attempt); return x; };
+/** What a list says about one story, wherever it stands in the list. */
+const of = <T extends { game: string }>(list: T[] | undefined, game: string) => list!.find(x => x.game === game)!;
 const now = async (id: string, name: string) => (await overview(h, id)).teams.find(t => t.name === name)!;
 
 describe('coming in', () => {
   it('lets each team choose any of the stories first', async () => {
     const { teams: [a, b] } = await opened({}, 'Maple', 'Cedar'); await a.play({ do: 'open', game: 'decoherence' }); await b.play({ do: 'open', game: 'cabinet-of-light' }); expect([a.snap.game, b.snap.game]).toEqual(['decoherence', 'cabinet-of-light']); expect(a.snap.kind).toBe('official');
+  });
+  it('suggests a story in one line, which holds nobody and changes no run', async () => {
+    const II = 'cabinet-of-light-ii', { r, teams: [a, b] } = await opened({ suggest: 'cabinet-of-light' }, 'Heath', 'Linden'), { teams: [plain] } = await opened({}, 'Alder'), told = async (c: Crew) => (await c.beat()).room!.suggested, doors = async (c: Crew) => (await c.beat({ cards: true })).cards!.map(x => [x.game, x.status, x.can]);
+    expect([await told(a), await told(b), await told(plain)]).toEqual(['cabinet-of-light', 'cabinet-of-light', null]); expect(await doors(a)).toEqual(await doors(plain)); expect((await overview(h, r.id)).room.suggested).toBe('cabinet-of-light');
+    await a.play({ do: 'open', game: 'lost-city' }); await a.act('begin'); await a.play({ do: 'save' }); const runs = () => db()`select * from hub.attempts where room_id = ${r.id}`, was = await runs();
+    const say = (game: string | null) => order(h, r.id, { do: 'suggest', game }); await say(II); expect([await told(a), await told(b)]).toEqual([II, II]); expect(await runs()).toEqual(was); await b.play({ do: 'open', game: 'decoherence' }); await b.act('begin'); expect(b.snap.status).toBe('running'); await say(null); expect(await told(b)).toBe(null);
+    const { room: { revision } } = await overview(h, r.id), other = await host('Another desk'); expect(await code(control(other, r.id, { do: 'suggest', revision, game: II }))).toBe('not_found'); expect(await code(control(h, r.id, { do: 'suggest', revision: revision - 1, game: II }))).toBe('stale');
+    await order(h, r.id, { do: 'end' }); expect(await code(say(II))).toBe('room_ended');
   });
   it('starts with six, and gives the last seat to exactly one of two', async () => {
     const r = await room(h), ids: string[] = []; for (let i = 0; i < 9; i++) ids.push((await crew(h, r, `Team ${i}`)).seat);
@@ -81,9 +91,9 @@ describe('walls between rooms', () => {
 
 describe('the clocks', () => {
   for (const mode of ['festival', 'competition'] as const) it(`saves at 52:00 and 12:00, and five minutes later stands at 47:00 and ${mode === 'festival' ? '12:00' : '07:00'}`, async () => {
-    const { r, teams: [a] } = await opened({ mode }, 'Heron'); await a.play({ do: 'open', game: 'decoherence' }); await pass(r.id, 15 * MIN); await a.act('begin'); await pass(r.id, 8 * MIN); await a.play({ do: 'save' }); let b = await a.beat({ cards: true }); expect(secs(b.room!.leftMs)).toBe(52 * 60); expect(secs(b.cards![1].leftMs!)).toBe(12 * 60);
+    const { r, teams: [a] } = await opened({ mode }, 'Heron'); await a.play({ do: 'open', game: 'decoherence' }); await pass(r.id, 15 * MIN); await a.act('begin'); await pass(r.id, 8 * MIN); await a.play({ do: 'save' }); let b = await a.beat({ cards: true }); expect(secs(b.room!.leftMs)).toBe(52 * 60); expect(secs(of(b.cards, 'decoherence').leftMs!)).toBe(12 * 60);
     await a.play({ do: 'open', game: 'cabinet-of-light' }); await a.act('enter'); await pass(r.id, 5 * MIN); await order(h, r.id, { do: 'pause' }); expect(await code(a.act('unveil'))).toBe('room_paused'); await db()`update hub.pauses set started_at = started_at - interval '2 minutes' where room_id = ${r.id}`; await order(h, r.id, { do: 'resume' });
-    b = await a.beat({ cards: true }); expect(secs(b.room!.leftMs)).toBe(47 * 60); expect(secs(b.cards![1].leftMs!)).toBe(mode === 'festival' ? 12 * 60 : 7 * 60); await a.play({ do: 'open', game: 'decoherence' }); expect(secs(a.snap.clock.leftMs)).toBe(mode === 'festival' ? 12 * 60 : 7 * 60);
+    b = await a.beat({ cards: true }); expect(secs(b.room!.leftMs)).toBe(47 * 60); expect(secs(of(b.cards, 'decoherence').leftMs!)).toBe(mode === 'festival' ? 12 * 60 : 7 * 60); await a.play({ do: 'open', game: 'decoherence' }); expect(secs(a.snap.clock.leftMs)).toBe(mode === 'festival' ? 12 * 60 : 7 * 60);
   });
   it('adds the Cabinet up as the brief does: 12:10 at the table and 00:45 charged leave 02:05', async () => {
     const { r, teams: [a] } = await opened({}, 'Ibis'); await a.play({ do: 'open', game: 'cabinet-of-light' }); await a.act('enter'); await solveCabinet(a, 'tubes'); await a.act('look', { view: 'plate', marks: {} }, { draft: { plate: { lamp: true, bright: 100, filter: 'green' } } }); await a.act('look', { view: 'plate', marks: {} }, { draft: { plate: { lamp: true, bright: 100, filter: 'red' } } });
@@ -93,8 +103,8 @@ describe('the clocks', () => {
   });
   it('closes a competition run in the background at its own zero, and never starts it again', async () => {
     const { r, teams: [a] } = await opened({ mode: 'competition' }, 'Kestrel'); await a.play({ do: 'open', game: 'decoherence' }); await a.act('begin'); await solve(a, 'storage'); await a.play({ do: 'save' }); await pass(r.id, 21 * MIN);
-    const { cards } = await a.beat({ cards: true }); expect(cards![1]).toMatchObject({ status: 'timed_out', kind: 'official' }); expect(await code(a.play({ do: 'open', game: 'decoherence' }))).toBe('official_used'); const [{ result }] = await db()`select result from hub.attempts where team_id = ${a.who.teamId}`; expect(result).toMatchObject({ outcome: 'timed_out', usedMs: 1_200_000 });
-    await a.play({ do: 'replay', game: 'decoherence' }); expect(a.snap.kind).toBe('practice'); const { grid } = await report(h, r.id); expect(grid[0].games[1].status).toBe('timed_out');
+    const { cards } = await a.beat({ cards: true }); expect(of(cards, 'decoherence')).toMatchObject({ status: 'timed_out', kind: 'official' }); expect(await code(a.play({ do: 'open', game: 'decoherence' }))).toBe('official_used'); const [{ result }] = await db()`select result from hub.attempts where team_id = ${a.who.teamId}`; expect(result).toMatchObject({ outcome: 'timed_out', usedMs: 1_200_000 });
+    await a.play({ do: 'replay', game: 'decoherence' }); expect(a.snap.kind).toBe('practice'); const { grid } = await report(h, r.id); expect(of(grid[0].games, 'decoherence').status).toBe('timed_out');
   });
   it('ends the room by itself, and lets nothing in afterwards but the answer to an old move', async () => {
     const { r, teams: [a] } = await opened({}, 'Plover'); await a.play({ do: 'open', game: 'decoherence' }); await pass(r.id, 60 * MIN); await a.act('begin'); const id = randomUUID(), rev = a.rev; await a.act(DC.storage[0][0], DC.storage[0][1], { actionId: id }); await pass(r.id, 20 * MIN);
@@ -125,7 +135,7 @@ describe('hints', () => {
     const { r, teams: [helix, orion, atlas, mira] } = await opened({}, 'Helix', 'Orion', 'Atlas', 'Mira'); const nova = await crew(h, r, 'Nova');
     await helix.play({ do: 'open', game: 'cabinet-of-light' }); await helix.act('enter'); await solveCabinet(helix, 'tubes', 'filters', 'plate'); await helix.act('unveil'); await helix.act('look', { view: 'slits', marks: {} }, { draft: { slits: { gun: 2, a: true, b: true, lamp: 0 } } });
     await orion.play({ do: 'open', game: 'decoherence' }); await orion.act('begin'); await solve(orion, 'storage'); await atlas.play({ do: 'open', game: 'lost-city' }); await atlas.act('begin'); await solveCity(atlas, 'laboratory', 'marble-doorway', 'hall-of-signs', 'keepers-lock'); await mira.play({ do: 'open', game: 'decoherence' }); await mira.act('begin'); await away(mira);
-    const p = await preview(h, r.id, { seats: 'all' }), by = Object.fromEntries(p.items.map((i: any) => [i.name, i])); expect([by.Helix.stage, by.Orion.stage, by.Atlas.stage]).toEqual(['The two slits', 'Phase bridge', 'The last shift']); expect(new Set([by.Helix.text, by.Orion.text, by.Atlas.text]).size).toBe(3); expect(by.Mira).toMatchObject({ ok: false, why: 'Offline' }); expect(by.Nova).toMatchObject({ ok: false, why: 'Choosing a story' });
+    const p = await preview(h, r.id, { seats: 'all' }), by = Object.fromEntries(p.items.map((i: any) => [i.name, i])); expect([by.Helix.stage, by.Orion.stage, by.Atlas.stage]).toEqual(['Two slits', 'Phase bridge', 'Last shift']); expect(new Set([by.Helix.text, by.Orion.text, by.Atlas.text]).size).toBe(3); expect(by.Mira).toMatchObject({ ok: false, why: 'Offline' }); expect(by.Nova).toMatchObject({ ok: false, why: 'Choosing a story' });
     await pass(r.id, 10_000); await helix.act('look', { view: 'slits', marks: { '110': 3000 } }); await helix.act('try', { bench: 'slits', n: 5 });
     const command = randomUUID(), out = await send(h, r.id, { commandId: command, previewId: p.id }), res = Object.fromEntries(out.results.map(x => [x.name, x.outcome])); expect(res).toEqual({ Helix: 'Moved on', Orion: 'Sent', Atlas: 'Sent', Mira: 'Offline', Nova: 'Choosing a story' });
     expect(await send(h, r.id, { commandId: command, previewId: p.id })).toEqual(out); expect((await helix.beat()).clues).toEqual([]); const c = (await orion.beat()).clues; expect(c.map(x => x.text)).toEqual([[by.Orion.text]]); expect(orion.snap.hint.log).toHaveLength(1); expect((await atlas.beat()).clues.map(x => x.text)).toEqual([[LCC.hints.steps.compare.tiers[0]]]); expect(atlas.snap.hint.log).toMatchObject([{ kind: 'tier', source: 'host' }]); await nova.beat();
@@ -178,7 +188,7 @@ describe('reports', () => {
     for (const v of ['tubes', 'plate', 'tubes']) { await a.act('look', { view: v, marks: {} }); await pass(r.id, MIN); } await solveCabinet(a, 'tubes'); await a.act('try', { bench: 'filters', n: 1 }); await b.play({ do: 'open', game: 'decoherence' }); await b.act('begin'); await solve(b, 'storage', 'phase-bridge', 'contrast', 'last-run'); await help(a.who, true); await message(h, r.id, { commandId: randomUUID(), seat: a.seat, text: 'A private word' });
     const { key } = (await displayLink(h, r.id, true)) as any, wall = JSON.stringify(await display(await displayOf(await openDisplay(key)))); for (const w of ['private word', a.seat, a.id, a.who.teamId, 'help', 'hint', 'fails', '"n"']) expect(wall).not.toContain(w);
     await order(h, r.id, { do: 'end' }); const t = await teamResults(h, r.id), v = await stageVisits(h, r.id), rep = await report(h, r.id); expect(t.startsWith('\ufeff')).toBe(true); expect(t).toContain("'=SUM(A1)"); expect(t).not.toMatch(/(^|,)=SUM/m); expect(t).toMatch(/Puffin,5,lost-city,The Lost City,,,.*unplayed/); expect(t).toMatch(/Puffin,5,decoherence.*on_time,yes/); expect(t).toMatch(/SUM\(A1\),5,cabinet-of-light.*partial,no/);
-    const rows = v.split('\r\n').filter(l => l.includes(',cabinet-of-light,') && l.includes(',tubes,')); expect(rows.map(l => l.split(',')[11])).toEqual(['1', '2']); expect(rep.stages.find(s => s.game === 'cabinet-of-light' && s.stage === 'The three tubes')).toMatchObject({ entered: 1, solved: 1 }); expect(secs(rep.stages.find(s => s.stage === 'The three tubes')!.medianSolvedMs!)).toBe(120);
+    const rows = v.split('\r\n').filter(l => l.includes(',cabinet-of-light,') && l.includes(',tubes,')); expect(rows.map(l => l.split(',')[11])).toEqual(['1', '2']); expect(rep.stages.find(s => s.game === 'cabinet-of-light' && s.stage === 'Three tubes')).toMatchObject({ entered: 1, solved: 1 }); expect(secs(rep.stages.find(s => s.stage === 'Three tubes')!.medianSolvedMs!)).toBe(120);
     expect(rep.standings).toHaveLength(1); expect(JSON.stringify([t, v, rep])).not.toContain('private word');
   });
 });

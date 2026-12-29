@@ -14,6 +14,6 @@ const config: NextConfig = {
       ...['host', 'display', 'me', 'terminal', 'lobby'].map(p => ({ source: `/${p}/:f*`, headers: [{ key: 'cache-control', value: 'private, no-store' }] }))
     ];
   },
-  async rewrites() { return [{ source: '/scene/:game(cabinet-of-light|decoherence|lost-city)', destination: '/scene/:game/index.html' }]; }
+  async rewrites() { return [{ source: '/scene/:game(cabinet-of-light|cabinet-of-light-ii|decoherence|lost-city)', destination: '/scene/:game/index.html' }]; }
 };
 export default config;

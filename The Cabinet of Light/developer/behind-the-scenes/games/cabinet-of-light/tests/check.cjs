@@ -1,4 +1,4 @@
-// Logic checks for The Cabinet of Light, edition 1.0. Run from the game's folder: node tests/check.cjs
+// Logic checks for The Cabinet of Light I, edition 1.0. Run from the game's folder: node tests/check.cjs
 'use strict';
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const root = path.join(__dirname, '..');

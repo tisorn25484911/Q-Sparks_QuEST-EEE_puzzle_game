@@ -1,7 +1,7 @@
 # End-to-end playthrough of the player build (edition 3.1) with screenshots, without live 3D.
-# Run: python3 tests/e2e.py             one crew from the dispatch to the ending, then the hints and the overtime
+# Run: python3 tests/e2e.py             one crew from the dispatch to the ending, then the hints and the overtime, then what one press costs
 #      python3 tests/e2e.py lab         or a part by itself: lab, hall (from the open doorway to the broken seal), shift (from there to
-#                                       the accepted reconstruction), search (from the scan to the ending) or hints. The five do not
+#                                       the accepted reconstruction), search (from the scan to the ending), hints or press. The six do not
 #                                       depend on each other and can run side by side
 import asyncio, json, os, pathlib, re, sys
 from playwright.async_api import async_playwright
@@ -18,6 +18,7 @@ class Crew:
         pg.on('console', lambda m: self.logs.append(f'{m.type}: {m.text}') if m.type in ('error', 'warning') else None)
         pg.on('pageerror', lambda e: self.logs.append(f'pageerror: {e}'))
         pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+    # after a hint it waits 600 ms, because a second press within half a second counts as the same one
     async def jc(self, sel, wait=120): await self.pg.locator(sel).first.evaluate('e=>e.click()'); await self.pg.wait_for_timeout(wait)
     async def finish(self, wait=250): await self.pg.evaluate('GAME.JOB.end()'); await self.pg.wait_for_timeout(wait)   # the run window has no skip button; end the run directly
     # a full-page picture taken while one page changes into the next comes out stretched, so it waits until the change is over
@@ -90,7 +91,7 @@ async def lab(crew):
     p0 = await pen(); await jc('[data-act="hint"]', 300)
     h0 = await pg.evaluate("({step: document.querySelector('#modal .hint-step-name').textContent, cost: document.querySelector('#modal .cost-warn').textContent})")
     check(h0['step'] == 'The six lamps' and h0['cost'].startswith('A hint uses 2 minutes'), f'the hint window follows progress to the six lamps and says a hint costs 2 minutes (got {h0})')
-    await jc('#modal [data-h="take"]', 300)
+    await jc('#modal [data-h="take"]', 600)
     hw = await pg.evaluate('''(() => { const w = document.querySelector('#modal .hint-warn .warn-line'), cs = w && getComputedStyle(w); return {text: w && w.textContent, clue: w && w.nextElementSibling.textContent, color: cs && cs.color, font: cs && cs.fontFamily}; })()''')
     check(hw['text'] == 'These lamps will not open the estimator.' and 'counts its six lamps from the right' in hw['clue'] and hw['color'] == 'rgb(242, 139, 130)' and 'GFS Neohellenic' in hw['font'] and await pen() - p0 == 120,
           f'with 100010 on the lamps, a 2-minute hint warns in red Greek-style letters and points to the last verse line (got {hw})')
@@ -107,7 +108,7 @@ async def lab(crew):
     await pg.locator('.trial').fill(f'{avg3:.2f}'); p0 = await pen(); await jc('[data-act="prep"]', 200)
     check(await pg.evaluate('GAME.S.prep[0]') is None and await pen() - p0 == 15, f'a three-run mean ({avg3:.2f}) is refused for 15 s: ' + await text('#prep-status'))
     await shot('lab_prep_refused')
-    p0 = await pen(); await jc('[data-act="hint"]', 250); await jc('#modal [data-h="take"]', 300)
+    p0 = await pen(); await jc('[data-act="hint"]', 250); await jc('#modal [data-h="take"]', 600)
     hp = await pg.evaluate("[document.querySelector('#modal .hint-step-name').textContent, document.querySelector('#modal .hint-warn:last-child .warn-line').textContent, document.querySelector('#modal .hint-warn:last-child .warn-line').nextElementSibling.textContent]")
     check(hp[0] == 'A start state for sample A' and hp[1] == 'The trial energy typed for sample A is too far from where the runs settle.' and hp[2].startswith('Take the average of every run') and await pen() - p0 == 120,
           f'the refused three-run mean is the first wrong entry, and the warning points to all four runs (got {hp})')
@@ -397,10 +398,10 @@ async def search(crew):
     p0 = await pen(); await jc('[data-act="hint"]', 300)
     hint_txt = await pg.evaluate("document.querySelector('#modal').textContent")
     check('The word above the door' in hint_txt and await pen() == p0, 'at the keypad the Hint button names the last step, and opening it costs nothing')
-    for n in range(3): await jc('#modal [data-h="take"]', 250)
+    for n in range(3): await jc('#modal [data-h="take"]', 600)
     said = await pg.evaluate("[...document.querySelectorAll('#modal .hint-list > li')].map(l => l.textContent)")
     check(len(said) == 3 and 'Sparta' in said[1] and 'WHItehall 1212' in said[2] and abs(await pen() - p0 - 360) < 0.01 and not re.search('shield|aspis|greek|744', ' '.join(said), re.I), f'the keypad has three hints of its own, 2 minutes each, and none says the word or names its language (got {said})')
-    await jc('#modal [data-h="take"]', 250); last = await pg.evaluate("document.querySelector('#modal .hint-progress').textContent")
+    await jc('#modal [data-h="take"]', 600); last = await pg.evaluate("document.querySelector('#modal .hint-progress').textContent")
     check('The word above the door is complete' in last and not re.search('shield|744', last, re.I), 'and after them the hint still says where the crew stands: ' + last)
     await jc('#modal [data-h="close"]', 200)
     p0 = await pen()
@@ -421,7 +422,7 @@ async def hints(crew):
     p0 = await pen(); await jc('[data-act="hint"]', 250)
     h = await pg.evaluate("({step: document.querySelector('#modal .hint-step-name').textContent, red: !!document.querySelector('#modal .warn-line'), take: document.querySelector('#modal [data-h=take]').textContent})")
     check(h == {'step': 'Reading survey A', 'red': False, 'take': 'Take a hint'}, f'a fresh crew’s hint window is about survey A, with no red text (got {h})')
-    await jc('#modal [data-h="take"]', 250)
+    await jc('#modal [data-h="take"]', 600)
     t1 = await pg.evaluate("[...document.querySelectorAll('#modal .hint-list > li')].map(l => l.textContent)")
     check(len(t1) == 1 and t1[0].startswith('Survey A shows the molecule as it was built') and await pen() - p0 == 120 and not await pg.evaluate("!!document.querySelector('#modal .warn-line')"), f'with nothing entered, the hint is the first hint for the survey, in plain text, for 2 minutes (got {t1})')
     await shot('hint_first', False)
@@ -438,18 +439,18 @@ async def hints(crew):
     # the hints that follow progress: in the keeper's square, once its three hints are read
     await pg.evaluate('''(()=>{const S=GAME.S, cells=GAME.E.wordCells(); S.gate=true; S.hall.seen=true; S.arch.in.a='ΗΛΙΟΣ'; S.arch.in.b='ΥΔΩΡ'; S.arch.woke=true; S.seal.box=true; S.seal.strike=[...cells[0], ...cells[1]]; S.hints.tiles=3; GAME.go('chamber');})()'''); await pg.wait_for_timeout(300)
     p0 = await pen(); await jc('[data-act="hint"]', 250)
-    btn = await text('#modal [data-h="take"]'); await jc('#modal [data-h="take"]', 300)
+    btn = await text('#modal [data-h="take"]'); await jc('#modal [data-h="take"]', 600)
     pr = await pg.evaluate("(() => { const p = document.querySelector('#modal .hint-progress'); return p && {head: p.querySelector('.progress-head').textContent, text: p.textContent}; })()")
     check(btn == 'Where do we stand?' and pr and pr['head'] == 'Where you stand' and 'two are crossed out in full' in pr['text'] and 'You have not touched' in pr['text'] and await pen() - p0 == 120, f'once the square’s hints are read, a hint says where the crew stands in it, for 2 minutes (got {pr})')
     await shot('hint_progress', False)
     await jc('#modal [data-h="close"]', 150)
     await pg.evaluate('(()=>{const S=GAME.S, used=new Set(GAME.E.wordCells().flat()); S.seal.strike.push([...Array(36).keys()].find(i=>!used.has(i))); GAME.render();})()')
-    await jc('[data-act="hint"]', 250); await jc('#modal [data-h="take"]', 300)
+    await jc('[data-act="hint"]', 250); await jc('#modal [data-h="take"]', 600)
     wl = await pg.evaluate("[...document.querySelectorAll('#modal .hint-warn .warn-line')].map(e => e.textContent).pop() || ''")
     check('belongs to none of his seven words' in wl, 'a letter crossed out that belongs to no word is warned about first: ' + wl)
     await jc('#modal [data-h="close"]', 150)
     await pg.evaluate("(()=>{const S=GAME.S; S.seal.strike=[...new Set(GAME.E.wordCells().flat())]; S.seal.looks=[500,250,375]; S.hints.roll=3; GAME.render();})()")
-    await jc('[data-act="hint"]', 250); await jc('#modal [data-h="take"]', 300)
+    await jc('[data-act="hint"]', 250); await jc('#modal [data-h="take"]', 600)
     rr = await pg.evaluate("document.querySelector('#modal .hint-list > li:last-child').textContent")
     check('after entry 250' in rr and 'before entry 375' in rr and '124 of the 1,000 entries' in rr, 'in the roll, the progress hint brackets the name between the entries opened: ' + rr)
     await jc('#modal [data-h="close"]', 150)
@@ -477,6 +478,61 @@ AT_DOORWAY = """(() => { const S = GAME.S; S.started = S.qpe = S.gate = true; S.
   GAME.M.forEach((f, i) => { S.fw[i] = f.id; S.cpl[i] = f.mask.slice(); S.svc[i] = 'quantum'; S.prep[i] = GAME.E.average(i); S.certs[i] = {E: GAME.E.floorEnergy(i), dp: 9, svc: 'quantum', qubits: 32, fw: f.id, mask: f.mask.slice()}; }); GAME.render(); })()"""
 # and what it has when the keeper's seal breaks, with the archive already counted in the hall
 AT_SEAL = AT_DOORWAY.replace('GAME.render(); })()', """const t = GAME.E.archiveTruth(); Object.assign(S.arch.in, {a: t.a, b: t.b}); S.arch.woke = S.arch.sized = S.hall.seen = S.hall.survey = S.seal.box = S.seal.broken = true; GAME.go('shift'); })()""")
+# A crew at every place where a wrong try costs time: its price, the way there, the button, the field, and another wrong try made at once
+AT_TERMINAL = "const t = E.archiveTruth(); S.gate = S.arch.woke = S.seal.box = S.hall.seen = S.hall.survey = true; Object.assign(S.arch.in, {a: t.a, b: t.b, c: [...t.c], d: [...t.d]}); "
+AT_ESTIMATOR = "const f = GAME.M[0]; S.fw[0] = f.id; S.cpl[0] = f.mask.slice(); S.svc[0] = 'quantum'; S.qpe = true; S.prep[0] = E.average(0); while (E.qpeCost(S.qubits[0]) < 120) S.qubits[0]++; GAME.go('lab');"
+TRIES = [
+    ('lever', 15, "for (let j = 0; j < 4; j++) S.certs[j] = {}; S.dials = ['0', '0', '0', '0']; GAME.go('lab');", '[data-act="pull"]', '[data-dial]', "A.pull(); S.dials[0] = '1'; A.pull();"),
+    ('lamps', 15, "S.svc[0] = 'quantum'; GAME.go('lab');", '[data-act="gate"]', None, "A.gate(); A.lamp({k: 0}); A.gate();"),
+    ('trial energy', 15, "S.svc[0] = 'quantum'; S.qpe = true; S.trial[0] = '1'; GAME.go('lab');", '[data-act="prep"]', '.trial', "A.prep(); document.querySelector('.trial').value = '2'; A.prep();"),
+    ('seal', 10, AT_TERMINAL + "S.seal.sealDraft = '1'; GAME.go('chamber');", '[data-act="breakSeal"]', '#seal-in', "A.breakSeal(); document.querySelector('#seal-in').value = '2'; A.breakSeal();"),
+    ('keypad', 15, AT_TERMINAL + "S.seal.broken = S.lit = true; S.slip = {ok: true, kind: 'found', via: 'grover', address: E.ADDRESS, words: E.trueWords(), reg: 40, turns: 820000}; GAME.go('door');", '[data-act="restore"]', None, "A.restore(); A.key({v: '2'}); A.restore();")]
+async def press(crew):
+    # one press is one try, however long the key is held and however fast the mouse clicks. The same try again a little later is a new one
+    pg, jc, finish, shot, text, pen = crew.moves()
+    async def at(state): await pg.evaluate('(() => { const S = GAME.S = GAME.fresh(), E = GAME.E; S.started = S.frozen = true; S.last = Date.now(); %s GAME.render(); })()' % state); await pg.wait_for_timeout(900)
+    async def cost(act): was = await pen(); await act(); await pg.wait_for_timeout(800); return round(await pen() - was)
+    async def once(sel): await pg.locator(sel).first.focus(); await pg.keyboard.press('Enter')
+    async def held(sel):   # as a keyboard does it: a pause longer than half a second, then the repeats
+        await pg.locator(sel).first.focus(); await pg.keyboard.down('Enter'); await pg.wait_for_timeout(600)
+        for _ in range(10): await pg.keyboard.down('Enter'); await pg.wait_for_timeout(30)
+        await pg.keyboard.up('Enter')
+    async def double(sel): await pg.locator(sel).first.dblclick()
+    async def later(sel): await once(sel); await pg.wait_for_timeout(700); await once(sel)
+    for name, price, state, go, field, other in TRIES:
+        await at(state)
+        async def ready():
+            if name == 'keypad': await jc('[data-act="key"][data-v="clear"]', 40); await jc('[data-act="key"][data-v="1"]', 40)
+        for how, act in [('one press of Enter', lambda: once(go)), ('Enter held for ten repeats', lambda: held(go)), ('a double click', lambda: double(go))] + ([('Enter held in the field', lambda: held(field))] if field else []):
+            await ready(); s = await cost(act); check(s == price, f'{name}, {how}: {price} seconds ({s})')
+        await ready(); s = await cost(lambda: later(go)); check(s == 2 * price, f'{name}, the same try again on purpose, a little later: {2 * price} seconds ({s})')
+        await ready(); s = await cost(lambda: pg.evaluate('(() => { const S = GAME.S, A = GAME.ACT; %s })()' % other)); check(s == 2 * price, f'{name}, another try at once: {2 * price} seconds ({s})')
+    # the hint window: opening it is free, and taking a hint needs a press of its own
+    hint, take, n = '[data-act="hint"]', '#modal[open] [data-h="take"]', lambda: pg.evaluate('GAME.S.hintCount')
+    async def paid(act): was = await n(); s = await cost(act); return s, await n() - was
+    await at("GAME.go('lab');")
+    for how, act in (('one press of Enter', lambda: once(hint)), ('Enter held for ten repeats', lambda: held(hint)), ('a double click', lambda: double(hint))):
+        got = await paid(act); check(got == (0, 0) and await pg.locator(take).count() == 1, f'on Hint, {how} opens the window and nothing more {got}'); await jc('#modal [data-h="close"]', 700)
+    await jc(hint, 700)
+    async def two(): await pg.evaluate("sel => { for (let i = 0; i < 2; i++) document.querySelector(sel).click(); }", take)
+    for how, act in (('one press of Enter', lambda: once(take)), ('Enter held for ten repeats', lambda: held(take)), ('a double click', lambda: double(take)), ('two clicks that both meet the button', two)):
+        got = await paid(act); check(got == (120, 1), f'on the button in the window, {how}: one hint for two minutes {got}')
+    got = await paid(lambda: later(take)); check(got == (240, 2), f'two presses, one a little after the other, take two hints {got}'); await jc('#modal [data-h="close"]', 700)
+    # a long run of the estimator asks first, and only a press of its own answers. On a tablet the answer stands where the button was
+    run, yes = '[data-key="run"]', '#modal[open] [data-c="yes"]'; asks = lambda: pg.locator(yes).count()
+    async def no():   # Not now. If a run has started by itself, the page is loaded again, so that the next check begins at the button
+        if await asks(): await jc('#modal [data-c="no"]', 700)
+        else: await pg.reload(); await pg.wait_for_timeout(1500); await at(AT_ESTIMATOR)
+    await at(AT_ESTIMATOR); price = await pg.evaluate('Math.round(GAME.E.qpeCost(GAME.S.qubits[0]))')
+    for how, act in (('one press of Enter', lambda: once(run)), ('Enter held for ten repeats', lambda: held(run)), ('a double click', lambda: double(run))):
+        s = await cost(act); check(s == 0 and await asks() == 1, f'a long run, {how}: the question stays open and nothing is paid ({s})'); await no()
+    await pg.set_viewport_size({'width': 820, 'height': 1180}); await pg.wait_for_timeout(500); await pg.locator(run).first.scroll_into_view_if_needed(); a = await pg.locator(run).first.bounding_box(); await jc(run, 600); b = await pg.locator(yes).bounding_box(); await no()
+    x, y = [(max(a[p], b[p]) + min(a[p] + a[q], b[p] + b[q])) / 2 for p, q in (('x', 'width'), ('y', 'height'))]
+    async def both(): await pg.mouse.dblclick(x, y)
+    over = a['x'] < x < a['x'] + a['width'] and b['x'] < x < b['x'] + b['width'] and a['y'] < y < a['y'] + a['height'] and b['y'] < y < b['y'] + b['height']
+    s = await cost(both); check(over and s == 0 and await asks() == 1, f'on a tablet, a double click where the answer appears under the finger: the question stays open ({s})')
+    await no(); await jc(run, 600); s = await cost(lambda: held(yes)); check(price >= 120 and s == price, f'a press of its own on Run it pays once, also when the key is held ({s} of {price})'); await finish()
+
 # and what it has when the machine has taken its reconstruction
 AT_SEARCH = AT_SEAL.replace("GAME.go('shift'); })()", """Object.assign(S.arch.in, {c: t.c, d: t.d}); Object.assign(S.shift, {seen: true, view: 'restore', pick: ['arun', 'mira'], flip: {c: true, d: false}, fault: 'mira', restored: true}); GAME.go('shift'); })()""")
 
@@ -493,9 +549,10 @@ async def main(parts):
             elif name == 'shift': c = await crew(); await c.pg.evaluate(AT_SEAL); await shift(c)
             elif name == 'search': c = await crew(); await c.pg.evaluate(AT_SEARCH); await search(c)
             elif name == 'hints': c = await crew(); await hints(c)
+            elif name == 'press': c = await crew(); await press(c)
             else: raise SystemExit(f'no part called {name}')
             check(not c.logs, f'{name}: no console errors or warnings: ' + '; '.join(c.logs[:5])); await c.pg.context.close()
         await b.close()
     print('ALL PASSED' if not FAIL else f'{len(FAIL)} FAILED'); raise SystemExit(1 if FAIL else 0)
 
-asyncio.run(main(sys.argv[1:] or ['play', 'hints']))
+asyncio.run(main(sys.argv[1:] or ['play', 'hints', 'press']))

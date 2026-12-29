@@ -1,4 +1,4 @@
-// The Cabinet of Light's adapter for the event bridge (shared/bridge/quest-bridge.js). It only reads the state of the game.
+// The Cabinet of Light I's adapter for the event bridge (shared/bridge/quest-bridge.js). It only reads the state of the game.
 // Stage ids match game.json. The messages carry no answers and nothing the crew has typed.
 'use strict';
 QuestBridge.connect({

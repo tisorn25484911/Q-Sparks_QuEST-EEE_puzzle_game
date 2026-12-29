@@ -1,28 +1,37 @@
 {
-  "title": "Qsparks escape room games",
-  "playMinutes": 90,
+  "title": "QSparks escape room games",
+  "playMinutes": 135,
   "unit": "team",
-  "note": "Settings for the event hub in hub/. scripts/build-games.mjs checks this file against the three game.json files and stops when they disagree. The order is the order of the story. It is a suggestion and never a lock.",
+  "note": "Settings for the event hub in hub/. scripts/build-games.mjs checks this file against the four game.json files and stops when they disagree. The order is the order of the story. It is a suggestion and never a lock. short is what hosts read in their lists.",
   "games": [
     {
       "id": "cabinet-of-light",
+      "short": "Cabinet I",
       "folder": "The Cabinet of Light",
       "status": "ready"
     },
     {
+      "id": "cabinet-of-light-ii",
+      "short": "Cabinet II",
+      "folder": "The Cabinet of Light II",
+      "status": "ready"
+    },
+    {
       "id": "decoherence",
+      "short": "Decoherence",
       "folder": "Decoherence",
       "status": "ready"
     },
     {
       "id": "lost-city",
+      "short": "The Lost City",
       "folder": "The Lost City",
       "status": "ready"
     }
   ],
   "scoreboard": {
+    "note": "Only within one story. A minute in one story says nothing about a minute in another, so times of two stories are never compared or added up.",
     "rankBy": [
-      "gamesCompleted",
       "stagesCompleted",
       "missionTimeUsed"
     ],
@@ -48,6 +57,13 @@
         "slits": [4, 5, 6],
         "cabinet": [1, 2, 3]
       },
+      "cabinet-of-light-ii": {
+        "dg": [6, 8, 10],
+        "helium": [8, 10, 12],
+        "photo": [5, 7, 9],
+        "lens": [11, 13, 15],
+        "cabinet": [4, 5, 6]
+      },
       "decoherence": {
         "storage": [3, 4, 5],
         "phase-bridge": [4, 5.5, 7],
@@ -65,6 +81,7 @@
     },
     "neverHint": {
       "cabinet-of-light": [],
+      "cabinet-of-light-ii": [],
       "decoherence": ["next"],
       "lost-city": []
     }
