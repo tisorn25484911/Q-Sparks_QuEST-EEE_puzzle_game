@@ -1,7 +1,7 @@
 # End-to-end playthrough of the player build (edition 3.1) with screenshots, without live 3D.
 # Run: python3 tests/e2e.py             one crew from the dispatch to the ending, then the hints and the overtime, then what one press costs
 #      python3 tests/e2e.py lab         or a part by itself: lab, hall (from the open doorway to the broken seal), shift (from there to
-#                                       the accepted reconstruction), search (from the scan to the ending), hints or press. The six do not
+#                                       the accepted reconstruction), search (from the scan to the ending), hints, press or save. The seven do not
 #                                       depend on each other and can run side by side
 import asyncio, json, os, pathlib, re, sys
 from playwright.async_api import async_playwright
@@ -536,6 +536,22 @@ async def press(crew):
 # and what it has when the machine has taken its reconstruction
 AT_SEARCH = AT_SEAL.replace("GAME.go('shift'); })()", """Object.assign(S.arch.in, {c: t.c, d: t.d}); Object.assign(S.shift, {seen: true, view: 'restore', pick: ['arun', 'mira'], flip: {c: true, d: false}, fault: 'mira', restored: true}); GAME.go('shift'); })()""")
 
+async def saved_tabs(crew):
+    pg = crew.pg
+    await pg.evaluate("GAME.S.started = GAME.S.frozen = true; GAME.go('lab');")
+    other = await pg.context.new_page(); await other.goto(pg.url); await other.wait_for_timeout(600)
+    saved = lambda: pg.evaluate("JSON.parse(localStorage.getItem('lost-city-31-player')).tray")
+    await pg.evaluate('GAME.ACT.tray({i: 1})'); await pg.wait_for_timeout(2600)
+    check(await saved() == 1 and await other.evaluate('GAME.S.tray') == 0, 'an idle tab cannot overwrite a newer save on its clock tick')
+    await other.evaluate("window.dispatchEvent(new Event('beforeunload'))")
+    check(await saved() == 1, 'closing the idle tab cannot overwrite the newer save')
+    await other.evaluate('GAME.ACT.tray({i: 2})'); await pg.wait_for_timeout(2600)
+    check(await saved() == 2 and await pg.evaluate('GAME.S.tray') == 1, 'a move in the other tab takes the lead and the first tab keeps quiet')
+    await other.close(run_before_unload=False); await pg.wait_for_timeout(2600)
+    check(await saved() == 2, 'the newer save survives when its tab vanishes without saving on exit')
+    await pg.reload(); await pg.wait_for_timeout(700)
+    check(await pg.evaluate('GAME.S.tray') == 2, 'reloading the old tab opens the latest saved progress')
+
 async def main(parts):
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--no-sandbox', '--disable-background-networking', '--disable-component-update', '--no-first-run', '--disable-sync'])
@@ -550,9 +566,10 @@ async def main(parts):
             elif name == 'search': c = await crew(); await c.pg.evaluate(AT_SEARCH); await search(c)
             elif name == 'hints': c = await crew(); await hints(c)
             elif name == 'press': c = await crew(); await press(c)
+            elif name == 'save': c = await crew(); await saved_tabs(c)
             else: raise SystemExit(f'no part called {name}')
             check(not c.logs, f'{name}: no console errors or warnings: ' + '; '.join(c.logs[:5])); await c.pg.context.close()
         await b.close()
     print('ALL PASSED' if not FAIL else f'{len(FAIL)} FAILED'); raise SystemExit(1 if FAIL else 0)
 
-asyncio.run(main(sys.argv[1:] or ['play', 'hints', 'press']))
+asyncio.run(main(sys.argv[1:] or ['play', 'hints', 'press', 'save']))

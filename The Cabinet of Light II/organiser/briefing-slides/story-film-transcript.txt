@@ -31,8 +31,8 @@ He turns the label face down. Behind the glass doors of a tall cabinet stand fou
     [Steps go down the stairs.]
 
 0:36
-Four switches, four benches. A crystal and a brass cup, a projector, a glass bulb on a rail, an empty clamp in front of a lantern. On each bench lies a folded page under a brass weight.
-    Caretaker: She left a page at each of the four benches.
+Four switches, four benches. A crystal and a brass cup, a projector, a glass bulb on a rail, an empty clamp in front of a lantern. On each bench lies a folded note under a brass weight.
+    Caretaker: She left a note at each of the four benches.
     Caretaker: You can start at any one.
 
 0:43
@@ -44,6 +44,6 @@ A hand holds out a pencil, blunt end first.
     Caretaker: Let’s give her back her name.
 
 0:52
-The workshop, with the cabinet at its end. The lamps go out one after the other.
+Her cabinet at the end of the workshop. The title stands in two lines on the bare wall above it. The lamps go out one after the other, and the hanging lamp beside the title goes last.
     Before midnight
     Recover one mark at each bench and open her cabinet.

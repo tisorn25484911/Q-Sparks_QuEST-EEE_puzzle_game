@@ -5276,6 +5276,8 @@ const GAME = (() => {
   const letGo = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (!d.on) return; dragged = Date.now(); d.b.classList.remove('drag'); d.b.style.transform = ''; const t = e.type === 'pointerup' && stopAt(e); if (t) place(d.n, +t.dataset.stop || null); else render(); };
   document.addEventListener('pointerup', letGo); document.addEventListener('pointercancel', letGo);
   document.addEventListener('keydown', e => {
+    // Opening Hint and taking one each need a press of their own, even when focus moves into the window.
+    if (e.repeat && e.key === 'Enter' && e.target.closest && e.target.closest('[data-act="hint"], [data-x="take"]')) { e.preventDefault(); return e.stopImmediatePropagation(); }
     if ($('dialog[open]')) return;
     if (e.key === 'Escape') { if (ui.end) ENDING.stop(); else if (ui.beat) endBeat(); return; }
     const b = document.activeElement; if (!b || !b.dataset || ui.busy) return;

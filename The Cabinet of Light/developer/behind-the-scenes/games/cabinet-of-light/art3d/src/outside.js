@@ -219,6 +219,8 @@ export class Outside {
       this.leaves = Object.entries(parts)
         .filter(([n, m]) => m.isMesh && /left|right/i.test(n))
         .map(([n, m]) => ({q: /left/i.test(n) ? -1 : 1, h: hinge(m, (/left/i.test(n) ? -1 : 1) * 1.47, 0, 0)}));
+      const bolt = parts.large_iron_gate_bolt, right = this.leaves.find(l => l.q === 1);
+      if (bolt && right) right.h.attach(bolt);
     });
     this.gate.position.set(0, 0, 3.1);
     s.add(this.gate);

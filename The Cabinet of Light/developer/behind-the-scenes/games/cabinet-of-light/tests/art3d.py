@@ -61,6 +61,10 @@ def light(im, box=None):
 async def rooms(p):
     await p.open()
     check(await p.js('GAME.live'), 'the picture is drawn live')
+    await p.js("(() => { const o = CABINET3D.picture().out, bolt = o.gate.getObjectByName('large_iron_gate_bolt'); window.boltBefore = bolt.getWorldPosition(bolt.position.clone()).toArray(); GAME.S.told.gate = true; GAME.tell(); })()")
+    await p.wait(4500)
+    check(await p.js("(() => { const o = CABINET3D.picture().out, bolt = o.gate.getObjectByName('large_iron_gate_bolt'), right = o.leaves.find(l => l.q === 1); return bolt.parent === right.h && bolt.getWorldPosition(bolt.position.clone()).distanceTo(bolt.position.clone().fromArray(window.boltBefore)) > .5; })()"), 'the gate handle travels with its leaf when the gate opens')
+    await p.js('GAME.restart()')
     for name, scene, first, tags in PLACES:
         await p.at(scene, first, 1500); mean, burnt = light(await p.picture(name)); t = await p.js(TAGS)
         check(18 < mean < 150 and burnt < .03, f'{name} is neither black nor burnt out (mean {mean:.0f}, {burnt:.1%} white)')

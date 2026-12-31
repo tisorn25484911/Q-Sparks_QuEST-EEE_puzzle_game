@@ -66,7 +66,7 @@ button { cursor: pointer; }
 }
 .clock .d { display: inline-block; width: .6em; text-align: center; }
 .clock .colon { width: .28em; text-align: center; }
-.clock.over { color: var(--ochre); }
+.clock.late { color: var(--ochre); }
 .clock .over-label { font-size: 13px; font-weight: 560; margin-right: 8px; align-self: center; }
 .flash {
   position: absolute; right: 8px; top: 100%; margin-top: 6px; padding: 4px 10px; border-radius: 6px;
@@ -248,7 +248,7 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border-radius
 .stats div { padding: 12px 14px; border-radius: var(--radius-ctl); background: var(--night-2); border: 1px solid var(--night-3); }
 .stats dt { font-size: 14px; color: var(--lamp-2); }
 .stats dd { margin: 2px 0 0; font-weight: 650; font-size: 28px; }
-.stats .over dd { color: var(--warn); }
+.stats .late dd { color: var(--warn); }
 .debrief { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-bottom: 36px; align-items: stretch; }
 .card { padding: 18px 22px 22px; }
 .card .year { font: 700 27px/1.1 var(--serif); font-variant-numeric: lining-nums; color: var(--ochre-ink); margin-bottom: 8px; }
@@ -370,6 +370,7 @@ main#app[data-small="1"] { padding-top: 14px; padding-bottom: 40px; }
 [data-small="1"] .pin { font-size: 13.5px; min-height: 34px; padding: 4px 9px; }
 [data-small="1"] .stage-line { font-size: 17.5px; bottom: calc(100% - var(--y) - var(--h) + 18px); }
 [data-small="1"][data-scene="opened"] .stage-line { bottom: calc(100% - var(--y) - var(--h) + 96px); }
+[data-picture="still"][data-scene="opened"] .stage-line { bottom: calc(100% - var(--y) - var(--h) + 18px); }
 [data-small="1"] .over .big { bottom: 20px; width: max-content; }
 @media (max-width: 640px) { .debrief, .trail { grid-template-columns: 1fr; } .pin.door span { display: none; } .pin.door[data-at="cabinet"] span { display: inline; } .letter { padding: 20px 20px; } .hud { gap: 10px; } .tool .cost { display: none; } }
 @media (max-width: 480px) { .rail:has(.dial) { gap: 10px 14px; } .rail .dial { grid-template-columns: 58px; grid-template-rows: 40px 64px 40px; } .rail .dial input { grid-row: 2; width: 58px; height: 64px; } .rail .step { grid-column: 1; } }

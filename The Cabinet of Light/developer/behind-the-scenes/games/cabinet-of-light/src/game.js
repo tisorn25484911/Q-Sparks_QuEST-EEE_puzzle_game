@@ -88,7 +88,7 @@ const GAME = (() => {
     if (el._h === h) return;
     el._h = h;
     el.innerHTML = h;
-    el.classList.toggle('over', S.remaining < 0);
+    el.classList.toggle('late', S.remaining < 0);
     el.setAttribute('aria-label', S.remaining < 0 ? C.bar.past : C.bar.clock);
   }
   function penalise(sec) {
@@ -235,7 +235,7 @@ const GAME = (() => {
   }
   function end() {
     const D = C.end, F = S.finished || {left: S.remaining, penalty: S.penalty, hints: S.hintCount}, over = F.left < 0;
-    const stats = [[over ? D.stats.over : D.stats.left, mmss(F.left), over ? 'over' : ''], [D.stats.hints, F.hints], [D.stats.added, mmss(F.penalty)], [D.stats.pulls, S.cabinet.pulls]];
+    const stats = [[over ? D.stats.over : D.stats.left, mmss(F.left), over ? 'late' : ''], [D.stats.hints, F.hints], [D.stats.added, mmss(F.penalty)], [D.stats.pulls, S.cabinet.pulls]];
     return `<section class="dawn">
       <div class="finale">${slot(D.alt)}</div>
       <header class="scene-head"><h1 class="room-title">${D.title}</h1><p class="room-intro">${D.time(spoken(F.left), over)}</p></header>
@@ -260,6 +260,7 @@ const GAME = (() => {
       $('#page').innerHTML = SCENES[kind()]();
       $('#app').dataset.scene = kind();
       $('#app').dataset.small = small() ? '1' : '';
+      $('#app').dataset.picture = ART ? 'live' : 'still';
     }
     document.body.classList.toggle('show-answers', !!S.answers);
     parts();
@@ -937,6 +938,7 @@ const GAME = (() => {
     const on = e.target.closest ? e.target : document.body, up = e.key === 'ArrowUp', arrow = up || e.key === 'ArrowDown';
     if (e.key === 'Escape' && !$('#modal').open) { if (trip) ACT.skip(); else if (!moving && $('#over .back')) ACT.back(); }
     if (on.dataset.dial && arrow) { e.preventDefault(); ACT.turn({id: on.dataset.dial, by: up ? 1 : -1}); on.select(); }
+    if (on.dataset.dial && /^\d$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); setDial(on.dataset.dial, +e.key); on.select(); }
     if (e.repeat && e.key === 'Enter' && on.closest('[data-act="try"], [data-act="pull"], [data-dial="drawer"], [data-h="take"]')) return e.preventDefault();   // a key that is held presses once where a press costs time
     if (on.dataset.dial === 'drawer' && e.key === 'Enter') tryDrawer();
     // in front of the lock a number can also be typed, dial after dial

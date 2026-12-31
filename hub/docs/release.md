@@ -14,7 +14,7 @@ For whoever looks after the hub once it runs. [staging.md](staging.md) says how 
 | 6 | `npm run backup -- ~/hub-2026-12-29.backup` and then `npm run migrate`, if there is a new file in `migrations/` | `… rows of 21 tables are in …`, and `Applied …`. The tables come first and the program second, so the old program has to live with the new tables for a minute |
 | 7 | `vercel build --prod`, then `npm run inspect` | Every one of the 19 checks passed. If one fails, nothing goes up |
 | 8 | `vercel deploy --prebuilt --prod` | An address. Write it down |
-| 9 | `npm run inspect -- --url https://…` and `npm run rehearse -- --url https://… --minutes 6` | Every check passed, 29 of the first and about 30 of the second. One rehearsal at a time, because Vercel forbids load tests on its free plan |
+| 9 | `npm run inspect -- --url https://…`, then open a story as one explorer | Every inspection check passed, and the story opens. Run multi-team rehearsals only on the local copy or an authorised staging, never on the live website |
 
 A room is tied to the stories as they are when its host starts the clock. If somebody releases other stories in the middle of an evening, the host's desk says so. Take the release back then. Every run in the reports names the edition, the rules and the variant it was played with, so runs of two versions never share a list of best times.
 
@@ -28,7 +28,7 @@ The program knows four stories since 28 December 2026. A website on the internet
 | 2 | Load the settings of the website as in [staging.md](staging.md), then `npm run backup -- ~/before-cabinet-ii.backup` | `… rows of 21 tables are in …`. The file has the names of teams in it. Keep it to yourself, and delete it after two weeks |
 | 3 | `npm run migrate` | `Applied 0003_cabinet_two`. The website goes on as before. No row changes. The tables learn the name of the new story, and a room gets a place for the story that its host suggests |
 | 4 | Lines 2 to 4 and 7 and 8 of the list above | A new version is online. It still shows three stories, and the first one is called The Cabinet of Light I |
-| 5 | `npm run inspect -- --url https://…` and `npm run rehearse -- --url https://… --minutes 6`. Then open a story that was saved before | Every check passed. Both say that The Cabinet of Light II is closed there. The save opens where it was |
+| 5 | `npm run inspect -- --url https://…`. Then open a story that was saved before | Every check passed. The inspection says that The Cabinet of Light II is closed there. The save opens where it was. Keep multi-team rehearsals on the local copy or an authorised staging |
 | 6 | Turn the switch on. At Vercel, open **Settings** and **Environment Variables** and add `CABINET_II_ENABLED` with the value `1` for Production. Then open **Deployments** and press **Redeploy** at the newest line | Four stories at the entrance. The hub reads the switch while it runs, so the build stays the same. If Vercel does not offer **Redeploy** for a version that was built on a laptop, run `vercel deploy --prebuilt --prod` once more |
 | 7 | Step 5 once more. Then play the first drawer of the new story on a laptop | Every check passed, now with four stories |
 

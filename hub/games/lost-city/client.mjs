@@ -145,7 +145,7 @@ export function client(src) {
 
   // ---- open the page where the crew left it
   one('  const LS = LAST_SHIFT({get S()', '  adopt();\n  const LS = LAST_SHIFT({send, owe: x => { owed = x; S.remaining = timeLeft(); }, get S()');
-  block("  window.addEventListener('beforeunload', () => save(true));", 'GAME.render();', PAGE.hub);
+  block("  window.addEventListener('beforeunload', () => save(true, true));", 'GAME.render();', PAGE.hub);
   one('GAME.render();', 'GAME.render();\nGAME.reopen();');
   return src;
 }

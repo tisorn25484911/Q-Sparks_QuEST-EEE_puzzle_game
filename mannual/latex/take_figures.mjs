@@ -31,8 +31,8 @@ async function relay(route) {
 }
 const page = async (w = 1280, h = 720) => { const c = await br.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1.6 }); if (SHOWN) await c.route(`${SHOWN}/**`, relay); const p = await c.newPage(); p.setDefaultTimeout(20000); p.setDefaultNavigationTimeout(240000); p.on('pageerror', e => console.log('   page error:', e.message)); return p; };
 
-/** what: a list of things to number. Each is a locator, a list of locators that share one box, or a box [x, y, width, height]. clip: which part of the page to keep. */
-async function shot(p, name, what = [], clip) {
+/** what: a list of things to number. Each is a locator, a list of locators that share one box, or a box [x, y, width, height]. clip: which part of the page to keep. mask: words that must not appear in the manual. */
+async function shot(p, name, what = [], clip, mask = []) {
   const v = p.viewportSize(), c = clip ?? [0, 0, v.width, v.height], out = [];
   for (const [i, w] of what.entries()) {
     const list = Array.isArray(w) && typeof w[0] === 'number' ? [w] : await Promise.all([w].flat().map(async l => { const b = await l.first().boundingBox(); if (!b) throw new Error(`${name}: number ${i + 1} is not on the screen`); return [b.x, b.y, b.width, b.height]; }));
@@ -41,7 +41,7 @@ async function shot(p, name, what = [], clip) {
     if (rr - l < 6 || dd - t < 6) throw new Error(`${name}: number ${i + 1} lies outside the picture`);
     out.push([(l - c[0]) / c[2], (t - c[1]) / c[3], (rr - c[0]) / c[2], (dd - c[1]) / c[3]].map(n => +n.toFixed(4)));
   }
-  await p.screenshot({ path: path.join(OUT, `${name}.jpg`), type: 'jpeg', quality: 84, clip: { x: c[0], y: c[1], width: c[2], height: c[3] } });
+  await p.screenshot({ path: path.join(OUT, `${name}.jpg`), type: 'jpeg', quality: 84, clip: { x: c[0], y: c[1], width: c[2], height: c[3] }, mask, maskColor: '#292c31' });
   marks[name] = out; console.log(name, out.length);
 }
 const file = f => pathToFileURL(path.join(TOP, f)).href, key = (p, k) => p.locator(`[data-key="${k}"]`);
@@ -88,7 +88,10 @@ if (want('hub')) {
   await b(h, /^I am coming/).click(); await b(h, /^Next hint for all/).click(); await h.locator('.would').first().waitFor(); await h.waitForTimeout(500);
   await shot(h, 'hub-hint', [h.locator('.would').first(), h.locator('.skipped'), b(h, /^Send (to|it)/)]);
   await b(h, /^Send (to|it)/).click();
-  if (!await P.Orion.locator('.slip.clue').waitFor({ timeout: 12000 }).then(() => true, () => false)) { if (await b(h, 'Look again').count()) { await b(h, 'Look again').click(); await h.waitForTimeout(800); await b(h, /^Send (to|it)/).click(); } await P.Orion.locator('.slip.clue').waitFor(); } await P.Orion.waitForTimeout(600); await shot(P.Orion, 'hub-clue', [P.Orion.locator('.slip.clue'), b(P.Orion, 'Put away')]);
+  if (!await P.Orion.locator('.slip.clue').waitFor({ timeout: 12000 }).then(() => true, () => false)) { if (await b(h, 'Look again').count()) { await b(h, 'Look again').click(); await h.waitForTimeout(800); await b(h, /^Send (to|it)/).click(); } await P.Orion.locator('.slip.clue').waitFor(); }
+  await P.Orion.waitForTimeout(600);
+  // Players can see where the host's clue appears without reading an unearned hint.
+  await shot(P.Orion, 'hub-clue', [P.Orion.locator('.slip.clue'), b(P.Orion, 'Put away')], undefined, [P.Orion.locator('.slip.clue p:not(.fine)')]);
   await b(h, 'Back to the room').click(); await h.setViewportSize({ width: 1280, height: 1800 }); await h.locator('.team-open').first().click(); await h.waitForTimeout(3600); const side = h.locator('.side'), end = await b(side, 'Take them out').boundingBox();
   await shot(h, 'hub-team', [side.locator('section').nth(0), side.locator('section').nth(1), side.locator('form'), b(side, 'Move them to another laptop'), b(side, 'Take them out')], [820, 160, 460, end.y + end.height + 24 - 160]);
   await b(side, 'Close', true).click(); await h.setViewportSize({ width: 1280, height: 720 });

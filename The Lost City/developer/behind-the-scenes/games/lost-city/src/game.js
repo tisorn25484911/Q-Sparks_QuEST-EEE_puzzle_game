@@ -50,7 +50,10 @@ const GAME = (() => {
   let S = fresh();
   try { const v = JSON.parse(localStorage.getItem(SLOT)); if (v && v.v === 7) S = revive(v); } catch (e) { /* storage unavailable */ }
   let lastSave = 0;
-  function save(force) { const t = Date.now(); if (!force && t - lastSave < 2000) return; lastSave = t; try { localStorage.setItem(SLOT, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+  // A tab that hears another one save must not write its old state over the crew's progress on a clock tick or when it closes.
+  // A move made here takes the lead again, just as it does in the two Cabinets.
+  function save(force, alone) { if (alone && save.idle) return; if (!alone) save.idle = false; const t = Date.now(); if (!force && t - lastSave < 2000) return; lastSave = t; try { localStorage.setItem(SLOT, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+  window.addEventListener('storage', e => { if (e.key === SLOT) save.idle = true; });
 
   // ---------- small pieces ----------
   const icon = {
@@ -678,7 +681,7 @@ const GAME = (() => {
     S.last = now;
     const el = $('#clock'); if (el) { el.innerHTML = clockHTML(S.remaining); el.classList.toggle('over', S.remaining < 0); }
     refreshCosts(); if (S.scene === 'shift') LS.tick(); if (CONFIRM.live) CONFIRM.live();
-    save();
+    save(false, true);
   }
 
   // ---------- actions ----------
@@ -1278,7 +1281,7 @@ const GAME = (() => {
 
   const LS = LAST_SHIFT({get S() { return S; }, $, $$, esc, reduced, save, render, go, status, icon, ans, costLine, confirmStake, stake, noteOverrun, penalise, mmss, groupBits, TORN, MIRRORED, rand, params, MEDIA, JOB, change, glide, art: art3d});
   setInterval(tick, 500);
-  window.addEventListener('beforeunload', () => save(true));
+  window.addEventListener('beforeunload', () => save(true, true));
   return {get S() { return S; }, set S(v) { S = v; }, fresh, render, go, save, survey, JOB, ACT, E, M, AR, SHIFT, HINT_COST, penalise, status, CONFIRM, HINT, LS, doorwayOpens};
 })();
 GAME.render();

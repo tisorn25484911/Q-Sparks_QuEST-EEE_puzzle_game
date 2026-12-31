@@ -2,7 +2,7 @@
 """Play the player build of Decoherence as a crew would.
 
     python3 tests/e2e.py             all parts side by side, about a minute
-    python3 tests/e2e.py whole       one part: whole, wrong, clock, safe or keys
+    python3 tests/e2e.py whole       one part: whole, wrong, clock, safe, press or keys
 Needs Playwright with Google Chrome. BROWSER=firefox or BROWSER=webkit (Safari's engine) plays the same parts there, without the 3D room.
 """
 import json
@@ -86,6 +86,19 @@ def safe(p):   # rapid clicks, a reset in the middle of a conversation, no netwo
     c.js("(() => { Storage.prototype.setItem = () => { throw new Error('full'); }; })()"); c.key('f11'); c.key('pause'); c.check('not saving progress' in c.text('dialog[open]'), 'a browser that cannot save says so to the facilitator'); c.js("document.querySelector('dialog[open]').close()"); return c.end()
 
 
+def press(p):   # one held key must never read ahead through the hints
+    c = Crew(p, '?no3d', reduced_motion='reduce'); pg = c.pg; c.reach('store')
+    def held(selector):
+        pg.locator(selector).focus(); pg.keyboard.down('Enter'); c.rest(600)
+        for _ in range(10): pg.keyboard.down('Enter'); c.rest(30)
+        pg.keyboard.up('Enter')
+    before = c.js('GAME.left()')
+    held('[data-key="hint"]'); c.check(pg_open(c) == 1 and c.js('GAME.S.hintLog.length') == 0, 'holding Enter on Hint only opens the window')
+    held('#modal [data-x="take"]'); c.check(c.js('GAME.S.hintLog.length') == 1, 'holding Enter on Take a hint reads exactly one hint')
+    pg.keyboard.press('Enter'); c.check(c.js('GAME.S.hintLog.length') == 2, 'a fresh press reads the next hint')
+    c.check(before - c.js('GAME.left()') < 5, 'the hints remain free'); return c.end()
+
+
 def keys(p):   # the whole game by keyboard, without 3D or motion, on a small laptop
     c = Crew(p, '?no3d', size=(1366, 768), reduced_motion='reduce'); pg = c.pg; seen = []
     def to(k):
@@ -126,4 +139,4 @@ def keys(p):   # the whole game by keyboard, without 3D or motion, on a small la
     return c.end()
 
 
-if __name__ == '__main__': main({'whole': whole, 'wrong': wrong, 'clock': clock, 'safe': safe, 'keys': keys}, __file__)
+if __name__ == '__main__': main({'whole': whole, 'wrong': wrong, 'clock': clock, 'safe': safe, 'press': press, 'keys': keys}, __file__)

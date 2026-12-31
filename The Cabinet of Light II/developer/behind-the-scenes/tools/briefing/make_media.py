@@ -51,7 +51,7 @@ SEEN = ['Rain runs down a tall window at night. A man’s hands struggle with th
         'Four switches, four benches. A crystal and a brass cup, a projector, a glass bulb on a rail, an empty clamp in front of a lantern. On each bench lies a folded note under a brass weight.',
         'A label without a name comes to lie beside a notebook. The notebook says Élise Maes, workshop, 1927.',
         'A hand holds out a pencil, blunt end first.',
-        'Her cabinet at the end of the workshop. The lamps go out one after the other, and the one beside it goes last.']
+        'Her cabinet at the end of the workshop. The title stands in two lines on the bare wall above it. The lamps go out one after the other, and the hanging lamp beside the title goes last.']
 
 
 def page(folder):

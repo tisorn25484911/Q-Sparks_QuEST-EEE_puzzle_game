@@ -93,7 +93,7 @@ The first try that day lost one request in two hundred. No laptop had shown that
 
 In both runs above every request was answered. In the longer one the heartbeat of a team took 139 thousandths of a second for half of them, and 212 for 95 of 100. All ten teams came from one address, as they would in a hall.
 
-**Never send more than one room of simulated teams to the real website.** Vercel permits [load tests](https://vercel.com/docs/production-checklist/load-testing) only on its Enterprise plan, and only with permission. One room is what an ordinary evening asks for.
+**Run simulated teams only on the local copy or an authorised staging, never on the live website.** After a release, inspect the live website and open a story as one explorer, as described in [release.md](release.md).
 
 So nobody knows how many rooms it can carry at once. On one Mac, with the way to its database as narrow as the real one, ten rooms with a hundred teams passed all 300 checks, and 95 of 100 updates took less than 2.1 seconds. Twenty rooms lost nothing, but 95 of 100 updates took up to 9.4 seconds there, and that is too slow to play. Plan for five rooms until a real event has shown more.
 

@@ -114,6 +114,10 @@ async def crew(c):
     check(await c.js('GAME.S.done && GAME.S.scene === "opened"') and 'The morning can come' in await c.text('#line'), 'the order of his life opens the cabinet, and the clock stops')
     left = await c.js('GAME.S.remaining'); await c.pg.wait_for_timeout(1200)
     check(await c.js('GAME.S.remaining') == left, 'the time stands still from now on')
+    for w, h in ((1366, 768), (1280, 720), (1440, 900), (1536, 730)):
+        await c.pg.set_viewport_size({'width': w, 'height': h}); await c.pg.wait_for_timeout(400)
+        check(await c.js("(() => { const r = document.querySelector('#line').getBoundingClientRect(), f = document.querySelector('#frame').getBoundingClientRect(); return r.top > f.bottom - f.height * .12 && r.bottom < f.bottom; })()"), f'at {w} by {h} the opening line sits below the number wheels in the still')
+    await c.pg.set_viewport_size({'width': 1440, 'height': 810}); await c.pg.wait_for_timeout(400)
     await c.shot('opened'); await c.key('morning', 500)
     await c.key('reply-damp', 200)
     check('BURNT MY THUMB' in await c.text('#wire') and await c.pg.locator('.replies button:disabled').count() == 1, 'a wrong telegram costs nothing, and Theo has tried that already')
@@ -170,6 +174,7 @@ async def clock(c):
     check('waited for professors' in await c.text('#line') and await c.js('GAME.S.remaining < 0 && !GAME.S.done'), 'at midnight she sits down and the game goes on')
     await c.js('void (GAME.S.remaining = -61)'); await c.pg.wait_for_timeout(500)
     check('Overtime' in await c.text('.clock') and '01:0' in (await c.text('.clock')).replace('\n', ''), 'the bar counts the overtime'); await c.shot('overtime')
+    check(await c.js("(() => { const r = document.querySelector('.clock').getBoundingClientRect(); return ['hint', 'pause'].every(k => { const b = document.querySelector(`[data-key=\"${k}\"]`).getBoundingClientRect(); return r.right <= b.left || r.left >= b.right || r.bottom <= b.top || r.top >= b.bottom; }); })()"), 'the overtime clock leaves Hint and Pause uncovered')
     await c.key('pause'); a = await c.js('GAME.S.remaining'); await c.pg.wait_for_timeout(1500)
     check(await c.js('GAME.S.remaining') == a and 'The clock has stopped' in await c.text('dialog h2'), 'Pause stops the clock'); await c.shot('pause')
     await c.pg.keyboard.press('Escape'); await c.pg.wait_for_timeout(900)
@@ -198,6 +203,8 @@ async def press(c):
         await pg.wait_for_function('!GAME.moving'); await pg.wait_for_timeout(300)
     dial, go, lever = '[data-dial="drawer"]', '[data-act="try"]', '[data-act="pull"]'
     await goto('tubes', 'S.tubes.seen = true'); bad = [n for n in range(10) if n != await c.js('ENGINE.DIGITS.tubes')]
+    await pg.locator(dial).click(); await pg.keyboard.press('3'); await pg.locator(dial).click(position={'x': 4, 'y': 10}); await pg.keyboard.press('6')
+    check(await pg.locator(dial).input_value() == '6' and await c.js('GAME.S.drawers.tubes.dial') == 6, 'a second click in the drawer field lets the next digit replace the old one')
     await pg.locator(dial).fill(str(bad[0]))
     for name, act in (('one press of Enter on the button', lambda: once(go)), ('Enter held on the button for ten repeats', lambda: held(go)), ('Enter held in the dial for ten repeats', lambda: held(dial)), ('a double click', lambda: double(go))):
         s = await cost(act); check(s == 15, f'a wrong number at a drawer, {name}: 15 seconds ({s})')

@@ -186,7 +186,7 @@ export const PLATES = {
       P.pics.cloth.needsUpdate = true;
     }
   }),
-  nickel: P => still('dg', 2.0, on(P, 'dg', 0.5, 0.36, 1.12), on(P, 'dg', 0.05, 0.13, -0.16), 34, on(P, 'dg', 0.2, 0.2, 0.0), 0.007)(P), // on paper her slate is to be seen, because the sheet speaks of it
+  nickel: (P, G) => ({...still('dg', 2.0, on(P, 'dg', 0.5, 0.36, 1.12), on(P, 'dg', 0.05, 0.13, -0.16), 34, on(P, 'dg', 0.2, 0.2, 0.0), 0.007)(P), first: () => { CHART.slate(G.PAINT.slate); P.pics.slate.needsUpdate = true; }}), // an earlier plate may have wiped the shared slate
   helium: (P, G) => ({...still('helium', 1.9, on(P, 'helium', 0.36, 0.36, 0.86), on(P, 'helium', -0.7, 0.21, 0.0), 30, on(P, 'helium', -0.7, 0.29, 0.1), 0.008)(P), first: () => wiped(P, G), each: (t, s) => (s.helium.coil = true)}),
   quartz: P => ({...still('photo', 2.0, on(P, 'photo', -0.5, 0.4, 1.0), on(P, 'photo', 0.02, 0.18, 0), 32, on(P, 'photo', -0.02, 0.22, 0.05), 0.008)(P), each: (t, s) => (s.photo.lamp = true)}),
   lens: P => still('lens', 2.0, on(P, 'lens', 0.34, 0.44, 1.12), on(P, 'lens', -0.42, 0.2, 0), 33, on(P, 'lens', -0.42, 0.27, 0.05), 0.008)(P)
