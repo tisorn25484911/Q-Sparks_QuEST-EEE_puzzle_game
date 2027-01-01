@@ -8,7 +8,7 @@ For whoever looks after the hub once it runs. [staging.md](staging.md) says how 
 |---|---|---|
 | 1 | In the SQL editor, `select label, status from hub.rooms where status in ('live', 'paused');` | No row. Never release while a room is open |
 | 2 | `npm run games`, then `npm run typecheck` and `npm test` | No error. The first one puts the games together. Without it the other two fail on a fresh copy, and look at the old games after a change. On 1 January 2027 there were 135 tests |
-| 3 | `npm run build` and `npm run test:e2e` | No error. This takes about ten minutes. 17 walks through the pages run, and 5 long ones are skipped |
+| 3 | `npm run build` and `npm run test:e2e` | No error. This takes about ten minutes. 21 walks through the pages run, and 5 long ones are skipped |
 | 4 | `node "The Lost City/developer/behind-the-scenes/tools/check_repo.mjs"`, from the folder above | All checks passed |
 | 5 | A big change goes to a staging first, if you have one. See [staging.md](staging.md) | |
 | 6 | `npm run backup -- ~/hub-2026-12-29.backup` and then `npm run migrate`, if there is a new file in `migrations/` | `… rows of 21 tables are in …`, and `Applied …`. The tables come first and the program second, so the old program has to live with the new tables for a minute |
