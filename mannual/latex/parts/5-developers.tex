@@ -64,6 +64,7 @@ npm run build && npm run inspect && npm test
 A number in a puzzle&Stage sheets, solution book, organiser manual, hints, Appendix A of this manual\\
 The price of a hint or a mistake&The words beside the button, the rules on the slides, the tables in Part 2\\
 A hint&The solution book, which quotes it\\
+What a game looks like or is about&\file{hub/lib/reviews.ts}, the words of its page on the website, and \file{npm run clips} in \file{hub} for the seconds of real play on that page\\
 How hard we call a game&\file{hub/lib/stories.ts} for the bars on its card, the \file{README.md} at the top, and the first table of this manual\\
 The length of a clock or a stage&\file{game.json}, the manuals and the planned hint times in \file{event.json}\\
 A 3D room&\file{npm install} once in \file{art3d}, then \file{node build-art.mjs}, then \file{build.py}. Decoherence also has \file{make\_light.py} and \file{make\_stills.py}, and The Cabinet of Light~II has \file{stills.py} and \file{plan.py} in \file{art3d/tools}\\
@@ -73,7 +74,7 @@ A slide or the film&\file{tools/briefing/make\_media.py} and \file{make\_deck.py
 Go into the folder of the game, for example \file{games/cabinet-of-light}.
 \begin{tab}{P{56mm}LLLL}\hrow\textbf{Command}&\textbf{Cabinet I}&\textbf{Cabinet II}&\textbf{Decoherence}&\textbf{Lost City}\\\midrule
 \file{node tests/check.cjs}&1,579&1,821&2,243&2,345\\
-\file{python3 tests/e2e.py}&128&179&111&192\\
+\file{python3 tests/e2e.py}&128&179&112&192\\
 \file{python3 tests/art3d.py}&143&172&29&68\\
 \file{python3 tests/inspector.py}&61&59&28&50\\
 \file{python3 tests/bridge.py}&5&7&&5\\
@@ -118,7 +119,7 @@ Some rules hold everywhere. Keep them.
 \file{npm run games}&Makes the hosted games again\\
 \file{npm run build}&The games and then the finished website\\
 \file{npm run typecheck}&Looks for mistakes in types. Run \file{npm run games} first on a fresh copy\\
-\file{npm test}&The rules, against a database of its own. 130 checks on the day of this manual\\
+\file{npm test}&The rules, against a database of its own. 135 checks on the day of this manual\\
 \file{npm run inspect}&Looks for answers and secrets in everything a browser can download, and for the names of the people whose work is borrowed. Needs a build first. 19 checks. With \file{-{}- -{}-url} and an address it also knocks at a running website\\
 \file{npm run seed}&Eight pretend teams for a host to practise with\\
 \file{npm run rehearse}&Ten invented teams play for six minutes on a website that is already running. See Section \ref{sec:invented}\\

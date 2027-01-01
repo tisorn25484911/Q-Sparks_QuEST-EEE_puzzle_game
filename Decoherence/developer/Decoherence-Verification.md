@@ -13,13 +13,13 @@ A Mac with an Apple M3 Pro and 18 GB of memory, macOS 27.2.1, Google Chrome 159.
 | Suite | What it plays | Result |
 |---|---|---|
 | `tests/check.cjs` | Rules, numbers, hints, words and the names of the controls, without a browser | 2243 of 2243 |
-| `tests/e2e.py` in Chrome | The whole game, wrong answers, the clock, pause and reset, accidents, one hint for one press, and the keyboard alone | 111 of 111 |
+| `tests/e2e.py` in Chrome | The whole game, wrong answers, the clock, pause and reset, accidents, one hint for one press, a job dropped on every memory size, and the keyboard alone | 112 of 112 |
 | `tests/e2e.py` in Firefox and in WebKit | The same, without the 3D room, on 24 December 2026 | 104 of 104 in each |
 | `tests/art3d.py` | The 3D room, the movement between places, and what happens when graphics fail | 29 of 29 |
 | `tests/inspector.py` | The director's desk and the messages to an event hub | 28 of 28 |
 | `tools/check_repo.mjs` | Settings, files and links agree, the film has sound and is only in the slides, the game makes none, every downloaded model and recording has its source, the books quote the game word for word, the guide names only controls that are on the screen, and `players/` has no answers | 309 of 309 |
 
-The suites in Chrome ran on the page of 1 January 2027. Firefox and WebKit ran before the small repair of that day, which is the last row of the table at the end. The rules, the words of the puzzles and the controls are those of edition 1.1, and only the picture is new. Every browser test also listens for a try to make a sound, and there was none.
+The suites in Chrome ran on the page of 1 January 2027. Firefox and WebKit ran before the two small repairs of that day, which are in the last row of the table at the end. The rules, the words of the puzzles and the controls are those of edition 1.1, and only the picture is new. Every browser test also listens for a try to make a sound, and there was none.
 
 ## The plan's own checks
 
@@ -61,6 +61,7 @@ The suites in Chrome ran on the page of 1 January 2027. Firefox and WebKit ran b
 - At the end the sun is supposed to reach the pencil line on the sill, and nobody could see that it did. Now its light grows along the line while the last words stand there.
 - In the film Nok's hand jumped from the end of one line of writing to the start of the next. Now it travels.
 - Round parts, from the foot of the lamp to the rings of the bridge, were built inside out, so their light came from the wrong side.
+- A job that was dragged to a memory size could land on its neighbour. In a test 8 of 21 drops did. While the job hung over a column, the column jumped out of its row, because it shared a name inside the program with the words over the picture. It has a name of its own now, and a test drops jobs on every size.
 - Seen from close by: a fingertip came through the phone, the pencil through the glove, daylight through Nok's head, and the corners of the mouth opened when she smiled.
 
 ## Known limits
@@ -89,4 +90,4 @@ Watch at least three crews of ten beginners. The plan hopes for a median of 16 t
 | 1.0 | 23 December 2026 | First complete build |
 | 1.1 | 23 December 2026 | New room, harbour, ferry and faces, with downloaded CC0 models. People are seen only as hands and close faces. The film lives in the slides and has CC0 music and a few recorded sounds. The game is silent. One name for each thing, and the story and the papers rewritten to match. The bar, the clock, the pause, the reset and the hint window are now those of The Lost City |
 | 1.2 | 24 December 2026 | The picture drawn again, so that the game looks like the present between The Cabinet of Light and The Lost City: a cold blue hour before sunrise, concrete and dark glass, instruments of today, the light worked out beforehand, a new harbour, ferry and pier. The pages, the film, the stills, the slides and the papers follow it. No rule and no answer has changed |
-| 1.2, repaired | 1 January 2027 | A held Enter takes one hint and no longer one after the other. Nothing else has changed |
+| 1.2, repaired | 1 January 2027 | A held Enter takes one hint and no longer one after the other. A job that is dragged lands on the memory size it is dropped on. Nothing else has changed |

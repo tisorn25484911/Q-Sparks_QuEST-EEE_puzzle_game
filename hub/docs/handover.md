@@ -20,6 +20,7 @@ Read this with the plan beside it. The sections have the plan's numbers.
 | | The two Cabinets are two stories. Each has its own run, clock, hints, film, papers and line in every list | Tested, also with rooms, saves and reports from before |
 | | A switch for The Cabinet of Light II | Tested off, on, and turned off while teams are inside. On the real website it was off first and is on now |
 | 2 | Entrance, joining, lobby, four stories, briefing with film, result, own statistics, host's desk, projector | Tested in a real browser |
+| | A page that describes each story, with its film, real play, pictures, where it comes from and how to come in | Tested in a real browser, also on a phone |
 | | Three modes, 1 to 10 teams, an open door, approval or seat codes, late teams, moving to another laptop | Tested |
 | | Hosting with one code that the organisers share | Tested, also online |
 | | Exploring without a host, and with the papers on the screen | Tested, all four stories to the end |
@@ -66,6 +67,8 @@ A browser gets the pages, the pictures of the stories, and the lines that a team
 
 **The answers of the public stories can still be found**, because the offline games and their solution books are in this repository. The hub tells every team in the lobby, and every host who chooses a competition. And whatever a team can read, it can also show to somebody else or ask a machine about. Nothing here can prevent that.
 
+The pages that describe the stories are for strangers. Their words stand in `lib/reviews.ts` and their pictures in the list `LOOKS` in `scripts/build-games.mjs`. `npm run inspect` reads the words with everything else. The pictures and the clips it cannot read, so look at each new one yourself.
+
 The offline games are for the staff, for the day when no network works. The hub has no link to them, and no result from them goes into a ranking.
 
 ## The database
@@ -80,6 +83,7 @@ The offline games are for the staff, for the day when no network works. The hub 
 | Supabase Realtime if it is needed | Asking every two seconds | It is fast enough so far. See the figures in [rehearsal.md](rehearsal.md) |
 | A host's own order of the stories | One suggestion, or none | Few words, and no story should look closed |
 | Cards that also name the kit and the rules | Place, title, one sentence, the minutes and five small bars for the difficulty | The owner asked for less on 25 December, and for the bars on 1 January. The kit stands on the page *Play at a table*, and a team in a room reads before the game what to lay out. The bars are our own estimate, in `lib/stories.ts` |
+| Nothing about a page for each story | A click on a story at the entrance opens one. Two buttons lead into the games, and nothing else does | The owner asked for it on 1 January 2027 |
 | Q-Sparks | QSparks | The same, after the event's own page |
 | A host proves who they are | One hosting code for all organisers, and one desk | The owner asked for it on 26 December. No mails, no accounts |
 | Teams wait until the host lets them in | They are in as soon as they have typed the code. The host can still choose the other way | The owner asked for it on 26 December |

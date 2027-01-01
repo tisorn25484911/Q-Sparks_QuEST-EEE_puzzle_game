@@ -1,9 +1,8 @@
 'use client';
-import { among, GAMES, LEVELS, nights, type GameId } from '@/lib/stories';
+import { Level } from './level';
+import { among, GAMES, nights, type GameId } from '@/lib/stories';
 import { begun, button, state } from '@/lib/words';
 import type { Card } from '@/server/play';
-/** How hard it is, in five small bars that rise. */
-const Level = ({ of }: { of: number }) => <p className="level">Difficulty<span role="img" aria-label={`${of} of ${LEVELS}`}>{Array.from({ length: LEVELS }, (_, i) => <i key={i} data-on={i < of} />)}</span></p>;
 /** Doors of the same size, under the three nights and in the order of the story. None of them is ever locked by another one. The server says which there are. */
 export function Cards({ cards, show, open, look, busy }: { cards?: Card[]; show?: string[]; open?: (c: Card) => void; look?: (id: GameId) => void; busy?: string }) {
   const list = among(show ?? cards?.map(c => c.game) ?? []);

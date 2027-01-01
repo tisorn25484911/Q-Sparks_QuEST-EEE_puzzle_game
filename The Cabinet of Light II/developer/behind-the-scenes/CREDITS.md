@@ -32,7 +32,7 @@ These were looked up on 28 December 2026.
 |---|---|
 | Davisson and Germer, 54 volts and 50 degrees, 1927 | [Wikipedia](https://en.wikipedia.org/wiki/Davisson%E2%80%93Germer_experiment), [their letter to Nature](https://www.nature.com/articles/119558a0.pdf), [the tube in the Smithsonian](https://www.si.edu/object/nmah_1167138) |
 | The burst bottle of 1925, the baked nickel, Oxford in 1926 and the note of 6 January 1927 | [Richard Gehrenbeck in Physics Today, 1978](https://aip.brightspotcdn.com/PTO.v31.i1.34_1.online.pdf), [Davisson's Nobel lecture](https://www.nobelprize.org/uploads/2018/06/davisson-lecture.pdf) |
-| Lester Germer, the climber | [Wikipedia](https://en.wikipedia.org/wiki/Lester_Germer) |
+| Lester Germer, the climber, whose partner Davisson got the prize | [Wikipedia](https://en.wikipedia.org/wiki/Lester_Germer), [the Nobel Prize of 1937](https://www.nobelprize.org/prizes/physics/1937/davisson/facts/) |
 | The rule for the bumps, and 0.215 nanometres between the rows of nickel atoms | [Quantum interference of molecules, 2012](https://arxiv.org/pdf/1211.3493) |
 | Fleming's lines in the light of a star, Pickering's hydrogen, Fowler's tube and Bohr's helium, 1896 to 1913 | [Fleming's discovery and Bohr's atom, 2024](https://arxiv.org/pdf/2402.14734), [Wikipedia, Pickering series](https://en.wikipedia.org/wiki/Pickering_series), [Bohr in Nature, 1913](https://www.nature.com/articles/092231d0), [Alfred Fowler](https://en.wikipedia.org/wiki/Alfred_Fowler) |
 | Williamina Fleming, her stars and the Horsehead Nebula | [Wikipedia](https://en.wikipedia.org/wiki/Williamina_Fleming) |

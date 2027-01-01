@@ -423,7 +423,7 @@ const GAME = (() => {
   // a job tab may be dragged to its size, with a mouse or a finger
   let drag = null, dragged = 0;
   document.addEventListener('pointerdown', e => { const b = e.target.closest('.job'); if (b && !ui.busy && !S.store.passed && e.button === 0) drag = {n: +b.dataset.n, b, x: e.clientX, y: e.clientY, on: false, id: e.pointerId}; });
-  document.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.on && Math.hypot(dx, dy) < 7) return; drag.on = true; drag.b.classList.add('drag'); drag.b.style.transform = `translate(${dx}px, ${dy}px)`; const t = stopAt(e); $$('.stop').forEach(s => s.classList.toggle('over', s === t)); });
+  document.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.on && Math.hypot(dx, dy) < 7) return; drag.on = true; drag.b.classList.add('drag'); drag.b.style.transform = `translate(${dx}px, ${dy}px)`; const t = stopAt(e); $$('.stop').forEach(s => s.classList.toggle('under', s === t)); });
   const stopAt = e => document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest && x.closest('[data-stop]')).find(Boolean);
   const letGo = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (!d.on) return; dragged = Date.now(); d.b.classList.remove('drag'); d.b.style.transform = ''; const t = e.type === 'pointerup' && stopAt(e); if (t) place(d.n, +t.dataset.stop || null); else render(); };
   document.addEventListener('pointerup', letGo); document.addEventListener('pointercancel', letGo);

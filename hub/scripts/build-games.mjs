@@ -141,6 +141,15 @@ const SCENES = {
   'decoherence': { home: 'Decoherence', wide: 'assets/media/still-shore.webp', tall: 'assets/media/still-shore.webp', poster: 41.2 },
   'lost-city': { home: 'The Lost City', wide: 'assets/media/orbit-poster.jpg', tall: 'assets/media/orbit-poster.jpg', poster: 18 }
 }, scenes = {}, CACHE = hub('.local/cache');
+// The pictures of a description page, in the order of the page: behind the title, beside the two parts of the text, and three with a line of their own.
+// A number is a second of the film, at a moment without words, and the rest are files of the game. Strangers see them, so none may show what a crew has to find out.
+// The laboratory of Decoherence loses its left edge, because the memory of the workstation stands there, and that is the first puzzle
+const LOOKS = {
+  'cabinet-of-light': ['street', 'chairs', 'plate', 'tubes', 'sheet', 'cabinet'].map(n => `shared/latex/img/${n}.jpg`),
+  'cabinet-of-light-ii': ['street', 'label', 'lens', 'nickel', 'quartz', 'workshop'].map(n => `shared/latex/img/${n}.jpg`),
+  'decoherence': ['games/decoherence/assets/media/still-shore.webp', 'tools/briefing/media/film-poster.jpg', ['tools/briefing/media/room.jpg', 'crop=1620:1080:190:0'], 'games/decoherence/assets/media/still-bridge.webp', 'tools/briefing/media/notebook.jpg', 'games/decoherence/assets/media/still-face.webp'],
+  'lost-city': [17.5, ['shared/latex/img/orbit3d.jpg', 'crop=1777:1000:560:0'], 38.6, 8.5, 25.2, 31.8]
+};
 mkdirSync(CACHE, { recursive: true });
 const tool = (args, out) => { if (!existsSync(out)) { const r = spawnSync('ffmpeg', ['-v', 'error', '-y', ...args, out]); if (r.status !== 0) { rmSync(out, { force: true }); return null; } } return readFileSync(out); };
 for (const [id, S] of Object.entries(SCENES)) {
@@ -148,7 +157,14 @@ for (const [id, S] of Object.entries(SCENES)) {
   // a lighter copy for the web. Without ffmpeg the film goes out as it is
   const light = tool(['-i', film, '-vf', 'scale=1280:-2', '-c:v', 'libx264', '-preset', 'slow', '-crf', '25', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '112k', '-movflags', '+faststart'], path.join(CACHE, `${key}.mp4`)) ?? raw;
   const poster = tool(['-ss', String(S.poster), '-i', film, '-frames:v', '1', '-vf', 'scale=1280:-2', '-q:v', '4'], path.join(CACHE, `${key}-${S.poster}.jpg`)), wide = readFileSync(path.join(home, S.wide)), tall = readFileSync(path.join(home, S.tall));
-  scenes[id] = { wide: put(`${id}-wide${path.extname(S.wide)}`, wide, 'still'), tall: put(`${id}-tall${path.extname(S.tall)}`, tall, 'still'), film: put(`${id}-film.mp4`, light, 'film'), poster: poster ? put(`${id}-poster.jpg`, poster, 'still') : null };
+  const look = LOOKS[id].map((what, i) => {
+    const [f, cut] = Array.isArray(what) ? what : [what], at = typeof f === 'number' ? ['-ss', String(f), '-i', film] : ['-i', path.join(TOP, S.home, 'developer/behind-the-scenes', f)], from = typeof f === 'number' ? key : digest(readFileSync(at[1]));
+    const body = tool([...at, '-frames:v', '1', '-vf', `${cut ? `${cut},` : ''}scale='min(iw,${i ? 1440 : 1920})':-2`, '-map_metadata', '-1', '-c:v', 'libwebp', '-quality', i ? '90' : '88', '-compression_level', '6'], path.join(CACHE, `${from}-${digest([f, cut, i ? 1440 : 1920].join())}.webp`));
+    return body ? put(`${id}-look${i}.webp`, body, 'still') : null;
+  });
+  // a few seconds of real play, recorded by tests/clips.mjs
+  const clip = (kind, to) => { const f = hub('media/play', `${id}.${kind}`); return existsSync(f) ? put(`${id}-play.${kind}`, readFileSync(f), to) : null; };
+  scenes[id] = { wide: put(`${id}-wide${path.extname(S.wide)}`, wide, 'still'), tall: put(`${id}-tall${path.extname(S.tall)}`, tall, 'still'), film: put(`${id}-film.mp4`, light, 'film'), poster: poster ? put(`${id}-poster.jpg`, poster, 'still') : null, look, play: clip('mp4', 'film'), playStill: clip('jpg', 'still') };
   console.log(`${id}: film ${(light.length / 1e6).toFixed(1)} MB`);
 }
 {

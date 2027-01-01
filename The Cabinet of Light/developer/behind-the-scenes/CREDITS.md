@@ -21,7 +21,7 @@ esbuild, glTF Transform and sharp prepare the 3D code and the models, and are no
 
 Theo Maes, his daughter, the caretaker, the customer from Ghent and the four benches are invented. The meeting is not. Twenty-nine people came to the Institute of Physiology in the Parc Léopold from 24 to 29 October 1927, to talk about electrons and photons. The famous photograph was taken there, by Benjamin Couprie.
 
-These were looked up on 23 and 24 December 2026.
+These were looked up on 23 and 24 December 2026, and the last one on 1 January 2027.
 
 | In the game or on paper | Where to read more |
 |---|---|
@@ -47,6 +47,7 @@ These were looked up on 23 and 24 December 2026.
 | Taylor's three months, 1909 | [Skulls in the Stars](https://skullsinthestars.com/2018/08/25/taylor-sees-the-feeble-light-1909/) |
 | Jönsson's slits in 1961, and the single electrons of the 1970s | [Physics World](https://physicsworld.com/a/the-double-slit-experiment/) |
 | A lamp behind the slits that shows which way each electron goes | [The Feynman Lectures on Physics, volume I, chapter 37](https://www.feynmanlectures.caltech.edu/I_37.html) |
+| Einstein and Bohr, who argued at breakfast and went on at dinner. This one stands on the website, on the page about this story | The same [proceedings in English](https://arxiv.org/pdf/quant-ph/0609184), in the chapter [Beyond the Bohr–Einstein debate](https://www.cambridge.org/core/books/quantum-theory-at-the-crossroads/beyond-the-bohreinstein-debate/67E855329FE3042F1F0893B3EFA474C5) |
 
 ## Where the game is simpler than the world
 

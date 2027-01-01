@@ -50,7 +50,8 @@ const file = f => pathToFileURL(path.join(TOP, f)).href, key = (p, k) => p.locat
 if (want('hub')) {
   const hosting = process.env.HUB_HOST_CODE ?? JSON.parse(readFileSync(path.join(HUB, '.local/settings.json'), 'utf8')).code, b = (p, name, exact = false) => p.getByRole('button', { name, exact }), box = p => p.locator('dialog');
   const h = await page(); await h.goto(URL_); await h.waitForTimeout(900);
-  await shot(h, 'hub-landing', [h.getByRole('link', { name: 'Join a room' }), h.getByRole('link', { name: 'Explore freely' }), h.getByRole('link', { name: 'Host a room' })]);
+  await shot(h, 'hub-landing', [h.getByRole('link', { name: 'Join a room' }), h.getByRole('link', { name: 'Explore freely' }), h.locator('.landing li[data-era="decoherence"] > a > div'), h.getByRole('link', { name: 'Host a room' })]);
+  await h.goto(`${URL_}/stories/cabinet-of-light`, { waitUntil: 'networkidle' }); await h.waitForTimeout(600); await shot(h, 'hub-about', [b(h, 'Watch the film'), h.locator('.tale-facts'), h.getByRole('link', { name: 'All the stories' })]); await h.goto(URL_);
   await h.getByRole('link', { name: 'Host a room' }).click(); await h.getByLabel('Hosting code').fill('not the real one'); await h.waitForTimeout(400);
   await shot(h, 'hub-host', [h.getByLabel('Hosting code'), h.locator('.pick'), b(h, 'Go in')], [320, 150, 640, 420]);
   await h.getByLabel('Hosting code').fill(hosting); await b(h, 'Go in').click();

@@ -20,6 +20,14 @@ STEPS = ('store', 'recipe', 'predict', 'bridge', 'measure', 'explain', 'fresh', 
 def store(c, last=64, limit=30, request=16384):
     for n, g in [(28, 4), (29, 8), (30, 16), (31, 32), (32, last)]: c.keys(f'job{n}', f'stop{g}')
     c.keys(f'limit{limit}', f'request{request}', 'testStore')
+def drops(c):   # jobs carried with the mouse to every size, and let go near both edges of its column
+    off, slid, n, m = [], 0, 0, c.pg.mouse
+    for g in (2, 4, 8, 16, 32, 64, 128):
+        for dx in (.2, .8):
+            job = 28 + n % 5; n += 1; a = c.pg.locator(f'.job[data-n="{job}"]').bounding_box(); col = c.pg.locator(f'.stop[data-stop="{g}"]'); s = col.bounding_box()
+            m.move(a['x'] + a['width'] / 2, a['y'] + a['height'] / 2); m.down(); m.move(s['x'] + s['width'] * dx, s['y'] + s['height'] * .4, steps=12); slid += abs(col.bounding_box()['x'] - s['x']) > 2; m.up(); c.rest(250)
+            if c.js(f'GAME.S.store.place[{job}]') != g: off.append((job, g))
+    return off, slid
 def pg_open(c): return c.pg.locator('dialog[open]').count()
 def counts(c, v):
     for i, k in enumerate(v): c.pg.focus(f'[data-key="more{i}"]'); c.pg.keyboard.press(str(k))
@@ -49,6 +57,7 @@ def whole(p):   # from the letter to the debrief, with the live 3D room, every c
 
 def wrong(p):   # every refusal, and the hints
     c = Crew(p); c.reach('store'); c.key('testStore'); c.check(c.status() == 'Place all five jobs and answer both questions first.', 'an unfinished answer is not a test')
+    off, slid = drops(c); c.check(not off and not slid, 'a job lands on the size it is dropped on, and no column moves', (off, slid))
     store(c, 128); c.rest(200); c.check(c.status() == 'Follow the change from one spin count to the next.', 'a wrong size is refused in the plan’s words'); c.check(c.js('GAME.S.store.place[32]') == 128, 'and every choice stays on the desk')
     c.keys('job32', 'stop64', 'limit31', 'testStore'); c.check(c.status() == 'A job may fill the rack exactly.', '31 as the limit is refused'); c.keys('limit30', 'request1024', 'testStore'); c.check('Count doublings' in c.status(), 'a wrong size for forty is refused')
     c.keys('request16384', 'testStore'); c.idle(); c.check(c.js('GAME.S.store.passed && !GAME.S.store.prepared'), 'the right memory alone does not prepare the qubits')

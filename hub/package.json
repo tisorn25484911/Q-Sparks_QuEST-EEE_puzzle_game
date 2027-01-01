@@ -19,6 +19,7 @@
     "test:e2e": "playwright test",
     "inspect": "node scripts/inspect-release.mjs",
     "rehearse": "node scripts/rehearse.mjs",
+    "clips": "node tests/clips.mjs",
     "purge": "node scripts/purge.mjs"
   },
   "dependencies": {

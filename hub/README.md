@@ -2,13 +2,15 @@
 
 One entrance to the four escape rooms. Teams open one page, choose a story and play it in the browser. A host sees where every team stands, and with one click sends each of them its own next hint.
 
+A click on a story on the first page tells a visitor about it, with a film, a few seconds of real play and a small guide. *Join a room* and *Explore freely* are the only ways into a game.
+
 The hub replaces nothing. The offline games stay as they are in the folders beside this one, and the hub is put together from their source. If the hub fails on the day, the event still runs.
 
 It has been online since 26 December 2026, at [qsparksquest.vercel.app](https://qsparksquest.vercel.app), and with all four stories since 1 January 2027. No real team has played in a room yet. [docs/handover.md](docs/handover.md) says what is done, what is tested and what is still open.
 
 ## Try it on this laptop
 
-You need Node 20.9 or newer and the four game folders next to `hub/`. The database comes with it. The browser tests use the Google Chrome of this computer.
+You need Node 20.9 or newer and the four game folders next to `hub/`. The database comes with it. The browser tests use the Google Chrome of this computer. With ffmpeg the films get smaller and the pages about the stories get their pictures. Everything else works without it.
 
 ```
 cd hub
@@ -38,6 +40,7 @@ To see the host's desk with life on it, leave that running and type `npm run see
 | `npm run rehearse -- --minutes 75` | Ten simulated teams, a host and a projector, on an evening when a lot goes wrong |
 | `npm run migrate` | Brings the database in `DATABASE_URL` up to date |
 | `npm run backup -- ~/hub.backup` | Writes everything in that database into one file. [docs/release.md](docs/release.md) says how to put it back |
+| `npm run clips` | Records the seconds of real play again, after a game has changed its looks. It needs ffmpeg and a hub that runs, `npm run dev` |
 | `npm run purge` | Asks a running hub to delete what is past its date |
 
 `TEN=75 npm run test:e2e -- ten --trace off` plays the same evening with ten real browsers. It takes as many minutes as it says.
@@ -49,6 +52,7 @@ To see the host's desk with life on it, leave that running and type `npm run see
 | `app/`, `components/`, `lib/` | The pages, and the addresses they talk to |
 | `server/` | Rooms, seats, clocks, hints and reports. `server/rules/` has one file for each story |
 | `games/` | How an offline game becomes a hosted one, and which line may leave the server when |
+| `media/play/` | The seconds of real play on the pages that describe the stories. `tests/clips.mjs` records them |
 | `migrations/` | The database |
 | `scripts/`, `tests/` | What the commands above run |
 | `docs/` | The papers below |

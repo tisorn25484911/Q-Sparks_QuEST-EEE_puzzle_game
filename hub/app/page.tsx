@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { GAMES, LOGO, nights } from '@/lib/stories';
 import { heldBack } from '@/server/env';
-// which stories are open is a setting of the server, so this page is written anew for everybody
+// Two buttons lead into the games, and nothing else does. A click on a story opens its description.
+// Which stories are open is a setting of the server, so this page is written anew for everybody
 export const dynamic = 'force-dynamic';
 export default function Landing() {
   const shown = GAMES.filter(g => !heldBack(g.id));
@@ -16,7 +17,7 @@ export default function Landing() {
         {nights(shown).map(n => (
           <section key={n.era} data-night={n.era}>
             <h2>{n.name}</h2>
-            <ul>{n.games.map(g => <li key={g.id} data-era={g.id}><Link href={`/explore?story=${g.id}`}><img src={g.scene.tall} alt="" /><div><p className="when">{g.where}</p><h3>{g.title}</h3><p className="story">{g.line}</p><p className="time">{g.clockMinutes} minutes</p></div></Link></li>)}</ul>
+            <ul>{n.games.map(g => <li key={g.id} data-era={g.id}><Link href={`/stories/${g.id}`}><img src={g.scene.tall} alt="" /><div><p className="when">{g.where}</p><h3>{g.title}</h3><p className="story">{g.line}</p><p className="foot"><span className="time">{g.clockMinutes} minutes</span> <span className="ask">About this story</span></p></div></Link></li>)}</ul>
           </section>
         ))}
       </div>

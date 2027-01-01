@@ -28,6 +28,8 @@ const flat = s => s.normalize('NFC').replace(/[\s\u00a0\u202f\u2009]+/g, ' ');
 const books = files.filter(f => TEXT.test(f)).map(f => { const raw = readFileSync(f, 'utf8'); return { f: rel(f), raw, all: flat(`${raw}\n${unescape(plain(raw))}`) }; });
 // models and textures travel as text inside one file for each game, so they are opened as well
 for (const b of [...books]) if (/-art\.[0-9a-f]+\.json$/.test(b.f)) for (const [kind, set] of Object.entries(JSON.parse(b.raw).ART_FILES ?? {})) for (const [n, v] of Object.entries(set)) { const raw = Buffer.from(v, 'base64').toString('latin1'); books.push({ f: `${b.f} › ${kind}/${n}`, raw, all: flat(raw) }); }
+// the server writes the descriptions of the stories for every stranger who asks, so they are read where they stand
+for (const f of ['lib/reviews.ts', 'lib/stories.ts']) { const raw = readFileSync(hub(f), 'utf8'); books.push({ f: rel(hub(f)), raw, all: flat(`${raw}\n${unescape(raw)}`) }); }
 const holds = s => books.filter(b => b.all.includes(s)).map(b => b.f);
 console.log(`${files.length} files, ${(files.reduce((n, f) => n + statSync(f).size, 0) / 1e6).toFixed(1)} MB, ${books.length} of them read as text\n`);
 
@@ -85,6 +87,8 @@ if (url) {
   check('nothing private without a session', loose, `${gets.length + posts.length} doors tried`); check('no private answer may be kept by a cache', cached);
   const strange = []; for (const [n, headers] of [['another site', { origin: 'https://example.com' }], ['no origin', { origin: '' }], ['a plain form', { 'x-qsparks': '' }]]) { const r = await out.ask('/api/guest', { name: 'Inspection' }, { headers }); if (r.status !== 403) strange.push(`${n} got ${r.status}`); } check('requests from another site are refused', strange);
   const page = await out.ask('/'), want = { 'content-security-policy': /frame-ancestors 'self'/, 'x-content-type-options': /nosniff/, 'referrer-policy': /no-referrer/, 'x-frame-options': /SAMEORIGIN/ }; check('the pages carry their guards', Object.entries(want).filter(([k, r]) => !r.test(page.headers.get(k) ?? '')).map(([k]) => k));
+
+  const told = []; for (const id of Object.keys(gated)) { const r = await out.ask(`/stories/${id}`), all = flat(unescape(plain(r.text))); if (r.status !== 200 && r.status !== 404) told.push(`${id} answered ${r.status}`); for (const s of [...gated[id].map(([s]) => s), ...never[id]]) if (r.ok && all.includes(flat(s))) told.push(`${id}: “${s.slice(0, 60)}”`); } check('no description gives a story away', told);
 
   // a guest who opens every story at its first page and asks for more than that
   const g = new Caller(url), tab = crypto.randomUUID(); await g.must('/api/guest', { name: 'Inspection' });

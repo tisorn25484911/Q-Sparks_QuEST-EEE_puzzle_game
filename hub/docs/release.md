@@ -7,7 +7,7 @@ For whoever looks after the hub once it runs. [staging.md](staging.md) says how 
 | | What | What has to come out |
 |---|---|---|
 | 1 | In the SQL editor, `select label, status from hub.rooms where status in ('live', 'paused');` | No row. Never release while a room is open |
-| 2 | `npm run games`, then `npm run typecheck` and `npm test` | No error. The first one puts the games together. Without it the other two fail on a fresh copy, and look at the old games after a change. On 1 January 2027 there were 130 tests |
+| 2 | `npm run games`, then `npm run typecheck` and `npm test` | No error. The first one puts the games together. Without it the other two fail on a fresh copy, and look at the old games after a change. On 1 January 2027 there were 135 tests |
 | 3 | `npm run build` and `npm run test:e2e` | No error. This takes about ten minutes. 17 walks through the pages run, and 5 long ones are skipped |
 | 4 | `node "The Lost City/developer/behind-the-scenes/tools/check_repo.mjs"`, from the folder above | All checks passed |
 | 5 | A big change goes to a staging first, if you have one. See [staging.md](staging.md) | |
@@ -21,6 +21,8 @@ A room is tied to the stories as they are when its host starts the clock. If som
 ## How a new story goes online
 
 The Cabinet of Light II went this way on 1 January 2027. A website on the internet shows it only when it has been told to, so everything was in its place and looked at before the first team met it. Take the same order for the next story, on a day without an event.
+
+A new story also needs a page that describes it. Write its words in `lib/reviews.ts`, name six pictures in the list `LOOKS` in `scripts/build-games.mjs`, and record a few seconds of play with `npm run clips`.
 
 | | What | What has to come out |
 |---|---|---|
