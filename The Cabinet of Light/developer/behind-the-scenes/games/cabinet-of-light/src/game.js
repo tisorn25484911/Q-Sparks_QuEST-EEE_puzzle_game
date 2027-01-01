@@ -666,6 +666,11 @@ const GAME = (() => {
     pressedAt = {k, t: now};
     return again;
   }
+  // The drawer says its price again as soon as the bench has let it go
+  function freed() {
+    const b = bench(), el = b && S[b].seen && $('#plate-status');
+    if (el && el.textContent === C.drawer.fast) status('plate-status', C.drawer.cost(E.WRONG_COST));
+  }
   function tryDrawer() {
     const b = bench();
     if (twice(b + S.drawers[b].dial)) return;
@@ -814,6 +819,7 @@ const GAME = (() => {
   };
 
   // ---------- hints ----------
+  const backTo = () => C.hints.ui[bench() ? 'back' : S.scene === 'cabinet' ? 'backCabinet' : 'backHall'];
   // Every request costs the same. It gives a warning about the last wrong number, else the next hint for this step, else where the crew stands
   const HINT = {
     names: l => l.map(i => E.filter(i).name.toLowerCase()).reduce((a, x, i) => (!i ? x : i === l.length - 1 ? `${a} and ${x}` : `${a}, ${x}`), ''),
@@ -834,7 +840,7 @@ const GAME = (() => {
         take = `<button class="btn primary" data-h="take">${n >= def.tiers.length ? U.whereNow : seen.length ? U.another : U.take}</button>`;
       }
       const step = def ? `<p class="hint-step"><span class="fine">${U.step}</span><span class="hint-step-name">${def.name}</span></p>` : '';
-      dlg.innerHTML = `<div class="panel paper hint-panel"><h2>${U.title}</h2>${step}${body}<div class="actions">${take}<button class="btn" data-h="close">${bench() ? U.back : U.backHall}</button></div></div>`;
+      dlg.innerHTML = `<div class="panel paper hint-panel"><h2>${U.title}</h2>${step}${body}<div class="actions">${take}<button class="btn" data-h="close">${backTo()}</button></div></div>`;
       dlg.onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; if (b.dataset.h === 'take') HINT.take(); else dlg.close(); };
       if (!dlg.open) dlg.showModal();
       const last = $('.hint-list > li:last-child', dlg);
@@ -898,6 +904,7 @@ const GAME = (() => {
     if (on && now - (tick.saved || 0) > 5000) { tick.saved = now; save(); }
     clock();
     if (S.started) tell(true);
+    freed();
     if (!moving) E.notice(S, S.scene, screen);
   }
   // Once for every picture: electrons arrive, what the crew reads is painted, and frame and tags follow the camera
@@ -921,9 +928,11 @@ const GAME = (() => {
   }
 
   // ---------- listening ----------
+  let early = '';   // what somebody pressed while the lamps were still being lit. It is done as soon as they burn
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-act]');
     if (!el || el.disabled) return;
+    if (!started && el.dataset.act !== 'pause') { const was = $('.waits'); if (was) was.classList.remove('waits'); el.classList.add('waits'); early = el.dataset.key; return; }
     if (moving && !['skip', 'pause'].includes(el.dataset.act)) return;
     ACT[el.dataset.act](el.dataset, el);
   });
@@ -1005,6 +1014,8 @@ const GAME = (() => {
     addEventListener('resize', resized);
     GAME.ready = true;
     document.dispatchEvent(new Event('game-ready'));
+    const first = early && $(`[data-key="${early}"]`);
+    if (first) first.click();
   }
   async function live() {
     const c = document.createElement('canvas');

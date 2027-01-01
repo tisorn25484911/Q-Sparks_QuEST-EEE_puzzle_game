@@ -28,6 +28,7 @@ Paths below start in `games/decoherence/`.
 
 - **A crew commits a whole answer.** A refusal says what to look at again and never which part is wrong. Everything they chose stays on the desk.
 - **Hints are free.** The Hint button first says a word about an answer that was tested and has not been changed. Then come three hints for the step, each sharper than the last. After that it reports how far the crew has come, as often as they ask. After 75 quiet seconds the word beside the button changes from *free* to *ready*.
+- **A hint needs a press of its own.** Until 1 January 2027 a held Enter opened the hint window and then took one hint after the other. The other three games have the same rule, so change them together.
 - **Only *Pause* stops the clock.** A hidden tab or a reload does not stop it. A report signed in the last second counts.
 - **The bar, the clock, the pause, the reset and the hint window are the same in all our games.** The [design guide](../../design-guide/README.md) says where they are described and what is different here.
 - **Nothing is ever lost.** At zero Nok takes the broad survey and the crew may finish in practice.

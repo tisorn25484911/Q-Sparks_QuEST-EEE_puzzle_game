@@ -10,3 +10,6 @@ original-kit-local-only/
 
 # The build prompt for the platform. Kept on this computer only
 /Q-Sparks-Platform-Build-Prompt.md
+
+# Notes from one working session to the next. They stay on this computer
+/HANDOFF.md

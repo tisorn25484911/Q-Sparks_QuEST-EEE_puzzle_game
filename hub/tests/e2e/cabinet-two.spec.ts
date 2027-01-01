@@ -10,7 +10,7 @@ for (const flat of [false, true]) test(`an explorer plays The Cabinet of Light I
   await c.enter(II); await c.key('begin'); await skip(); await still(); await shot('letter'); await c.key('enter'); await at('hall'); await still(); await shot('hall'); expect(await left()).toBeGreaterThan(2390); expect(await c.js('GAME.live')).toBe(!flat);
   // I: a drawer is fast until the bench has shown something, and trying it before costs nothing
   await c.key('room-dg'); await still(); await mark('4'); await expect(status).toContainText('fast'); expect(await left()).toBeGreaterThan(2380); expect(await c.js('GAME.E.needle(GAME.S.dg)')).toBe(0); await on('pin-gun', 'gun-true'); await set('angle', 50); await expect.poll(() => c.js<number>('GAME.E.needle(GAME.S.dg)')).toBeGreaterThan(0);
-  await c.key('tab-strip'); await slide('angle').focus(); for (let n = 0; n < 90; n++) await c.p.keyboard.press('ArrowLeft'); await seen('dg.seen'); await still(); await shot('strip');
+  await c.key('tab-strip'); await slide('angle').focus(); for (let n = 0; n < 90; n++) await c.p.keyboard.press('ArrowLeft'); await seen('dg.seen'); await still(); await expect(status).toContainText('15 seconds'); await shot('strip');
   const before = await left(); await mark('4'); await expect(status).toContainText('shut'); expect(await left()).toBeLessThan(before - 14); await mark('5'); await shut('dg');
   // II, and in the middle of it the page is loaded again
   await c.key('room-helium'); await still(); await on('pin-coil', 'coil-true'); await set('ring', 40); await c.p.waitForTimeout(500); await shot('lines-blurred'); await set('ring', 63); await seen('helium.seen'); await c.p.waitForTimeout(500); await shot('lines');

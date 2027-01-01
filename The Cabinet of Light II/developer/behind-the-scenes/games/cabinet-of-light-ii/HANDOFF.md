@@ -45,6 +45,7 @@ A glass that passes has these corners in millimetres, first how far from the lan
 - **A swing only counts at one distance.** The needle climbs when the cup comes closer, so bumps made with the distance handle are no evidence. The strip still draws what the needle showed, right or wrong.
 - **Readings are rounded away from their limit.** A ring of 9.04 mm must not say 9 and *not yet* at the same time (`shown` in `src/engine.js`).
 - **A changed glass puts the window out.** The letter glows only for the glass that was tested last. The readings of the last two tests and the best glass so far stay.
+- **The build line on the title page says 1 January 2027,** so the newest page can be told from older ones. The edition is still 1.0.
 - **Numbers on ivory, letters on black.** Nobody shall take an O for a zero. A dial says in words what it does not take.
 - **No mark stands in the open before it is earned.** The two letters are painted from one statement near the top of `src/charts.js`, `LETTERS`, and the marks stand in `MARKS` in `src/engine.js`. Whoever reads the source of the page finds them, as in the other games. On the website the server keeps them.
 - **The bumps on bench I are made up for the game.** The last page says so. The real experiment found one, at 50 degrees.
@@ -103,23 +104,24 @@ If the picture itself has changed, run `python3 art3d/tools/stills.py` and `buil
 - **What a crew reads as evidence is painted once.** `src/charts.js` paints the slate, the strip, the board, the card and the window from the numbers in `src/engine.js`. The same eight pictures lie on the 3D benches, stand in the page and go on paper, so they cannot contradict each other. Whoever sets the state from outside calls `GAME.paintAll()` and `GAME.render(true)`.
 - **The light takes 1.3 seconds, and the state knows at once.** `light()` writes the test into the state and then lets the light run. Whoever walks away in the middle loses nothing. While it runs, the glass cannot be changed.
 - **The sheet in the frame has its own unit, a fifth of a millimetre.** `FRAME` in `src/engine.js` has its size and the place of the slot. The crew draws the half above the middle line, and everything below it is a mirror. A glass has room for eight pieces with forty corners each.
-- **Every corner is also a number.** The tab *Corners* lists them in millimetres, so the glass can be made without a mouse. In the frame itself Space picks the next corner and the arrows move it.
+- **Every corner is also a number.** The tab *Corners* lists them in millimetres, so the glass can be made without a mouse. In the frame itself Space picks the next corner and the arrows move it. While somebody types, the list is not drawn again, because the Tab key has already marked the number in the next field and the new digits have to take its place (`glassIs` in `src/game.js`). Until 1 January 2027 it was drawn again, and a crew that typed fast got mixed numbers. The row of buttons under the frame waits for the same moment, so *Undo* and the lantern also work straight after a number has been typed.
 - **The big meter comes with the gun.** The meter on bench I is too small for the back row. While the gun is on, a large one hangs in the corner of the picture and shows the same needle.
-- **Her notes shrink a little before they are cut.** `fit()` measures the paper and makes the writing smaller, down to four fifths.
+- **Her notes shrink a little before they are cut.** `fit()` measures the paper and makes the writing smaller, down to four fifths. Only the list of corners may be longer than its paper, and then it shows a scroll bar at all times.
+- **A press never gets lost while the lamps are being lit.** The page can be read before the picture is ready. A button pressed in that time grows pale, and it does its work as soon as the lamps burn (`early` in `src/game.js`).
 - **Without WebGL 2 the picture is a still, and it still tells the truth.** `shot()` picks one of 22 by what the crew has done. The wheels on the stills are blank, and `pinStill()` writes on them what the crew has set. The stills also take over when a graphics card gives up. `?no3d` shows them, and `?still3d` holds the live picture still.
 
 ## Tests
 
 Run them from the game's folder. All but the first need Playwright, and `CHROME` can name an installed browser.
 
-| Command | What it checks | 29 December 2026 |
+| Command | What it checks | 1 January 2027 |
 |---|---|---|
-| `node tests/check.cjs` | Rules, answers, all 24 orders of the benches, hints, prices and words, and that neither page shows what it should not | 1,813 checks |
-| `python3 tests/e2e.py` | A whole game without live 3D: one crew, the drawing frame, the hints, the clock, what one press costs, that two tabs of one game leave each other alone, once more with the keyboard alone, five sizes of window, and that every still shows what the crew has done | 168 checks |
+| `node tests/check.cjs` | Rules, answers, all 24 orders of the benches, hints, prices and words, and that neither page shows what it should not | 1,821 checks |
+| `python3 tests/e2e.py` | A whole game without live 3D: one crew, the drawing frame, the hints, the clock, what one press costs, that two tabs of one game leave each other alone, once more with the keyboard alone, five sizes of window, and that every still shows what the crew has done | 179 checks |
 | `python3 tests/timing.py` | Two minutes of play, two hints and one wrong pull in both Cabinets. 36:45 is left here and 11:45 in the first | 14 checks |
 | `python3 tests/inspector.py` | Every button of the desk, and every passage again. It also prints the props of the desk | 59 checks |
 | `python3 tests/bridge.py` | What the game tells a page that embeds it, and that it never tells what a crew has found or typed | 7 checks |
-| `python3 tests/art3d.py` | The live picture: every place, everything a hand can take, the name tags after every click and after a reload, every passage, sizes, a graphics card that gives up, the stills without 3D, a busy computer, and how smooth it runs | 170 checks. Of 2,864 pictures drawn while something moved, 1 came late |
+| `python3 tests/art3d.py` | The live picture: every place, everything a hand can take, the name tags after every click and after a reload, every passage, sizes, a graphics card that gives up, the stills without 3D, a busy computer, and how smooth it runs | 172 checks. Of 2,868 pictures drawn while something moved, none came late |
 
 The long ones have parts that can run side by side, named at the top of each file. Let `busy` and `smooth` run alone, because they measure time.
 
@@ -129,5 +131,5 @@ The long ones have parts that can run side by side, named at the top of each fil
 
 - **No crew has played it.** Every minute in the plan is a guess, and bench IV is the greatest one. The manual says what to watch for and which line to change first.
 - Nothing has been printed on paper, and the slides have not been opened in PowerPoint.
-- The tests ran in Chrome on a Mac. On 29 December 2026 the game was also played once in Safari's engine on the same Mac, from its file, with a mouse and after a reload. That showed one fault, a letter that was gone after a reload, and it is repaired. Safari itself, Firefox, Edge and Windows have not been tried, and touch only as Chrome imitates it.
+- The tests ran in Chrome on a Mac. On 29 December 2026 the game was also played once in Safari's engine on the same Mac, from its file, with a mouse and after a reload. That showed one fault, a letter that was gone after a reload, and it is repaired. On 1 January 2027 the slate, the strip, the board, the card, the window and a glass typed with Tab were looked at there again, each after a reload, and all were right. Safari itself, Firefox, Edge and Windows have not been tried, and touch only as Chrome imitates it.
 - One mark of this game is also a number in the first Cabinet. The whole codes differ. If the puzzles are ever opened again, change it here.

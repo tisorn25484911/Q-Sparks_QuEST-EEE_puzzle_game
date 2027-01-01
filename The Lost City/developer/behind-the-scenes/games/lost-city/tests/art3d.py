@@ -351,12 +351,13 @@ async def sizes(b):
 
 async def busy(b):
     # First the page is busy with something else, then the drawing itself is slow. Both times the picture has to give up pixels. Every picture
-    # is copied as soon as it is drawn, so an empty one shows
+    # is copied as soon as it is drawn, so an empty one shows. The browser empties a canvas once its picture is on the screen, so nobody may
+    # look at it in a frame in which nothing was drawn. The first look has to wait as well
     pg = await b.new_page(viewport={'width': 1440, 'height': 900}, device_scale_factor=2)
     await pg.goto('file://' + str(HTML / 'lost-city.html')); await pg.evaluate('localStorage.clear()'); await pg.reload(); await pg.wait_for_timeout(800)
     await pg.evaluate('document.querySelector(\'[data-act="begin"]\').click(); GAME.LS.skipPassage()'); await pg.wait_for_function('MG3D.active === "lab"'); await pg.wait_for_timeout(1500)
     was = await pg.evaluate('MG3D.debug.info().ratio')
-    await pg.evaluate('''() => { const c = document.createElement('canvas'), g = c.getContext('2d', {willReadFrequently: true}), P = MG3D.debug.post(), f = P.render.bind(P), wait = ms => { const t = performance.now(); while (performance.now() - t < ms); }; let drawn = false, wide = 0;
+    await pg.evaluate('''() => { const c = document.createElement('canvas'), g = c.getContext('2d', {willReadFrequently: true}), P = MG3D.debug.post(), f = P.render.bind(P), wait = ms => { const t = performance.now(); while (performance.now() - t < ms); }; let drawn = false, wide = document.querySelector('.mg3d-canvas').width;
       c.width = 32; c.height = 12; window.LIGHT = []; window.SLOW = 0; P.render = t => { f(t); wait(SLOW); drawn = true; };
       const look = () => { const p = document.querySelector('.mg3d-canvas'); if (drawn || p.width !== wide) { drawn = false; wide = p.width; g.clearRect(0, 0, 32, 12); g.drawImage(p, 0, 0, 32, 12); const d = g.getImageData(0, 0, 32, 12).data; let s = 0; for (let k = 0; k < d.length; k += 4) s += d[k] + d[k + 1] + d[k + 2]; LIGHT.push(s / 32 / 12 / 3); } requestAnimationFrame(look); };
       requestAnimationFrame(look); window.LOAD = setInterval(() => wait(75), 80); }''')

@@ -6,7 +6,7 @@ import { askHint } from '../server/play';
 import { overview, preview, send } from '../server/host';
 import { mine, report, teamResults } from '../server/reports';
 import type { HostWho } from '../server/auth';
-import { sameAs } from '../lib/stories';
+import { GAMES, LEVELS, sameAs } from '../lib/stories';
 import { CL, CL2, code, Crew, crew, guest, host, order, pass, passAlone, room, solveCabinet, solveCabinetTwo } from './lib/stage';
 
 const I = 'cabinet-of-light', II = 'cabinet-of-light-ii', BOTH = [
@@ -19,6 +19,9 @@ let h: HostWho;
 beforeAll(async () => { h = await host(); });
 afterAll(closeDb);
 
+describe('the doors', () => {
+  it('say how hard each story is, and no two are equally hard', () => { expect(Object.fromEntries(GAMES.map(g => [g.id, g.level]))).toEqual({ [I]: 2, [II]: 4, decoherence: 3, 'lost-city': 5 }); expect(Math.max(...GAMES.map(g => g.level))).toBe(LEVELS); });
+});
 describe('the same prices in both rooms', () => {
   for (const { game, clock, benches, solve } of BOTH) it(`takes 195 seconds from ${game} for two minutes, two hints and one wrong lock`, async () => {
     const r = await room(h), a = await crew(h, r, 'Heron'); await order(h, r.id, { do: 'start' }); await a.play({ do: 'open', game }); await a.act('enter');

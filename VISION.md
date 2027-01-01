@@ -21,13 +21,13 @@ When it is finished:
 | Piece | State |
 |---|---|
 | The Cabinet of Light I, edition 1.0 | Playable and tested by script. No crew has played it yet |
-| The Cabinet of Light II, edition 1.0 | New since 28 December 2026. Playable and tested by script. No crew has played it yet, so its 40 minutes are a guess. The website shows it after its next update |
+| The Cabinet of Light II, edition 1.0 | New since 28 December 2026. Playable and tested by script. No crew has played it yet, so its 40 minutes are a guess |
 | Decoherence, edition 1.2 | Playable and tested by script. No crew has played it yet |
 | The Lost City, edition 3.1 | Playable and tested by script. No crew has played this version yet |
 | Player papers, manual, solution book, briefing slides and film | Written for all four |
 | Progress reports from the games | Working in all four. Each game posts its state to any page that embeds it |
 | The contract, stage lists and hint times | Written, in `event-hub/` and in each game's `game.json`, for all four |
-| The event hub: linking page, organiser screen, projector, hints from the host | Built in `hub/` and online at [qsparksquest.vercel.app](https://qsparksquest.vercel.app) since 26 December 2026. Tested by script, also on the internet. No host has used it with real teams yet. `hub/docs/handover.md` has the details |
+| The event hub: linking page, organiser screen, projector, hints from the host | Built in `hub/` and online at [qsparksquest.vercel.app](https://qsparksquest.vercel.app) since 26 December 2026, and with all four games since 1 January 2027. Tested by script, also on the internet. No host has used it with real teams yet. `hub/docs/handover.md` has the details |
 
 ## How the time is divided
 

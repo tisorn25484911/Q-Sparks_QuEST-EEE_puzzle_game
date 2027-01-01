@@ -30,6 +30,13 @@ class Crew:
     async def js(self, code): return await self.pg.evaluate(code)
     async def has(self, sel): return await self.pg.locator(sel).count() > 0
 
+# the caretaker's line and the caption in the picture, at every bench: where one lies on the other
+LINES = '''() => { const q = s => document.querySelector(s), a = q('#line').getBoundingClientRect(), u = q('#lens:not([hidden]) .under'), b = u && u.textContent && u.getBoundingClientRect();
+  return !!b && Math.min(a.right, b.right) > Math.max(a.left, b.left) && Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top); }'''
+# a press before the lamps burn: on the title page its button, after a reload at a bench another bench in the bar
+SOON = '''const load = document.fonts.load.bind(document.fonts); document.fonts.load = f => new Promise(r => setTimeout(r, 500)).then(() => load(f));   // the letters come half a second late
+addEventListener('DOMContentLoaded', () => { const b = document.querySelector('[data-key="begin"], [data-key="room-%s"]'); window.EARLY = b && GAME.ready !== true; if (b) b.click(); })'''
+
 async def crew(c):
     # 1. the street and his letter. The clock waits until the crew looks round the hall
     check(await c.text('h1') == 'The Cabinet of Light I' and not await c.has('.clock') and not await c.has('.rooms'), 'the title page has a letter, a button and no clock yet')
@@ -53,6 +60,7 @@ async def crew(c):
     await c.shot('eyepiece-blurred')
     await c.slide('open', 2); await c.pg.wait_for_timeout(400)
     check(await c.js('GAME.S.tubes.seen'), 'with the opening nearly closed the lines stand apart')
+    check(await c.text('#plate-status') == await c.js('CONTENT.drawer.cost(15)'), 'the drawer says its price again as soon as the bench has let it go')
     await c.key('tab-atlas'); await c.shot('eyepiece')
     check(await c.pg.locator('.atlas li').count() == 7, 'the atlas lies beside the eyepiece with seven gases')
     await c.drawer(1)
@@ -164,12 +172,19 @@ async def hints(c):
         got.append((await ask())[0] == tiers[want][0])
     check(all(got), f'each of the other {len(STATES)} steps has hints of its own (got {got})')
     n = await c.js('GAME.S.hintCount'); check(n == asked and await c.js('GAME.S.penalty') == 30 * n + 30, 'every request is counted and paid for')
+    back = []
+    for scene in ('tubes', 'cabinet', 'hall'): await c.js("void (() => { const S = GAME.S; S.started = S.told.gate = S.told.door = S.told.hall = true; S.last = Date.now(); GAME.go('%s', {cut: true, force: true}); })()" % scene); await c.pg.wait_for_function('!GAME.moving'); await c.key('hint'); back.append(await c.text('[data-h="close"]')); await c.click('[data-h="close"]')
+    check(back == ['Back to the bench', 'Back to the cabinet', 'Back to the hall'], f'the button that shuts the window says where the crew is {back}')
 
 async def clock(c):
     await c.key('begin', 200); await c.key('enter', 200)
     for sec, line, out in ((600, 'Ten minutes', 1), (300, 'puts out another', 2), (120, 'the key in my hand', 3)):
         await c.js(f'void (GAME.S.remaining = {sec} + .4)'); await c.pg.wait_for_timeout(900)
         check(line in await c.text('#line') and await c.js('GAME.S.lampsOut') == out, f'with {sec // 60} minutes left the caretaker puts out lamp {out}')
+    on = []
+    for b in ('tubes', 'filters', 'plate', 'slits'):
+        for scene in (b, b + '.close'): await c.js("void (() => { const S = GAME.S; S.started = S.told.gate = S.told.door = S.told.hall = true; S.last = Date.now(); GAME.go('%s', {cut: true, force: true}); })()" % scene); await c.pg.wait_for_function('!GAME.moving'); await c.js('GAME.say(CONTENT.watch[600], 9e3)'); await c.pg.wait_for_timeout(250); on += [scene] * await c.pg.evaluate(LINES)
+    check(not on, f'her line never lies on the caption of a picture {on or ""}')
     await c.js('void (GAME.S.remaining = .4)'); await c.pg.wait_for_timeout(1200)
     check('waited for professors' in await c.text('#line') and await c.js('GAME.S.remaining < 0 && !GAME.S.done'), 'at midnight she sits down and the game goes on')
     await c.js('void (GAME.S.remaining = -61)'); await c.pg.wait_for_timeout(500)
@@ -228,6 +243,10 @@ async def press(c):
         await none(); got = await paid(act); check(got == (0, 0) and await c.has(take), f'on Hint, {name} opens the window and nothing more {got}')
     for name, act, due in (('one press of Enter', lambda: once(take), 1), ('Enter held for ten repeats', lambda: held(take), 1), ('a double click', lambda: double(take), 1), ('two clicks that both meet the button', two, 1), ('a second press a little later', lambda: later(take), 2)):
         await none(); await c.click(hint, 600); got = await paid(act); check(got == (30 * due, due), f'on the button in the window, {name}: {due} for {30 * due} seconds {got}')
+    await pg.keyboard.press('Escape')
+    # a press while the lamps are still being lit is not lost
+    await pg.add_init_script(SOON % 'plate'); await c.js("GAME.restart()"); await pg.wait_for_timeout(300); await c.again(); await pg.wait_for_timeout(300); first = await c.js('[EARLY, GAME.S.scene]')
+    await goto('tubes'); await c.js('GAME.save()'); await c.again(); await pg.wait_for_timeout(300); check(first == [True, 'letter'] and await c.js('[EARLY, GAME.S.scene]') == [True, 'plate'], f'what is pressed while the lamps are being lit is done as soon as they burn ({first})')
 
 async def away(c):
     # thinking costs time, and a page that is loaded again or closed for a while gives none of it back and takes none
@@ -313,6 +332,17 @@ async def stills(c):
             if not right or n < 5: wrong.append((name, right, n))
             bad += [(name, x) for x in touch]
         check(not wrong, f'at {w} by {h} the still shows whatever the crew has done, in {len(STATES)} states {wrong or ""}'); check(not bad, f'at {w} by {h} no tag in a still lies on another {bad or ""}')
+    # every paper lies whole on its sheet, on a small laptop too
+    cut = []
+    for w, h in ((1440, 900), (1536, 730), (1366, 768), (1280, 720)):
+        await c.pg.set_viewport_size({'width': w, 'height': h})
+        for scene in ('tubes', 'filters', 'plate', 'slits'):
+            await c.js("void (() => { const S = GAME.S; S.started = S.told.gate = S.told.door = S.told.hall = true; S.last = Date.now(); GAME.go('%s', {cut: true, force: true}); })()" % scene); await c.pg.wait_for_function('!GAME.moving')
+            for t in await c.js("[...document.querySelectorAll('.tab')].map(e => e.dataset.key.slice(4))") or ['note']:
+                await c.js(f"GAME.tabTo('{t}')"); n = await c.js("(() => { const e = document.querySelector('.note'); return e.scrollHeight - e.clientHeight; })()")
+                if n > 0: cut.append((w, h, scene, t, n))
+    check(not cut, f'every paper at the benches lies whole on its sheet, at four sizes of a laptop {cut or ""}')
+    await c.pg.set_viewport_size({'width': 1180, 'height': 820})
     # and the electrons arrive on the glass in the still, between the point where the name of the screen hangs and the foot of the glass
     await c.js("(() => { const S = GAME.S; S.bare = true; Object.assign(S.slits, {lamp: 0, a: true, b: true, gun: 2}); GAME.screen.wipe(); GAME.tell(); GAME.go('slits', {cut: true, force: true}); })()"); await c.pg.wait_for_timeout(2500)
     n, r, top, foot = await c.js('''(() => { const m = document.querySelector('#view .marks'), r = m && m.getBoundingClientRect(), i = [...document.querySelectorAll('#view img')].pop().getBoundingClientRect(), q = STILLS.pins['slits.ab.dark'], k = Math.max(i.width / q.w, i.height / q.h),

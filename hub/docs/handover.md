@@ -1,8 +1,8 @@
-# Handover, 29 December 2026
+# Handover, 1 January 2027
 
-The entrance to the stories is online at https://qsparksquest.vercel.app. Anybody can explore, and whoever has the hosting code can run a room with ten teams and a projector. **No real team has played in a room yet.**
+The entrance to the stories is online at https://qsparksquest.vercel.app, with all four stories since 1 January 2027. Anybody can explore, and whoever has the hosting code can run a room with ten teams and a projector. **No real team has played in a room yet.**
 
-The website has three stories, and this folder has four. The Cabinet of Light II is finished here and **not online yet**. [release.md](release.md) has the seven steps, and a switch keeps the story closed until you want it.
+A switch closes The Cabinet of Light II again without touching the other three. [release.md](release.md) says how.
 
 To take the website over from somebody, read *Hand it to somebody else* in Part 4 of the [manual](../../mannual/qsparks-manual.pdf).
 
@@ -18,8 +18,8 @@ Read this with the plan beside it. The sections have the plan's numbers.
 | | A table of every stage | [stages.md](stages.md) |
 | | No story opens by itself, none is ever locked. The host may suggest one, and it stays a suggestion | Tested |
 | | The two Cabinets are two stories. Each has its own run, clock, hints, film, papers and line in every list | Tested, also with rooms, saves and reports from before |
-| | A switch for The Cabinet of Light II | Tested off, on, and turned off while teams are inside |
-| 2 | Entrance, joining, lobby, four stories, briefing with film, result, own statistics, host's desk, projector | Tested in a real browser. Online the list of stories sometimes opens instead of a result, until the next release |
+| | A switch for The Cabinet of Light II | Tested off, on, and turned off while teams are inside. On the real website it was off first and is on now |
+| 2 | Entrance, joining, lobby, four stories, briefing with film, result, own statistics, host's desk, projector | Tested in a real browser |
 | | Three modes, 1 to 10 teams, an open door, approval or seat codes, late teams, moving to another laptop | Tested |
 | | Hosting with one code that the organisers share | Tested, also online |
 | | Exploring without a host, and with the papers on the screen | Tested, all four stories to the end |
@@ -31,12 +31,12 @@ Read this with the plan beside it. The sections have the plan's numbers.
 | 4 | One press, and each team gets its own next hint. Preview, skipped teams with a reason, one ledger | Tested, also as a race |
 | | Hints by themselves, only if the host asks for them | Tested |
 | 5 | Answers, measurements, prices and time only on the server | Tested. The inspection looks at every file that a browser can get |
-| | A held key or a double click counts as one try, in both Cabinets and The Lost City | Tested in a browser and on the server. Online a held Enter still counts many times, until the next release |
+| | A held key or a double click counts as one try, in both Cabinets and The Lost City | Tested in a browser and on the server |
 | | Private puzzles for an event with prizes | The way is built and tried with an invented variant. **No real variant exists** |
 | 6 | Sessions, one order for simultaneous moves, repeated moves, clocks, outages | Tested against a real Postgres |
 | | On Vercel and Supabase | Online since 26 December. [staging.md](staging.md) has the figures |
 | | A backup of the database in one file, and the way to put it back | Tested on a laptop |
-| 7 | Reports, two files for a spreadsheet, best times for each story, deletion after 30 days | Tested. The clean-up works on the real website when somebody starts it. **Nobody has looked yet whether it starts by itself** |
+| 7 | Reports, two files for a spreadsheet, best times for each story, deletion after 30 days | Tested. On the real website the clean-up has run by itself every night since 26 December |
 | 8 | Ten teams for a whole evening | With three stories for 75 minutes, with four stories for six minutes at a time. [rehearsal.md](rehearsal.md) |
 | | One real evening with volunteers | **Waiting** |
 | 9 | The twelve scenarios | Below |
@@ -70,7 +70,7 @@ The offline games are for the staff, for the day when no network works. The hub 
 
 ## The database
 
-`migrations/0001_init.up.sql` makes 21 tables in a schema of their own. `0002_open_door.up.sql` adds rooms that let teams straight in. `0003_cabinet_two.up.sql` adds the name of the fourth story and a place for the story that a host suggests. Each has a way back beside it, and the way back of the first one deletes everything. The first two have run on Supabase, the third and the ways back only on a laptop.
+`migrations/0001_init.up.sql` makes 21 tables in a schema of their own. `0002_open_door.up.sql` adds rooms that let teams straight in. `0003_cabinet_two.up.sql` adds the name of the fourth story and a place for the story that a host suggests. Each has a way back beside it, and the way back of the first one deletes everything. All three have run on Supabase, and the ways back only on a laptop.
 
 ## Where this differs from the plan
 
@@ -79,7 +79,7 @@ The offline games are for the staff, for the day when no network works. The hub 
 | `GET /api/me/terminal` and `GET /api/me/sync` | One `POST /api/me/sync` | It keeps the seat of a tab alive, so it changes something. See [contract.md](contract.md) |
 | Supabase Realtime if it is needed | Asking every two seconds | It is fast enough so far. See the figures in [rehearsal.md](rehearsal.md) |
 | A host's own order of the stories | One suggestion, or none | Few words, and no story should look closed |
-| Cards that also name the kit and the rules | Place, title, one sentence and the minutes | The owner asked for less on 25 December. The rest stands in the briefing |
+| Cards that also name the kit and the rules | Place, title, one sentence, the minutes and five small bars for the difficulty | The owner asked for less on 25 December, and for the bars on 1 January. The kit stands on the page *Play at a table*, and a team in a room reads before the game what to lay out. The bars are our own estimate, in `lib/stories.ts` |
 | Q-Sparks | QSparks | The same, after the event's own page |
 | A host proves who they are | One hosting code for all organisers, and one desk | The owner asked for it on 26 December. No mails, no accounts |
 | Teams wait until the host lets them in | They are in as soon as they have typed the code. The host can still choose the other way | The owner asked for it on 26 December |
@@ -95,7 +95,7 @@ The offline games are for the staff, for the day when no network works. The hub 
 - An outage gives the room its minutes back, not the stories. The runs it touched are marked, and the host decides about them.
 - The code of an explorer is always the same and cannot be taken back. Whoever has it can play on in that place.
 - Whoever guesses the hosting code can open rooms and read the hints. Nobody can be shut out alone, only everybody at once, with a new code.
-- The minutes at which a hint is suggested are planned and not measured. So are the 40 minutes of The Cabinet of Light II.
+- The minutes at which a hint is suggested are planned and not measured. So are the 40 minutes of The Cabinet of Light II, and the difficulty of every story.
 
 ## Left out on purpose
 
@@ -103,7 +103,6 @@ Statistics about single students, rankings beyond a room, live video, an open ch
 
 ## What comes next
 
-1. The Cabinet of Light II goes online, when the owner says so. [release.md](release.md) has the steps.
-2. One evening with volunteers in the real hall. [host-guide.md](host-guide.md) has the procedure.
-3. A shared address for the accounts, so that the next committee can take them over.
-4. Private puzzles, if there will be prizes.
+1. One evening with volunteers in the real hall. [host-guide.md](host-guide.md) has the procedure.
+2. A shared address for the accounts, so that the next committee can take them over.
+3. Private puzzles, if there will be prizes.

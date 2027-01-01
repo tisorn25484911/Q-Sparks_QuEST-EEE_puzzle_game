@@ -6,26 +6,28 @@ export type GameId = 'cabinet-of-light' | 'cabinet-of-light-ii' | 'decoherence' 
 /** Three nights: a house in Brussels with two rooms to play in, a harbour, and a city under the ground. */
 export const ERAS = { past: 'The past', present: 'The present', future: 'The future' } as const;
 export type Era = keyof typeof ERAS;
-/** Where it plays, one line to be curious about, what the crew has to do, how the kit is printed, and what to put on the table at the start. */
-type Told = { era: Era; where: string; line: string; goal: string; print: string; table: string; reflect: string[] };
+/** How hard a story is, from one bar to five. It is our own estimate, and no crew has tested it yet. */
+export const LEVELS = 5;
+/** Where it plays, how hard it is, one line to be curious about, what the crew has to do, how the kit is printed, and what to put on the table at the start. */
+type Told = { era: Era; level: number; where: string; line: string; goal: string; print: string; table: string; reflect: string[] };
 const TOLD: Record<GameId, Told> = {
   'cabinet-of-light': {
-    era: 'past', where: 'Brussels, 1927', line: 'A professor took the night train and left his notes locked in glass.',
+    era: 'past', level: 2, where: 'Brussels, 1927', line: 'A professor took the night train and left his notes locked in glass.',
     goal: 'Open the cabinet before the caretaker locks the hall.', print: 'Print the 12 stage sheets once for each team, on one side.', table: 'Lay out pages 1 to 8 and keep the rest face down.',
     reflect: ['Which bench made you change your mind, and what did you see there?', 'The fourth bench worked all week and stopped on Friday. What had changed, and how could you tell?', 'Which number did you trust first, and what would have made you doubt it?']
   },
   'cabinet-of-light-ii': {
-    era: 'past', where: 'Brussels, 1927', line: 'A name is missing from tomorrow’s demonstration.',
+    era: 'past', level: 4, where: 'Brussels, 1927', line: 'A name is missing from tomorrow’s demonstration.',
     goal: 'Recover the signed glass in the upstairs workshop before the caretaker locks the house.', print: 'Print the 12 stage sheets once for each team, on one side.', table: 'Lay out pages 1 to 11 and keep page 12 face down.',
     reflect: ['When two things had changed at once, how did you find out which one had done it?', 'Your first glass was not your last. What told you to stop changing it?', 'Which mark were you sure of before the drawer opened, and what made you sure?']
   },
   decoherence: {
-    era: 'present', where: 'A harbour, today', line: 'Nok has one hour at the beamline and needs an answer she can trust.',
+    era: 'present', level: 3, where: 'A harbour, today', line: 'Nok has one hour at the beamline and needs an answer she can trust.',
     goal: 'Repair the machine, decide if you believe it, and tell Nok before her ferry docks.', print: 'Print the 19 pages of the crew kit once for each team, at full size. Fold the five covers, cut the sections down the middle, and lay them inside in order.', table: 'Make five pairs and give each one its packet, still closed.',
     reflect: ['After the repair you tested again. What did the new reading tell you that the old one could not?', 'All five pairs could explain their own reading. What did it take to agree about the whole machine?', 'Nok acted on a count from many runs. How many would you have wanted before you called her?']
   },
   'lost-city': {
-    era: 'future', where: 'Earth, 2102', line: 'A signal is still calling from under the ruins.',
+    era: 'future', level: 5, where: 'Earth, 2102', line: 'A signal is still calling from under the ruins.',
     goal: 'Find what is calling before your landing window closes.', print: 'Print the 18 stage sheets once for each team, on one side.', table: 'Lay out pages 1 to 6 and keep the rest face down.',
     reflect: ['When was another reading worth its minutes, and when was it not?', 'The machine sometimes gave a wrong answer with its controls set right. How did you notice?', 'Which clue did somebody dismiss that somebody else needed?']
   }

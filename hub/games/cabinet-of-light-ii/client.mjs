@@ -184,7 +184,7 @@ export function client(src) {
         body = (seen.length ? \`<ol class="hint-list">\${seen.map(HINT.entry).join('')}</ol>\` : \`<p>\${U.intro}</p>\`) + (spent ? \`<p class="fine hint-spent">\${U.spent}</p>\` : '') + \`<p class="cost-line">\${U.cost(H.costMs / 1000)}</p>\`;
         take = \`<button class="btn primary" data-h="take">\${spent ? U.whereNow : seen.length ? U.another : U.take}</button>\`;
       }
-      dlg.innerHTML = \`<div class="panel paper hint-panel"><h2>\${U.title}</h2>\${def ? \`<p class="hint-step"><span class="fine">\${U.step}</span><span class="hint-step-name">\${def.name}</span></p>\` : ''}\${body}<div class="actions">\${take}<button class="btn" data-h="close">\${bench() ? U.back : U.backHall}</button></div></div>\`;
+      dlg.innerHTML = \`<div class="panel paper hint-panel"><h2>\${U.title}</h2>\${def ? \`<p class="hint-step"><span class="fine">\${U.step}</span><span class="hint-step-name">\${def.name}</span></p>\` : ''}\${body}<div class="actions">\${take}<button class="btn" data-h="close">\${backTo()}</button></div></div>\`;
       dlg.dataset.what = 'hint';
       dlg.onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; if (b.dataset.h === 'take') HINT.take(b); else dlg.close(); };
       if (!dlg.open) dlg.showModal();

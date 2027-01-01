@@ -57,7 +57,7 @@ The demo is one HTML file. It was read for its four experiments and for nothing 
 
 ## The two trees
 
-I has 204 files and II has 229. 126 stand in the same place in both. 51 of these are the same to the last byte, and 75 were written anew or changed. 78 are only in I and 103 only in II. Counted by a script on 29 December 2026. In the paths `cabinet-of-light-ii` is read as `cabinet-of-light`.
+I has 205 files and II has 230. 127 stand in the same place in both. 51 of these are the same to the last byte, and 76 were written anew or changed. 78 are only in I and 103 only in II. Counted by a script on 1 January 2027. In the paths `cabinet-of-light-ii` is read as `cabinet-of-light`.
 
 | Folder | I | II | Same place in both |
 |---|---|---|---|
@@ -65,7 +65,7 @@ I has 204 files and II has 229. 126 stand in the same place in both. 51 of these
 | `developer/behind-the-scenes` | `CREDITS.md` | `CREDITS.md` | 1 of 1 |
 | `developer/behind-the-scenes/design-guide` | `README.md` | `README.md`, `decision-log.md`, `parity-ledger.md`, `side-by-side.mp4` | 1 of 4 |
 | `developer/behind-the-scenes/games/cabinet-of-light` | `HANDOFF.md`, `build.py`, `game.json` | `HANDOFF.md`, `build.py`, `game.json` | 3 of 3 |
-| `developer/behind-the-scenes/games/cabinet-of-light/art3d` | `MESHOPTIMIZER-LICENSE.txt`, `THREE-LICENSE.txt`, `build-art.mjs`, `package.json` | `MESHOPTIMIZER-LICENSE.txt`, `PLAN.md`, `THREE-LICENSE.txt`, `build-art.mjs`, `package.json`, `plan.jpg` | 4 of 6 |
+| `developer/behind-the-scenes/games/cabinet-of-light/art3d` | `MESHOPTIMIZER-LICENSE.txt`, `THREE-LICENSE.txt`, `build-art.mjs`, `package-lock.json`, `package.json` | `MESHOPTIMIZER-LICENSE.txt`, `PLAN.md`, `THREE-LICENSE.txt`, `build-art.mjs`, `package-lock.json`, `package.json`, `plan.jpg` | 5 of 7 |
 | `developer/behind-the-scenes/games/cabinet-of-light/art3d/models` | `README.md`, `fetch.py`, `pack.mjs` | `README.md`, `fetch.py`, `pack.mjs` | 3 of 3 |
 | `developer/behind-the-scenes/games/cabinet-of-light/art3d/src` | 13 js files | 16 js files | 8 of 16 |
 | `developer/behind-the-scenes/games/cabinet-of-light/art3d/tools` | `stills.py` | `plan.py`, `stills.py` | 1 of 2 |
@@ -150,11 +150,12 @@ I has 204 files and II has 229. 126 stand in the same place in both. 51 of these
 | `developer/README.md` | 43 in 100 |
 | `developer/behind-the-scenes/CREDITS.md` | 15 in 100 |
 | `developer/behind-the-scenes/design-guide/README.md` | 37 in 100 |
-| `developer/behind-the-scenes/games/cabinet-of-light-ii/HANDOFF.md` | 34 in 100 |
+| `developer/behind-the-scenes/games/cabinet-of-light-ii/HANDOFF.md` | 35 in 100 |
 | `developer/behind-the-scenes/games/cabinet-of-light-ii/art3d/build-art.mjs` | 86 in 100 |
 | `developer/behind-the-scenes/games/cabinet-of-light-ii/art3d/models/README.md` | 44 in 100 |
 | `developer/behind-the-scenes/games/cabinet-of-light-ii/art3d/models/fetch.py` | 91 in 100 |
 | `developer/behind-the-scenes/games/cabinet-of-light-ii/art3d/models/pack.mjs` | 85 in 100 |
+| `developer/behind-the-scenes/games/cabinet-of-light-ii/art3d/package-lock.json` | 100 in 100 |
 | `developer/behind-the-scenes/games/cabinet-of-light-ii/art3d/package.json` | 90 in 100 |
 | `developer/behind-the-scenes/games/cabinet-of-light-ii/art3d/src/bench.js` | 86 in 100 |
 | `developer/behind-the-scenes/games/cabinet-of-light-ii/art3d/src/cabinet.js` | 45 in 100 |
@@ -164,7 +165,7 @@ I has 204 files and II has 229. 126 stand in the same place in both. 51 of these
 | `developer/behind-the-scenes/games/cabinet-of-light-ii/art3d/src/kit.js` | 72 in 100 |
 | `developer/behind-the-scenes/games/cabinet-of-light-ii/art3d/src/models.js` | 98 in 100 |
 | `developer/behind-the-scenes/games/cabinet-of-light-ii/art3d/src/outside.js` | 59 in 100 |
-| `developer/behind-the-scenes/games/cabinet-of-light-ii/art3d/tools/stills.py` | 41 in 100 |
+| `developer/behind-the-scenes/games/cabinet-of-light-ii/art3d/tools/stills.py` | 39 in 100 |
 | `developer/behind-the-scenes/games/cabinet-of-light-ii/assets/stills/pins.json` | 0 in 100 |
 | `developer/behind-the-scenes/games/cabinet-of-light-ii/build.py` | 88 in 100 |
 | `developer/behind-the-scenes/games/cabinet-of-light-ii/game.json` | 59 in 100 |
@@ -176,11 +177,11 @@ I has 204 files and II has 229. 126 stand in the same place in both. 51 of these
 | `developer/behind-the-scenes/games/cabinet-of-light-ii/src/director.js` | 63 in 100 |
 | `developer/behind-the-scenes/games/cabinet-of-light-ii/src/engine.js` | 18 in 100 |
 | `developer/behind-the-scenes/games/cabinet-of-light-ii/src/game.js` | 67 in 100 |
-| `developer/behind-the-scenes/games/cabinet-of-light-ii/src/style.css` | 80 in 100 |
-| `developer/behind-the-scenes/games/cabinet-of-light-ii/tests/art3d.py` | 54 in 100 |
+| `developer/behind-the-scenes/games/cabinet-of-light-ii/src/style.css` | 81 in 100 |
+| `developer/behind-the-scenes/games/cabinet-of-light-ii/tests/art3d.py` | 53 in 100 |
 | `developer/behind-the-scenes/games/cabinet-of-light-ii/tests/bridge.py` | 63 in 100 |
-| `developer/behind-the-scenes/games/cabinet-of-light-ii/tests/check.cjs` | 25 in 100 |
-| `developer/behind-the-scenes/games/cabinet-of-light-ii/tests/e2e.py` | 30 in 100 |
+| `developer/behind-the-scenes/games/cabinet-of-light-ii/tests/check.cjs` | 24 in 100 |
+| `developer/behind-the-scenes/games/cabinet-of-light-ii/tests/e2e.py` | 31 in 100 |
 | `developer/behind-the-scenes/games/cabinet-of-light-ii/tests/inspector.py` | 56 in 100 |
 | `developer/behind-the-scenes/tools/briefing/make_deck.py` | 76 in 100 |
 | `developer/behind-the-scenes/tools/briefing/make_media.py` | 19 in 100 |
@@ -188,14 +189,14 @@ I has 204 files and II has 229. 126 stand in the same place in both. 51 of these
 | `developer/behind-the-scenes/tools/briefing/story/lettering.js` | 93 in 100 |
 | `developer/behind-the-scenes/tools/briefing/story/look.js` | 100 in 100 |
 | `developer/behind-the-scenes/tools/briefing/story/rooms.js` | 21 in 100 |
-| `developer/behind-the-scenes/tools/briefing/story/story.js` | 54 in 100 |
+| `developer/behind-the-scenes/tools/briefing/story/story.js` | 53 in 100 |
 | `developer/behind-the-scenes/tools/build_papers.sh` | 67 in 100 |
 | `developer/behind-the-scenes/tools/check_repo.mjs` | 40 in 100 |
 | `developer/behind-the-scenes/tools/solution_screens.py` | 69 in 100 |
 | `developer/html/cabinet-of-light-ii-inspector.html` | 65 in 100 |
 | `developer/html/cabinet-of-light-ii.html` | 65 in 100 |
 | `organiser/README.md` | 35 in 100 |
-| `organiser/manual/latex/cabinet-of-light-ii-organiser-manual.tex` | 32 in 100 |
+| `organiser/manual/latex/cabinet-of-light-ii-organiser-manual.tex` | 31 in 100 |
 | `organiser/solution-book/latex/cabinet-of-light-ii-solution-book-screenshots.tex` | 57 in 100 |
 | `organiser/solution-book/latex/cabinet-of-light-ii-solution-book.tex` | 20 in 100 |
 | `organiser/solution-book/latex/screenshots/layout.tex` | 60 in 100 |

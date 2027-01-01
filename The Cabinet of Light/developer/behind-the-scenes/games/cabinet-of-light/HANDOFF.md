@@ -38,7 +38,7 @@ Benches I to III can be done in any order. Bench IV stays under its sheet until 
 - **One press is paid for once.** Until 28 December 2026 a held Enter cost 15 seconds for every repeat, and a double click cost 30. Now each of them costs 15, at the drawers and at the lever. The same number tried again after half a second is a new try and is paid for again, and another number is paid for at once. In the hint window a held Enter on *Hint* only opens the window, and a double click takes one hint and not two. `twice()` and the line with `e.repeat` in `src/game.js` see to that. The Cabinet of Light II has the same lines, and The Lost City has them for its own prices, so change them together.
 - **A reload gives back no time.** The game is saved every five seconds and whenever the page is left. Until 28 December 2026 it was saved only when the crew did something, so a crew that thought for a minute and loaded the page again got that minute back. The time while the page is closed is not counted.
 - **Two tabs of one game leave each other alone.** The tab that has saved last is the one in use. The other one saves nothing by itself until the crew does something in it, because its old state would undo what the crew has done meanwhile. `save(alone)` and `tick.idle` in `src/game.js` see to that, with the same lines in The Cabinet of Light II.
-- **The build line on the title page says 29 December 2026,** so the repaired page can be told from the old one. The edition is still 1.0.
+- **The build line on the title page says 1 January 2027,** so the repaired page can be told from older ones. The edition is still 1.0. That build brought some small repairs. A digit typed on a dial always takes the place of the old one. After midnight the clock leaves *Hint* and *Pause* free. Without live 3D the caretaker's line at the open cabinet stands below the number wheels. The handle of the iron gate moves with its leaf. A button that is pressed while the lamps are still being lit does its work as soon as they burn. Her line stands above the caption of a still and not on it. A long list of hints shows that it goes on. In a low window all seven gases of the atlas lie on the paper.
 - **A quarter of an hour.** When the event had three games, they were meant to take about 90 minutes together, so this one has a 15-minute clock and is planned for 13. The tall clock in the hall shows the same time. One line in `src/engine.js` sets it, `CLOCK`, and `clockMinutes` in `game.json` has to say the same.
 - **Midnight is not the end.** The caretaker sits down, the clock counts on behind the word *Overtime*, and the ending is the same but for one sentence.
 - **The hall gets darker, the benches do not.** At ten, five and two minutes the caretaker puts out a lamp.
@@ -109,11 +109,11 @@ If the picture itself has changed, run `python3 art3d/tools/stills.py` and `buil
 
 Run them from the game's folder. All but the first need Playwright, and `CHROME` can name an installed browser.
 
-| Command | What it checks | 24 December 2026 |
+| Command | What it checks | 1 January 2027 |
 |---|---|---|
-| `node tests/check.cjs` | Rules, answers, hints and words | 1,576 checks |
-| `python3 tests/e2e.py` | A whole game without live 3D: one crew, the hints, the clock, what one press costs, that a reload gives back no time, that two tabs of one game leave each other alone, once more with the keyboard alone, and that every still shows what the crew has done | 117 checks. 36 of them came with the repairs of 28 and 29 December |
-| `python3 tests/art3d.py` | The live picture: every place, everything a hand can take, the name tags after every click and after a reload, every passage, sizes, a busy computer, a graphics card that gives up, and how smooth it runs | 142 checks. Of 2,905 pictures drawn while something moved, 2 came late |
+| `node tests/check.cjs` | Rules, answers, hints and words | 1,579 checks |
+| `python3 tests/e2e.py` | A whole game without live 3D: one crew, the hints, the clock, what one press costs, that a reload gives back no time, that two tabs of one game leave each other alone, once more with the keyboard alone, and that every still shows what the crew has done | 128 checks. 47 of them came with the repairs since 28 December |
+| `python3 tests/art3d.py` | The live picture: every place, everything a hand can take, the name tags after every click and after a reload, every passage, sizes, a busy computer, a graphics card that gives up, and how smooth it runs | 143 checks. Of 2,912 pictures drawn while something moved, 1 came late |
 | `python3 tests/inspector.py` | Every button of the desk, and every passage again. It also prints `players/props/` | 61 checks |
 | `python3 tests/bridge.py` | What the game tells a page that embeds it | 5 checks |
 

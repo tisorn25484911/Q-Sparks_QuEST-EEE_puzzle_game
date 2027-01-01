@@ -7,7 +7,7 @@ For whoever looks after the hub once it runs. [staging.md](staging.md) says how 
 | | What | What has to come out |
 |---|---|---|
 | 1 | In the SQL editor, `select label, status from hub.rooms where status in ('live', 'paused');` | No row. Never release while a room is open |
-| 2 | `npm run games`, then `npm run typecheck` and `npm test` | No error. The first one puts the games together. Without it the other two fail on a fresh copy, and look at the old games after a change. On 29 December 2026 there were 129 tests |
+| 2 | `npm run games`, then `npm run typecheck` and `npm test` | No error. The first one puts the games together. Without it the other two fail on a fresh copy, and look at the old games after a change. On 1 January 2027 there were 130 tests |
 | 3 | `npm run build` and `npm run test:e2e` | No error. This takes about ten minutes. 17 walks through the pages run, and 5 long ones are skipped |
 | 4 | `node "The Lost City/developer/behind-the-scenes/tools/check_repo.mjs"`, from the folder above | All checks passed |
 | 5 | A big change goes to a staging first, if you have one. See [staging.md](staging.md) | |
@@ -18,9 +18,9 @@ For whoever looks after the hub once it runs. [staging.md](staging.md) says how 
 
 A room is tied to the stories as they are when its host starts the clock. If somebody releases other stories in the middle of an evening, the host's desk says so. Take the release back then. Every run in the reports names the edition, the rules and the variant it was played with, so runs of two versions never share a list of best times.
 
-## The Cabinet of Light II goes online
+## How a new story goes online
 
-The program knows four stories since 28 December 2026. A website on the internet shows the fourth one only when it has been told to, so everything can be in its place and looked at before the first team meets it. Do this on a day without an event.
+The Cabinet of Light II went this way on 1 January 2027. A website on the internet shows it only when it has been told to, so everything was in its place and looked at before the first team met it. Take the same order for the next story, on a day without an event.
 
 | | What | What has to come out |
 |---|---|---|
@@ -29,10 +29,10 @@ The program knows four stories since 28 December 2026. A website on the internet
 | 3 | `npm run migrate` | `Applied 0003_cabinet_two`. The website goes on as before. No row changes. The tables learn the name of the new story, and a room gets a place for the story that its host suggests |
 | 4 | Lines 2 to 4 and 7 and 8 of the list above | A new version is online. It still shows three stories, and the first one is called The Cabinet of Light I |
 | 5 | `npm run inspect -- --url https://…`. Then open a story that was saved before | Every check passed. The inspection says that The Cabinet of Light II is closed there. The save opens where it was. Keep multi-team rehearsals on the local copy or an authorised staging |
-| 6 | Turn the switch on. At Vercel, open **Settings** and **Environment Variables** and add `CABINET_II_ENABLED` with the value `1` for Production. Then open **Deployments** and press **Redeploy** at the newest line | Four stories at the entrance. The hub reads the switch while it runs, so the build stays the same. If Vercel does not offer **Redeploy** for a version that was built on a laptop, run `vercel deploy --prebuilt --prod` once more |
+| 6 | Turn the switch on. At Vercel, open **Settings** and **Environment Variables** and add `CABINET_II_ENABLED` with the value `1` for Production. Then open **Deployments** and press **Redeploy** at the newest line | Four stories at the entrance. The hub reads the switch while it runs, so the build stays the same. Or run `vercel deploy --prebuilt --prod` once more, as it was done on 1 January |
 | 7 | Step 5 once more. Then play the first drawer of the new story on a laptop | Every check passed, now with four stories |
 
-Without a value the switch is off on a server and on everywhere else, so on a laptop and in the tests you see all four. `CABINET_II_ENABLED=0 npm run dev` shows a laptop the website without the story.
+The switch is on at the real website. Without a value it is off on a server and on everywhere else, so on a laptop and in the tests you see all four. `CABINET_II_ENABLED=0 npm run dev` shows a laptop the website without the story.
 
 ### Turning it off again
 

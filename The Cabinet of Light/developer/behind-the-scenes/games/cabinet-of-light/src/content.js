@@ -11,7 +11,7 @@
 const CONTENT = {
   title: 'The Cabinet of Light I',
   subtitle: 'Brussels, the night of 23 October 1927',
-  build: 'Edition 1.0 with live 3D art, build of 29 December 2026',
+  build: 'Edition 1.0 with live 3D art, build of 1 January 2027',
   loading: 'The lamps are being lit',
   no3d: 'This browser cannot draw the moving picture, so you see still ones. Nothing else changes.',
 
@@ -243,7 +243,7 @@ const CONTENT = {
       title: 'A hint', step: 'What you are working on',
       intro: 'Each hint is about the step you are on now. If the last number you tried was wrong, it says so first and gives you a clue.',
       cost: s => `A hint costs ${s} seconds.`,
-      take: 'Take a hint', another: 'Take another hint', whereNow: 'Where do we stand?', back: 'Back to the bench', backHall: 'Back to the hall',
+      take: 'Take a hint', another: 'Take another hint', whereNow: 'Where do we stand?', back: 'Back to the bench', backHall: 'Back to the hall', backCabinet: 'Back to the cabinet',
       spent: 'You have read every hint for this step. Ask again and you will hear where you stand, as often as you need.',
       progressHead: 'Where you stand', over: 'There is nothing left to ask. The cabinet is open.',
       when: (t, past) => (past ? `Asked ${t} after midnight.` : `Asked with ${t} left.`)

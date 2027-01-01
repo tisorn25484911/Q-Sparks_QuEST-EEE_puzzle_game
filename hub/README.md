@@ -4,7 +4,7 @@ One entrance to the four escape rooms. Teams open one page, choose a story and p
 
 The hub replaces nothing. The offline games stay as they are in the folders beside this one, and the hub is put together from their source. If the hub fails on the day, the event still runs.
 
-It has been online since 26 December 2026, at [qsparksquest.vercel.app](https://qsparksquest.vercel.app). The fourth story, The Cabinet of Light II, is in the program since 28 December. A website shows it only when it has been told to, and [docs/release.md](docs/release.md) says how. No real team has played in a room yet. [docs/handover.md](docs/handover.md) says what is done, what is tested and what is still open.
+It has been online since 26 December 2026, at [qsparksquest.vercel.app](https://qsparksquest.vercel.app), and with all four stories since 1 January 2027. No real team has played in a room yet. [docs/handover.md](docs/handover.md) says what is done, what is tested and what is still open.
 
 ## Try it on this laptop
 

@@ -1,7 +1,9 @@
 'use client';
-import { among, GAMES, nights, type GameId } from '@/lib/stories';
+import { among, GAMES, LEVELS, nights, type GameId } from '@/lib/stories';
 import { begun, button, state } from '@/lib/words';
 import type { Card } from '@/server/play';
+/** How hard it is, in five small bars that rise. */
+const Level = ({ of }: { of: number }) => <p className="level">Difficulty<span role="img" aria-label={`${of} of ${LEVELS}`}>{Array.from({ length: LEVELS }, (_, i) => <i key={i} data-on={i < of} />)}</span></p>;
 /** Doors of the same size, under the three nights and in the order of the story. None of them is ever locked by another one. The server says which there are. */
 export function Cards({ cards, show, open, look, busy }: { cards?: Card[]; show?: string[]; open?: (c: Card) => void; look?: (id: GameId) => void; busy?: string }) {
   const list = among(show ?? cards?.map(c => c.game) ?? []);
@@ -22,7 +24,7 @@ export function Cards({ cards, show, open, look, busy }: { cards?: Card[]; show?
                     <p className="story">{g.line}</p>
                     <div className="door-foot">
                       {begun(c) && <div className="steps" role="img" aria-label={`${c!.stagesDone} of ${g.stages.length} parts solved`}>{g.stages.map((s, i) => <i key={s.id} data-on={i < c!.stagesDone} />)}</div>}
-                      <p className="fine">{state(g, c)}</p>
+                      <div className="door-line"><p className="fine">{state(g, c)}</p><Level of={g.level} /></div>
                       {open && <button className="btn primary" disabled={!!busy || !c?.can.length} onClick={() => open(c!)}>{busy === g.id ? 'One moment' : button(c)}<span className="sr"> {g.title}</span></button>}
                       {look && <button className="btn" onClick={() => look(g.id)}>The story<span className="sr"> of {g.title}</span></button>}
                     </div>

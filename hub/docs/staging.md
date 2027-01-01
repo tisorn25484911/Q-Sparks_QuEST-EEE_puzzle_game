@@ -89,7 +89,7 @@ The build has to happen on a computer that has the four game folders, because th
 1. Open `/api/health`. It says `{"ok":true}` when the database answers.
 2. `npm run inspect -- --url https://…` knocks at every door as a stranger.
 3. Choose **Host a room**, type the hosting code, and open a room. Join it with a second device.
-4. `npm run rehearse -- --url https://… --minutes 15` sends ten simulated teams, and asks you for the hosting code.
+4. Ten simulated teams belong on a laptop, with `npm run rehearse` beside a hub that runs there. Vercel allows no load tests on a free plan.
 5. Look at Usage on Vercel and write the figures into [rehearsal.md](rehearsal.md).
 6. The next morning, look for a new row in `hub.purges`. The clean-up runs at three in the morning in Singapore.
 
@@ -104,13 +104,14 @@ The first try that day had lost one request in two hundred, which no laptop had 
 | Still open | How to find out |
 |---|---|
 | Does the first visitor after a quiet hour wait long? | Open the entrance after an hour without anybody |
-| Is it as fast on the Wi-Fi of the hall? | Step 4 from there |
-| Does the clean-up run by itself? | Step 6 |
+| Is it as fast on the Wi-Fi of the hall? | Step 3 from there, with two laptops, and every story opened once |
 | Do the stories run on the laptops of the hall? | One real evening with volunteers |
 
 ## Since then
 
-The website still runs the version of 26 December, with three stories. The one with The Cabinet of Light II has only run on a laptop so far. [release.md](release.md) has the steps that bring it online, in an order in which no team notices anything until the switch is turned.
+The clean-up runs by itself. It has left its line in `hub.purges` every night since 26 December.
+
+On 1 January 2027 the version with The Cabinet of Light II came online, in the order of [release.md](release.md). Nobody was playing. The rows of the website had been tried with the new program on a laptop first, and every saved story opened.
 
 ## Before the real evening
 

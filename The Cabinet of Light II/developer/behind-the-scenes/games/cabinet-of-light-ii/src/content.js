@@ -10,7 +10,7 @@
 const CONTENT = {
   title: 'The Cabinet of Light II',
   subtitle: 'Brussels, the night of 23 October 1927',
-  build: 'Edition 1.0 with live 3D art, build of 29 December 2026',
+  build: 'Edition 1.0 with live 3D art, build of 1 January 2027',
   loading: 'The lamps are being lit',
   no3d: 'This browser cannot draw the moving picture, so you see still ones. Nothing else changes.',
 
@@ -28,7 +28,7 @@ const CONTENT = {
       'He left this on my desk. It is the printer’s label for the lens they will show tomorrow, and it says that T. Maes made it. He did not. Élise did.',
       'She signed the glass herself. It is locked in the cabinet upstairs, in the workshop. If you can open that cabinet tonight, I can put her name where it belongs. I lock the house at midnight.'
     ],
-    crew: 'Six to ten players, one shared screen, pencils, a calculator and the printed props.',
+    crew: 'Six to ten players, one shared screen, pencils, rulers, a calculator and the printed props.',
     start: 'Go in out of the rain',
     back: 'Back to the workshop'
   },
@@ -109,7 +109,7 @@ const CONTENT = {
       sumSay: 'One over lambda is A times the difference between one over n one squared and one over n two squared.',
       pins: {coil: on => (on ? 'Coil on' : 'Coil off'), ring: 'Ring', board: 'Board', formula: 'Formula'},
       rail: {coil: 'Coil', ring: 'Ring', ringSay: n => `${n} of 100`},
-      say: (on, wide) => (!on ? 'The board is dark.' : wide <= 4 ? 'Thin lines stand on the board, red, green, blue and violet.' : wide < 15 ? 'The lines are soft at the edges.' : 'Broad smears of colour lie on the board.')
+      say: (on, wide) => (!on ? 'The board is dark.' : wide <= 4 ? 'Thin lines stand on the board, from red to violet.' : wide < 15 ? 'The lines are soft at the edges.' : 'Broad smears of colour lie on the board.')
     },
     photo: {
       title: 'The quartz bulb',
@@ -259,7 +259,7 @@ const CONTENT = {
       title: 'A hint', step: 'What you are working on',
       intro: 'Each hint is about the step you are on now. If the last mark you tried was wrong, it says so first and gives you a clue.',
       cost: s => `A hint costs ${s} seconds.`,
-      take: 'Take a hint', another: 'Take another hint', whereNow: 'Where do we stand?', back: 'Back to the bench', backHall: 'Back to the workshop',
+      take: 'Take a hint', another: 'Take another hint', whereNow: 'Where do we stand?', back: 'Back to the bench', backHall: 'Back to the workshop', backCabinet: 'Back to the cabinet',
       spent: 'You have read every hint for this step. Ask again and you will hear where you stand, as often as you need.',
       progressHead: 'Where you stand', over: 'There is nothing left to ask. The cabinet is open.',
       when: (t, past) => (past ? `Asked ${t} after midnight.` : `Asked with ${t} left.`)
@@ -278,7 +278,7 @@ const CONTENT = {
         tiers: [
           'Did the cup stay the same distance from the crystal all the way?',
           'The needle climbs whenever the cup comes closer, whatever the direction. A bump that you made with your hand does not count. Hold the distance and only change the direction.',
-          'Swing once from the line of the gun to well past the second line and let the strip draw it. If a piece is missing, swing over that piece again.'
+          'Swing once from the line of the gun as far round as the cup goes and let the strip draw it. If a piece is missing, swing over that piece again.'
         ]
       },
       'dg.count': {
@@ -308,7 +308,7 @@ const CONTENT = {
       'helium.level': {
         name: 'Where the red line starts',
         tiers: [
-          'One line alone will not tell you its level. There are four on the board, so compare two of them.',
+          'One line alone will not tell you its level, so compare two of them.',
           'Read two lines off the scale and divide one by the other. The long number A is gone, and only the levels are left.',
           'Guess a level for the red line and one level more for the green line. Work out what the two lines should divide to and compare it with what you read. Then try the next guess. A third line will tell you whether you are right.'
         ]

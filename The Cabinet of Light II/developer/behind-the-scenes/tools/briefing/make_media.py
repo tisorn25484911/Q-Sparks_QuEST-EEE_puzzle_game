@@ -92,6 +92,7 @@ def words(shots):
     for s in shots:
         rows = [(s['from'] + at + 0.2, who, w) for who, w, at in s['lines']]; ends = [r[0] - 0.1 for r in rows[1:]] + [s['to'] - 0.3]; said = None
         if s.get('title') == '1927': rows[0] = (rows[0][0], None, rows[0][2].replace('Brussels.', 'Brussels, 1927.'))
+        if s.get('end'): rows[0] = (rows[0][0], None, f'{s["title"].capitalize()}. {rows[0][2]}')
         for (a, who, w), b in zip(rows, ends): said = who or said; cues.append((a, b, f'{said}: {w}' if said else w))
     cues.sort(); assert all(sum(a <= t < b for a, b, _ in cues) <= 2 for t, _, _ in cues), 'more than two captions at once'
     CUES.write_text('WEBVTT\n\n' + '\n'.join(f'{clock(a)} --> {clock(b)}\n{w}\n' for a, b, w in cues))

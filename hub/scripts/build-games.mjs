@@ -136,9 +136,9 @@ function bridge(s) { if (!s.includes("state}, '*')")) throw new Error('quest-bri
 
 // ---- the pictures, the films and the letters of the entrance itself. Every file is named here, so nothing else can come along
 const SCENES = {
-  'cabinet-of-light': { home: 'The Cabinet of Light', wide: 'assets/stills/hall.jpg', tall: 'assets/stills/out.street.jpg', poster: 7 },
-  'cabinet-of-light-ii': { home: 'The Cabinet of Light II', wide: 'assets/stills/card.wide.jpg', tall: 'assets/stills/card.tall.jpg', poster: 5 },
-  'decoherence': { home: 'Decoherence', wide: 'assets/media/still-shore.webp', tall: 'assets/media/still-shore.webp', poster: 43 },
+  'cabinet-of-light': { home: 'The Cabinet of Light', wide: 'assets/stills/hall.jpg', tall: 'assets/stills/out.street.jpg', poster: 2.8 },
+  'cabinet-of-light-ii': { home: 'The Cabinet of Light II', wide: 'assets/stills/card.wide.jpg', tall: 'assets/stills/card.tall.jpg', poster: 2 },
+  'decoherence': { home: 'Decoherence', wide: 'assets/media/still-shore.webp', tall: 'assets/media/still-shore.webp', poster: 41.2 },
   'lost-city': { home: 'The Lost City', wide: 'assets/media/orbit-poster.jpg', tall: 'assets/media/orbit-poster.jpg', poster: 18 }
 }, scenes = {}, CACHE = hub('.local/cache');
 mkdirSync(CACHE, { recursive: true });

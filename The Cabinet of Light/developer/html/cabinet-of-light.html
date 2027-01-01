@@ -140,6 +140,7 @@ main#app { position: relative; max-width: 1440px; margin: 0 auto; padding: 28px 
 .btn.big { font-size: 18.5px; min-height: 58px; padding: 14px 30px; }
 .btn.small { min-height: 40px; padding: 8px 14px; font-size: 14px; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
+.waits { opacity: .6; cursor: progress; }
 .paper .btn { color: var(--ink); border-color: var(--ink-2); }
 .paper .btn.primary { color: #F4F8F6; }
 .brass .btn.lever { background: #2C2219; border-color: #2C2219; color: #F5EDE0; }
@@ -170,7 +171,7 @@ main#app { position: relative; max-width: 1440px; margin: 0 auto; padding: 28px 
 .theo .room-title { font-size: clamp(34px, 3.4vw, 48px); margin-bottom: 8px; }
 .theo .room-intro { margin-bottom: 18px; }
 .dispatch-actions { display: flex; align-items: center; gap: 18px; margin: 24px 0 12px; }
-.crew { font-size: 14.5px; color: var(--lamp-2); }
+.crew { font-size: 14.5px; color: var(--lamp-2); text-wrap: balance; }
 .build { margin-top: 5px; font-size: 12.5px; color: var(--lamp-3); }
 
 /* ---------- the hall ---------- */
@@ -188,7 +189,7 @@ main#app { position: relative; max-width: 1440px; margin: 0 auto; padding: 28px 
 .bench-copy { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .bench .room-title { font-size: clamp(32px, 3vw, 42px); margin-bottom: 18px; }
 .numeral { margin-right: .42em; font: 700 .8em/1 var(--serif); color: var(--brass-1); }
-.note { flex: 1 1 auto; min-height: 0; overflow: auto; padding: clamp(13px, 2.3svh, 26px) 25px clamp(12px, 2.2svh, 26px); scrollbar-width: thin; scrollbar-color: #B3A88D transparent; }
+.note { flex: 1 1 auto; min-height: 0; overflow: auto; padding: clamp(13px, 2.3svh, 26px) 25px clamp(12px, 2.2svh, 26px); }
 .plate { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 18px; align-items: center; margin-top: 16px; padding: 16px 18px 18px; flex: none; }
 .plate h2 { font-size: 21px; font-weight: 640; margin-bottom: 2px; }
 .plate .btn { grid-column: 1 / -1; }
@@ -207,6 +208,7 @@ main#app { position: relative; max-width: 1440px; margin: 0 auto; padding: 28px 
 .atlas b { font: 700 19px/1.1 var(--serif); text-align: right; }
 .atlas span { font: 400 17px/1.1 var(--serif); }
 .atlas canvas { grid-column: 1 / -1; width: 100%; height: clamp(16px, 2.6vh, 30px); margin-top: 2px; border-radius: 1px; }
+@media (max-height: 750px) { .atlas { gap: 2px; } .atlas canvas { height: 16px; } }   /* so that all seven gases lie on the paper */
 .angles { width: 100%; margin-top: 12px; border-collapse: collapse; font: 600 clamp(19px, 2.8svh, 26px)/1.12 var(--hand); color: var(--ink-blue); }
 .angles th { padding: 0 0 6px; font: 600 14px/1.2 var(--sans); color: var(--ink-2); text-align: left; }
 .angles td { padding: clamp(1px, .45svh, 6px) 0; border-top: 1px solid var(--paper-2); }
@@ -330,6 +332,8 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border-radius
 @keyframes line-in { from { opacity: 0; transform: translateY(8px); } }
 .clip::after { content: ""; position: absolute; left: var(--x); width: var(--w); top: calc(var(--y) + var(--h) - 190px); height: 190px; pointer-events: none; opacity: 0; background: linear-gradient(180deg, rgba(5, 9, 12, 0), rgba(5, 9, 12, .82)); transition: opacity .5s ease; z-index: 1; }
 .clip:has(.stage-line.in)::after { opacity: 1; }
+/* where the picture has a caption of its own, the line stands above it */
+.clip:has(.lens:not([hidden], [data-kind="tubes"]) .under:not(:empty)) .stage-line { bottom: calc(100% - var(--y) - var(--h) + 74px); }
 .over { z-index: 2; }
 .opened ~ .none, [data-scene="opened"] .stage-line { bottom: calc(100% - var(--y) - var(--h) + 112px); }
 
@@ -343,6 +347,17 @@ dialog::backdrop { background: rgba(16, 24, 32, .78); backdrop-filter: blur(4px)
 .hint-panel { width: min(620px, 94vw); max-height: 86vh; overflow-y: auto; display: flex; flex-direction: column; }
 .hint-panel > * { flex: none; }
 .hint-panel > .hint-list { flex: 0 1 auto; min-height: 90px; overflow-y: auto; padding-right: 12px; }
+/* A Mac hides its scroll bars. Paper that goes on below its edge shows one at all times, and a list of hints fades out where it goes on */
+:is(.note, .hint-list)::-webkit-scrollbar { width: 9px; }
+:is(.note, .hint-list)::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 9px; background: #B3A88D content-box; }
+@supports not selector(::-webkit-scrollbar) { .note, .hint-list { scrollbar-width: thin; scrollbar-color: #B3A88D transparent; } }
+@property --up { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --down { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll()) {
+  .hint-list { mask: linear-gradient(transparent, #000 var(--up), #000 calc(100% - var(--down)), transparent); animation: more-up linear both, more-down linear both; animation-timeline: scroll(self); animation-range: 0 40px, calc(100% - 40px) 100%; }
+}
+@keyframes more-up { from { --up: 0px; } to { --up: 34px; } }
+@keyframes more-down { from { --down: 34px; } to { --down: 0px; } }
 .hint-step { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: -4px 0 14px; }
 .hint-step-name { font-weight: 640; }
 .hint-list { display: grid; align-content: start; gap: 12px; counter-reset: hint; }
@@ -711,7 +726,7 @@ if (typeof module !== 'undefined') module.exports = ENGINE;
 const CONTENT = {
   title: 'The Cabinet of Light I',
   subtitle: 'Brussels, the night of 23 October 1927',
-  build: 'Edition 1.0 with live 3D art, build of 29 December 2026',
+  build: 'Edition 1.0 with live 3D art, build of 1 January 2027',
   loading: 'The lamps are being lit',
   no3d: 'This browser cannot draw the moving picture, so you see still ones. Nothing else changes.',
 
@@ -943,7 +958,7 @@ const CONTENT = {
       title: 'A hint', step: 'What you are working on',
       intro: 'Each hint is about the step you are on now. If the last number you tried was wrong, it says so first and gives you a clue.',
       cost: s => `A hint costs ${s} seconds.`,
-      take: 'Take a hint', another: 'Take another hint', whereNow: 'Where do we stand?', back: 'Back to the bench', backHall: 'Back to the hall',
+      take: 'Take a hint', another: 'Take another hint', whereNow: 'Where do we stand?', back: 'Back to the bench', backHall: 'Back to the hall', backCabinet: 'Back to the cabinet',
       spent: 'You have read every hint for this step. Ask again and you will hear where you stand, as often as you need.',
       progressHead: 'Where you stand', over: 'There is nothing left to ask. The cabinet is open.',
       when: (t, past) => (past ? `Asked ${t} after midnight.` : `Asked with ${t} left.`)
@@ -6099,6 +6114,11 @@ const GAME = (() => {
     pressedAt = {k, t: now};
     return again;
   }
+  // The drawer says its price again as soon as the bench has let it go
+  function freed() {
+    const b = bench(), el = b && S[b].seen && $('#plate-status');
+    if (el && el.textContent === C.drawer.fast) status('plate-status', C.drawer.cost(E.WRONG_COST));
+  }
   function tryDrawer() {
     const b = bench();
     if (twice(b + S.drawers[b].dial)) return;
@@ -6247,6 +6267,7 @@ const GAME = (() => {
   };
 
   // ---------- hints ----------
+  const backTo = () => C.hints.ui[bench() ? 'back' : S.scene === 'cabinet' ? 'backCabinet' : 'backHall'];
   // Every request costs the same. It gives a warning about the last wrong number, else the next hint for this step, else where the crew stands
   const HINT = {
     names: l => l.map(i => E.filter(i).name.toLowerCase()).reduce((a, x, i) => (!i ? x : i === l.length - 1 ? `${a} and ${x}` : `${a}, ${x}`), ''),
@@ -6267,7 +6288,7 @@ const GAME = (() => {
         take = `<button class="btn primary" data-h="take">${n >= def.tiers.length ? U.whereNow : seen.length ? U.another : U.take}</button>`;
       }
       const step = def ? `<p class="hint-step"><span class="fine">${U.step}</span><span class="hint-step-name">${def.name}</span></p>` : '';
-      dlg.innerHTML = `<div class="panel paper hint-panel"><h2>${U.title}</h2>${step}${body}<div class="actions">${take}<button class="btn" data-h="close">${bench() ? U.back : U.backHall}</button></div></div>`;
+      dlg.innerHTML = `<div class="panel paper hint-panel"><h2>${U.title}</h2>${step}${body}<div class="actions">${take}<button class="btn" data-h="close">${backTo()}</button></div></div>`;
       dlg.onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; if (b.dataset.h === 'take') HINT.take(); else dlg.close(); };
       if (!dlg.open) dlg.showModal();
       const last = $('.hint-list > li:last-child', dlg);
@@ -6331,6 +6352,7 @@ const GAME = (() => {
     if (on && now - (tick.saved || 0) > 5000) { tick.saved = now; save(); }
     clock();
     if (S.started) tell(true);
+    freed();
     if (!moving) E.notice(S, S.scene, screen);
   }
   // Once for every picture: electrons arrive, what the crew reads is painted, and frame and tags follow the camera
@@ -6354,9 +6376,11 @@ const GAME = (() => {
   }
 
   // ---------- listening ----------
+  let early = '';   // what somebody pressed while the lamps were still being lit. It is done as soon as they burn
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-act]');
     if (!el || el.disabled) return;
+    if (!started && el.dataset.act !== 'pause') { const was = $('.waits'); if (was) was.classList.remove('waits'); el.classList.add('waits'); early = el.dataset.key; return; }
     if (moving && !['skip', 'pause'].includes(el.dataset.act)) return;
     ACT[el.dataset.act](el.dataset, el);
   });
@@ -6438,6 +6462,8 @@ const GAME = (() => {
     addEventListener('resize', resized);
     GAME.ready = true;
     document.dispatchEvent(new Event('game-ready'));
+    const first = early && $(`[data-key="${early}"]`);
+    if (first) first.click();
   }
   async function live() {
     const c = document.createElement('canvas');

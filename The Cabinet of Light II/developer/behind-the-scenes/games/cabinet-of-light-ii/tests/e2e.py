@@ -58,9 +58,16 @@ WHOLE = '''async () => { const out = [], wide = document.documentElement.scrollW
     const x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y); if (r.left < -1 || r.right > innerWidth + 1) out.push(`${e.dataset.key || e.textContent} sticks out`); else if (!hit || !(e.contains(hit) || hit.contains(e))) out.push(`${e.dataset.key || e.textContent} lies under ${hit && (hit.id || hit.className)}`); }
   const rolls = e => { for (let q = e.parentElement; q; q = q.parentElement) if (/auto|scroll/.test(getComputedStyle(q).overflowX)) return true; return false; };
   for (const e of document.querySelectorAll('#hud *, #page *')) { const r = e.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 1 || r.left < -1) && getComputedStyle(e).visibility !== 'hidden' && !rolls(e)) out.push(`${e.dataset.key || e.id || e.className || e.tagName} is cut by the window`); }
-  const n = document.querySelector('.note, .leaves'); if (n && getComputedStyle(n).overflowY !== 'visible' && n.scrollHeight > n.clientHeight + 2) out.push(`the paper is ${n.scrollHeight - n.clientHeight} too short`);
+  const n = document.querySelector('.note, .leaves'); if (n && getComputedStyle(n).overflowY !== 'visible' && n.scrollHeight > n.clientHeight) out.push(`the paper is ${n.scrollHeight - n.clientHeight} too short`);
   const sheet = GAME.S.scene === 'lens.close' && GAME.glass.c.canvas; if (sheet) { const F = ENGINE.FRAME, r = sheet.getBoundingClientRect(), m = sheet.clientLeft + 1, z = (r.width - 2 * m) / F.W, b = document.querySelector('[data-key="back"]').getBoundingClientRect(); if (b.right > r.left + m + F.LEFT * z && b.bottom > r.top + m + (F.AXIS - F.TOP) * z) out.push('the way back lies over the drawing'); }
   for (const e of document.querySelectorAll('.btn, .tab, .seg button')) if (e.scrollWidth > e.clientWidth + 2) out.push(`${e.textContent} does not fit its button`); scrollTo(0, 0); return out; }'''
+
+# the caretaker's line and the caption in the picture, at every bench: where one lies on the other
+LINES = '''() => { const q = s => document.querySelector(s), a = q('#line').getBoundingClientRect(), u = q('#lens:not([hidden]) .under'), b = u && u.textContent && u.getBoundingClientRect();
+  return !!b && Math.min(a.right, b.right) > Math.max(a.left, b.left) && Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top); }'''
+# a press before the lamps burn: on the title page its button, after a reload at a bench another bench in the bar
+SOON = '''const load = document.fonts.load.bind(document.fonts); document.fonts.load = f => new Promise(r => setTimeout(r, 500)).then(() => load(f));   // the letters come half a second late
+addEventListener('DOMContentLoaded', () => { const b = document.querySelector('[data-key="begin"], [data-key="room-%s"]'); window.EARLY = b && GAME.ready !== true; if (b) b.click(); })'''
 
 async def crew(c):
     # 1. the street and her letter. The clock waits until the crew looks round the workshop
@@ -80,6 +87,7 @@ async def crew(c):
     for x in (-1.2, -0.4, 0.1): await c.slide('x', x)
     check('shut' in await c.text('.under') and await c.js('GAME.S.photo.best') == 0, 'in every colour one can see the blind stays shut'); await c.shot('bulb-colours')
     await c.key('curtain-true'); await c.slide('x', 1); check('lifted a little' in await c.text('.under') and await c.js('GAME.S.photo.seen'), 'past the violet the light from the yard lifts it a little'); await c.shot('bulb-yard')
+    await c.pg.wait_for_timeout(300); check(await c.text('#plate-status') == await c.js('CONTENT.drawer.cost(15)'), 'the drawer says its price again as soon as the bench has let it go')
     await c.drawer('V'); check('15 seconds' in await c.text('#plate-status') and await c.js('GAME.S.penalty') == 15, 'a wrong mark costs 15 seconds')
     await c.key('contacts-true', 400); check('all the way up' in await c.text('.under'), 'with the contacts apart it goes all the way up'); await c.shot('bulb-sparks')
     await c.drawer('A'); check('hairpin' in await c.text('#note') and await c.js('GAME.S.drawers.photo.open'), 'the drawer opens and her page lies on the desk'); await c.shot('page')
@@ -141,7 +149,11 @@ async def glass(c):
     # the list
     await c.key('tab-corners'); await pg.locator('[data-corner="0,2,0"]').fill('34'); await pg.keyboard.press('Tab'); await pg.wait_for_timeout(200)
     check(await c.js('GAME.S.lens.shapes[0][2][0]') == 170 and await c.js("document.activeElement.dataset.key") == 'c0,2,1', 'a corner can be typed in millimetres, and the Tab key goes on to the next field'); await c.shot('corners')
-    await pg.locator('[data-corner="0,2,0"]').fill('999'); await pg.keyboard.press('Tab'); await pg.wait_for_timeout(200); check(await c.js('GAME.S.lens.shapes[0][2][0] === ENGINE.FRAME.RIGHT'), 'a corner cannot leave the frame')
+    await pg.keyboard.type('12.4'); await pg.keyboard.press('Tab'); await pg.wait_for_timeout(200); check(await c.js('GAME.S.lens.shapes[0][2][1]') == 62, 'and what is typed there takes the place of the old number')
+    await pg.locator('[data-corner="0,2,0"]').fill('999'); await pg.keyboard.press('Tab'); await pg.wait_for_timeout(200); check(await c.js('GAME.S.lens.shapes[0][2][0] === ENGINE.FRAME.RIGHT') and await pg.locator('[data-corner="0,2,0"]').input_value() == '115.0', 'a corner cannot leave the frame, and its field says where it stands')
+    await pg.locator('[data-corner="0,2,0"]').fill(''); await pg.keyboard.press('Tab'); await pg.wait_for_timeout(200); check(await pg.locator('[data-corner="0,2,0"]').input_value() == '115.0', 'an empty field takes its number back')
+    await c.key('undo'); check(await c.js('GAME.S.lens.shapes[0][2][0]') == 170 and await pg.locator('[data-corner="0,2,0"]').input_value() == '34.0', 'undo brings a typed corner back, in the glass and in the list')
+    await pg.locator('[data-corner="0,2,0"]').click(click_count=3); await pg.keyboard.type('60'); await c.key('undo', 400); check(await c.js('GAME.S.lens.shapes[0][2][0]') == 170 and await pg.locator('[data-corner="0,2,0"]').input_value() == '34.0', f"undo pressed straight after typing does so too (the list says {await pg.locator('[data-corner="0,2,0"]').input_value()})")
     for _ in range(5): await c.key('new', 60)
     check(await c.js('GAME.S.lens.shapes.length') == 6, 'new pieces come from the list too')
     for _ in range(4): await c.key('new', 60)
@@ -154,6 +166,9 @@ async def glass(c):
     check(not await c.js('ENGINE.glows(GAME.S)') and await c.has('.tests.stale') and 'has changed since' in await c.text('.tests-say'), 'a changed glass puts the window out and marks the readings as old'); await c.shot('frame-stale')
     await c.key('back', 200); check('dark' in await c.text('.under'), 'on the bench the window is dark too'); await c.key('light', 1900); check(await c.js('GAME.S.lens.count') == 2, 'the lantern can be lit from the bench')
     await c.goto('lens.close', 'S.lens.shapes = [%s]; S.lens.lit = false' % UPRIGHT); await c.key('light', 1900); await c.key('best', 300); check(await shapes() != flat(UPRIGHT) and await c.js('ENGINE.shine(GAME.S.lens.shapes).pass'), 'the best glass can be brought back')
+    # a corner chosen in the frame, a number typed in the list, and the lantern pressed while the cursor still stands in the number
+    await c.goto('lens.close', 'S.lens.shapes = [%s]; S.lens.shapes[0][3][0] = 175; S.lens.lit = false' % FITS); await c.corner(162, 157); n = await c.js('GAME.S.lens.count'); await c.key('tab-corners')
+    await pg.locator('[data-corner="0,3,0"]').click(click_count=3); await pg.keyboard.type('32'); await c.key('light', 1900); check(await c.js('GAME.S.lens.count') == n + 1 and await shapes() == flat(FITS) and await c.js('ENGINE.glows(GAME.S)'), 'the lantern takes a number that was typed a moment before, with one press')
     # leaving while the light runs
     await c.key('light', 200); await c.key('room-hall', 1700); check(await c.js('GAME.S.scene === "hall" && !GAME.moving'), 'the crew can walk away while the light runs'); await c.key('room-lens', 200); await c.key('light', 1900); check(await c.js('ENGINE.glows(GAME.S)'), 'and light it again afterwards')
 
@@ -186,12 +201,19 @@ async def hints(c):
     for scene, first, want in STATES: await c.goto(scene, first); got.append((await ask())[0] == tiers[want][0])
     check(all(got), f'each of the other {len(STATES)} steps has hints of its own (got {got})')
     n = await c.js('GAME.S.hintCount'); check(n == asked and await c.js('GAME.S.penalty') == 30 * n + 30, 'every request is counted and paid for')
+    back = []
+    for scene in ('dg', 'cabinet', 'hall'): await c.goto(scene); await c.key('hint'); back.append(await c.text('[data-h="close"]')); await c.click('[data-h="close"]')
+    check(back == ['Back to the bench', 'Back to the cabinet', 'Back to the workshop'], f'the button that shuts the window says where the crew is {back}')
 
 async def clock(c):
     pg = c.pg; await c.key('begin', 200); await c.key('enter', 200)
     for sec, line, out in ((600, 'Ten minutes', 1), (300, 'another one goes out', 2), (120, 'the key in my hand', 3)):
         await c.js(f'void (GAME.S.remaining = {sec} + .4)'); await pg.wait_for_timeout(900)
         check(line in await c.text('#line') and await c.js('GAME.S.lampsOut') == out, f'with {sec // 60} minutes left the caretaker puts out lamp {out}')
+    on = []
+    for b in ('dg', 'helium', 'photo', 'lens'):
+        for scene in (b, b + '.close'): await c.goto(scene); await c.js('GAME.say(CONTENT.watch[600], 9e3)'); await pg.wait_for_timeout(250); on += [scene] * await pg.evaluate(LINES)
+    check(not on, f'her line never lies on the caption of a picture {on or ""}')
     await c.js('void (GAME.S.remaining = .4)'); await pg.wait_for_timeout(1200)
     check('strikes twelve' in await c.text('#line') and await c.js('GAME.S.remaining < 0 && !GAME.S.done'), 'the clock strikes midnight and the game goes on')
     await c.js('void (GAME.S.remaining = -61)'); await pg.wait_for_timeout(500)
@@ -266,6 +288,9 @@ async def press(c):
     for sel, text, want, name in (('dial0', '5', 5, 'a number on a wheel of numbers'), ('dial0', 'S', 5, 'no letter on it'), ('dial2', 'a', 0, 'a small letter counts as a large one'), ('dial2', '∀', 0, 'the letter as it hangs on the card counts as the letter'), ('dial3', '5', 13, 'no number on a wheel of letters'), ('dial3', 'S.', 13, 'nothing with a full stop'), ('dial3', 'S', 18, 'one letter')):
         await pg.locator(f'[data-dial="{sel}"]').fill(text); await pg.wait_for_timeout(80); got = await c.js(f'GAME.S.cabinet.dials[{sel[-1]}]'); check(got == want, f'typed on a dial: {name} ({text!r} gives {got})')
         if want in (5, 13) and text != '5' or text == '5' and want == 13: check('takes one' in await c.text('#line'), f'and {text!r} is refused in words')
+    # a press while the lamps are still being lit is not lost
+    await pg.add_init_script(SOON % 'lens'); await c.js("GAME.restart()"); await pg.wait_for_timeout(300); await c.again(); await pg.wait_for_timeout(300); first = await c.js('[EARLY, GAME.S.scene]')
+    await c.goto('photo'); await c.js('GAME.save()'); await c.again(); await pg.wait_for_timeout(300); check(first == [True, 'letter'] and await c.js('[EARLY, GAME.S.scene]') == [True, 'lens'], f'what is pressed while the lamps are being lit is done as soon as they burn ({first})')
 
 async def keys(c):
     # the whole game with Tab, Enter, the arrows, letters and numbers. Every stop has to show where the keyboard is
@@ -292,8 +317,8 @@ async def keys(c):
     await to('room-lens'); await to('draw'); await to('tab-corners'); await to('new')
     for _ in range(3): await to('a0', 'Enter', 60)
     for i, (x, y) in enumerate(FITS):
-        for k, v in ((0, x), (1, y)): await to(f'c0,{i},{k}', None); await pg.locator(f'[data-corner="0,{i},{k}"]').select_text(); await pg.keyboard.type(f'{v / 5:.1f}'); await pg.keyboard.press('Tab'); await pg.wait_for_timeout(60)
-    check(await c.js('JSON.stringify(GAME.S.lens.shapes)') == flat(FITS), 'a whole glass can be typed in millimetres'); await to('light', 'Enter', 1900); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
+        for k, v in ((0, x), (1, y)): await to(f'c0,{i},{k}', None); await pg.keyboard.type(f'{v / 5:.1f}'); await pg.keyboard.press('Tab'); await pg.wait_for_timeout(60)
+    check(await c.js('JSON.stringify(GAME.S.lens.shapes)') == flat(FITS), 'a whole glass can be typed in millimetres with numbers and the Tab key alone'); await to('light', 'Enter', 1900); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
     check(await c.js('GAME.S.scene === "lens" && ENGINE.glows(GAME.S)'), 'the lantern is lit by keyboard, and Esc leads back to the bench'); await drawer('s'); await to('room-cabinet', 'Enter', 400)
     for i, m in enumerate('56as'): await to(f'dial{i}', None); await pg.keyboard.press(m)
     await to('pull', 'Enter', 500); check(await c.js('GAME.S.done && GAME.S.penalty === 0'), 'the cabinet opens by keyboard, and nothing was charged on the way')

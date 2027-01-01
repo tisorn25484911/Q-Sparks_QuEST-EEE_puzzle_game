@@ -13,7 +13,7 @@ Then the story turns. The machine needs four inscriptions and the crew is sure o
 The quantum estimator in the laboratory is locked behind two codes, the last two inscriptions have to be rebuilt from evidence that disagrees, and nothing on screen translates the word above the door. The mission clock is 60 minutes. The dispatch, the laboratory, the hall of signs, the last shift, the way to the inner door and the ending are drawn live in 3D, with films and stills of the same scenes for browsers that cannot run it, and every object on screen is styled by where it comes from in the story. Play the player build cold before you open the inspector.
 
 1. Work inside this folder, **developer/behind-the-scenes/games/lost-city/**. It is the source from the edition 3.1 kit, and paths below are relative to it. The built games are in **developer/html/**.
-2. Open [lost-city.html](../../../html/lost-city.html) in a desktop browser and press **Start the mission**. No server, account or network is needed. Rooms unlock only when earned. The dispatch screen ends with the line *Edition 3.1 with live 3D art, build of 29 December 2026*; if it is missing, an older copy of the file is open (a second download of the same name is often saved as lost-city (1).html).
+2. Open [lost-city.html](../../../html/lost-city.html) in a desktop browser and press **Start the mission**. No server, account or network is needed. Rooms unlock only when earned. The dispatch screen ends with the line *Edition 3.1 with live 3D art, build of 1 January 2027*; if it is missing, an older copy of the file is open (a second download of the same name is often saved as lost-city (1).html).
 3. Open [lost-city-inspector.html](../../../html/lost-city-inspector.html) for rehearsal. The director's desk on the right jumps to any room or any step of the last shift, replays the walk into the hall and the walk to the inner door, shows answers, sets the clock, opens either laboratory code, fills any moment, runs any service or archive search and prints the paper props.
 4. Print [lost-city-props.pdf](../../../../players/props/lost-city-props.pdf) for paper play: eleven A4 pages. Pages 6 to 8 stay sealed until the marble doorway opens. Page 9, the keeper's notebook page with his seven words and his square of letters, goes to the crew only once his lock box opens, because the square is in Greek letters. Page 10, the three recordings, goes to the crew when the three figures appear in the last shift. Page 11, the manual page with a table for estimates and runs, goes out when Grover's machine asks for its settings. At the event, print the stage sheets instead. They hold the same props.
 5. Show [q-sparks-briefing.pptx](../../../../organiser/briefing-slides/q-sparks-briefing.pptx) to each team before the mission. It has the story, the clock and the hints, with no answers. [decks/lost-city-crew-briefing.pptx](decks/lost-city-crew-briefing.pptx) is a longer tour of the screens, also without answers and without the twist. Coordinators read [decks/lost-city-coordinator-briefing.pptx](decks/lost-city-coordinator-briefing.pptx), which holds every answer, and print [lost-city-coordinator-manual.pdf](../../../../organiser/manual/lost-city-coordinator-manual.pdf). It has the story, the run of show, every answer and reading table, every hint, warning and clue, what to ask when a team is stuck, what each screen message means, the 3D scenes, what to watch while a first crew plays, a one-page answer card and two record sheets.
@@ -159,13 +159,14 @@ The club went through the game with the last shift in it and asked for changes. 
 - **The story film shows that there is more behind the marble door.** The club asked for a quick look inside that gives nothing away. Five shots, one on each note of the melody, run from the steps of the hall to the inner door. Then the film cuts back to the first door, which is shut again, and says that the crew needs the code first. No figure, no answer and no hint is in them. The film is 62 seconds long now. The shots are in `inside.js`, in `tools/briefing/story/`.
 - **Slow computers.** A computer that could not keep up got a less sharp picture but hardly any less work, and it flashed black each time the size changed. Both are repaired. The part `busy` of tests/art3d.py keeps a page busy on purpose and looks at every picture it draws.
 
-## Repairs of 28 and 29 December 2026
+## Repairs since 28 December 2026
 
 - **One press is one try.** A held Enter used to pay for every repeat, and a double click paid twice: at the lever, the lamps, the trial energy, the keypad and the seal, on the button and in the field itself. Now each of them pays once. The same try again after half a second is a new one and is paid for again, and another try is paid for at once. `twice()` and the line with `e.repeat` in `src/game.js` see to that. Both Cabinets have the same lines, so change them together.
 - **A hint needs a press of its own.** Enter held on *Hint* opened the window and took a hint at once. Now it only opens the window.
 - **A long run waits for an answer.** A held Enter used to answer the question of the estimator by itself. On a tablet the answer appears where the button was, so a double click could do the same. The rule that a press does not count while a window is still opening was there for the last shift. It now holds for every window that asks.
+- **An old tab writes nothing over a newer save.** With the mission open in two tabs, the one that was left behind used to save its old state on every tick and when it was closed. Now it saves nothing by itself until somebody plays on in it. `save()` and the line with `storage` in `src/game.js` see to that, as in both Cabinets. The part `save` of tests/e2e.py tries it.
 
-No price, puzzle, word or saved game has changed. The build line on the dispatch screen now says 29 December 2026, so the repaired page can be told from the old one. The part `press` of tests/e2e.py tries every price with one press, a held key, a double click and a second try. 17 of its 42 checks fail on the page as it was before.
+No price, puzzle, word or saved game has changed. The build line on the dispatch screen now says 1 January 2027, so the repaired page can be told from older ones. The part `press` of tests/e2e.py tries every price with one press, a held key, a double click and a second try. 17 of its 42 checks fail on the page as it was before.
 
 ## The story
 
@@ -352,7 +353,7 @@ python3 build.py            # writes lost-city.html and lost-city-inspector.html
 node tests/check.cjs        # 2,345 logic checks, and the balance of Grover's machine over 20,000 simulated runs a setting
 node tests/manual_quotes.cjs   # the manual's quotes and screen messages against content.js
 node tests/stage_sheets.cjs    # the stage sheets' clues, signs and letters against the game, each once
-python3 tests/e2e.py        # full player route in Chrome (runs with ?no3d), with screenshots. Parts: lab, hall, shift, search, hints, press
+python3 tests/e2e.py        # full player route in Chrome (runs with ?no3d), with screenshots. Parts: lab, hall, shift, search, hints, press, save
 python3 tests/inspector.py  # inspector route; prints players/props/lost-city-props.pdf and fails if words on a page overlap
 python3 tests/last_shift.py # the last shift away from the main route. Parts: account, resume, saves, bars, more, slips, hands, keys, calm, luck
 python3 tests/bridge.py     # progress messages to an embedding page, and silence without one
@@ -377,12 +378,12 @@ build.py needs only the Python standard library; src/art3d.js is committed prebu
 
 ## Evidence, risks and next steps
 
-**Verified on 29 December 2026.** Every suite passes on the delivered builds, in Chrome on one Mac. Some checks read the page after a fixed time, so on a busy machine repeat a failed part alone before you look for a fault.
+**Verified on 1 January 2027.** Every suite passes on the delivered builds, in Chrome on one Mac. Some checks read the page after a fixed time, so on a busy machine repeat a failed part alone before you look for a fault.
 
 | Suite | Result | What it covers for the last shift |
 |---|---|---|
 | tests/check.cjs | 2,345 checks | One account of the 36 fits, each wrong one fails on its own evidence, labels that repeat only when a shelf does, how often a sample slips, every price, the balance, no player text gives an answer |
-| tests/e2e.py | 186 checks | A whole mission with every wrong turn at its price, refused reconstructions, samples added to a run, two wrong aisles that use it up, the record taken to the door, the hints, and the clock past zero. Since 28 December also what one press costs |
+| tests/e2e.py | 192 checks | A whole mission with every wrong turn at its price, refused reconstructions, samples added to a run, two wrong aisles that use it up, the record taken to the door, the hints, and the clock past zero. Since 28 December also what one press costs, and two tabs on one computer |
 | tests/last_shift.py | 152 checks | Every kind of wrong account, the room closed and reopened at every step and in the middle of a proof, saves from earlier builds, the bars with their labels and two checks, four more samples, the machine's slips and a crew with a single sample, the controls by hand, the whole room by keyboard alone and with reduced motion, and a classical scan that finds the record by luck |
 | tests/art3d.py | 68 checks | The walk to the inner door, the figures and copies worked in the live view, the proof, the dial's hand, the coils with the broken one flickering, the joins between pages watched live, a picture that stays whole on a busy computer, and every still without 3D |
 | tests/inspector.py | 50 checks | The desk's jumps, prices and clock, and eleven pages of props without overlapping words |

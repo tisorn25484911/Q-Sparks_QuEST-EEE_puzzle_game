@@ -214,7 +214,7 @@ async def lost(p):
         await q.wait(1500); i = await q.js(SEEN); check(right(i, scene, still, tags), f'the graphics card gives up {name}, and a still takes over ({i})')
         if then:
             await q.js(f'document.querySelector(\'#pins [data-at="{then[0]}"]\').click()'); await q.wait(900); i = await q.js(SEEN); check(i['still'] == then[1], f'the crew goes on, and the still goes with it ({i["still"]})')
-        p.logs += [x for x in q.logs if not any(k in x for k in ('CONTEXT_LOST', 'Context Lost', 'gave up', 'KHR_parallel_shader_compile'))]; await ctx.close()   # what the browser says about it is no fault of the page
+        p.logs += [x for x in q.logs if not any(k in x for k in ('CONTEXT_LOST', 'Context Lost', 'gave up', 'KHR_parallel_shader_compile', *(['3D art skipped'] if init else [])))]; await ctx.close()   # what the browser says about it is no fault of the page, and a page that was still loading says that it goes on without 3D
     EARLY = "const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, o) { const g = get.call(this, k, o); if (k === 'webgl2' && g && o && !window.LOSE) window.LOSE = setTimeout(() => g.getExtension('WEBGL_lose_context').loseContext(), 150); return g; };"
     await asyncio.gather(
         one('at a bench', ('tubes', IN + "S.tubes.held = 'third'; S.tubes.coil = true;"), None, 0, 'tubes', 'tubes.third.on', 6, ('coil', 'tubes.third')),

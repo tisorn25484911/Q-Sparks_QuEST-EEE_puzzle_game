@@ -15,7 +15,7 @@ const CONTENT = (() => {
   return {
     title: 'The Lost City',
     subtitle: 'A signal from Earth, 2102',
-    build: 'Edition 3.1 with live 3D art, build of 29 December 2026',
+    build: 'Edition 3.1 with live 3D art, build of 1 January 2027',
     span, mmss,
     dispatch: {
       from: 'Fleet command to the scout crew of the Wayfarer',

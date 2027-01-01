@@ -6,7 +6,7 @@ There are two kinds of rehearsal. In one, ten simulated teams talk to the server
 
 ## With four stories
 
-On 29 December 2026 the version with The Cabinet of Light II was tried on one laptop. It is not online yet.
+On 29 December 2026 the version with The Cabinet of Light II was tried on one laptop. Three days later it went online, and the end of *On the internet* says what was looked at then.
 
 First the program of 26 December, which knows three stories, was filled with a guest and three saves, a competition that was over, a room that stood still and a room in its lobby. Then its database got the new step, and the new program opened everything.
 
@@ -97,11 +97,13 @@ In both runs above every request was answered. In the longer one the heartbeat o
 
 So nobody knows how many rooms it can carry at once. On one Mac, with the way to its database as narrow as the real one, ten rooms with a hundred teams passed all 300 checks, and 95 of 100 updates took less than 2.1 seconds. Twenty rooms lost nothing, but 95 of 100 updates took up to 9.4 seconds there, and that is too slow to play. Plan for five rooms until a real event has shown more.
 
+On 1 January 2027 the version with four stories went online, while no room was open. One explorer had left a story half done in the old version and found it in the new one as it was, down to the clock. Another one played The Cabinet of Light II from the title to the ending. A host opened a room for one team, with a projector and a suggested story. The team raised a hand, and a hint from the host was on its screen after 2.3 seconds. Two hours later a second version followed, with repairs in both Cabinets of Light. The first explorer came back to the saved story once more and tried the repairs there. Nothing more was simulated.
+
 ## Which build
 
 Both long evenings used builds of that afternoon. Afterwards small things changed. They were words, the size of the best times on the projector, how clues that come by themselves are counted, and how much the database is asked for. The finished build then went through all 76 unit tests, all 13 browser tests and one more short rehearsal.
 
-The first section used builds of that morning. Afterwards the film of The Cabinet of Light II came in once more, and three faults were repaired. The reports were too wide for a phone. The desk named the hall and the workshop twice. And after a finished story the list of stories sometimes opened instead of the result, which could happen in every version before. No result was lost by it. The finished build then went through all 129 unit tests, 21 browser tests and all 29 checks of the inspection.
+The first section used builds of that morning. Afterwards the film of The Cabinet of Light II came in once more, and three faults were repaired. The reports were too wide for a phone. The desk named the hall and the workshop twice. And after a finished story the list of stories sometimes opened instead of the result, which could happen in every version before. No result was lost by it. The finished build then went through all 129 unit tests, 21 browser tests and all 29 checks of the inspection. The version of 1 January passed 130, 21 and 29.
 
 ## What a laptop loads
 
@@ -134,7 +136,7 @@ So the free plans would carry the event and its rehearsals. Whether the free pla
 
 | What | How | Who |
 |---|---|---|
-| The same from the Wi-Fi of the hall | `npm run rehearse -- --url https://… --minutes 15` from there | The host |
+| The Wi-Fi of the hall | Join a room from there with two laptops, and open every story | The host |
 | More than one room at a time on the real website | Only a real event can show it. See *On the internet* | The hosts |
 | Ten real laptops in the hall, with their graphics | One evening of 75 minutes from [host-guide.md](host-guide.md) | A host and volunteers |
 | Whether the stories take as long as planned | The same evening. Afterwards compare the usual times in the report with `event.json` | The host |

@@ -73,7 +73,7 @@ const GAME = (() => {
   function fit() {
     const el = $('#note') || $('.leaves');
     if (!el || small()) return;
-    for (const k of [1, 0.96, 0.92, 0.88, 0.84, 0.8]) { el.style.setProperty('--fit', k); if (el.scrollHeight <= el.clientHeight + 1) return; }
+    for (let k = 100; k >= 80; k -= 2) { el.style.setProperty('--fit', k / 100); if (el.scrollHeight <= el.clientHeight) return; }
   }
 
   // ---------- the bar ----------
@@ -170,6 +170,7 @@ const GAME = (() => {
   }
   const onStrip = B => (S.dg.trace.some(v => v != null) ? B.strip : B.stripNone);
   // The other papers of a bench: her slate and the strip, her formula, the readings of the lantern and the list of corners
+  const mm = x => (x * E.FRAME.MM).toFixed(1);
   const SHEETS = {
     slate: B => `<canvas class="slate" id="slate" width="760" height="470" role="img" aria-label="${B.slateSay}"></canvas><p class="hand">${B.slate}</p>`,
     strip: B => `<canvas class="strip" data-strip width="760" height="420" role="img" aria-label="${B.strip}"></canvas><p class="hand">${onStrip(B)}</p>`,
@@ -181,7 +182,7 @@ const GAME = (() => {
       return `<table class="tests${now && !L.lit ? ' stale' : ''}"><thead><tr>${T.head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${['radius', 'width', 'share'].map(row).join('')}</tbody></table><p class="tests-say">${!now ? T.none : L.lit ? '' : T.stale}</p>${best}${now ? `<p class="fine">${T.how}</p>` : ''}`;
     },
     corners(B) {
-      const T = B.corners, mm = x => (x * E.FRAME.MM).toFixed(1), box = (s, i, k, v, label) => `<input type="number" step="0.2" value="${mm(v)}" data-corner="${s},${i},${k}" data-key="c${s},${i},${k}" aria-label="${label}">`;
+      const T = B.corners, box = (s, i, k, v, label) => `<input type="number" step="0.2" value="${mm(v)}" data-corner="${s},${i},${k}" data-key="c${s},${i},${k}" aria-label="${label}">`;
       return `<div class="hand"><p>${S.lens.shapes.length ? T.lead : T.none}</p></div>${S.lens.shapes.map((P, s) => `<fieldset class="piece"><legend>${T.piece(s + 1)}</legend><ol>${P.map(([x, y], i) => `<li>${box(s, i, 0, x, T.along(s + 1, i + 1))}${box(s, i, 1, y, T.up(s + 1, i + 1))}<button class="btn small" data-act="corner" data-s="${s}" data-i="${i}" data-key="o${s},${i}" aria-label="${T.outSay(s + 1, i + 1)}">${T.out}</button></li>`).join('')}</ol><button class="btn small" data-act="corner" data-s="${s}" data-key="a${s}">${T.add}</button></fieldset>`).join('')}<button class="btn small" data-act="corner" data-key="new">${T.newPiece}</button>`;
     }
   };
@@ -629,7 +630,7 @@ const GAME = (() => {
             say(k);
             const pen = GLASS.pen && E.round(GLASS.pen);
             if (JSON.stringify(pen) !== JSON.stringify(S.lens.pen)) { S.lens.pen = pen; save(); }
-            put('rail', rail());
+            if (!typing) put('rail', rail());
           }
         });
         GLASS.load(S.lens.shapes);
@@ -764,8 +765,8 @@ const GAME = (() => {
   }
   // ---------- the glass of bench IV ----------
   // every way of changing it ends here: the frame, the list of corners and the best glass so far
-  // from is '' for the frame, 'list' for a button and 'typed' for a number in the list. A field in which somebody is typing is only drawn again when
-  // the pointer or the Tab key has done its work, or the focus and the click would be lost
+  // from is '' for the frame, 'list' for a button and 'typed' for a number in the list. While somebody types, the list itself stays as it is, or the
+  // next field would lose its marked number. The buttons beside it are drawn again when the pointer has done its work, or the click would be lost
   function glassIs(shapes, from) {
     const was = S.lens.shapes;
     calm();
@@ -776,12 +777,14 @@ const GAME = (() => {
     save();
     tell();
     if (!ART) still();
+    typing = from === 'typed';
     if (from && GLASS) { GLASS.load(shapes, true); GLASS.tell(); }
     else if (from) { steps.past.push(was); steps.undone.length = 0; }
-    const show = () => { if (bench() !== 'lens') return; if (tab !== 'note') put('note', note()); put('rail', rail()); evidence(); };
-    if (from === 'typed') soon(show); else show();
+    const show = () => { if (bench() !== 'lens') return; if (from === 'typed' && tab === 'corners') $('#note')._h = note(); else if (tab !== 'note') put('note', note()); put('rail', rail()); evidence(); };
+    if (typing) { $('#note')._h = ''; soon(show); } else show();   // Undo can come before show, and must not take the typed list for the one it drew
+    typing = false;
   }
-  let pressed = false, after = null;
+  let pressed = false, after = null, typing = false;
   const soon = f => { if (pressed) after = f; else setTimeout(f); };
   addEventListener('pointerdown', () => { pressed = true; }, true);
   for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { pressed = false; if (after) setTimeout(after); after = null; }, true);
@@ -823,7 +826,8 @@ const GAME = (() => {
     const [s, i, k] = el.dataset.corner.split(',').map(Number), F = E.FRAME, l = JSON.parse(JSON.stringify(S.lens.shapes)), v = Math.round(parseFloat(el.value) / F.MM);
     if (!l[s] || !l[s][i]) return;
     if (Number.isFinite(v)) l[s][i][k] = k ? clamp(v, 0, F.TOP) : clamp(v, F.LEFT, F.RIGHT);
-    glassIs(l, 'typed');
+    el.value = mm(l[s][i][k]);
+    if (l[s][i][k] !== S.lens.shapes[s][i][k]) glassIs(l, 'typed');
   }
 
   // ---------- drawers and the lock ----------
@@ -843,6 +847,11 @@ const GAME = (() => {
     const now = performance.now(), again = pressedAt.k === k && now - pressedAt.t < 500;
     pressedAt = {k, t: now};
     return again;
+  }
+  // The drawer says its price again as soon as the bench has let it go
+  function freed() {
+    const b = bench(), el = b && S[b].seen && $('#plate-status');
+    if (el && el.textContent === C.drawer.fast) status('plate-status', C.drawer.cost(E.WRONG_COST));
   }
   function tryDrawer() {
     const b = bench();
@@ -978,6 +987,7 @@ const GAME = (() => {
   };
 
   // ---------- hints ----------
+  const backTo = () => C.hints.ui[bench() ? 'back' : S.scene === 'cabinet' ? 'backCabinet' : 'backHall'];
   // Every request costs the same. It gives a warning about the last wrong number, else the next hint for this step, else where the crew stands
   const HINT = {
     entryHTML(h, tiers) {
@@ -997,7 +1007,7 @@ const GAME = (() => {
         take = `<button class="btn primary" data-h="take">${n >= def.tiers.length ? U.whereNow : seen.length ? U.another : U.take}</button>`;
       }
       const step = def ? `<p class="hint-step"><span class="fine">${U.step}</span><span class="hint-step-name">${def.name}</span></p>` : '';
-      dlg.innerHTML = `<div class="panel paper hint-panel"><h2>${U.title}</h2>${step}${body}<div class="actions">${take}<button class="btn" data-h="close">${bench() ? U.back : U.backHall}</button></div></div>`;
+      dlg.innerHTML = `<div class="panel paper hint-panel"><h2>${U.title}</h2>${step}${body}<div class="actions">${take}<button class="btn" data-h="close">${backTo()}</button></div></div>`;
       dlg.onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; if (b.dataset.h === 'take') HINT.take(); else dlg.close(); };
       if (!dlg.open) dlg.showModal();
       const last = $('.hint-list > li:last-child', dlg);
@@ -1061,6 +1071,7 @@ const GAME = (() => {
     if (on && now - (tick.saved || 0) > 5000) { tick.saved = now; save(); }
     clock();
     if (S.started) tell(true);
+    freed();
     if (!moving) E.notice(S, S.scene);
   }
   // Once for every picture: what the crew reads is painted, and frame and tags follow the camera
@@ -1075,9 +1086,11 @@ const GAME = (() => {
   }
 
   // ---------- listening ----------
+  let early = '';   // what somebody pressed while the lamps were still being lit. It is done as soon as they burn
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-act]');
     if (!el || el.disabled) return;
+    if (!started && el.dataset.act !== 'pause') { const was = $('.waits'); if (was) was.classList.remove('waits'); el.classList.add('waits'); early = el.dataset.key; return; }
     if (moving && !['skip', 'pause'].includes(el.dataset.act)) return;
     ACT[el.dataset.act](el.dataset, el);
   });
@@ -1187,6 +1200,8 @@ const GAME = (() => {
     addEventListener('resize', resized);
     GAME.ready = true;
     document.dispatchEvent(new Event('game-ready'));
+    const first = early && $(`[data-key="${early}"]`);
+    if (first) first.click();
   }
   async function live() {
     const c = document.createElement('canvas');

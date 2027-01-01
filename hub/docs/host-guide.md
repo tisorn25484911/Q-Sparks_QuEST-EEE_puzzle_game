@@ -4,7 +4,7 @@ For whoever runs an evening. It takes ten minutes to read. Names on buttons are 
 
 One host can look after ten teams. A team is one laptop with up to ten people around it. Each team chooses its own story and its own order, and your desk shows where everybody is.
 
-There are four stories. The Cabinet of Light I and The Cabinet of Light II play in the same house on the same night, and a team can begin with either, or play only one. **If your website shows three stories, The Cabinet of Light II is still closed there.** Then leave out its lines on this page.
+There are four stories. The Cabinet of Light I and The Cabinet of Light II play in the same house on the same night, and a team can begin with either, or play only one. **If your website shows only three, somebody has closed The Cabinet of Light II.** Then leave out its lines on this page.
 
 ## The day before
 
